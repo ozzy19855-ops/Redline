@@ -1,0 +1,54 @@
+{
+  "id": "class-protocols",
+  "moduleId": "js-classes-deep",
+  "order": 102,
+  "title": "toString, Symbols & Iterable Classes",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Making classes feel built in\n\nSpecial methods let your objects work with JavaScript's own features:\n\n```js\nclass Playlist {\n  constructor(songs) { this.songs = songs; }\n  toString() { return `Playlist of ${this.songs.length}`; }   // `${p}` and String(p)\n  *[Symbol.iterator]() { yield* this.songs; }                 // for...of, spread\n  get [Symbol.toStringTag]() { return \"Playlist\"; }\n  [Symbol.toPrimitive](hint) { return hint === \"number\" ? this.songs.length : this.toString(); }\n}\n```\n\n`*[Symbol.iterator]()` is a generator method, the easiest way to make anything loopable.\n",
+  "taskDescription": "Write `class Range(start, end, step = 1)`:\n\n1. iterable with `for...of` and spread (`[...new Range(1, 4)]` gives `[1, 2, 3]`)\n2. `toString()` gives `\"Range(1..4)\"`\n3. `Symbol.toPrimitive` so `+range` gives how many numbers it contains\n4. `includes(n)` checks if `n` would be produced\n5. `map(fn)` returns an array of `fn` applied to each number\n",
+  "checklist": [
+    "Iterable",
+    "toString",
+    "toPrimitive",
+    "includes and map"
+  ],
+  "starterCode": "class Range {\n  constructor(start, end, step = 1) {\n    this.start = start;\n    this.end = end;\n    this.step = step;\n  }\n}\n",
+  "hints": [
+    "`*[Symbol.iterator]() { for (let i = this.start; i < this.end; i += this.step) yield i; }`",
+    "count: `Math.max(0, Math.ceil((this.end - this.start) / this.step))`",
+    "map: `[...this].map(fn)`"
+  ],
+  "solutionCode": "class Range {\n  constructor(start, end, step = 1) {\n    this.start = start;\n    this.end = end;\n    this.step = step;\n  }\n\n  *[Symbol.iterator]() {\n    for (let i = this.start; i < this.end; i += this.step) yield i;\n  }\n\n  toString() {\n    return `Range(${this.start}..${this.end})`;\n  }\n\n  get length() {\n    return Math.max(0, Math.ceil((this.end - this.start) / this.step));\n  }\n\n  [Symbol.toPrimitive](hint) {\n    return hint === \"number\" ? this.length : this.toString();\n  }\n\n  includes(n) {\n    return n >= this.start && n < this.end && (n - this.start) % this.step === 0;\n  }\n\n  map(fn) {\n    return [...this].map(fn);\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"Iterable\", () => { eq([...new Range(1, 4)], [1, 2, 3]); const out = []; for (const n of new Range(0, 10, 3)) out.push(n); eq(out, [0, 3, 6, 9]); });\ntest(\"toString\", () => { eq(String(new Range(1, 4)), \"Range(1..4)\"); eq(`${new Range(2, 5)}`, \"Range(2..5)\"); });\ntest(\"toPrimitive\", () => { eq(+new Range(0, 10, 3), 4); eq(+new Range(5, 1), 0); });\ntest(\"includes and map\", () => { const r = new Range(0, 10, 2); assert(r.includes(4) && !r.includes(5) && !r.includes(10)); eq(new Range(1, 4).map((x) => x * x), [1, 4, 9]); });\n"
+  },
+  "review": [
+    {
+      "id": "class-protocols-1",
+      "prompt": "What makes an object work with for...of?",
+      "options": [
+        "A length property",
+        "A [Symbol.iterator] method",
+        "Extending Array",
+        "A toString method"
+      ],
+      "answer": 1,
+      "explanation": "The iteration protocol."
+    },
+    {
+      "id": "class-protocols-2",
+      "prompt": "What does this print?",
+      "code": "class A { toString() { return \"A!\"; } }\nconsole.log(`${new A()}`);",
+      "options": [
+        "A!",
+        "[object Object]",
+        "A",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Template literals call toString.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "assert-validation",
+  "moduleId": "luau-errors",
+  "order": 42,
+  "title": "assert & Validation",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Checking assumptions\n\n`assert(condition, message)` raises an error when the condition is falsy, and otherwise returns its arguments:\n\n```lua\nlocal function setVolume(v)\n  assert(type(v) == \"number\", \"volume must be a number\")\n  assert(v >= 0 and v <= 1, \"volume must be between 0 and 1\")\n  -- ...\nend\n\nlocal file = assert(loadFile(name), \"could not load\")   -- returns the value if it's truthy\n```\n\n**Validate at the boundaries:** check anything that comes from players, RemoteEvents or saved data. Never trust the client in Roblox!\n",
+  "taskDescription": "Write `validateTrade(trade)` using `assert`. Check these **in order**, each with exactly this message:\n\n1. `trade` is a table → `\"trade must be a table\"`\n2. `trade.item` is a non-empty string → `\"item must be a non-empty string\"`\n3. `trade.qty` is a whole number from 1 to 99 → `\"qty must be 1-99\"`\n4. `trade.price` is a number ≥ 0 → `\"price must be >= 0\"`\n\nReturn `true` if everything is valid. Use `error` levels so the message has no prefix: `assert` can't do that, so wrap it as `if not cond then error(msg, 0) end`, in a small `check(cond, msg)` helper.\n",
+  "checklist": [
+    "Table check",
+    "Item check",
+    "Qty check",
+    "Price check"
+  ],
+  "starterCode": "local function validateTrade(trade)\n\nend\n",
+  "hints": [
+    "`local function check(cond, msg) if not cond then error(msg, 0) end end`",
+    "Whole number: `qty % 1 == 0`"
+  ],
+  "solutionCode": "local function check(cond, msg)\n  if not cond then error(msg, 0) end\nend\n\nlocal function validateTrade(trade)\n  check(type(trade) == \"table\", \"trade must be a table\")\n  check(type(trade.item) == \"string\" and trade.item ~= \"\", \"item must be a non-empty string\")\n  check(type(trade.qty) == \"number\" and trade.qty % 1 == 0 and trade.qty >= 1 and trade.qty <= 99, \"qty must be 1-99\")\n  check(type(trade.price) == \"number\" and trade.price >= 0, \"price must be >= 0\")\n  return true\nend\n",
+  "validation": {
+    "testCode": "test(\"Valid\", function() eq(validateTrade({item = \"Sword\", qty = 2, price = 50}), true) end)\ntest(\"Invalid\", function()\n  eq(throws(validateTrade, \"x\"), \"trade must be a table\")\n  eq(throws(validateTrade, {item = \"\", qty = 1, price = 1}), \"item must be a non-empty string\")\n  eq(throws(validateTrade, {item = \"A\", qty = 1.5, price = 1}), \"qty must be 1-99\")\n  eq(throws(validateTrade, {item = \"A\", qty = 100, price = 1}), \"qty must be 1-99\")\n  eq(throws(validateTrade, {item = \"A\", qty = 3, price = -1}), \"price must be >= 0\")\nend)\n"
+  },
+  "review": [
+    {
+      "id": "assert-validation-1",
+      "prompt": "What does this print?",
+      "code": "local v = assert(5, \"never\")\nprint(v)",
+      "options": [
+        "5",
+        "never",
+        "true",
+        "nil"
+      ],
+      "answer": 0,
+      "explanation": "assert returns its first argument when it's truthy.",
+      "checkOutput": true
+    },
+    {
+      "id": "assert-validation-2",
+      "prompt": "In Roblox, which data should you always validate on the server?",
+      "options": [
+        "Nothing",
+        "Anything sent by clients through RemoteEvents",
+        "Only numbers",
+        "Only strings"
+      ],
+      "answer": 1,
+      "explanation": "Exploiters can send anything."
+    }
+  ]
+}

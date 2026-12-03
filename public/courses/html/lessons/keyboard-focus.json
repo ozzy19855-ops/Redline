@@ -1,0 +1,51 @@
+{
+  "id": "keyboard-focus",
+  "moduleId": "accessibility",
+  "order": 69,
+  "title": "Keyboard Access & Focus",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Everything must work without a mouse\n\nMany people navigate with **Tab**, **Shift+Tab**, **Enter**, **Space** and the arrow keys.\n\n- Links, buttons and form fields are focusable automatically.\n- `tabindex=\"0\"` makes a custom element focusable, in the normal order.\n- `tabindex=\"-1\"` makes an element focusable **by script** only, which is useful for moving focus to a heading or a dialog.\n- Avoid positive `tabindex` values: they scramble the order.\n- Always show focus. Never write `outline: none` without a visible replacement.\n\n```css\n:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }\n```\n\nWhen content changes, move the focus sensibly:\n\n```js\ndialog.showModal();\ndialog.querySelector(\"input\").focus();\n```\n",
+  "taskDescription": "1. Give every focusable element a visible focus style: `:focus-visible` with `outline: 3px solid #2563eb`\n2. Remove the bad `tabindex=\"5\"` from the \"Last\" button\n3. The custom `.card` divs should be focusable (`tabindex=\"0\"`) and open on **Enter** as well as click. Opening shows `Opened <title>` in `#out`.\n4. Clicking `#next` moves the focus to the `#section-2` heading (give it `tabindex=\"-1\"`)\n",
+  "checklist": [
+    "Focus style",
+    "No positive tabindex",
+    "Keyboard-operable cards",
+    "Focus moved to the heading"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Focus</title>\n    <style>\n      :focus {\n        outline: none;\n      }\n    </style>\n  </head>\n  <body>\n    <button>First</button>\n    <button tabindex=\"5\">Last</button>\n    <div class=\"card\" data-title=\"Alpha\">Alpha</div>\n    <div class=\"card\" data-title=\"Beta\">Beta</div>\n    <p id=\"out\"></p>\n    <button id=\"next\">Next section</button>\n    <h2 id=\"section-2\">Section 2</h2>\n    <script>\n      for (const card of document.querySelectorAll(\".card\")) {\n        card.addEventListener(\"click\", () => {\n          document.querySelector(\"#out\").textContent = `Opened ${card.dataset.title}`;\n        });\n      }\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "Add a `keydown` listener: `if (e.key === \"Enter\") open(card);`",
+    "`document.querySelector(\"#section-2\").focus();`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Focus</title>\n    <style>\n      :focus-visible {\n        outline: 3px solid #2563eb;\n      }\n    </style>\n  </head>\n  <body>\n    <button>First</button>\n    <button>Last</button>\n    <div class=\"card\" tabindex=\"0\" data-title=\"Alpha\">Alpha</div>\n    <div class=\"card\" tabindex=\"0\" data-title=\"Beta\">Beta</div>\n    <p id=\"out\"></p>\n    <button id=\"next\">Next section</button>\n    <h2 id=\"section-2\" tabindex=\"-1\">Section 2</h2>\n    <script>\n      const open = (card) => {\n        document.querySelector(\"#out\").textContent = `Opened ${card.dataset.title}`;\n      };\n      for (const card of document.querySelectorAll(\".card\")) {\n        card.addEventListener(\"click\", () => open(card));\n        card.addEventListener(\"keydown\", (event) => {\n          if (event.key === \"Enter\") open(card);\n        });\n      }\n      document.querySelector(\"#next\").addEventListener(\"click\", () => {\n        document.querySelector(\"#section-2\").focus();\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Focus style\", () => { assert(rules().some((r) => /:focus-visible/.test(r.selector) && r.style.outlineWidth === \"3px\" && r.style.outlineColor === \"rgb(37, 99, 235)\"), \"Add :focus-visible { outline: 3px solid #2563eb; }.\"); assert(!rules().some((r) => /:focus\\b(?!-)/.test(r.selector) && /none/.test(r.style.outlineStyle + r.style.outline)), \"Don't remove focus outlines.\"); });\ntest(\"No positive tabindex\", () => assert($$(\"[tabindex]\").every((el) => el.tabIndex <= 0), \"Remove positive tabindex values.\"));\ntest(\"Cards\", () => { const [a, b] = $$(\".card\"); eq([a.tabIndex, b.tabIndex], [0, 0]); key(b, \"Enter\"); eq(text(\"#out\"), \"Opened Beta\"); });\ntest(\"Focus moves\", () => { click(\"#next\"); eq(document.activeElement, $(\"#section-2\")); });\n"
+  },
+  "review": [
+    {
+      "id": "keyboard-focus-1",
+      "prompt": "What does tabindex=\"-1\" do?",
+      "options": [
+        "Removes the element",
+        "Makes it focusable by script but not by Tab",
+        "Puts it first",
+        "Hides it"
+      ],
+      "answer": 1,
+      "explanation": "Useful for moving focus programmatically."
+    },
+    {
+      "id": "keyboard-focus-2",
+      "prompt": "Why avoid outline: none on :focus?",
+      "options": [
+        "It's slower",
+        "Keyboard users can't see where they are",
+        "It breaks CSS",
+        "It's deprecated"
+      ],
+      "answer": 1,
+      "explanation": "Always keep a visible focus indicator."
+    }
+  ]
+}

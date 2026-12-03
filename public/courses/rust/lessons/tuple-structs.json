@@ -1,0 +1,52 @@
+{
+  "id": "tuple-structs",
+  "moduleId": "rust-structs",
+  "order": 29,
+  "title": "Tuple Structs & Newtypes",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Lightweight types\n\n**Tuple structs** have unnamed fields:\n\n```rust\nstruct Rgb(u8, u8, u8);\nlet red = Rgb(255, 0, 0);\nred.0;   // 255\n```\n\nThe **newtype pattern** wraps one value to give it a distinct type, so the compiler stops you mixing up units:\n\n```rust\nstruct Metres(f64);\nstruct Seconds(f64);\nfn speed(d: Metres, t: Seconds) -> f64 { d.0 / t.0 }\n// speed(Seconds(3.0), Metres(10.0))  -> compile error: arguments swapped!\n```\n\n**Unit structs** (`struct Marker;`) have no fields at all.\n",
+  "taskDescription": "1. `struct Rgb(u8, u8, u8);` with `fn hex(&self) -> String` → `\"#ff8000\"` and `fn grey(&self) -> Rgb` (each channel becomes the average of the three, rounded down)\n2. Newtypes `struct Pence(u64);` and `struct Pounds(f64);` with `fn to_pounds(p: Pence) -> Pounds` and `fn to_pence(p: Pounds) -> Pence` (rounded)\n",
+  "checklist": [
+    "Rgb::hex",
+    "Rgb::grey",
+    "Pence / Pounds conversions"
+  ],
+  "starterCode": "struct Rgb(u8, u8, u8);\n\nstruct Pence(u64);\nstruct Pounds(f64);\n",
+  "hints": [
+    "`format!(\"#{:02x}{:02x}{:02x}\", self.0, self.1, self.2)`",
+    "grey: convert to u32 before adding so it can't overflow."
+  ],
+  "solutionCode": "struct Rgb(u8, u8, u8);\n\nimpl Rgb {\n    fn hex(&self) -> String {\n        format!(\"#{:02x}{:02x}{:02x}\", self.0, self.1, self.2)\n    }\n\n    fn grey(&self) -> Rgb {\n        let avg = ((self.0 as u32 + self.1 as u32 + self.2 as u32) / 3) as u8;\n        Rgb(avg, avg, avg)\n    }\n}\n\nstruct Pence(u64);\nstruct Pounds(f64);\n\nfn to_pounds(p: Pence) -> Pounds {\n    Pounds(p.0 as f64 / 100.0)\n}\n\nfn to_pence(p: Pounds) -> Pence {\n    Pence((p.0 * 100.0).round() as u64)\n}\n",
+  "validation": {
+    "testCode": "check!(\"hex\", { eq!(Rgb(255, 128, 0).hex(), \"#ff8000\"); eq!(Rgb(0, 0, 0).hex(), \"#000000\"); });\ncheck!(\"grey\", { let g = Rgb(255, 255, 0).grey(); eq!((g.0, g.1, g.2), (170, 170, 170)); });\ncheck!(\"conversions\", { near!(to_pounds(Pence(1250)).0, 12.5); eq!(to_pence(Pounds(3.999)).0, 400); });\n"
+  },
+  "review": [
+    {
+      "id": "tuple-structs-1",
+      "prompt": "What does the newtype pattern prevent?",
+      "options": [
+        "Slow code",
+        "Mixing up values that share a basic type, like metres and seconds",
+        "Memory leaks",
+        "Copying"
+      ],
+      "answer": 1,
+      "explanation": "Distinct types catch mix-ups at compile time."
+    },
+    {
+      "id": "tuple-structs-2",
+      "prompt": "What does this print?",
+      "code": "struct Pair(i32, &'static str);\nlet p = Pair(7, \"seven\");\nprintln!(\"{} {}\", p.1, p.0 * 2);",
+      "options": [
+        "seven 14",
+        "7 seven",
+        "seven 7",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Fields are .0 and .1.",
+      "checkOutput": true
+    }
+  ]
+}

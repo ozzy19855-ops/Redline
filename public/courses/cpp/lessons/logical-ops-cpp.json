@@ -1,0 +1,52 @@
+{
+  "id": "logical-ops-cpp",
+  "moduleId": "cpp-logic",
+  "order": 13,
+  "title": "Logical Operators",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Combining conditions\n\n| | Meaning |\n|---|---|\n| `a && b` | both true |\n| `a \\|\\| b` | at least one true |\n| `!a` | not |\n\nThey **short-circuit**: in `a && b`, if `a` is false, `b` isn't even checked. That makes guards like this safe:\n\n```cpp\nif (!items.empty() && items[0] == \"sword\") { ... }\n```\n\nPrecedence: `!` first, then `&&`, then `||`. Add brackets when in doubt.\n",
+  "taskDescription": "1. `bool isLeapYear(int y)`: divisible by 4, except centuries, unless divisible by 400\n2. `bool validPassword(const std::string& p)`: at least 8 characters, with at least one digit **and** one upper-case letter\n3. `bool canEnter(int age, bool withAdult, bool hasTicket)`: needs a ticket, and must be 12+ or with an adult\n",
+  "checklist": [
+    "isLeapYear",
+    "validPassword",
+    "canEnter"
+  ],
+  "starterCode": "#include <string>\n\nbool isLeapYear(int y) {\n    return false;\n}\n\nbool validPassword(const std::string& p) {\n    return false;\n}\n\nbool canEnter(int age, bool withAdult, bool hasTicket) {\n    return false;\n}\n",
+  "hints": [
+    "`return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;`",
+    "Loop over the characters setting `hasDigit` and `hasUpper`."
+  ],
+  "solutionCode": "#include <cctype>\n#include <string>\n\nbool isLeapYear(int y) {\n    return (y % 4 == 0 && y % 100 != 0) || y % 400 == 0;\n}\n\nbool validPassword(const std::string& p) {\n    bool hasDigit = false, hasUpper = false;\n    for (char c : p) {\n        if (std::isdigit(static_cast<unsigned char>(c))) hasDigit = true;\n        if (std::isupper(static_cast<unsigned char>(c))) hasUpper = true;\n    }\n    return p.size() >= 8 && hasDigit && hasUpper;\n}\n\nbool canEnter(int age, bool withAdult, bool hasTicket) {\n    return hasTicket && (age >= 12 || withAdult);\n}\n",
+  "validation": {
+    "testCode": "TEST(\"isLeapYear\") { EQ(isLeapYear(2024), true); EQ(isLeapYear(1900), false); EQ(isLeapYear(2000), true); EQ(isLeapYear(2023), false); }\nTEST(\"validPassword\") { EQ(validPassword(\"Secret123\"), true); EQ(validPassword(\"secret123\"), false); EQ(validPassword(\"Sh0rt\"), false); EQ(validPassword(\"NoDigitsHere\"), false); }\nTEST(\"canEnter\") { EQ(canEnter(10, true, true), true); EQ(canEnter(10, false, true), false); EQ(canEnter(30, false, false), false); }\n"
+  },
+  "review": [
+    {
+      "id": "logical-ops-cpp-1",
+      "prompt": "What does this print?",
+      "code": "bool a = true, b = false;\nstd::cout << (a || b) << (a && b) << !b;",
+      "options": [
+        "101",
+        "011",
+        "111",
+        "100"
+      ],
+      "answer": 0,
+      "explanation": "true||false = 1, true&&false = 0, !false = 1.",
+      "checkOutput": true
+    },
+    {
+      "id": "logical-ops-cpp-2",
+      "prompt": "Why is `!v.empty() && v[0] == 1` safe?",
+      "options": [
+        "It isn't",
+        "&& stops early if the vector is empty, so v[0] is never read",
+        "v[0] returns 0 for empty vectors",
+        "The compiler reorders it"
+      ],
+      "answer": 1,
+      "explanation": "Short-circuiting protects the index."
+    }
+  ]
+}

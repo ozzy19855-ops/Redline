@@ -1,0 +1,50 @@
+{
+  "id": "async-ui",
+  "moduleId": "web-components",
+  "order": 73,
+  "title": "Loading States & fetch()",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Talking to servers\n\n`fetch` loads data from a URL and returns a promise:\n\n```js\nasync function loadUsers() {\n  status.textContent = \"Loading…\";\n  button.disabled = true;\n  try {\n    const res = await fetch(\"/api/users\");\n    if (!res.ok) throw new Error(`HTTP ${res.status}`);\n    const users = await res.json();\n    render(users);\n    status.textContent = \"\";\n  } catch (err) {\n    status.textContent = `Couldn't load users: ${err.message}`;\n  } finally {\n    button.disabled = false;\n  }\n}\n```\n\nGood async UIs always handle **three states**: loading, success and error. They also stop double-clicks while busy.\n\nRedline runs offline, so this lesson uses a pretend `api()` function that behaves like `fetch(...).then((r) => r.json())`.\n",
+  "taskDescription": "`api(path)` (provided) resolves after 100ms with data, or rejects for `\"/broken\"`. Clicking `#load`:\n\n1. disables `#load` and shows `Loading…` in `#status`\n2. renders each user's name as an `li` in `#users`\n3. clears `#status` on success, or shows `Error: <message>` on failure\n4. **always** re-enables the button afterwards (use `finally`)\n\n`#load` uses the path in its `data-path` attribute.\n",
+  "checklist": [
+    "Loading state",
+    "Renders users",
+    "Error state",
+    "Re-enabled with finally"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Async UI</title>\n  </head>\n  <body>\n    <button id=\"load\" data-path=\"/users\">Load users</button>\n    <p id=\"status\"></p>\n    <ul id=\"users\"></ul>\n    <script>\n      const api = (path) =>\n        new Promise((resolve, reject) =>\n          setTimeout(() => (path === \"/broken\" ? reject(new Error(\"Server unavailable\")) : resolve([{ name: \"Ada\" }, { name: \"Linus\" }])), 100),\n        );\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "`button.addEventListener(\"click\", async () => { button.disabled = true; status.textContent = \"Loading…\"; try { ... } catch (err) { ... } finally { button.disabled = false; } });`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Async UI</title>\n  </head>\n  <body>\n    <button id=\"load\" data-path=\"/users\">Load users</button>\n    <p id=\"status\"></p>\n    <ul id=\"users\"></ul>\n    <script>\n      const api = (path) =>\n        new Promise((resolve, reject) =>\n          setTimeout(() => (path === \"/broken\" ? reject(new Error(\"Server unavailable\")) : resolve([{ name: \"Ada\" }, { name: \"Linus\" }])), 100),\n        );\n\n      const button = document.querySelector(\"#load\");\n      const status = document.querySelector(\"#status\");\n      const list = document.querySelector(\"#users\");\n\n      button.addEventListener(\"click\", async () => {\n        button.disabled = true;\n        status.textContent = \"Loading…\";\n        try {\n          const users = await api(button.dataset.path);\n          list.replaceChildren(\n            ...users.map((u) => {\n              const li = document.createElement(\"li\");\n              li.textContent = u.name;\n              return li;\n            }),\n          );\n          status.textContent = \"\";\n        } catch (err) {\n          status.textContent = `Error: ${err.message}`;\n        } finally {\n          button.disabled = false;\n        }\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Loading state\", async () => { click(\"#load\"); eq($(\"#load\").disabled, true, \"Button disabled while loading\"); eq(text(\"#status\"), \"Loading…\"); await wait(200); });\ntest(\"Success\", () => { eq($$(\"#users li\").map((li) => li.textContent), [\"Ada\", \"Linus\"]); eq(text(\"#status\"), \"\"); eq($(\"#load\").disabled, false, \"Button re-enabled\"); });\ntest(\"Error\", async () => { $(\"#load\").dataset.path = \"/broken\"; click(\"#load\"); await wait(200); eq(text(\"#status\"), \"Error: Server unavailable\"); eq($(\"#load\").disabled, false, \"Button re-enabled after an error\"); });\n"
+  },
+  "review": [
+    {
+      "id": "async-ui-1",
+      "prompt": "Which three states should an async UI handle?",
+      "options": [
+        "Start, middle, end",
+        "Loading, success and error",
+        "Online, offline, idle",
+        "Open, closed, hidden"
+      ],
+      "answer": 1,
+      "explanation": "Always show progress and failures."
+    },
+    {
+      "id": "async-ui-2",
+      "prompt": "Why disable the button while loading?",
+      "options": [
+        "It looks nicer",
+        "To stop duplicate requests from double-clicks",
+        "fetch requires it",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "Prevents double submissions."
+    }
+  ]
+}

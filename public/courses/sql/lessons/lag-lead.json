@@ -1,0 +1,50 @@
+{
+  "id": "lag-lead",
+  "moduleId": "sql-windows",
+  "order": 65,
+  "title": "LAG & LEAD",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Looking at neighbouring rows\n\n`LAG` reads a value from the **previous** row in the window; `LEAD` from the **next**:\n\n```sql\nSELECT played_on, points,\n       LAG(points) OVER (ORDER BY played_on) AS previous,\n       points - LAG(points) OVER (ORDER BY played_on) AS change\nFROM daily_points;\n```\n\n- The first row's `LAG` is NULL (there's no previous row)\n- `LAG(x, 2)` looks two rows back; `LAG(x, 1, 0)` uses 0 instead of NULL\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `artists` | id, name, country, formed |\n| `albums` | id, artist_id, title, released |\n| `tracks` | id, album_id, title, seconds, genre |\n| `plays` | track_id, listener, played_at |\n",
+  "taskDescription": "Write **two** queries over `plays`:\n\n1. For listener `'sam'`: `played_at`, `track_id` and `prev_track` (the track they played before, NULL for the first), by played_at\n2. For every listener: `listener`, `played_at` and `gap_minutes`: minutes since **their own** previous play, rounded to the nearest whole minute (NULL for their first play). Order by listener, played_at. (Minutes = `(julianday(a) - julianday(b)) * 24 * 60`)\n",
+  "checklist": [
+    "Previous track",
+    "Gaps per listener"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`LAG(track_id) OVER (ORDER BY played_at) AS prev_track`",
+    "`CAST(ROUND((julianday(played_at) - julianday(LAG(played_at) OVER (PARTITION BY listener ORDER BY played_at))) * 1440) AS INTEGER)`"
+  ],
+  "solutionCode": "SELECT played_at, track_id, LAG(track_id) OVER (ORDER BY played_at) AS prev_track\nFROM plays\nWHERE listener = 'sam'\nORDER BY played_at;\nSELECT listener, played_at,\n       CAST(ROUND((julianday(played_at) - julianday(LAG(played_at) OVER (PARTITION BY listener ORDER BY played_at))) * 24 * 60) AS INTEGER) AS gap_minutes\nFROM plays\nORDER BY listener, played_at;\n",
+  "validation": {
+    "testCode": "test(\"Previous track\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"played_at\",\"track_id\",\"prev_track\"], \"Column names\"); eq(s.rows, [[\"2024-06-01 08:10\",1,null],[\"2024-06-01 08:14\",4,1],[\"2024-06-02 19:00\",4,4],[\"2024-06-03 22:30\",9,4]]); });\ntest(\"Gaps\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"listener\",\"played_at\",\"gap_minutes\"], \"Column names\"); eq(s.rows, [[\"jo\",\"2024-06-01 12:00\",null],[\"jo\",\"2024-06-01 12:04\",4],[\"jo\",\"2024-06-02 07:45\",1181],[\"jo\",\"2024-06-02 07:49\",4],[\"jo\",\"2024-06-04 18:20\",3511],[\"kai\",\"2024-06-02 21:00\",null],[\"kai\",\"2024-06-02 21:03\",3],[\"kai\",\"2024-06-02 21:08\",5],[\"kai\",\"2024-06-05 09:00\",3592],[\"lee\",\"2024-06-03 10:00\",null],[\"lee\",\"2024-06-03 10:05\",5],[\"lee\",\"2024-06-04 23:10\",2225],[\"lee\",\"2024-06-04 23:15\",5],[\"lee\",\"2024-06-05 17:00\",1065],[\"mo\",\"2024-06-05 20:00\",null],[\"sam\",\"2024-06-01 08:10\",null],[\"sam\",\"2024-06-01 08:14\",4],[\"sam\",\"2024-06-02 19:00\",2086],[\"sam\",\"2024-06-03 22:30\",1650]]); });\ntest(\"LAG\", () => assert(/\\bLAG\\s*\\(/i.test(source), \"Use LAG.\"));\n",
+    "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+  },
+  "review": [
+    {
+      "id": "lag-lead-1",
+      "prompt": "What is LAG(x) on the first row of a window?",
+      "options": [
+        "0",
+        "NULL",
+        "The last row's x",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "There's no previous row (unless you give a default)."
+    },
+    {
+      "id": "lag-lead-2",
+      "prompt": "Which reads the next row?",
+      "options": [
+        "LAG",
+        "LEAD",
+        "NEXT",
+        "FOLLOWING"
+      ],
+      "answer": 1,
+      "explanation": "LEAD looks ahead."
+    }
+  ]
+}

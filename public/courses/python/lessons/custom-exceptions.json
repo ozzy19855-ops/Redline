@@ -1,0 +1,54 @@
+{
+  "id": "custom-exceptions",
+  "moduleId": "files-modules",
+  "order": 91,
+  "title": "Raising & Custom Exceptions",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Signalling problems clearly\n\nYou've caught errors. You can also **raise** them when your code detects a problem:\n\n```python\ndef set_speed(mph):\n    if mph < 0:\n        raise ValueError(\"speed can't be negative\")\n```\n\n## Your own exception types\n\nMake a class that inherits from `Exception`. Its name explains the problem better than a generic error:\n\n```python\nclass OutOfStock(Exception):\n    pass\n\nraise OutOfStock(\"no more apples\")\n```\n\nCallers can catch exactly that type:\n\n```python\ntry:\n    buy(\"apple\")\nexcept OutOfStock as err:\n    print(\"Sorry:\", err)\n```\n\n## `else` and `finally`\n\n```python\ntry:\n    result = risky()\nexcept ValueError:\n    print(\"bad value\")\nelse:\n    print(\"worked:\", result)     # only if no error\nfinally:\n    print(\"always runs\")         # cleanup, success or failure\n```\n",
+  "taskDescription": "1. Create an exception class `OutOfStock` that inherits from `Exception`.\n2. Write `buy(stock, item)`:\n   - if `item` isn't in `stock`, `raise KeyError(item)`\n   - if its count is 0, `raise OutOfStock(f\"{item} is sold out\")`\n   - otherwise subtract 1 and return the new count\n3. Write `try_buy(stock, item)` that calls `buy` and returns a message:\n   - success → `\"Bought <item>\"`\n   - `OutOfStock` → the error message\n   - `KeyError` → `\"No such item\"`\n\n   It must also add 1 to `stock[\"_attempts\"]` every time, using `finally`.\n",
+  "checklist": [
+    "`OutOfStock` inherits from `Exception`",
+    "`buy` raises the right errors",
+    "`try_buy` catches each case",
+    "`finally` counts attempts"
+  ],
+  "starterCode": "# Define OutOfStock, buy and try_buy\n",
+  "hints": [
+    "`class OutOfStock(Exception): pass`",
+    "In `buy`, check `if item not in stock:` first, then `if stock[item] == 0:`.",
+    "In `try_buy`: `try: buy(...); return f\"Bought {item}\"` · `except OutOfStock as err: return str(err)` · `except KeyError: return \"No such item\"` · `finally: stock[\"_attempts\"] += 1`."
+  ],
+  "solutionCode": "class OutOfStock(Exception):\n    pass\n\n\ndef buy(stock, item):\n    if item not in stock:\n        raise KeyError(item)\n    if stock[item] == 0:\n        raise OutOfStock(f\"{item} is sold out\")\n    stock[item] -= 1\n    return stock[item]\n\n\ndef try_buy(stock, item):\n    try:\n        buy(stock, item)\n        return f\"Bought {item}\"\n    except OutOfStock as err:\n        return str(err)\n    except KeyError:\n        return \"No such item\"\n    finally:\n        stock[\"_attempts\"] += 1\n",
+  "validation": {
+    "testCode": "def fresh():\n    return {\"apple\": 1, \"pear\": 0, \"_attempts\": 0}\n\ndef test_exception_class():\n    \"\"\"OutOfStock is an Exception\"\"\"\n    assert isinstance(OutOfStock, type) and issubclass(OutOfStock, Exception), \"class OutOfStock(Exception):\"\n\ndef test_buy_success():\n    \"\"\"buy returns the new count\"\"\"\n    stock = fresh()\n    assert buy(stock, \"apple\") == 0 and stock[\"apple\"] == 0\n\ndef test_buy_errors():\n    \"\"\"buy raises the right errors\"\"\"\n    stock = fresh()\n    try:\n        buy(stock, \"pear\")\n        raise AssertionError(\"buying a sold-out item should raise OutOfStock\")\n    except OutOfStock as err:\n        assert str(err) == \"pear is sold out\", f\"Message was {str(err)!r}.\"\n    try:\n        buy(stock, \"kiwi\")\n        raise AssertionError(\"buying an unknown item should raise KeyError\")\n    except KeyError:\n        pass\n\ndef test_try_buy():\n    \"\"\"try_buy returns messages\"\"\"\n    stock = fresh()\n    assert try_buy(stock, \"apple\") == \"Bought apple\"\n    assert try_buy(stock, \"apple\") == \"apple is sold out\"\n    assert try_buy(stock, \"kiwi\") == \"No such item\"\n    assert stock[\"_attempts\"] == 3, \"Count every attempt in a finally block.\"\n    assert \"finally\" in CODE, \"Use finally to count attempts.\"\n"
+  },
+  "review": [
+    {
+      "id": "custom-exceptions-1",
+      "prompt": "What does this print?",
+      "code": "try:\n    print(\"a\")\nexcept ValueError:\n    print(\"b\")\nelse:\n    print(\"c\")\nfinally:\n    print(\"d\")",
+      "options": [
+        "a\nc\nd",
+        "a\nd",
+        "a\nb\nd",
+        "a\nb\nc\nd"
+      ],
+      "answer": 0,
+      "explanation": "No error: else runs, and finally always runs.",
+      "checkOutput": true
+    },
+    {
+      "id": "custom-exceptions-2",
+      "prompt": "How do you create your own exception type?",
+      "options": [
+        "def MyError(): pass",
+        "class MyError(Exception): pass",
+        "raise new MyError",
+        "import MyError"
+      ],
+      "answer": 1,
+      "explanation": "Inherit from Exception."
+    }
+  ]
+}

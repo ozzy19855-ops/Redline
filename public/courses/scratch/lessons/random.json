@@ -1,0 +1,39 @@
+{
+  "id": "random",
+  "moduleId": "variables",
+  "order": 19,
+  "title": "Random Numbers",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# A bit of chance\n\n`pick random (1) to (10)` reports a different whole number each time, great for dice, games and surprises.\n\n```\nset [dice] to (pick random (1) to (6))\nsay (dice) for (2) seconds\n```\n\nEvery run gives a new result, so tests check the *range* rather than one exact number.\n",
+  "taskDescription": "1. Make a variable called `dice`\n2. Set `dice` to `pick random 1 to 6`\n3. Say `dice` for 2 seconds\n",
+  "checklist": [
+    "Make a dice variable",
+    "Pick random 1 to 6",
+    "Say it"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Make the variable first.",
+    "Drop `pick random (1) to (6)` into `set [dice] to ()`.",
+    "Then say the round `dice` reporter."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-dice\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_random\", \"inputs\": {\"FROM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}, \"TO\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 6}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-dice\"}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"dice\", \"id\": \"var-dice\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "const rolls = Array.from({ length: 30 }, (_, i) => Number(run({ seed: i + 1 }).vars.dice));\ntest(\"Rolls 1 to 6\", () => assert(rolls.every((r) => Number.isInteger(r) && r >= 1 && r <= 6), `Got rolls: ${[...new Set(rolls)].join(\", \")}`));\ntest(\"Actually random\", () => assert(new Set(rolls).size >= 4, \"Use pick random, not a fixed number.\"));\ntest(\"Says the roll\", () => assert(result.said.length === 1 && Number(result.said[0]) === Number(result.vars.dice), \"Say the value of dice.\"));\n"
+  },
+  "review": [
+    {
+      "id": "random-1",
+      "prompt": "Which values can pick random 1 to 3 give?",
+      "options": [
+        "0, 1, 2",
+        "1, 2, 3",
+        "1.5 only",
+        "Any number"
+      ],
+      "answer": 1,
+      "explanation": "Whole numbers from 1 to 3, inclusive."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "destructuring-spread",
+  "moduleId": "js-arrays",
+  "order": 55,
+  "title": "Destructuring & Spread",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Unpacking arrays\n\n**Destructuring** pulls values out into variables:\n\n```js\nconst rgb = [255, 128, 0];\nconst [red, green, blue] = rgb;\nconst [first, , third] = rgb;          // skip one\nconst [head, ...tail] = [1, 2, 3, 4];  // head = 1, tail = [2, 3, 4]\nconst [a = 0, b = 0] = [5];            // defaults: a = 5, b = 0\n\nlet x = 1, y = 2;\n[x, y] = [y, x];                       // swap!\n```\n\n**Spread** (`...`) expands an array:\n\n```js\nconst more = [...rgb, 255];            // copy and add\nconst merged = [...[1, 2], ...[3, 4]]; // [1, 2, 3, 4]\nconst copy = [...rgb];                 // a shallow copy\n```\n",
+  "taskDescription": "1. `swapEnds(arr)` returns a new array with the first and last items swapped\n2. `headAndTail(arr)` returns `{ head, tail }`, using destructuring with rest\n3. `mergeUnique(a, b)` returns a new array with `a`'s items then `b`'s, without duplicates (use spread and `includes`)\n4. `parseDate(text)` takes `\"2026-12-02\"` and returns `{ year: 2026, month: 12, day: 2 }` as numbers, using array destructuring\n",
+  "checklist": [
+    "swapEnds",
+    "headAndTail with rest",
+    "mergeUnique",
+    "parseDate"
+  ],
+  "starterCode": "function swapEnds(arr) {\n\n}\n\nfunction headAndTail(arr) {\n\n}\n\nfunction mergeUnique(a, b) {\n\n}\n\nfunction parseDate(text) {\n\n}\n",
+  "hints": [
+    "swapEnds: copy with `[...arr]`, then swap with `[c[0], c[c.length - 1]] = [c[c.length - 1], c[0]]`.",
+    "`const [head, ...tail] = arr; return { head, tail };`",
+    "`const [year, month, day] = text.split(\"-\").map(Number);`"
+  ],
+  "solutionCode": "function swapEnds(arr) {\n  const c = [...arr];\n  if (c.length > 1) [c[0], c[c.length - 1]] = [c[c.length - 1], c[0]];\n  return c;\n}\n\nfunction headAndTail(arr) {\n  const [head, ...tail] = arr;\n  return { head, tail };\n}\n\nfunction mergeUnique(a, b) {\n  const out = [];\n  for (const item of [...a, ...b]) {\n    if (!out.includes(item)) out.push(item);\n  }\n  return out;\n}\n\nfunction parseDate(text) {\n  const [year, month, day] = text.split(\"-\").map(Number);\n  return { year, month, day };\n}\n",
+  "validation": {
+    "testCode": "test(\"swapEnds\", () => { const a = [1, 2, 3]; eq(swapEnds(a), [3, 2, 1]); eq(a, [1, 2, 3]); eq(swapEnds([7]), [7]); });\ntest(\"headAndTail\", () => { eq(headAndTail([1, 2, 3]), { head: 1, tail: [2, 3] }); assert(/\\[\\s*head\\s*,\\s*\\.\\.\\.\\s*tail\\s*\\]/.test(source), \"Use const [head, ...tail] = arr.\"); });\ntest(\"mergeUnique\", () => eq(mergeUnique([1, 2, 2], [2, 3, 1, 4]), [1, 2, 3, 4]));\ntest(\"parseDate\", () => eq(parseDate(\"2026-12-02\"), { year: 2026, month: 12, day: 2 }));\n"
+  },
+  "review": [
+    {
+      "id": "destructuring-spread-1",
+      "prompt": "What does this print?",
+      "code": "const [a, , c = 9, ...d] = [1, 2, undefined, 4, 5];\nconsole.log(a, c, d);",
+      "options": [
+        "1 9 [ 4, 5 ]",
+        "1 undefined [ 4, 5 ]",
+        "1 2 [ 4, 5 ]",
+        "1 9 [ 5 ]"
+      ],
+      "answer": 0,
+      "explanation": "The hole skips 2, undefined triggers the default 9, and rest collects the remainder.",
+      "checkOutput": true
+    },
+    {
+      "id": "destructuring-spread-2",
+      "prompt": "What does this print?",
+      "code": "let x = 1, y = 2;\n[x, y] = [y, x];\nconsole.log(x, y);",
+      "options": [
+        "2 1",
+        "1 2",
+        "2 2",
+        "1 1"
+      ],
+      "answer": 0,
+      "explanation": "Destructuring swaps the values.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "bit-flags",
+  "moduleId": "bits-bytes",
+  "order": 238,
+  "title": "Bit Flags & IntFlag",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Many yes/no settings in one number\n\nEach bit can be a separate on/off setting:\n\n```python\nREAD, WRITE, EXEC = 1, 2, 4\nperms = READ | WRITE          # 3: turn on two flags\nperms & WRITE                 # non-zero: WRITE is on\nperms &= ~WRITE               # turn WRITE off\nperms ^= EXEC                 # toggle EXEC\n```\n\n`enum.IntFlag` gives the flags names:\n\n```python\nfrom enum import IntFlag\nclass Perm(IntFlag):\n    READ = 1\n    WRITE = 2\n    EXEC = 4\n\np = Perm.READ | Perm.EXEC\nPerm.WRITE in p   # False\n```\n",
+  "taskDescription": "1. `class Perm(IntFlag)` with `READ = 4`, `WRITE = 2`, `EXEC = 1` (like Unix permissions)\n2. `grant(perms, flag)`, `revoke(perms, flag)` and `has(perms, flag)` using `|`, `& ~` and `in`\n3. `to_rwx(perms)` returns a string like `\"rw-\"` or `\"r-x\"`\n",
+  "checklist": [
+    "Perm flags",
+    "grant and revoke",
+    "has",
+    "to_rwx"
+  ],
+  "starterCode": "from enum import IntFlag\n",
+  "hints": [
+    "`return perms | flag` / `perms & ~flag` / `flag in perms`",
+    "`(\"r\" if Perm.READ in perms else \"-\") + ...`"
+  ],
+  "solutionCode": "from enum import IntFlag\n\nclass Perm(IntFlag):\n    READ = 4\n    WRITE = 2\n    EXEC = 1\n\ndef grant(perms, flag):\n    return perms | flag\n\ndef revoke(perms, flag):\n    return perms & ~flag\n\ndef has(perms, flag):\n    return flag in perms\n\ndef to_rwx(perms):\n    return \"\".join(ch if f in perms else \"-\" for ch, f in ((\"r\", Perm.READ), (\"w\", Perm.WRITE), (\"x\", Perm.EXEC)))\n",
+  "validation": {
+    "testCode": "def test_flags():\n    \"\"\"Perm flags\"\"\"\n    assert int(Perm.READ | Perm.WRITE | Perm.EXEC) == 7\n\ndef test_grant_revoke():\n    \"\"\"grant and revoke\"\"\"\n    p = Perm(0)\n    p = grant(p, Perm.READ)\n    p = grant(p, Perm.WRITE)\n    assert has(p, Perm.WRITE) and int(p) == 6\n    p = revoke(p, Perm.WRITE)\n    assert not has(p, Perm.WRITE) and has(p, Perm.READ)\n\ndef test_rwx():\n    \"\"\"to_rwx\"\"\"\n    assert to_rwx(Perm.READ | Perm.WRITE) == \"rw-\" and to_rwx(Perm.READ | Perm.EXEC) == \"r-x\" and to_rwx(Perm(0)) == \"---\"\n"
+  },
+  "review": [
+    {
+      "id": "bit-flags-1",
+      "prompt": "What does this print?",
+      "code": "print(5 & ~4)",
+      "options": [
+        "1",
+        "4",
+        "5",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "Turn off the 4 bit: 101 becomes 001.",
+      "checkOutput": true
+    },
+    {
+      "id": "bit-flags-2",
+      "prompt": "How do you turn on flag F in perms?",
+      "options": [
+        "perms & F",
+        "perms | F",
+        "perms ^ ~F",
+        "perms - F"
+      ],
+      "answer": 1,
+      "explanation": "OR sets the bit."
+    }
+  ]
+}

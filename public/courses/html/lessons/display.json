@@ -1,0 +1,50 @@
+{
+  "id": "display",
+  "moduleId": "css-box",
+  "order": 23,
+  "title": "display: block, inline & more",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# How boxes flow\n\n| `display` | Behaviour |\n|---|---|\n| `block` | starts on a new line and fills the width (`div`, `p`, `h1`) |\n| `inline` | flows within text, and ignores width/height (`span`, `a`, `strong`) |\n| `inline-block` | flows in text but respects width, height and vertical padding |\n| `none` | removed completely, taking up no space |\n| `flex` / `grid` | layout containers (the next modules!) |\n\n```css\nnav a { display: inline-block; padding: 8px 16px; }   /* bigger click target */\n.hidden { display: none; }\nimg { display: block; }        /* removes the gap under images */\n```\n\n`visibility: hidden` hides an element but **keeps its space**. `display: none` removes the space too.\n",
+  "taskDescription": "1. Make the `.pill` links `inline-block`, `120px` wide, with `10px` vertical padding and centred text\n2. Make the `li`s in `.inline-list` sit on **one line** (`display: inline`)\n3. Hide `.secret` completely, so it takes **no space**\n4. Hide `.ghost` but **keep its space**\n",
+  "checklist": [
+    "inline-block pills",
+    "Inline list",
+    "display: none",
+    "visibility: hidden"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>display</title>\n  </head>\n  <body>\n    <nav><a class=\"pill\" href=\"#\">Home</a><a class=\"pill\" href=\"#\">Shop</a></nav>\n    <ul class=\"inline-list\"><li>One</li><li>Two</li><li>Three</li></ul>\n    <p class=\"secret\">Top secret</p>\n    <p class=\"ghost\">Spooky</p>\n    <p class=\"after\">After the ghost</p>\n  </body>\n</html>\n",
+  "hints": [
+    "`.pill { display: inline-block; width: 120px; padding: 10px 0; text-align: center; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>display</title>\n    <style>\n      .pill {\n        display: inline-block;\n        width: 120px;\n        padding: 10px 0;\n        text-align: center;\n      }\n\n      .inline-list li {\n        display: inline;\n      }\n\n      .secret {\n        display: none;\n      }\n\n      .ghost {\n        visibility: hidden;\n      }\n    </style>\n  </head>\n  <body>\n    <nav><a class=\"pill\" href=\"#\">Home</a><a class=\"pill\" href=\"#\">Shop</a></nav>\n    <ul class=\"inline-list\"><li>One</li><li>Two</li><li>Three</li></ul>\n    <p class=\"secret\">Top secret</p>\n    <p class=\"ghost\">Spooky</p>\n    <p class=\"after\">After the ghost</p>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Pills\", () => { eq(css(\".pill\", \"display\"), \"inline-block\"); eq(rect(\".pill\").width, 120); eq(css(\".pill\", \"padding-top\"), \"10px\"); eq(css(\".pill\", \"text-align\"), \"center\"); });\ntest(\"Inline list\", () => { const tops = $$(\".inline-list li\").map((li) => Math.round(li.getBoundingClientRect().top)); assert(new Set(tops).size === 1, \"Put all three items on one line.\"); });\ntest(\"Secret removed\", () => { eq(css(\".secret\", \"display\"), \"none\"); });\ntest(\"Ghost keeps its space\", () => { eq(css(\".ghost\", \"visibility\"), \"hidden\"); assert(rect(\".ghost\").height > 0, \"Use visibility, not display: none.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "display-1",
+      "prompt": "Which display value ignores width and height?",
+      "options": [
+        "block",
+        "inline",
+        "inline-block",
+        "flex"
+      ],
+      "answer": 1,
+      "explanation": "Inline boxes size to their content."
+    },
+    {
+      "id": "display-2",
+      "prompt": "display: none vs visibility: hidden?",
+      "options": [
+        "Same thing",
+        "none removes the space; hidden keeps it",
+        "hidden removes the space",
+        "none only hides text"
+      ],
+      "answer": 1,
+      "explanation": "visibility keeps the element's space."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "sprite-clicked",
+  "moduleId": "events-decisions",
+  "order": 14,
+  "title": "Clicking Sprites",
+  "xpReward": 10,
+  "estimatedMinutes": 6,
+  "theoryMarkdown": "# Interactive sprites\n\n`when this sprite clicked` runs whenever someone clicks the sprite on the stage. It's how buttons and clicker games work.\n\n```\nwhen this sprite clicked\nnext costume\nsay [Ouch!] for (1) seconds\n```\n",
+  "taskDescription": "When the robot is clicked, switch to its next costume and say `Ouch!` for 1 second.\n",
+  "checklist": [
+    "Use when this sprite clicked",
+    "Next costume",
+    "Say Ouch!"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"standing\"}}}, \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "The hat is in **Events**.",
+    "Add `next costume` and `say [Ouch!] for (1) seconds` under it.",
+    "Keep the green flag script as it is."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"standing\"}}}, \"x\": 40, \"y\": 40}, {\"type\": \"event_whenthisspriteclicked\", \"next\": {\"block\": {\"type\": \"looks_nextcostume\", \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Ouch!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}, \"x\": 380, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "const r = run({ events: [{ time: 0.3, click: true }] });\ntest(\"Reacts to clicks\", () => assert(uses(\"event_whenthisspriteclicked\"), \"Use when this sprite clicked.\"));\ntest(\"Says Ouch!\", () => assert(r.said.includes(\"Ouch!\"), \"Clicking should make the robot say Ouch!\"));\ntest(\"Changes costume\", () => assert(r.sprite.costume === 1, \"Clicking should switch to the next costume.\"));\ntest(\"Nothing happens without a click\", () => assert(!result.said.includes(\"Ouch!\"), \"Only say Ouch! when clicked.\"));\n"
+  },
+  "review": [
+    {
+      "id": "sprite-clicked-1",
+      "prompt": "When does a 'when this sprite clicked' script run?",
+      "options": [
+        "When the flag is clicked",
+        "Every time the sprite is clicked",
+        "Once at the start",
+        "Forever"
+      ],
+      "answer": 1,
+      "explanation": "It runs on every click of that sprite."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "mapped-types",
+  "moduleId": "ts-type-level",
+  "order": 56,
+  "title": "Mapped Types",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Making types by looping over keys\n\nA **mapped type** builds a type by going through keys:\n\n```ts\ntype Flags<T> = { [K in keyof T]: boolean };\n\ntype Features = { darkMode: string; beta: number };\ntype FeatureFlags = Flags<Features>;   // { darkMode: boolean; beta: boolean }\n```\n\nThis is how `Partial` and `Readonly` are built:\n\n```ts\ntype MyPartial<T> = { [K in keyof T]?: T[K] };\ntype MyReadonly<T> = { readonly [K in keyof T]: T[K] };\ntype Mutable<T> = { -readonly [K in keyof T]: T[K] };   // - removes a modifier\n```\n\n**Key remapping** with `as` renames keys:\n\n```ts\ntype Getters<T> = { [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K] };\n```\n",
+  "taskDescription": "1. `type Nullable<T> = { [K in keyof T]: T[K] | null };`\n2. `type Validators<T> = { [K in keyof T]: (value: T[K]) => boolean };`\n3. `validate<T>(obj: T, rules: Validators<T>): (keyof T)[]` returns the keys that fail, in the order of `Object.keys(rules)`\n",
+  "checklist": [
+    "Nullable",
+    "Validators",
+    "validate"
+  ],
+  "starterCode": "// Nullable, Validators\n",
+  "hints": [
+    "Loop over `Object.keys(rules) as (keyof T)[]`.",
+    "`if (!rules[k](obj[k])) failed.push(k);`"
+  ],
+  "solutionCode": "type Nullable<T> = { [K in keyof T]: T[K] | null };\n\ntype Validators<T> = { [K in keyof T]: (value: T[K]) => boolean };\n\nfunction validate<T>(obj: T, rules: Validators<T>): (keyof T)[] {\n  const failed: (keyof T)[] = [];\n  for (const k of Object.keys(rules) as (keyof T)[]) {\n    if (!rules[k](obj[k])) failed.push(k);\n  }\n  return failed;\n}\n",
+  "validation": {
+    "testCode": "const rules = { name: (v) => v.length > 0, age: (v) => v >= 0 && v < 150 };\ntest(\"validate\", () => { eq(validate({ name: \"Ada\", age: 36 }, rules), []); eq(validate({ name: \"\", age: 200 }, rules), [\"name\", \"age\"]); });\naccepts(`const __n: Nullable<{ a: number }> = { a: null };`, \"Nullable allows null\");\naccepts(`const __v: Validators<{ a: number }> = { a: (n) => n > 0 };`, \"Validators gives each key a typed check\");\nrejects(`const __v: Validators<{ a: number }> = { a: (n) => n.length > 0 };`, \"The a validator receives a number\");\nrejects(`const __v: Validators<{ a: number; b: string }> = { a: () => true };`, \"Every key needs a validator\");\n"
+  },
+  "review": [
+    {
+      "id": "mapped-types-1",
+      "prompt": "What does `[K in keyof T]` do?",
+      "options": [
+        "Loops at runtime",
+        "Goes through each key of T to build a new type",
+        "Checks if K is in T",
+        "Creates an array"
+      ],
+      "answer": 1,
+      "explanation": "It's a mapped type."
+    },
+    {
+      "id": "mapped-types-2",
+      "prompt": "What does `-readonly` do in a mapped type?",
+      "options": [
+        "Adds readonly",
+        "Removes readonly",
+        "Makes it optional",
+        "Deletes the key"
+      ],
+      "answer": 1,
+      "explanation": "The minus removes a modifier."
+    }
+  ]
+}

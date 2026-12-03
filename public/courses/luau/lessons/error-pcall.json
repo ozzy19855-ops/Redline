@@ -1,0 +1,54 @@
+{
+  "id": "error-pcall",
+  "moduleId": "luau-errors",
+  "order": 41,
+  "title": "error & pcall",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# When things go wrong\n\n`error(message)` stops the current function and raises an error:\n\n```lua\nlocal function withdraw(balance, amount)\n  if amount > balance then\n    error(\"Insufficient funds\")\n  end\n  return balance - amount\nend\n```\n\n`pcall` (\"protected call\") runs a function and **catches** any error:\n\n```lua\nlocal ok, result = pcall(withdraw, 50, 80)\nif ok then\n  print(\"New balance\", result)\nelse\n  print(\"Failed:\", result)     -- result is the error message\nend\n```\n\nIn Roblox, wrap anything that can fail (DataStores, HTTP requests, user input) in `pcall`, so one error doesn't break the whole script.\n\n`error(msg, 0)` raises the message without adding the \"script:line:\" prefix.\n",
+  "taskDescription": "1. `safeDivide(a, b)` uses `pcall` around a function that calls `error(\"Division by zero\", 0)` when `b == 0`. It returns `true, result` or `false, message`.\n2. `tryParse(text)` returns `tonumber(text)`, or raises `error(\"Not a number: <text>\", 0)`\n3. `parseAll(list)` uses `pcall(tryParse, ...)` on each item and returns two tables: the numbers that parsed, and the error messages\n",
+  "checklist": [
+    "safeDivide",
+    "tryParse raises",
+    "parseAll collects both"
+  ],
+  "starterCode": "local function safeDivide(a, b)\n\nend\n\nlocal function tryParse(text)\n\nend\n\nlocal function parseAll(list)\n\nend\n",
+  "hints": [
+    "`return pcall(function() if b == 0 then error(\"Division by zero\", 0) end return a / b end)`",
+    "parseAll: `local ok, value = pcall(tryParse, item)`"
+  ],
+  "solutionCode": "local function safeDivide(a, b)\n  return pcall(function()\n    if b == 0 then error(\"Division by zero\", 0) end\n    return a / b\n  end)\nend\n\nlocal function tryParse(text)\n  local n = tonumber(text)\n  if n == nil then error(\"Not a number: \" .. tostring(text), 0) end\n  return n\nend\n\nlocal function parseAll(list)\n  local numbers, errors = {}, {}\n  for _, item in list do\n    local ok, value = pcall(tryParse, item)\n    if ok then table.insert(numbers, value) else table.insert(errors, value) end\n  end\n  return numbers, errors\nend\n",
+  "validation": {
+    "testCode": "test(\"safeDivide\", function() eq({safeDivide(9, 3)}, {true, 3}); eq({safeDivide(1, 0)}, {false, \"Division by zero\"}) end)\ntest(\"tryParse\", function() eq(tryParse(\"4.5\"), 4.5); eq(throws(tryParse, \"abc\"), \"Not a number: abc\") end)\ntest(\"parseAll\", function() eq({parseAll({\"1\", \"x\", \"3\", \"?\"})}, {{1, 3}, {\"Not a number: x\", \"Not a number: ?\"}}) end)\ntest(\"Uses pcall\", function() expect(string.find(SOURCE, \"pcall\", 1, true), \"Use pcall.\") end)\n"
+  },
+  "review": [
+    {
+      "id": "error-pcall-1",
+      "prompt": "What does this print?",
+      "code": "local ok, err = pcall(function() error(\"boom\", 0) end)\nprint(ok, err)",
+      "options": [
+        "false\tboom",
+        "true\tboom",
+        "false\tnil",
+        "boom"
+      ],
+      "answer": 0,
+      "explanation": "pcall returns false and the error message.",
+      "checkOutput": true
+    },
+    {
+      "id": "error-pcall-2",
+      "prompt": "What does this print?",
+      "code": "local ok, v = pcall(function() return 42 end)\nprint(ok, v)",
+      "options": [
+        "true\t42",
+        "false\t42",
+        "42\ttrue",
+        "true\tnil"
+      ],
+      "answer": 0,
+      "explanation": "On success pcall returns true plus the results.",
+      "checkOutput": true
+    }
+  ]
+}

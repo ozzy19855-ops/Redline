@@ -1,0 +1,52 @@
+{
+  "id": "type-annotations",
+  "moduleId": "ts-basics",
+  "order": 2,
+  "title": "Type Annotations",
+  "xpReward": 10,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Annotations\n\nYou can write a variable's type after a colon:\n\n```ts\nlet score: number = 10;\nlet player: string = \"Ada\";\nlet alive: boolean = true;\n\nscore = \"lots\";   // error: Type 'string' is not assignable to type 'number'\n```\n\nOnce a variable has a type, TypeScript won't let you put a different kind of value in it.\n\n| Type | Example values |\n|---|---|\n| `string` | `\"hi\"`, `'x'`, `` `hello ${name}` `` |\n| `number` | `42`, `3.14`, `-1`, `NaN` |\n| `boolean` | `true`, `false` |\n\nUse lowercase names. `String` and `Number` (capitalised) are something else.\n",
+  "taskDescription": "1. Declare `let lives: number` set to `3`\n2. Declare `const hero: string` set to `\"Nova\"`\n3. Declare `let shielded: boolean` set to `false`\n4. Print `Nova has 3 lives` using a template literal\n",
+  "checklist": [
+    "lives: number",
+    "hero: string",
+    "shielded: boolean",
+    "Print the sentence"
+  ],
+  "starterCode": "// Declare the three annotated variables\n",
+  "hints": [
+    "`let lives: number = 3;`",
+    "`` console.log(`${hero} has ${lives} lives`); ``"
+  ],
+  "solutionCode": "let lives: number = 3;\nconst hero: string = \"Nova\";\nlet shielded: boolean = false;\nconsole.log(`${hero} has ${lives} lives`);\n",
+  "validation": {
+    "testCode": "test(\"Annotations\", () => assert(/lives\\s*:\\s*number/.test(source) && /hero\\s*:\\s*string/.test(source) && /shielded\\s*:\\s*boolean/.test(source), \"Annotate all three variables.\"));\ntest(\"Values\", () => eq([lives, hero, shielded], [3, \"Nova\", false]));\nrejects(`lives = \"three\";`, \"lives only holds numbers: assigning a string should be an error\");\nrejects(`shielded = 1;`, \"shielded only holds booleans\");\n",
+    "expectedStdout": "Nova has 3 lives\n"
+  },
+  "review": [
+    {
+      "id": "type-annotations-1",
+      "prompt": "Which annotation is correct?",
+      "options": [
+        "let n: Number = 1;",
+        "let n: number = 1;",
+        "let n = number 1;",
+        "let number n = 1;"
+      ],
+      "answer": 1,
+      "explanation": "Types go after a colon, in lowercase."
+    },
+    {
+      "id": "type-annotations-2",
+      "prompt": "`let x: string = \"a\"; x = 5;` What happens?",
+      "options": [
+        "x becomes 5",
+        "Type error",
+        "x becomes \"5\"",
+        "Runs and prints nothing"
+      ],
+      "answer": 1,
+      "explanation": "A string variable cannot hold a number."
+    }
+  ]
+}

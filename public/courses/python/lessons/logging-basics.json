@@ -1,0 +1,51 @@
+{
+  "id": "logging-basics",
+  "moduleId": "testing",
+  "order": 204,
+  "title": "Logging",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Better than print for diagnostics\n\n`print` is fine while experimenting, but real programs use `logging`, which adds levels, timestamps and destinations:\n\n```python\nimport logging\nlog = logging.getLogger(\"shop\")\n\nlog.debug(\"cart contents: %s\", cart)     # detail for developers\nlog.info(\"order %d placed\", order_id)     # normal events\nlog.warning(\"stock low for %s\", item)     # something to watch\nlog.error(\"payment failed\")               # something went wrong\n```\n\nLevels go `DEBUG < INFO < WARNING < ERROR < CRITICAL`; a logger only shows messages at or above its level. **Handlers** decide where messages go (console, file, memory) and **formatters** decide how they look.\n\nPass values as arguments (`\"%s\", item`) rather than building the string yourself, it's only formatted if the message is actually shown.\n",
+  "taskDescription": "1. Write `make_logger(name, level)` that returns a logger writing to an `io.StringIO` with the format `\"%(levelname)s:%(name)s:%(message)s\"`. Return `(logger, stream)`. Set `logger.propagate = False` and clear any old handlers first.\n2. Write `process(orders, log)`: for each order dict `{\"id\": .., \"qty\": ..}` log `INFO \"order <id> ok\"` if qty > 0, otherwise `WARNING \"order <id> has bad quantity <qty>\"`. Return the number of good orders.\n",
+  "checklist": [
+    "make_logger writes to a stream",
+    "Format and level",
+    "process logs info and warnings",
+    "Returns the good count"
+  ],
+  "starterCode": "import io\nimport logging\n\n\ndef make_logger(name, level):\n    pass\n\n\ndef process(orders, log):\n    pass\n",
+  "hints": [
+    "`stream = io.StringIO(); handler = logging.StreamHandler(stream); handler.setFormatter(logging.Formatter(\"%(levelname)s:%(name)s:%(message)s\"))`",
+    "`log.handlers.clear(); log.addHandler(handler); log.setLevel(level)`"
+  ],
+  "solutionCode": "import io\nimport logging\n\n\ndef make_logger(name, level):\n    log = logging.getLogger(name)\n    log.handlers.clear()\n    stream = io.StringIO()\n    handler = logging.StreamHandler(stream)\n    handler.setFormatter(logging.Formatter(\"%(levelname)s:%(name)s:%(message)s\"))\n    log.addHandler(handler)\n    log.setLevel(level)\n    log.propagate = False\n    return log, stream\n\n\ndef process(orders, log):\n    good = 0\n    for order in orders:\n        if order[\"qty\"] > 0:\n            log.info(\"order %s ok\", order[\"id\"])\n            good += 1\n        else:\n            log.warning(\"order %s has bad quantity %s\", order[\"id\"], order[\"qty\"])\n    return good\n",
+  "validation": {
+    "testCode": "import logging as _lg\n\ndef test_stream():\n    \"\"\"make_logger writes to a stream\"\"\"\n    log, stream = make_logger(\"t1\", _lg.INFO)\n    log.info(\"hello\")\n    assert stream.getvalue() == \"INFO:t1:hello\\n\", repr(stream.getvalue())\n\ndef test_level():\n    \"\"\"Format and level\"\"\"\n    log, stream = make_logger(\"t2\", _lg.WARNING)\n    log.info(\"hidden\")\n    log.error(\"shown\")\n    assert stream.getvalue() == \"ERROR:t2:shown\\n\", repr(stream.getvalue())\n\ndef test_process():\n    \"\"\"process logs info and warnings\"\"\"\n    log, stream = make_logger(\"shop\", _lg.INFO)\n    good = process([{\"id\": 1, \"qty\": 2}, {\"id\": 2, \"qty\": 0}, {\"id\": 3, \"qty\": 5}], log)\n    assert stream.getvalue().splitlines() == [\"INFO:shop:order 1 ok\", \"WARNING:shop:order 2 has bad quantity 0\", \"INFO:shop:order 3 ok\"], stream.getvalue()\n    assert good == 2\n"
+  },
+  "review": [
+    {
+      "id": "logging-basics-1",
+      "prompt": "A logger set to WARNING will show which of these?",
+      "options": [
+        "debug and info",
+        "warning, error and critical",
+        "Only critical",
+        "Everything"
+      ],
+      "answer": 1,
+      "explanation": "Messages at or above the level are shown."
+    },
+    {
+      "id": "logging-basics-2",
+      "prompt": "Why write log.info(\"%s items\", n) instead of an f-string?",
+      "options": [
+        "It's required",
+        "The string is only built if the message is actually shown",
+        "f-strings don't work in logging",
+        "It's shorter"
+      ],
+      "answer": 1,
+      "explanation": "Lazy formatting saves work for hidden messages."
+    }
+  ]
+}

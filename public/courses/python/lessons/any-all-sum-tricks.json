@@ -1,0 +1,56 @@
+{
+  "id": "any-all-sum-tricks",
+  "moduleId": "iteration-tools",
+  "order": 78,
+  "title": "Practice: Built-in Power Moves",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Short, clear code with built-ins\n\nA few built-ins replace whole loops:\n\n```python\nany(x < 0 for x in nums)         # is there a negative?\nall(s.isdigit() for s in parts)  # are they all digits?\nsum(1 for w in words if w.istitle())   # count matching items\nsum(len(w) for w in words)       # total length\nsorted(set(items))               # unique, sorted\ndict(Counter(...)) ...           # you'll see Counter later\n```\n\nThese **generator expressions** (no square brackets) don't build a list, they feed values one at a time.\n",
+  "taskDescription": "No loops (`for` statements) allowed. Use built-ins and generator expressions:\n\n1. `all_valid_ages(ages)` is `True` when every age is a whole number from 0 to 120\n2. `count_capitalised(words)` counts words starting with a capital letter\n3. `total_vowels(words)` counts vowels across all words\n4. `has_duplicates(items)` is `True` if any item appears twice\n",
+  "checklist": [
+    "all_valid_ages",
+    "count_capitalised",
+    "total_vowels",
+    "has_duplicates",
+    "No for statements"
+  ],
+  "starterCode": "def all_valid_ages(ages):\n    pass\n",
+  "hints": [
+    "`all(isinstance(a, int) and 0 <= a <= 120 for a in ages)`",
+    "`len(set(items)) != len(items)`"
+  ],
+  "solutionCode": "def all_valid_ages(ages):\n    return all(isinstance(a, int) and 0 <= a <= 120 for a in ages)\n\ndef count_capitalised(words):\n    return sum(1 for w in words if w[:1].isupper())\n\ndef total_vowels(words):\n    return sum(1 for w in words for c in w.lower() if c in \"aeiou\")\n\ndef has_duplicates(items):\n    return len(set(items)) != len(items)\n",
+  "validation": {
+    "testCode": "def test_ages():\n    \"\"\"all_valid_ages\"\"\"\n    assert all_valid_ages([1, 50, 120]) and not all_valid_ages([1, 121]) and not all_valid_ages([1.5]) and all_valid_ages([])\n\ndef test_capitalised():\n    \"\"\"count_capitalised\"\"\"\n    assert count_capitalised([\"Ada\", \"bo\", \"Cy\", \"\"]) == 2\n\ndef test_vowels():\n    \"\"\"total_vowels\"\"\"\n    assert total_vowels([\"Ada\", \"sky\", \"OUI\"]) == 5\n\ndef test_duplicates():\n    \"\"\"has_duplicates\"\"\"\n    assert has_duplicates([1, 2, 1]) and not has_duplicates(\"abc\")\n\ndef test_no_for_statements():\n    \"\"\"No for statements\"\"\"\n    import re\n    assert not re.search(r\"^\\s*for\\b\", CODE, re.M), \"Use generator expressions instead of for statements.\"\n"
+  },
+  "review": [
+    {
+      "id": "any-all-sum-tricks-1",
+      "prompt": "What does this print?",
+      "code": "print(all([]))",
+      "options": [
+        "True",
+        "False",
+        "None",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Nothing failed, so all() is True.",
+      "checkOutput": true
+    },
+    {
+      "id": "any-all-sum-tricks-2",
+      "prompt": "What does this print?",
+      "code": "print(any([0, '', None]))",
+      "options": [
+        "True",
+        "False",
+        "None",
+        "0"
+      ],
+      "answer": 1,
+      "explanation": "No truthy values.",
+      "checkOutput": true
+    }
+  ]
+}

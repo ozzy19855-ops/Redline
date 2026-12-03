@@ -1,0 +1,56 @@
+{
+  "id": "array-search",
+  "moduleId": "js-arrays-deep",
+  "order": 57,
+  "title": "Searching Arrays",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Finding things\n\n```js\nconst nums = [5, 12, 8, 130, 44];\nnums.includes(8);              // true\nnums.indexOf(8);               // 2   (-1 if missing)\nnums.find((n) => n > 10);      // 12  (first match, or undefined)\nnums.findIndex((n) => n > 10); // 1\nnums.findLast((n) => n > 10);  // 44\nnums.some((n) => n > 100);     // true\nnums.every((n) => n > 0);      // true\n```\n\n`includes` and `indexOf` use `===`, so they can't find objects by their contents; use `find` with a test instead.\n",
+  "taskDescription": "Users are objects like `{ id: 1, name: \"Ada\", role: \"admin\", active: true }`.\n\n1. `byId(users, id)` returns the user or `null`\n2. `lastActiveAdmin(users)` returns the last active admin's name, or `null`\n3. `allActive(users)` and `anyAdmin(users)` return booleans\n4. `positionOf(users, name)` returns the index of the user with that name (case-insensitive), or -1\n",
+  "checklist": [
+    "byId",
+    "lastActiveAdmin",
+    "allActive and anyAdmin",
+    "positionOf"
+  ],
+  "starterCode": "function byId(users, id) {\n\n}\n",
+  "hints": [
+    "`users.find((u) => u.id === id) ?? null`",
+    "`users.findLast((u) => u.active && u.role === \"admin\")?.name ?? null`",
+    "`users.findIndex((u) => u.name.toLowerCase() === name.toLowerCase())`"
+  ],
+  "solutionCode": "function byId(users, id) {\n  return users.find((u) => u.id === id) ?? null;\n}\n\nfunction lastActiveAdmin(users) {\n  return users.findLast((u) => u.active && u.role === \"admin\")?.name ?? null;\n}\n\nfunction allActive(users) {\n  return users.every((u) => u.active);\n}\n\nfunction anyAdmin(users) {\n  return users.some((u) => u.role === \"admin\");\n}\n\nfunction positionOf(users, name) {\n  return users.findIndex((u) => u.name.toLowerCase() === name.toLowerCase());\n}\n",
+  "validation": {
+    "testCode": "const USERS = [\n  { id: 1, name: \"Ada\", role: \"admin\", active: true },\n  { id: 2, name: \"Bo\", role: \"user\", active: false },\n  { id: 3, name: \"Cy\", role: \"admin\", active: true },\n  { id: 4, name: \"Dee\", role: \"admin\", active: false },\n];\ntest(\"byId\", () => { eq(byId(USERS, 3).name, \"Cy\"); eq(byId(USERS, 9), null); });\ntest(\"lastActiveAdmin\", () => { eq(lastActiveAdmin(USERS), \"Cy\"); eq(lastActiveAdmin([]), null); });\ntest(\"allActive and anyAdmin\", () => { eq(allActive(USERS), false); eq(allActive([USERS[0]]), true); eq(anyAdmin(USERS), true); eq(anyAdmin([USERS[1]]), false); });\ntest(\"positionOf\", () => { eq(positionOf(USERS, \"bo\"), 1); eq(positionOf(USERS, \"zed\"), -1); });\n"
+  },
+  "review": [
+    {
+      "id": "array-search-1",
+      "prompt": "What does this print?",
+      "code": "console.log([{ a: 1 }].includes({ a: 1 }));",
+      "options": [
+        "false",
+        "true",
+        "undefined",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "A new object isn't the same object.",
+      "checkOutput": true
+    },
+    {
+      "id": "array-search-2",
+      "prompt": "What does this print?",
+      "code": "console.log([].every((x) => x > 5));",
+      "options": [
+        "true",
+        "false",
+        "undefined",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "every is true for an empty array.",
+      "checkOutput": true
+    }
+  ]
+}

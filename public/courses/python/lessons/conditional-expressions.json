@@ -1,0 +1,53 @@
+{
+  "id": "conditional-expressions",
+  "moduleId": "decisions-deep",
+  "order": 24,
+  "title": "One-Line if/else",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Conditional expressions\n\nWhen you just need to pick one of two values, write it on one line:\n\n```python\nlabel = \"adult\" if age >= 18 else \"child\"\n```\n\nRead it as: *value-if-true* **if** *condition* **else** *value-if-false*.\n\nThey can be nested, but keep it readable:\n\n```python\nsize = \"big\" if n > 100 else \"medium\" if n > 10 else \"small\"\n```\n\nUse a normal `if` statement when you need to **do** several things, not just pick a value.\n",
+  "taskDescription": "Use conditional expressions (no `if` statements) for:\n\n1. `plural(n, word)` gives `\"1 apple\"` or `\"3 apples\"` (and `\"0 apples\"`)\n2. `sign(n)` gives `\"positive\"`, `\"negative\"` or `\"zero\"`\n3. `bigger(a, b)` returns the larger number (don't use `max`)\n",
+  "checklist": [
+    "plural",
+    "sign",
+    "bigger",
+    "No if statements"
+  ],
+  "starterCode": "def plural(n, word):\n    pass\n\ndef sign(n):\n    pass\n\ndef bigger(a, b):\n    pass\n",
+  "hints": [
+    "`f\"{n} {word}\" + (\"\" if n == 1 else \"s\")`",
+    "`\"positive\" if n > 0 else \"negative\" if n < 0 else \"zero\"`"
+  ],
+  "solutionCode": "def plural(n, word):\n    return f\"{n} {word}\" + (\"\" if n == 1 else \"s\")\n\ndef sign(n):\n    return \"positive\" if n > 0 else \"negative\" if n < 0 else \"zero\"\n\ndef bigger(a, b):\n    return a if a > b else b\n",
+  "validation": {
+    "testCode": "def test_plural():\n    \"\"\"plural\"\"\"\n    assert [plural(1, \"apple\"), plural(3, \"apple\"), plural(0, \"cat\")] == [\"1 apple\", \"3 apples\", \"0 cats\"]\n\ndef test_sign():\n    \"\"\"sign\"\"\"\n    assert [sign(5), sign(-2), sign(0)] == [\"positive\", \"negative\", \"zero\"]\n\ndef test_bigger():\n    \"\"\"bigger\"\"\"\n    assert bigger(3, 9) == 9 and bigger(-1, -5) == -1\n    assert \"max(\" not in CODE, \"Don't use max.\"\n\ndef test_no_if_statements():\n    \"\"\"Uses expressions, not if statements\"\"\"\n    import re\n    assert not re.search(r\"^\\s*if\\b\", CODE, re.M), \"Write each one as a conditional expression.\"\n"
+  },
+  "review": [
+    {
+      "id": "conditional-expressions-1",
+      "prompt": "What does this print?",
+      "code": "x = 4\nprint(\"even\" if x % 2 == 0 else \"odd\")",
+      "options": [
+        "even",
+        "odd",
+        "True",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "4 % 2 is 0.",
+      "checkOutput": true
+    },
+    {
+      "id": "conditional-expressions-2",
+      "prompt": "Which is a valid conditional expression?",
+      "options": [
+        "if x: a else b",
+        "a if x else b",
+        "x ? a : b",
+        "a when x else b"
+      ],
+      "answer": 1,
+      "explanation": "value if condition else other."
+    }
+  ]
+}

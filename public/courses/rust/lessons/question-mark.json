@@ -1,0 +1,50 @@
+{
+  "id": "question-mark",
+  "moduleId": "rust-errors",
+  "order": 42,
+  "title": "The ? Operator",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Passing errors up\n\n`?` unwraps an `Ok` (or `Some`) value, or **returns the error early** from the current function:\n\n```rust\nfn read_config(text: &str) -> Result<Config, String> {\n    let port = find(text, \"port\")?;            // returns Err early if missing\n    let port: u16 = port.parse().map_err(|_| \"bad port\".to_string())?;\n    Ok(Config { port })\n}\n```\n\nThis keeps the happy path flat instead of nesting `match`es. `?` only works inside functions that return `Result` (or `Option`). `map_err` converts one error type into another.\n",
+  "taskDescription": "1. `fn get_field<'a>(line: &'a str, key: &str) -> Result<&'a str, String>`: in text like `\"name=Ada;age=36\"` return the value for key, or `Err(\"missing <key>\")`\n2. `fn parse_person(line: &str) -> Result<(String, u32), String>` using `?` twice: the age must parse (`\"bad age\"`)\n3. `fn total_age(lines: &[&str]) -> Result<u32, String>`: add up every person's age, stopping at the first error\n",
+  "checklist": [
+    "get_field",
+    "parse_person uses ?",
+    "total_age stops at the first error"
+  ],
+  "starterCode": "fn get_field<'a>(line: &'a str, key: &str) -> Result<&'a str, String> {\n    todo!()\n}\n\nfn parse_person(line: &str) -> Result<(String, u32), String> {\n    todo!()\n}\n\nfn total_age(lines: &[&str]) -> Result<u32, String> {\n    todo!()\n}\n",
+  "hints": [
+    "get_field: `for part in line.split(';') { if let Some((k, v)) = part.split_once('=') { if k.trim() == key { return Ok(v.trim()); } } } Err(format!(\"missing {}\", key))`",
+    "total_age: `for line in lines { let (_, age) = parse_person(line)?; total += age; }`"
+  ],
+  "solutionCode": "fn get_field<'a>(line: &'a str, key: &str) -> Result<&'a str, String> {\n    for part in line.split(';') {\n        if let Some((k, v)) = part.split_once('=') {\n            if k.trim() == key {\n                return Ok(v.trim());\n            }\n        }\n    }\n    Err(format!(\"missing {}\", key))\n}\n\nfn parse_person(line: &str) -> Result<(String, u32), String> {\n    let name = get_field(line, \"name\")?;\n    let age = get_field(line, \"age\")?.parse().map_err(|_| \"bad age\".to_string())?;\n    Ok((name.to_string(), age))\n}\n\nfn total_age(lines: &[&str]) -> Result<u32, String> {\n    let mut total = 0;\n    for line in lines {\n        let (_, age) = parse_person(line)?;\n        total += age;\n    }\n    Ok(total)\n}\n",
+  "validation": {
+    "testCode": "check!(\"get_field\", { eq!(get_field(\"name=Ada;age=36\", \"age\"), Ok(\"36\")); eq!(get_field(\"name=Ada\", \"age\"), Err(\"missing age\".to_string())); });\ncheck!(\"parse_person\", { eq!(parse_person(\"name=Ada; age=36\"), Ok((\"Ada\".to_string(), 36))); eq!(parse_person(\"age=x;name=Bo\"), Err(\"bad age\".to_string())); eq!(parse_person(\"age=3\"), Err(\"missing name\".to_string())); expect!(has!(\"?\"), \"Use the ? operator.\"); });\ncheck!(\"total_age\", { eq!(total_age(&[\"name=A;age=30\", \"name=B;age=12\"]), Ok(42)); eq!(total_age(&[\"name=A;age=30\", \"age=1\", \"name=C;age=x\"]), Err(\"missing name\".to_string())); });\n"
+  },
+  "review": [
+    {
+      "id": "question-mark-1",
+      "prompt": "What does `?` do with an Err value?",
+      "options": [
+        "Panics",
+        "Returns it early from the current function",
+        "Ignores it",
+        "Converts it to Ok"
+      ],
+      "answer": 1,
+      "explanation": "It propagates the error."
+    },
+    {
+      "id": "question-mark-2",
+      "prompt": "Where can you use `?`?",
+      "options": [
+        "Anywhere",
+        "In functions that return Result or Option",
+        "Only in main",
+        "Only in closures"
+      ],
+      "answer": 1,
+      "explanation": "The function must be able to return the error."
+    }
+  ]
+}

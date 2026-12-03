@@ -1,0 +1,50 @@
+{
+  "id": "dynamic-memory",
+  "moduleId": "cpp-pointers",
+  "order": 34,
+  "title": "new, delete & the Heap",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Memory you manage yourself\n\nLocal variables live on the **stack** and vanish when their scope ends. `new` allocates on the **heap**, where memory lives until you `delete` it:\n\n```cpp\nint* p = new int(5);\ndelete p;                 // give it back\n\nint* arr = new int[100];\ndelete[] arr;             // arrays need delete[]\n```\n\nMistakes here cause real bugs:\n\n- **Leak**: forgetting `delete`\n- **Dangling pointer**: using memory after `delete`\n- **Double delete**: deleting twice\n\nModern C++ almost never uses raw `new`/`delete`. Containers like `std::vector` and smart pointers (Module 11) do it for you. You still need to understand it, because that's what they do underneath.\n",
+  "taskDescription": "Build a tiny growable array of ints by hand, to see what `std::vector` does:\n\n- `struct IntBuffer { int* data; int size; int capacity; };`\n- `IntBuffer makeBuffer()` starts with capacity 2 (`new int[2]`), size 0\n- `void push(IntBuffer& b, int value)`: when full, allocate **double** the capacity, copy the old values, `delete[]` the old array\n- `void freeBuffer(IntBuffer& b)` deletes the array and sets `data` to `nullptr`\n",
+  "checklist": [
+    "makeBuffer",
+    "push grows by doubling",
+    "Values survive growth",
+    "freeBuffer"
+  ],
+  "starterCode": "struct IntBuffer {\n    int* data;\n    int size;\n    int capacity;\n};\n\nIntBuffer makeBuffer() {\n    return {nullptr, 0, 0};\n}\n\nvoid push(IntBuffer& b, int value) {\n}\n\nvoid freeBuffer(IntBuffer& b) {\n}\n",
+  "hints": [
+    "In push: `if (b.size == b.capacity) { int* bigger = new int[b.capacity * 2]; for (...) bigger[i] = b.data[i]; delete[] b.data; b.data = bigger; b.capacity *= 2; }`"
+  ],
+  "solutionCode": "struct IntBuffer {\n    int* data;\n    int size;\n    int capacity;\n};\n\nIntBuffer makeBuffer() {\n    return {new int[2], 0, 2};\n}\n\nvoid push(IntBuffer& b, int value) {\n    if (b.size == b.capacity) {\n        int* bigger = new int[b.capacity * 2];\n        for (int i = 0; i < b.size; i++) bigger[i] = b.data[i];\n        delete[] b.data;\n        b.data = bigger;\n        b.capacity *= 2;\n    }\n    b.data[b.size++] = value;\n}\n\nvoid freeBuffer(IntBuffer& b) {\n    delete[] b.data;\n    b.data = nullptr;\n    b.size = 0;\n    b.capacity = 0;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"makeBuffer\") { IntBuffer b = makeBuffer(); EQ(b.capacity, 2); EQ(b.size, 0); EXPECT(b.data != nullptr, \"Allocate the array with new int[2].\"); freeBuffer(b); }\nTEST(\"Growth\") { IntBuffer b = makeBuffer(); for (int i = 1; i <= 5; i++) push(b, i * 10); EQ(b.size, 5); EQ(b.capacity, 8); EQ(b.data[0], 10); EQ(b.data[4], 50); freeBuffer(b); }\nTEST(\"freeBuffer\") { IntBuffer b = makeBuffer(); push(b, 1); freeBuffer(b); EXPECT(b.data == nullptr, \"Set data to nullptr after deleting.\"); EXPECT(HAS(\"delete[]\"), \"Use delete[] for arrays.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "dynamic-memory-1",
+      "prompt": "What must you use to free memory from new int[10]?",
+      "options": [
+        "delete",
+        "delete[]",
+        "free",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Array new needs array delete."
+    },
+    {
+      "id": "dynamic-memory-2",
+      "prompt": "What is a memory leak?",
+      "options": [
+        "Using too much stack",
+        "Allocated memory that's never freed",
+        "Reading freed memory",
+        "A null pointer"
+      ],
+      "answer": 1,
+      "explanation": "Leaked memory stays allocated until the program ends."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "metatables-intro",
+  "moduleId": "luau-oop",
+  "order": 46,
+  "title": "Metatables & __index",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Changing how tables behave\n\nA **metatable** is a table of special functions (**metamethods**) that change how another table behaves.\n\nThe most important is **`__index`**: it's used when you read a key that **doesn't exist**:\n\n```lua\nlocal defaults = { speed = 16, jumpPower = 50 }\nlocal settings = setmetatable({ speed = 24 }, { __index = defaults })\n\nprint(settings.speed)       --> 24   (its own value)\nprint(settings.jumpPower)   --> 50   (falls back to defaults)\nprint(rawget(settings, \"jumpPower\"))  --> nil (rawget skips metamethods)\n```\n\n`__index` can also be a **function** `(table, key) -> value`.\n\n`getmetatable(t)` returns a table's metatable.\n",
+  "taskDescription": "1. `withDefaults(t, defaults)` gives `t` a metatable so missing keys fall back to `defaults`, and returns `t`\n2. `countingTable()` returns a table where reading **any** missing key returns `0`. That's perfect for counters: `c.apples += 1` just works.\n3. `chain(a, b, c)` makes `a` fall back to `b`, and `b` fall back to `c`, then returns `a`\n",
+  "checklist": [
+    "withDefaults",
+    "countingTable",
+    "chain of fallbacks"
+  ],
+  "starterCode": "local function withDefaults(t, defaults)\n\nend\n\nlocal function countingTable()\n\nend\n\nlocal function chain(a, b, c)\n\nend\n",
+  "hints": [
+    "`return setmetatable(t, { __index = defaults })`",
+    "countingTable: `__index = function() return 0 end`"
+  ],
+  "solutionCode": "local function withDefaults(t, defaults)\n  return setmetatable(t, { __index = defaults })\nend\n\nlocal function countingTable()\n  return setmetatable({}, { __index = function() return 0 end })\nend\n\nlocal function chain(a, b, c)\n  setmetatable(b, { __index = c })\n  return setmetatable(a, { __index = b })\nend\n",
+  "validation": {
+    "testCode": "test(\"withDefaults\", function() local s = withDefaults({speed = 24}, {speed = 16, jump = 50}); eq(s.speed, 24); eq(s.jump, 50); eq(rawget(s, \"jump\"), nil) end)\ntest(\"countingTable\", function() local c = countingTable(); c.apples += 1; c.apples += 1; eq(c.apples, 2); eq(c.pears, 0) end)\ntest(\"chain\", function() local a = chain({x = 1}, {y = 2}, {z = 3}); eq({a.x, a.y, a.z, a.w}, {1, 2, 3}) end)\n"
+  },
+  "review": [
+    {
+      "id": "metatables-intro-1",
+      "prompt": "What does this print?",
+      "code": "local t = setmetatable({}, {__index = {a = 1}})\nt.b = 2\nprint(t.a, t.b, rawget(t, \"a\"))",
+      "options": [
+        "1\t2\tnil",
+        "nil\t2\tnil",
+        "1\t2\t1",
+        "1\tnil\tnil"
+      ],
+      "answer": 0,
+      "explanation": "a comes from __index; rawget ignores metamethods.",
+      "checkOutput": true
+    },
+    {
+      "id": "metatables-intro-2",
+      "prompt": "When is __index used?",
+      "options": [
+        "On every read",
+        "When reading a key that doesn't exist in the table",
+        "When writing",
+        "When printing"
+      ],
+      "answer": 1,
+      "explanation": "Only for missing keys."
+    }
+  ]
+}

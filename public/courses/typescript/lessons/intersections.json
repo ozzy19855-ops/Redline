@@ -1,0 +1,50 @@
+{
+  "id": "intersections",
+  "moduleId": "ts-interfaces",
+  "order": 24,
+  "title": "Intersection Types",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# & combines types\n\nAn intersection `A & B` has **everything** from both:\n\n```ts\ntype HasId = { id: number };\ntype HasName = { name: string };\ntype Item = HasId & HasName;   // { id: number; name: string }\n\nconst it: Item = { id: 1, name: \"Lamp\" };\n```\n\nHandy for adding fields to an existing type:\n\n```ts\ntype WithTimestamps<T> = T & { createdAt: number; updatedAt: number };\n```\n\n(`<T>` is a generic. More on those in Module 9.)\n",
+  "taskDescription": "```ts\ntype Product = { name: string; price: number };\ntype Discounted = { discount: number };   // e.g. 0.2 = 20% off\ntype SaleItem = Product & Discounted;\n```\n\n1. Define the three types\n2. `salePrice(item: SaleItem): number` returns the price after discount, rounded to 2 decimals\n3. `toSale(p: Product, discount: number): SaleItem`\n",
+  "checklist": [
+    "Types",
+    "salePrice",
+    "toSale"
+  ],
+  "starterCode": "// types here\n",
+  "hints": [
+    "`Math.round(item.price * (1 - item.discount) * 100) / 100`",
+    "`{ ...p, discount }`"
+  ],
+  "solutionCode": "type Product = { name: string; price: number };\ntype Discounted = { discount: number };\ntype SaleItem = Product & Discounted;\n\nfunction salePrice(item: SaleItem): number {\n  return Math.round(item.price * (1 - item.discount) * 100) / 100;\n}\n\nfunction toSale(p: Product, discount: number): SaleItem {\n  return { ...p, discount };\n}\n",
+  "validation": {
+    "testCode": "test(\"salePrice\", () => eq([salePrice({ name: \"a\", price: 10, discount: 0.2 }), salePrice({ name: \"b\", price: 9.99, discount: 0.15 })], [8, 8.49]));\ntest(\"toSale\", () => eq(toSale({ name: \"Hat\", price: 5 }, 0.5), { name: \"Hat\", price: 5, discount: 0.5 }));\ntest(\"Uses &\", () => assert(/SaleItem\\s*=\\s*Product\\s*&\\s*Discounted/.test(source), \"SaleItem = Product & Discounted\"));\nrejects(`salePrice({ name: \"a\", price: 1 });`, \"A SaleItem needs a discount\");\n"
+  },
+  "review": [
+    {
+      "id": "intersections-1",
+      "prompt": "What does `A & B` mean for object types?",
+      "options": [
+        "Either A or B",
+        "Has the properties of both",
+        "Only shared properties",
+        "A minus B"
+      ],
+      "answer": 1,
+      "explanation": "Intersections combine."
+    },
+    {
+      "id": "intersections-2",
+      "prompt": "What is `string & number`?",
+      "options": [
+        "string",
+        "number",
+        "never",
+        "unknown"
+      ],
+      "answer": 2,
+      "explanation": "No value is both, so it's never."
+    }
+  ]
+}

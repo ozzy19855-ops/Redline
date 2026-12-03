@@ -1,0 +1,56 @@
+{
+  "id": "capstone-tasks",
+  "moduleId": "advanced",
+  "order": 115,
+  "title": "Capstone: Task Manager",
+  "xpReward": 60,
+  "estimatedMinutes": 25,
+  "theoryMarkdown": "# Bringing it all together\n\nThis project combines classes, dataclasses, comprehensions, JSON files and exceptions, the same pieces real apps are built from.\n\nA clean design splits the work into layers:\n\n- a **dataclass** for one task (just data)\n- a **manager class** that holds tasks and enforces the rules\n- **save/load** methods that convert to and from JSON\n\n```python\nfrom dataclasses import dataclass, asdict\n\n@dataclass\nclass Task:\n    title: str\n    done: bool = False\n\nasdict(Task(\"Revise\"))   # {'title': 'Revise', 'done': False}\nTask(**{\"title\": \"Revise\", \"done\": True})   # back from a dict\n```\n\n`asdict` turns a dataclass into a dictionary ready for `json.dump`, and `Task(**data)` rebuilds it.\n\nTake it one method at a time and run the tests often. Done is better than perfect.\n",
+  "taskDescription": "Build a task manager.\n\n**`Task`**: a dataclass with `title: str`, `priority: int = 1` and `done: bool = False`.\n\n**`TaskManager`**:\n- `__init__` starts with an empty list `self.tasks`\n- `add(title, priority=1)`: strips the title; raise `ValueError(\"title required\")` if it's empty; otherwise append and return the new `Task`\n- `complete(title)`: marks the matching task done; raise `KeyError(title)` if none matches\n- `pending()`: titles of unfinished tasks, highest priority first\n- `save(path)`: writes all tasks to a JSON file as a list of dicts\n- `load(path)`: a `@classmethod` that returns a new `TaskManager` filled from the file\n",
+  "checklist": [
+    "`Task` dataclass",
+    "`add` validates titles",
+    "`complete` raises `KeyError` when missing",
+    "`pending` sorts by priority",
+    "`save` / `load` round-trip through JSON"
+  ],
+  "starterCode": "import json\nfrom dataclasses import dataclass, asdict\n\n\n# Define Task and TaskManager\n",
+  "hints": [
+    "`@dataclass class Task:` with three fields, the defaults go last.",
+    "`pending`: `[t.title for t in sorted(self.tasks, key=lambda t: t.priority, reverse=True) if not t.done]`.",
+    "`save`: `json.dump([asdict(t) for t in self.tasks], f)`.",
+    "`load`: decorate with `@classmethod`, take `cls, path`, then `manager = cls()` and `manager.tasks = [Task(**d) for d in json.load(f)]`."
+  ],
+  "solutionCode": "import json\nfrom dataclasses import dataclass, asdict\n\n\n@dataclass\nclass Task:\n    title: str\n    priority: int = 1\n    done: bool = False\n\n\nclass TaskManager:\n    def __init__(self):\n        self.tasks = []\n\n    def add(self, title, priority=1):\n        title = title.strip()\n        if not title:\n            raise ValueError(\"title required\")\n        task = Task(title, priority)\n        self.tasks.append(task)\n        return task\n\n    def complete(self, title):\n        for task in self.tasks:\n            if task.title == title:\n                task.done = True\n                return\n        raise KeyError(title)\n\n    def pending(self):\n        ordered = sorted(self.tasks, key=lambda t: t.priority, reverse=True)\n        return [t.title for t in ordered if not t.done]\n\n    def save(self, path):\n        with open(path, \"w\") as f:\n            json.dump([asdict(t) for t in self.tasks], f)\n\n    @classmethod\n    def load(cls, path):\n        manager = cls()\n        with open(path) as f:\n            manager.tasks = [Task(**data) for data in json.load(f)]\n        return manager\n",
+  "validation": {
+    "testCode": "import dataclasses, json as _json\n\ndef test_task():\n    \"\"\"Task is a dataclass with defaults\"\"\"\n    assert dataclasses.is_dataclass(Task), \"Decorate Task with @dataclass.\"\n    assert Task(\"x\") == Task(\"x\", 1, False), \"priority defaults to 1 and done to False.\"\n\ndef test_add():\n    \"\"\"add strips and validates\"\"\"\n    m = TaskManager()\n    t = m.add(\"  Revise  \", 3)\n    assert isinstance(t, Task) and t.title == \"Revise\" and t.priority == 3, f\"add returned {t!r}.\"\n    try:\n        m.add(\"   \")\n        raise AssertionError(\"an empty title should raise ValueError\")\n    except ValueError as err:\n        assert str(err) == \"title required\", f\"Message was {str(err)!r}.\"\n\ndef test_complete():\n    \"\"\"complete marks tasks done\"\"\"\n    m = TaskManager()\n    m.add(\"A\")\n    m.complete(\"A\")\n    assert m.tasks[0].done is True\n    try:\n        m.complete(\"Nope\")\n        raise AssertionError(\"completing a missing task should raise KeyError\")\n    except KeyError:\n        pass\n\ndef test_pending():\n    \"\"\"pending sorts by priority\"\"\"\n    m = TaskManager()\n    m.add(\"low\", 1); m.add(\"high\", 5); m.add(\"mid\", 3); m.add(\"done\", 9)\n    m.complete(\"done\")\n    assert m.pending() == [\"high\", \"mid\", \"low\"], f\"Got {m.pending()!r}.\"\n\ndef test_save_load():\n    \"\"\"save and load round-trip\"\"\"\n    m = TaskManager()\n    m.add(\"Write essay\", 2); m.add(\"Walk dog\")\n    m.complete(\"Walk dog\")\n    m.save(\"tasks.json\")\n    with open(\"tasks.json\") as f:\n        raw = _json.load(f)\n    assert raw == [{\"title\": \"Write essay\", \"priority\": 2, \"done\": False}, {\"title\": \"Walk dog\", \"priority\": 1, \"done\": True}], f\"tasks.json contains {raw!r}.\"\n    loaded = TaskManager.load(\"tasks.json\")\n    assert isinstance(loaded, TaskManager) and loaded.tasks == m.tasks, \"load should rebuild the same tasks.\"\n"
+  },
+  "review": [
+    {
+      "id": "capstone-tasks-1",
+      "prompt": "What does this print?",
+      "code": "from dataclasses import dataclass, asdict\n@dataclass\nclass T:\n    title: str\n    done: bool = False\nprint(asdict(T(\"x\")))",
+      "options": [
+        "{'title': 'x', 'done': False}",
+        "T(title='x', done=False)",
+        "['x', False]",
+        "{'x': False}"
+      ],
+      "answer": 0,
+      "explanation": "asdict turns a dataclass into a dictionary.",
+      "checkOutput": true
+    },
+    {
+      "id": "capstone-tasks-2",
+      "prompt": "What does @classmethod give a method as its first argument?",
+      "options": [
+        "The instance (self)",
+        "The class (cls)",
+        "Nothing",
+        "The module"
+      ],
+      "answer": 1,
+      "explanation": "Class methods receive the class, so they can build new instances."
+    }
+  ]
+}

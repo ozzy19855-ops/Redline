@@ -1,0 +1,51 @@
+{
+  "id": "grid-basics",
+  "moduleId": "css-grid",
+  "order": 31,
+  "title": "CSS Grid Basics",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Two-dimensional layout\n\nGrid lays items out in **rows and columns** at the same time:\n\n```css\n.grid {\n  display: grid;\n  grid-template-columns: 200px 1fr 1fr;   /* three columns */\n  grid-template-rows: auto 300px;\n  gap: 16px;\n}\n```\n\n- The **`fr`** unit is a fraction of the remaining space: `1fr 2fr` splits it 1 : 2.\n- `repeat(4, 1fr)` is shorthand for `1fr 1fr 1fr 1fr`.\n- Items fill the cells in order, adding new rows as needed.\n\nFlexbox is for one direction, like a row of buttons. Grid is for two, like a whole page or a gallery.\n",
+  "taskDescription": "1. `.cards` is a grid of **3 equal columns** (use `repeat` and `fr`), with a `20px` gap. It's `640px` wide.\n2. `.split` has a fixed `150px` first column and a second column that takes the rest\n",
+  "checklist": [
+    "Three equal columns",
+    "gap",
+    "repeat() and fr",
+    "Fixed + flexible columns"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Grid</title>\n  </head>\n  <body>\n    <div class=\"cards\" style=\"width: 640px\">\n      <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div>\n    </div>\n    <div class=\"split\" style=\"width: 600px\"><nav>Menu</nav><main>Content</main></div>\n  </body>\n</html>\n",
+  "hints": [
+    "`grid-template-columns: repeat(3, 1fr);`",
+    "`grid-template-columns: 150px 1fr;`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Grid</title>\n    <style>\n      .cards {\n        display: grid;\n        grid-template-columns: repeat(3, 1fr);\n        gap: 20px;\n      }\n\n      .split {\n        display: grid;\n        grid-template-columns: 150px 1fr;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"cards\" style=\"width: 640px\">\n      <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div>\n    </div>\n    <div class=\"split\" style=\"width: 600px\"><nav>Menu</nav><main>Content</main></div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Three columns\", () => { eq(css(\".cards\", \"display\"), \"grid\"); eq(css(\".cards\", \"grid-template-columns\"), \"200px 200px 200px\"); });\ntest(\"Uses repeat and fr\", () => assert(/repeat\\(\\s*3\\s*,\\s*1fr\\s*\\)/.test(source), \"Use repeat(3, 1fr).\"));\ntest(\"Gap and wrapping\", () => { const cells = $$(\".cards div\").map((d) => d.getBoundingClientRect()); eq(Math.round(cells[1].left - cells[0].right), 20, \"Column gap\"); eq(Math.round(cells[3].top - cells[0].bottom), 20, \"Row gap\"); eq(Math.round(cells[3].left), Math.round(cells[0].left), \"Item 4 starts a new row\"); });\ntest(\"Split\", () => eq(css(\".split\", \"grid-template-columns\"), \"150px 450px\"));\n"
+  },
+  "review": [
+    {
+      "id": "grid-basics-1",
+      "prompt": "In grid-template-columns: 1fr 3fr, what share does the second column get?",
+      "options": [
+        "Three quarters",
+        "A third",
+        "3px",
+        "Half"
+      ],
+      "answer": 0,
+      "explanation": "1 + 3 = 4 parts; the second gets 3 of them."
+    },
+    {
+      "id": "grid-basics-2",
+      "prompt": "When should you reach for grid instead of flexbox?",
+      "options": [
+        "For one row of buttons",
+        "For layouts in rows and columns at once",
+        "Never",
+        "Only for text"
+      ],
+      "answer": 1,
+      "explanation": "Grid handles two dimensions."
+    }
+  ]
+}

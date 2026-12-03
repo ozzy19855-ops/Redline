@@ -1,0 +1,39 @@
+{
+  "id": "x-and-y",
+  "moduleId": "looks",
+  "order": 7,
+  "title": "Changing x & y",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Moving along one axis\n\nSometimes you only want to move sideways or up and down:\n\n- `change x by (10)`: right (negative goes left)\n- `change y by (10)`: up (negative goes down)\n- `set x to ()` / `set y to ()`, jump to an exact value on one axis\n\n**Reporter** blocks (rounded) hold a value you can use inside other blocks. `x position` reports where the sprite is now.\n\n`join [x is ] (x position)` glues text and a value together, find `join` in the green **Operators** category.\n",
+  "taskDescription": "1. Go to x: 0, y: 0\n2. Change x by **120**\n3. Change y by **-60**\n4. Say `join [x is ] (x position)` for 2 seconds, it should say `x is 120`\n",
+  "checklist": [
+    "Change x and y",
+    "Use the x position reporter",
+    "Join it with text"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Drag `join` into the say block's white box.",
+    "Type `x is ` (with a space) in the first slot.",
+    "Drop `x position` into the second slot."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"motion_changexby\", \"inputs\": {\"DX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 120}}}}, \"next\": {\"block\": {\"type\": \"motion_changeyby\", \"inputs\": {\"DY\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -60}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"x is \"}}}, \"STRING2\": {\"block\": {\"type\": \"motion_xposition\"}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Ends at x: 120, y: -60\", () => assert(near(result.sprite.x, 120) && near(result.sprite.y, -60), \"Finish at x: 120, y: -60.\"));\ntest(\"Says x is 120\", () => assert(result.said.includes(\"x is 120\"), `The robot said: ${result.said.join(\", \") || \"nothing\"}`));\ntest(\"Uses the x position reporter\", () => assert(uses(\"motion_xposition\") && uses(\"operator_join\"), \"Drop x position into a join block.\"));\ntest(\"Uses change x and change y\", () => assert(uses(\"motion_changexby\") && uses(\"motion_changeyby\"), \"Use change x by and change y by.\"));\n"
+  },
+  "review": [
+    {
+      "id": "x-and-y-1",
+      "prompt": "The sprite is at x: 50. What does change x by -80 do?",
+      "options": [
+        "Moves to x: -80",
+        "Moves to x: -30",
+        "Moves to x: 130",
+        "Moves up"
+      ],
+      "answer": 1,
+      "explanation": "50 + (-80) = -30."
+    }
+  ]
+}

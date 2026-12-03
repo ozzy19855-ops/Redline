@@ -1,0 +1,51 @@
+{
+  "id": "generic-types",
+  "moduleId": "ts-generics",
+  "order": 43,
+  "title": "Generic Types & Interfaces",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Types with parameters\n\nTypes and interfaces can be generic too:\n\n```ts\ntype Box<T> = { value: T };\ninterface ApiResponse<T> {\n  ok: boolean;\n  data: T;\n  error?: string;\n}\n\nconst r: ApiResponse<string[]> = { ok: true, data: [\"a\", \"b\"] };\n```\n\nYou've already been using generic types: `Array<T>`, `Promise<T>`, `Map<K, V>`, `Record<K, V>`.\n\nA really useful one is a **Result** type:\n\n```ts\ntype Result<T> = { ok: true; value: T } | { ok: false; error: string };\n```\n",
+  "taskDescription": "1. `type Result<T> = { ok: true; value: T } | { ok: false; error: string };`\n2. `parseNumber(text: string): Result<number>` fails with `\"Not a number\"`\n3. `parseList(text: string): Result<number[]>` parses comma-separated numbers; fails with `\"Bad item: x\"` for the first bad one\n4. `unwrapOr<T>(r: Result<T>, fallback: T): T`\n",
+  "checklist": [
+    "Result type",
+    "parseNumber",
+    "parseList",
+    "unwrapOr"
+  ],
+  "starterCode": "// type Result<T> = ...\n",
+  "hints": [
+    "`const n = Number(text); return Number.isNaN(n) || text.trim() === \"\" ? ...`",
+    "parseList: loop over `text.split(\",\")` and use parseNumber on each part."
+  ],
+  "solutionCode": "type Result<T> = { ok: true; value: T } | { ok: false; error: string };\n\nfunction parseNumber(text: string): Result<number> {\n  const n = Number(text);\n  if (text.trim() === \"\" || Number.isNaN(n)) return { ok: false, error: \"Not a number\" };\n  return { ok: true, value: n };\n}\n\nfunction parseList(text: string): Result<number[]> {\n  const out: number[] = [];\n  for (const part of text.split(\",\")) {\n    const r = parseNumber(part);\n    if (!r.ok) return { ok: false, error: `Bad item: ${part.trim()}` };\n    out.push(r.value);\n  }\n  return { ok: true, value: out };\n}\n\nfunction unwrapOr<T>(r: Result<T>, fallback: T): T {\n  return r.ok ? r.value : fallback;\n}\n",
+  "validation": {
+    "testCode": "test(\"parseNumber\", () => eq([parseNumber(\"4.5\"), parseNumber(\"x\"), parseNumber(\" \")], [{ ok: true, value: 4.5 }, { ok: false, error: \"Not a number\" }, { ok: false, error: \"Not a number\" }]));\ntest(\"parseList\", () => eq([parseList(\"1, 2,3\"), parseList(\"1, two, 3\")], [{ ok: true, value: [1, 2, 3] }, { ok: false, error: \"Bad item: two\" }]));\ntest(\"unwrapOr\", () => eq([unwrapOr(parseNumber(\"7\"), 0), unwrapOr(parseNumber(\"?\"), 0)], [7, 0]));\nrejects(`const __r: Result<number> = { ok: true, error: \"x\" };`, \"A success needs a value\");\nrejects(`const __r = parseNumber(\"1\"); __r.value;`, \"You must check ok before reading value\");\n"
+  },
+  "review": [
+    {
+      "id": "generic-types-1",
+      "prompt": "Which of these is a generic type you've used already?",
+      "options": [
+        "string",
+        "Array<T>",
+        "boolean",
+        "never"
+      ],
+      "answer": 1,
+      "explanation": "Array, Promise, Map, Record..."
+    },
+    {
+      "id": "generic-types-2",
+      "prompt": "Why return a Result instead of throwing?",
+      "options": [
+        "It's required",
+        "The caller must handle failure: the types make it visible",
+        "It's faster",
+        "Throwing doesn't work in TS"
+      ],
+      "answer": 1,
+      "explanation": "Errors become part of the type."
+    }
+  ]
+}

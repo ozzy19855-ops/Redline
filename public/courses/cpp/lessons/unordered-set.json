@@ -1,0 +1,53 @@
+{
+  "id": "unordered-set",
+  "moduleId": "cpp-stl",
+  "order": 42,
+  "title": "unordered_map & set",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Hash tables and sets\n\n- `std::unordered_map`: like `map` but **unsorted** and usually faster (a hash table)\n- `std::set`: sorted, unique values\n- `std::unordered_set`: unsorted, unique values, fast lookups\n\n```cpp\nstd::set<int> s = {5, 1, 5, 3};       // {1, 3, 5}\ns.insert(2);\ns.contains(3);                        // true\n\nstd::unordered_set<std::string> seen;\nif (!seen.insert(name).second) { /* already there */ }\n```\n\nSet operations like intersection are easy with sorted sets and `<algorithm>`'s `std::set_intersection`.\n",
+  "taskDescription": "1. `bool hasDuplicate(const std::vector<int>& v)` using an `unordered_set`\n2. `std::vector<int> uniqueSorted(const std::vector<int>& v)` using a `std::set`\n3. `std::vector<std::string> commonFriends(const std::vector<std::string>& a, const std::vector<std::string>& b)`: names in both, sorted\n4. `std::vector<int> twoSum(const std::vector<int>& v, int target)` returns the indexes `{i, j}` (i < j) of two numbers adding to target, or `{}`, in a **single pass** with an `unordered_map<int, int>` from value to index\n",
+  "checklist": [
+    "hasDuplicate",
+    "uniqueSorted",
+    "commonFriends",
+    "twoSum in one pass"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nbool hasDuplicate(const std::vector<int>& v) {\n    return false;\n}\n\nstd::vector<int> uniqueSorted(const std::vector<int>& v) {\n    return v;\n}\n\nstd::vector<std::string> commonFriends(const std::vector<std::string>& a, const std::vector<std::string>& b) {\n    return {};\n}\n\nstd::vector<int> twoSum(const std::vector<int>& v, int target) {\n    return {};\n}\n",
+  "hints": [
+    "uniqueSorted: `std::set<int> s(v.begin(), v.end()); return {s.begin(), s.end()};`",
+    "twoSum: for each index, look for `target - v[i]` in the map before adding `v[i]`."
+  ],
+  "solutionCode": "#include <set>\n#include <string>\n#include <unordered_map>\n#include <unordered_set>\n#include <vector>\n\nbool hasDuplicate(const std::vector<int>& v) {\n    std::unordered_set<int> seen;\n    for (int x : v) {\n        if (!seen.insert(x).second) return true;\n    }\n    return false;\n}\n\nstd::vector<int> uniqueSorted(const std::vector<int>& v) {\n    std::set<int> s(v.begin(), v.end());\n    return {s.begin(), s.end()};\n}\n\nstd::vector<std::string> commonFriends(const std::vector<std::string>& a, const std::vector<std::string>& b) {\n    std::set<std::string> left(a.begin(), a.end());\n    std::set<std::string> both;\n    for (const auto& name : b) {\n        if (left.contains(name)) both.insert(name);\n    }\n    return {both.begin(), both.end()};\n}\n\nstd::vector<int> twoSum(const std::vector<int>& v, int target) {\n    std::unordered_map<int, int> indexOf;\n    for (int i = 0; i < static_cast<int>(v.size()); i++) {\n        auto it = indexOf.find(target - v[i]);\n        if (it != indexOf.end()) return {it->second, i};\n        indexOf[v[i]] = i;\n    }\n    return {};\n}\n",
+  "validation": {
+    "testCode": "TEST(\"hasDuplicate\") { EQ(hasDuplicate({1, 2, 3, 2}), true); EQ(hasDuplicate({1, 2, 3}), false); }\nTEST(\"uniqueSorted\") { EQ(uniqueSorted({5, 1, 5, 3, 1}), std::vector<int>{1, 3, 5}); }\nTEST(\"commonFriends\") { EQ(commonFriends({\"Zed\", \"Ada\", \"Bo\"}, {\"Bo\", \"Cy\", \"Zed\", \"Bo\"}), std::vector<std::string>{\"Bo\", \"Zed\"}); }\nTEST(\"twoSum\") { EQ(twoSum({2, 7, 11, 15}, 9), std::vector<int>{0, 1}); EQ(twoSum({3, 2, 4}, 6), std::vector<int>{1, 2}); EQ(twoSum({1}, 2), std::vector<int>{}); EXPECT(HAS(\"unordered_map\"), \"Use an unordered_map.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "unordered-set-1",
+      "prompt": "What does this print?",
+      "code": "std::set<int> s = {4, 1, 4, 2};\nfor (int x : s) std::cout << x;\nstd::cout << s.size();",
+      "options": [
+        "1243",
+        "4142",
+        "1244",
+        "4123"
+      ],
+      "answer": 0,
+      "explanation": "Sets keep unique values in sorted order.",
+      "checkOutput": true
+    },
+    {
+      "id": "unordered-set-2",
+      "prompt": "When would you pick unordered_map over map?",
+      "options": [
+        "When you need sorted keys",
+        "When you want fast lookups and don't need order",
+        "Never",
+        "For small data only"
+      ],
+      "answer": 1,
+      "explanation": "Hash tables average O(1) lookups."
+    }
+  ]
+}

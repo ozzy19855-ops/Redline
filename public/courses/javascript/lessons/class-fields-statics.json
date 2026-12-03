@@ -1,0 +1,51 @@
+{
+  "id": "class-fields-statics",
+  "moduleId": "js-classes-deep",
+  "order": 101,
+  "title": "Fields, Statics & Private Methods",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# More class features\n\n```js\nclass Account {\n  static #nextId = 1;          // private static field\n  static bank = \"Redline Bank\";// public static: Account.bank\n\n  #balance = 0;                // private instance field\n  id = Account.#nextId++;      // public field, set for each new object\n\n  deposit(n) { this.#check(n); this.#balance += n; }\n  #check(n) { if (n <= 0) throw new RangeError(\"must be positive\"); }   // private method\n\n  static compare(a, b) { return a.#balance - b.#balance; }  // statics can read privates of instances\n}\n```\n\n`#` members can't be reached from outside the class at all. `static` members belong to the class, not to instances.\n",
+  "taskDescription": "Write `class Ticket`:\n\n1. each ticket gets an `id` from a private static counter: `\"T1\"`, `\"T2\"`, ...\n2. constructor takes `title` and `priority` (`\"low\"`, `\"medium\"` or `\"high\"`); a private method `#validate` throws `RangeError(\"bad priority\")` for anything else\n3. a private `#status` starting at `\"open\"`, a `status` getter, and `close()`\n4. `static PRIORITIES` is the list of priorities, and `static sortByPriority(tickets)` returns a new array, high first\n",
+  "checklist": [
+    "Auto ids",
+    "Priority validated",
+    "Private status",
+    "Static helpers"
+  ],
+  "starterCode": "class Ticket {\n\n}\n",
+  "hints": [
+    "`static #count = 0;` then in the constructor `this.id = `T${++Ticket.#count}`;`",
+    "sortByPriority: `tickets.toSorted((a, b) => Ticket.PRIORITIES.indexOf(b.priority) - Ticket.PRIORITIES.indexOf(a.priority))`"
+  ],
+  "solutionCode": "class Ticket {\n  static #count = 0;\n  static PRIORITIES = [\"low\", \"medium\", \"high\"];\n  #status = \"open\";\n\n  constructor(title, priority) {\n    this.#validate(priority);\n    this.id = `T${++Ticket.#count}`;\n    this.title = title;\n    this.priority = priority;\n  }\n\n  #validate(priority) {\n    if (!Ticket.PRIORITIES.includes(priority)) throw new RangeError(\"bad priority\");\n  }\n\n  get status() {\n    return this.#status;\n  }\n\n  close() {\n    this.#status = \"closed\";\n  }\n\n  static sortByPriority(tickets) {\n    return tickets.toSorted((a, b) => Ticket.PRIORITIES.indexOf(b.priority) - Ticket.PRIORITIES.indexOf(a.priority));\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"Auto ids\", () => { const a = new Ticket(\"a\", \"low\"), b = new Ticket(\"b\", \"high\"); eq(Number(b.id.slice(1)) - Number(a.id.slice(1)), 1); assert(a.id.startsWith(\"T\")); });\ntest(\"Priority validated\", async () => { const e = await throwsError(() => new Ticket(\"x\", \"urgent\")); assert(e instanceof RangeError && e.message === \"bad priority\"); });\ntest(\"Private status\", () => {\n  const t = new Ticket(\"x\", \"medium\");\n  eq(t.status, \"open\"); t.close(); eq(t.status, \"closed\");\n  eq(Object.keys(t).includes(\"status\"), false);\n  assert(source.includes(\"#status\"));\n});\ntest(\"Static helpers\", () => {\n  eq(Ticket.PRIORITIES, [\"low\", \"medium\", \"high\"]);\n  const ts = [new Ticket(\"a\", \"low\"), new Ticket(\"b\", \"high\"), new Ticket(\"c\", \"medium\")];\n  eq(Ticket.sortByPriority(ts).map((t) => t.title), [\"b\", \"c\", \"a\"]);\n});\n"
+  },
+  "review": [
+    {
+      "id": "class-fields-statics-1",
+      "prompt": "Where does a static property live?",
+      "options": [
+        "On each instance",
+        "On the class itself",
+        "On the prototype of instances",
+        "Nowhere"
+      ],
+      "answer": 1,
+      "explanation": "Ticket.PRIORITIES, not ticket.PRIORITIES."
+    },
+    {
+      "id": "class-fields-statics-2",
+      "prompt": "Can code outside the class read obj.#secret?",
+      "options": [
+        "Yes",
+        "No, it's a syntax error",
+        "Only with bind",
+        "Only in strict mode"
+      ],
+      "answer": 1,
+      "explanation": "Private means private."
+    }
+  ]
+}

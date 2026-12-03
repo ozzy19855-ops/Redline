@@ -1,0 +1,51 @@
+{
+  "id": "iterators-cpp",
+  "moduleId": "cpp-stl",
+  "order": 45,
+  "title": "Iterators",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# The glue of the STL\n\nAn **iterator** points at an element in a container, like a pointer:\n\n```cpp\nstd::vector<int> v = {10, 20, 30};\nauto it = v.begin();     // first element\n*it;                     // 10\n++it;                    // next\nv.end();                 // one PAST the last element (never dereference it)\n\nfor (auto it = v.begin(); it != v.end(); ++it) std::cout << *it;\n```\n\nEvery container has `begin()`/`end()`, so the same algorithms work on all of them. `std::next`, `std::prev` and `std::distance` move and measure iterators.\n\nChanging a container (like `erase`) can **invalidate** iterators into it. `erase` returns a valid iterator to the next element:\n\n```cpp\nfor (auto it = v.begin(); it != v.end();)\n    it = (*it < 0) ? v.erase(it) : std::next(it);\n```\n",
+  "taskDescription": "1. `void removeNegatives(std::vector<int>& v)` with an iterator loop and `erase` (no `std::remove_if`)\n2. `int indexOfMax(const std::vector<int>& v)` using `std::max_element` and `std::distance`\n3. `std::string joinMap(const std::map<std::string, int>& m)` → `\"a=1, b=2\"` using an explicit iterator loop (no trailing comma)\n",
+  "checklist": [
+    "removeNegatives with erase",
+    "indexOfMax",
+    "joinMap"
+  ],
+  "starterCode": "#include <map>\n#include <string>\n#include <vector>\n\nvoid removeNegatives(std::vector<int>& v) {\n}\n\nint indexOfMax(const std::vector<int>& v) {\n    return 0;\n}\n\nstd::string joinMap(const std::map<std::string, int>& m) {\n    return \"\";\n}\n",
+  "hints": [
+    "joinMap: `if (it != m.begin()) out += \", \";` before each entry."
+  ],
+  "solutionCode": "#include <algorithm>\n#include <iterator>\n#include <map>\n#include <string>\n#include <vector>\n\nvoid removeNegatives(std::vector<int>& v) {\n    for (auto it = v.begin(); it != v.end();) {\n        if (*it < 0) it = v.erase(it);\n        else ++it;\n    }\n}\n\nint indexOfMax(const std::vector<int>& v) {\n    return static_cast<int>(std::distance(v.begin(), std::max_element(v.begin(), v.end())));\n}\n\nstd::string joinMap(const std::map<std::string, int>& m) {\n    std::string out;\n    for (auto it = m.begin(); it != m.end(); ++it) {\n        if (it != m.begin()) out += \", \";\n        out += it->first + \"=\" + std::to_string(it->second);\n    }\n    return out;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"removeNegatives\") { std::vector<int> v = {-1, 2, -3, -4, 5}; removeNegatives(v); EQ(v, std::vector<int>{2, 5}); EXPECT(!HAS(\"remove_if\"), \"Use an iterator loop with erase.\"); }\nTEST(\"indexOfMax\") { EQ(indexOfMax({3, 9, 2, 9}), 1); }\nTEST(\"joinMap\") { EQ(joinMap({{\"b\", 2}, {\"a\", 1}}), \"a=1, b=2\"); EQ(joinMap({}), \"\"); }\n"
+  },
+  "review": [
+    {
+      "id": "iterators-cpp-1",
+      "prompt": "What does this print?",
+      "code": "std::vector<int> v = {5, 6, 7};\nauto it = v.begin() + 1;\nstd::cout << *it << *std::next(it) << (v.end() - v.begin());",
+      "options": [
+        "673",
+        "567",
+        "763",
+        "672"
+      ],
+      "answer": 0,
+      "explanation": "it points at 6; next is 7; the distance is 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "iterators-cpp-2",
+      "prompt": "What does v.end() point to?",
+      "options": [
+        "The last element",
+        "One past the last element",
+        "nullptr",
+        "The first element"
+      ],
+      "answer": 1,
+      "explanation": "Never dereference end()."
+    }
+  ]
+}

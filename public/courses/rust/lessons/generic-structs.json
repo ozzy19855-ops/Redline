@@ -1,0 +1,53 @@
+{
+  "id": "generic-structs",
+  "moduleId": "rust-generics",
+  "order": 51,
+  "title": "Generic Structs & Enums",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Types with type parameters\n\n```rust\nstruct Pair<T> { a: T, b: T }\n\nimpl<T: PartialOrd + Copy> Pair<T> {\n    fn larger(&self) -> T { if self.a > self.b { self.a } else { self.b } }\n}\n\nenum Tree<T> { Leaf(T), Node(Box<Tree<T>>, Box<Tree<T>>) }\n```\n\n`Option<T>`, `Result<T, E>`, `Vec<T>` and `HashMap<K, V>` are all generic types like these. You can also add methods only for specific types: `impl Pair<f64> { ... }`.\n",
+  "taskDescription": "Write `struct Stack<T> { items: Vec<T> }` with:\n\n- `fn new() -> Self`, `fn push(&mut self, item: T)`, `fn pop(&mut self) -> Option<T>`\n- `fn peek(&self) -> Option<&T>`, `fn len(&self) -> usize`, `fn is_empty(&self) -> bool`\n- only for `Stack<i32>`: `fn sum(&self) -> i32`\n",
+  "checklist": [
+    "push / pop",
+    "peek",
+    "len / is_empty",
+    "sum for Stack<i32>"
+  ],
+  "starterCode": "struct Stack<T> {\n    items: Vec<T>,\n}\n",
+  "hints": [
+    "`impl<T> Stack<T> { fn new() -> Self { Stack { items: Vec::new() } } ... }`",
+    "`impl Stack<i32> { fn sum(&self) -> i32 { self.items.iter().sum() } }`"
+  ],
+  "solutionCode": "struct Stack<T> {\n    items: Vec<T>,\n}\n\nimpl<T> Stack<T> {\n    fn new() -> Self {\n        Stack { items: Vec::new() }\n    }\n\n    fn push(&mut self, item: T) {\n        self.items.push(item);\n    }\n\n    fn pop(&mut self) -> Option<T> {\n        self.items.pop()\n    }\n\n    fn peek(&self) -> Option<&T> {\n        self.items.last()\n    }\n\n    fn len(&self) -> usize {\n        self.items.len()\n    }\n\n    fn is_empty(&self) -> bool {\n        self.items.is_empty()\n    }\n}\n\nimpl Stack<i32> {\n    fn sum(&self) -> i32 {\n        self.items.iter().sum()\n    }\n}\n",
+  "validation": {
+    "testCode": "check!(\"push / pop\", { let mut s = Stack::new(); s.push(\"a\"); s.push(\"b\"); eq!(s.pop(), Some(\"b\")); eq!(s.pop(), Some(\"a\")); eq!(s.pop(), None); });\ncheck!(\"peek\", { let mut s = Stack::new(); s.push(String::from(\"x\")); eq!(s.peek(), Some(&String::from(\"x\"))); eq!(s.len(), 1); });\ncheck!(\"len / is_empty\", { let mut s: Stack<u8> = Stack::new(); expect!(s.is_empty(), \"New stacks are empty.\"); s.push(1); eq!(s.len(), 1); });\ncheck!(\"sum\", { let mut s = Stack::new(); s.push(3); s.push(4); eq!(s.sum(), 7); });\n"
+  },
+  "review": [
+    {
+      "id": "generic-structs-1",
+      "prompt": "What does `impl Stack<i32> { ... }` do?",
+      "options": [
+        "Adds methods to every Stack",
+        "Adds methods only to Stack<i32>",
+        "Converts the stack",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Methods for one specific type."
+    },
+    {
+      "id": "generic-structs-2",
+      "prompt": "What does this print?",
+      "code": "let v: Vec<Option<i32>> = vec![Some(1), None, Some(3)];\nlet n: i32 = v.iter().flatten().sum();\nprintln!(\"{n}\");",
+      "options": [
+        "4",
+        "1",
+        "3",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "flatten skips the None.",
+      "checkOutput": true
+    }
+  ]
+}

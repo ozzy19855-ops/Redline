@@ -1,0 +1,52 @@
+{
+  "id": "references-params",
+  "moduleId": "cpp-functions",
+  "order": 22,
+  "title": "Pass by Value & by Reference",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Copies vs references\n\nBy default, C++ passes a **copy**. Changes inside the function don't affect the caller:\n\n```cpp\nvoid addOne(int x) { x++; }          // changes a copy\nvoid addOneRef(int& x) { x++; }      // & = reference: changes the original\n\nint n = 5;\naddOne(n);     // n is still 5\naddOneRef(n);  // n is now 6\n```\n\nFor big objects (strings, vectors) that you only **read**, pass by `const&`: no copy, and no accidental changes.\n\n```cpp\nint total(const std::vector<int>& v);   // fast and safe\n```\n",
+  "taskDescription": "1. `void swapValues(int& a, int& b)` swaps two variables (no `std::swap`)\n2. `void normalise(std::string& s)` trims spaces from both ends and lower-cases it, **in place**\n3. `void minMax(const std::vector<int>& v, int& lo, int& hi)` sets `lo` and `hi` to the smallest and largest values (the vector isn't empty)\n",
+  "checklist": [
+    "swapValues",
+    "normalise in place",
+    "minMax via references"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nvoid swapValues(int a, int b) {\n}\n\nvoid normalise(std::string s) {\n}\n\nvoid minMax(std::vector<int> v, int lo, int hi) {\n}\n",
+  "hints": [
+    "Change the parameters to references: `int& a`.",
+    "normalise: `s.erase(0, s.find_first_not_of(' '));` and `s.erase(s.find_last_not_of(' ') + 1);`"
+  ],
+  "solutionCode": "#include <cctype>\n#include <string>\n#include <vector>\n\nvoid swapValues(int& a, int& b) {\n    int temp = a;\n    a = b;\n    b = temp;\n}\n\nvoid normalise(std::string& s) {\n    auto first = s.find_first_not_of(' ');\n    if (first == std::string::npos) {\n        s.clear();\n        return;\n    }\n    s = s.substr(first, s.find_last_not_of(' ') - first + 1);\n    for (char& c : s) c = std::tolower(c);\n}\n\nvoid minMax(const std::vector<int>& v, int& lo, int& hi) {\n    lo = hi = v[0];\n    for (int x : v) {\n        if (x < lo) lo = x;\n        if (x > hi) hi = x;\n    }\n}\n",
+  "validation": {
+    "testCode": "TEST(\"swapValues\") { int a = 1, b = 2; swapValues(a, b); EQ(a, 2); EQ(b, 1); EXPECT(!HAS(\"std::swap\"), \"Swap them yourself.\"); }\nTEST(\"normalise\") { std::string s = \"   Hello World  \"; normalise(s); EQ(s, \"hello world\"); std::string blank = \"   \"; normalise(blank); EQ(blank, \"\"); }\nTEST(\"minMax\") { int lo = 0, hi = 0; minMax({4, -2, 9, 3}, lo, hi); EQ(lo, -2); EQ(hi, 9); }\n"
+  },
+  "review": [
+    {
+      "id": "references-params-1",
+      "prompt": "What does this print?",
+      "code": "auto f = [](int x) { x = 10; };\nauto g = [](int& x) { x = 20; };\nint n = 1;\nf(n);\nstd::cout << n;\ng(n);\nstd::cout << n;",
+      "options": [
+        "120",
+        "1020",
+        "11",
+        "2020"
+      ],
+      "answer": 0,
+      "explanation": "f gets a copy; g gets a reference.",
+      "checkOutput": true
+    },
+    {
+      "id": "references-params-2",
+      "prompt": "Why pass a big vector as const std::vector<int>&?",
+      "options": [
+        "It's required",
+        "No copy is made, and the function can't change it",
+        "It's faster to write",
+        "So it can be resized"
+      ],
+      "answer": 1,
+      "explanation": "const& is fast and safe for read-only parameters."
+    }
+  ]
+}

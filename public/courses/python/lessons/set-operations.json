@@ -1,0 +1,56 @@
+{
+  "id": "set-operations",
+  "moduleId": "dicts-sets-deep",
+  "order": 49,
+  "title": "Set Operations",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Sets do maths\n\n```python\na = {1, 2, 3}\nb = {3, 4}\na | b    # {1, 2, 3, 4}   union: in either\na & b    # {3}            intersection: in both\na - b    # {1, 2}         difference: in a, not b\na ^ b    # {1, 2, 4}      in one but not both\na <= {1, 2, 3, 4}         # subset?\n```\n\n`set()` makes an empty set (`{}` is an empty **dict**). Sets are unordered and hold each value once.\n",
+  "taskDescription": "Each pupil has a set of subjects.\n\n1. `common_subjects(a, b)` returns subjects both take, sorted\n2. `only_first(a, b)` returns subjects only the first takes, sorted\n3. `all_subjects(groups)` returns every subject taken by anyone in a list of sets, sorted\n4. `takes_all(pupil, required)` returns `True` if the pupil takes every required subject\n",
+  "checklist": [
+    "common_subjects",
+    "only_first",
+    "all_subjects",
+    "takes_all"
+  ],
+  "starterCode": "def common_subjects(a, b):\n    pass\n",
+  "hints": [
+    "`sorted(a & b)`",
+    "`set().union(*groups)`",
+    "`required <= pupil`"
+  ],
+  "solutionCode": "def common_subjects(a, b):\n    return sorted(a & b)\n\ndef only_first(a, b):\n    return sorted(a - b)\n\ndef all_subjects(groups):\n    return sorted(set().union(*groups))\n\ndef takes_all(pupil, required):\n    return required <= pupil\n",
+  "validation": {
+    "testCode": "def test_common():\n    \"\"\"common_subjects and only_first\"\"\"\n    a, b = {\"maths\", \"art\", \"music\"}, {\"art\", \"music\", \"pe\"}\n    assert common_subjects(a, b) == [\"art\", \"music\"] and only_first(a, b) == [\"maths\"]\n\ndef test_all():\n    \"\"\"all_subjects\"\"\"\n    assert all_subjects([{\"a\"}, {\"b\", \"a\"}, set()]) == [\"a\", \"b\"] and all_subjects([]) == []\n\ndef test_takes_all():\n    \"\"\"takes_all\"\"\"\n    assert takes_all({\"maths\", \"art\"}, {\"maths\"}) and not takes_all({\"art\"}, {\"maths\", \"art\"})\n"
+  },
+  "review": [
+    {
+      "id": "set-operations-1",
+      "prompt": "What does this print?",
+      "code": "print(type({}))",
+      "options": [
+        "<class 'set'>",
+        "<class 'dict'>",
+        "<class 'tuple'>",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "Empty braces make a dict.",
+      "checkOutput": true
+    },
+    {
+      "id": "set-operations-2",
+      "prompt": "What does this print?",
+      "code": "print(sorted({1, 2, 3} ^ {2, 3, 4}))",
+      "options": [
+        "[1, 4]",
+        "[2, 3]",
+        "[1, 2, 3, 4]",
+        "[]"
+      ],
+      "answer": 0,
+      "explanation": "In one but not both.",
+      "checkOutput": true
+    }
+  ]
+}

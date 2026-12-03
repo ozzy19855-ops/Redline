@@ -1,0 +1,50 @@
+{
+  "id": "event-delegation",
+  "moduleId": "dom-basics",
+  "order": 60,
+  "title": "Event Delegation",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# One listener for many elements\n\nEvents **bubble** up from the target through every ancestor. So instead of adding a listener to each item, add **one** to the parent:\n\n```js\ndocument.querySelector(\"#todo\").addEventListener(\"click\", (event) => {\n  const button = event.target.closest(\"button.delete\");   // nearest matching ancestor\n  if (!button) return;                                     // the click wasn't on a delete button\n  button.closest(\"li\").remove();\n});\n```\n\nBenefits:\n\n- it works for items added **later**\n- one listener instead of hundreds\n\n`event.stopPropagation()` stops the bubbling, but use it sparingly.\n",
+  "taskDescription": "Using **one** click listener on `#list`:\n\n1. clicking an item's `.delete` button removes that `li`\n2. clicking an item's text (`.label`) toggles the class `done` on its `li`\n3. clicking `#add` appends a new `li` (with the same structure) whose label is `Task <n>`, where n counts up from 4. Delete and done must work on new items too!\n",
+  "checklist": [
+    "Delete buttons",
+    "Toggle done",
+    "Add new items",
+    "One delegated listener"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Delegation</title>\n  </head>\n  <body>\n    <ul id=\"list\">\n      <li><span class=\"label\">Task 1</span> <button class=\"delete\">×</button></li>\n      <li><span class=\"label\">Task 2</span> <button class=\"delete\">×</button></li>\n      <li><span class=\"label\">Task 3</span> <button class=\"delete\">×</button></li>\n    </ul>\n    <button id=\"add\">Add task</button>\n    <script>\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "`list.addEventListener(\"click\", (e) => { if (e.target.closest(\".delete\")) { e.target.closest(\"li\").remove(); return; } const label = e.target.closest(\".label\"); if (label) label.closest(\"li\").classList.toggle(\"done\"); });`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Delegation</title>\n  </head>\n  <body>\n    <ul id=\"list\">\n      <li><span class=\"label\">Task 1</span> <button class=\"delete\">×</button></li>\n      <li><span class=\"label\">Task 2</span> <button class=\"delete\">×</button></li>\n      <li><span class=\"label\">Task 3</span> <button class=\"delete\">×</button></li>\n    </ul>\n    <button id=\"add\">Add task</button>\n    <script>\n      const list = document.querySelector(\"#list\");\n      let next = 4;\n\n      list.addEventListener(\"click\", (event) => {\n        if (event.target.closest(\".delete\")) {\n          event.target.closest(\"li\").remove();\n          return;\n        }\n        const label = event.target.closest(\".label\");\n        if (label) label.closest(\"li\").classList.toggle(\"done\");\n      });\n\n      document.querySelector(\"#add\").addEventListener(\"click\", () => {\n        const li = document.createElement(\"li\");\n        const label = document.createElement(\"span\");\n        label.className = \"label\";\n        label.textContent = `Task ${next++}`;\n        const del = document.createElement(\"button\");\n        del.className = \"delete\";\n        del.textContent = \"×\";\n        li.append(label, \" \", del);\n        list.append(li);\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const labels = () => $$(\"#list .label\").map((l) => l.textContent);\ntest(\"Delete\", () => { click($$(\"#list .delete\")[1]); eq(labels(), [\"Task 1\", \"Task 3\"]); });\ntest(\"Done\", () => { const first = $$(\"#list li\")[0]; click(first.querySelector(\".label\")); assert(first.classList.contains(\"done\"), \"Toggle done.\"); click(first.querySelector(\".label\")); assert(!first.classList.contains(\"done\"), \"Toggle it back.\"); });\ntest(\"New items work\", () => { click(\"#add\"); click(\"#add\"); eq(labels().slice(-2), [\"Task 4\", \"Task 5\"]); const li = $$(\"#list li\").at(-1); click(li.querySelector(\".label\")); assert(li.classList.contains(\"done\"), \"New items toggle too.\"); click(li.querySelector(\".delete\")); eq(labels().at(-1), \"Task 4\"); });\ntest(\"Delegation\", () => assert(!/\\.forEach\\([^)]*addEventListener|querySelectorAll\\([\"']\\.delete[\"']\\)/.test(source), \"Use one listener on #list instead of one per button.\"));\n"
+  },
+  "review": [
+    {
+      "id": "event-delegation-1",
+      "prompt": "Why does event delegation work for items added later?",
+      "options": [
+        "It re-scans the page",
+        "The listener is on the parent, which receives the bubbling events",
+        "It uses timers",
+        "It doesn't"
+      ],
+      "answer": 1,
+      "explanation": "Events bubble up to the parent's listener."
+    },
+    {
+      "id": "event-delegation-2",
+      "prompt": "What does element.closest(\"li\") return?",
+      "options": [
+        "The next li",
+        "The element itself or its nearest ancestor matching li",
+        "All li elements",
+        "The first li on the page"
+      ],
+      "answer": 1,
+      "explanation": "closest walks up the tree."
+    }
+  ]
+}

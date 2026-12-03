@@ -1,0 +1,51 @@
+{
+  "id": "conditional-types",
+  "moduleId": "ts-type-level",
+  "order": 57,
+  "title": "Conditional Types",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Types with if/else\n\n```ts\ntype IsString<T> = T extends string ? \"yes\" : \"no\";\n\ntype A = IsString<\"hi\">;    // \"yes\"\ntype B = IsString<42>;      // \"no\"\n```\n\nWhen `T` is a union, the condition is applied to **each member** (distribution):\n\n```ts\ntype OnlyStrings<T> = T extends string ? T : never;\ntype C = OnlyStrings<\"a\" | 1 | \"b\">;   // \"a\" | \"b\"\n```\n\nThat's exactly how `Exclude` and `Extract` work:\n\n```ts\ntype MyExclude<T, U> = T extends U ? never : T;\n```\n",
+  "taskDescription": "Write these types:\n\n1. `type ElementOf<T> = T extends (infer E)[] ? E : T;` (you'll study `infer` next lesson, so just copy this one)\n2. `type MyExtract<T, U> = T extends U ? T : never;`\n3. `type Describe<T> = T extends number ? \"number\" : T extends string ? \"string\" : \"other\";`\n\nAnd one function: `describe(x: unknown): \"number\" | \"string\" | \"other\"`.\n",
+  "checklist": [
+    "ElementOf",
+    "MyExtract",
+    "Describe",
+    "describe function"
+  ],
+  "starterCode": "// types here\n\nfunction describe(x: unknown): \"number\" | \"string\" | \"other\" {\n\n}\n",
+  "hints": [
+    "Conditional types chain like ternaries.",
+    "The function uses `typeof` at runtime."
+  ],
+  "solutionCode": "type ElementOf<T> = T extends (infer E)[] ? E : T;\ntype MyExtract<T, U> = T extends U ? T : never;\ntype Describe<T> = T extends number ? \"number\" : T extends string ? \"string\" : \"other\";\n\nfunction describe(x: unknown): \"number\" | \"string\" | \"other\" {\n  return typeof x === \"number\" ? \"number\" : typeof x === \"string\" ? \"string\" : \"other\";\n}\n",
+  "validation": {
+    "testCode": "test(\"describe\", () => eq([describe(1), describe(\"a\"), describe(null)], [\"number\", \"string\", \"other\"]));\naccepts(`const __e: ElementOf<string[]> = \"x\"; const __f: ElementOf<boolean> = true;`, \"ElementOf unwraps arrays only\");\naccepts(`const __x: MyExtract<\"a\" | \"b\" | 1, string> = \"b\";`, \"MyExtract keeps the string members\");\nrejects(`const __x: MyExtract<\"a\" | 1, string> = 1;`, \"MyExtract drops numbers when extracting strings\");\naccepts(`const __d: Describe<5> = \"number\"; const __s: Describe<\"x\"> = \"string\"; const __o: Describe<true> = \"other\";`, \"Describe picks the right label\");\nrejects(`const __d: Describe<5> = \"string\";`, \"Describe of a number is \\\"number\\\"\");\n"
+  },
+  "review": [
+    {
+      "id": "conditional-types-1",
+      "prompt": "What is `(\"a\" | 1) extends string ? true : false` written as a generic over a union?",
+      "options": [
+        "true",
+        "false",
+        "boolean: it distributes over each member",
+        "never"
+      ],
+      "answer": 2,
+      "explanation": "Generic conditional types distribute over unions."
+    },
+    {
+      "id": "conditional-types-2",
+      "prompt": "What does `T extends U ? X : Y` mean?",
+      "options": [
+        "T inherits from U at runtime",
+        "If T is assignable to U, the type is X, otherwise Y",
+        "T equals U",
+        "Throws if not"
+      ],
+      "answer": 1,
+      "explanation": "A type-level ternary."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "parameters",
+  "moduleId": "js-functions",
+  "order": 43,
+  "title": "Default & Rest Parameters",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Flexible parameters\n\n**Default values** apply when an argument is missing (`undefined`):\n\n```js\nfunction greet(name = \"friend\", punctuation = \"!\") {\n  return `Hi ${name}${punctuation}`;\n}\ngreet();             // \"Hi friend!\"\ngreet(\"Ada\", \"?\");   // \"Hi Ada?\"\n```\n\n**Rest parameters** collect any number of arguments into an array:\n\n```js\nfunction total(...prices) {\n  let sum = 0;\n  for (const p of prices) sum += p;\n  return sum;\n}\ntotal(1, 2, 3);   // 6\n```\n\nThe **spread** operator does the reverse, unpacking an array into arguments: `Math.max(...[3, 9, 2])` is `9`.\n",
+  "taskDescription": "1. `createTag(text, tag = \"p\")` returns `\"<p>text</p>\"`, or uses the given tag\n2. `average(...nums)` returns the average of any number of arguments, or `0` if there are none\n3. `biggest(list)` returns the largest number in an array, using `Math.max` and spread\n",
+  "checklist": [
+    "Default parameter",
+    "Rest parameter",
+    "Empty average is 0",
+    "Spread into Math.max"
+  ],
+  "starterCode": "function createTag(text, tag) {\n\n}\n\nfunction average() {\n\n}\n\nfunction biggest(list) {\n\n}\n",
+  "hints": [
+    "`function createTag(text, tag = \"p\")`",
+    "`function average(...nums) { if (nums.length === 0) return 0; ... }`",
+    "`return Math.max(...list);`"
+  ],
+  "solutionCode": "function createTag(text, tag = \"p\") {\n  return `<${tag}>${text}</${tag}>`;\n}\n\nfunction average(...nums) {\n  if (nums.length === 0) return 0;\n  let sum = 0;\n  for (const n of nums) sum += n;\n  return sum / nums.length;\n}\n\nfunction biggest(list) {\n  return Math.max(...list);\n}\n",
+  "validation": {
+    "testCode": "test(\"createTag\", () => { eq(createTag(\"Hi\"), \"<p>Hi</p>\"); eq(createTag(\"Title\", \"h1\"), \"<h1>Title</h1>\"); });\ntest(\"average\", () => { eq(average(2, 4, 9), 5); eq(average(), 0); eq(average(7), 7); });\ntest(\"biggest uses spread\", () => { eq(biggest([3, 17, 9]), 17); assert(source.includes(\"...list\") || /Math\\.max\\(\\s*\\.\\.\\./.test(source), \"Spread the array into Math.max.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "parameters-1",
+      "prompt": "What does this print?",
+      "code": "function f(a, b = 10) {\n  return a + b;\n}\nconsole.log(f(1), f(1, 2));",
+      "options": [
+        "11 3",
+        "1 3",
+        "NaN 3",
+        "11 12"
+      ],
+      "answer": 0,
+      "explanation": "b defaults to 10 only when it isn't passed.",
+      "checkOutput": true
+    },
+    {
+      "id": "parameters-2",
+      "prompt": "What does this print?",
+      "code": "function count(...args) {\n  return args.length;\n}\nconsole.log(count(), count(1, 2, 3));",
+      "options": [
+        "0 3",
+        "undefined 3",
+        "1 3",
+        "0 1"
+      ],
+      "answer": 0,
+      "explanation": "Rest parameters always give an array, possibly empty.",
+      "checkOutput": true
+    }
+  ]
+}

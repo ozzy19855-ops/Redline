@@ -1,0 +1,51 @@
+{
+  "id": "enums",
+  "moduleId": "ts-type-ops",
+  "order": 50,
+  "title": "Enums",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# enum\n\nTypeScript has `enum` for named constants:\n\n```ts\nenum Direction { Up, Down, Left, Right }       // 0, 1, 2, 3\nenum Status { Active = \"ACTIVE\", Banned = \"BANNED\" }\n\nlet d = Direction.Left;   // 2\nDirection[2];             // \"Left\" (numeric enums map back)\n```\n\nEnums are one of the few TypeScript features that **produce code at runtime** (an object).\n\nMany teams prefer a union or an `as const` object instead:\n\n```ts\nconst Status = { Active: \"ACTIVE\", Banned: \"BANNED\" } as const;\ntype Status = (typeof Status)[keyof typeof Status];   // \"ACTIVE\" | \"BANNED\"\n```\n\nBoth are fine. Know how to read both.\n",
+  "taskDescription": "1. `enum Priority { Low = 1, Medium = 2, High = 3 }`\n2. `label(p: Priority): string` returns the enum name, e.g. `\"High\"`\n3. `const Role = { Admin: \"admin\", Editor: \"editor\", Viewer: \"viewer\" } as const;` and `type Role = (typeof Role)[keyof typeof Role];`\n4. `canEdit(r: Role): boolean` (admins and editors)\n",
+  "checklist": [
+    "Priority enum",
+    "label",
+    "Role object",
+    "canEdit"
+  ],
+  "starterCode": "// enum Priority ...\n",
+  "hints": [
+    "Numeric enums map back: `Priority[p]`",
+    "`r === Role.Admin || r === Role.Editor`"
+  ],
+  "solutionCode": "enum Priority {\n  Low = 1,\n  Medium = 2,\n  High = 3,\n}\n\nfunction label(p: Priority): string {\n  return Priority[p];\n}\n\nconst Role = { Admin: \"admin\", Editor: \"editor\", Viewer: \"viewer\" } as const;\ntype Role = (typeof Role)[keyof typeof Role];\n\nfunction canEdit(r: Role): boolean {\n  return r === Role.Admin || r === Role.Editor;\n}\n",
+  "validation": {
+    "testCode": "test(\"Priority\", () => { eq([Priority.Low, Priority.High], [1, 3]); eq(label(Priority.Medium), \"Medium\"); });\ntest(\"canEdit\", () => eq([canEdit(\"admin\"), canEdit(Role.Editor), canEdit(\"viewer\")], [true, true, false]));\nrejects(`canEdit(\"owner\");`, \"Role only allows admin, editor and viewer\");\naccepts(`const __p: Priority = Priority.High;`, \"Priority is an enum\");\n"
+  },
+  "review": [
+    {
+      "id": "enums-1",
+      "prompt": "Which TypeScript feature creates a runtime object?",
+      "options": [
+        "interface",
+        "type",
+        "enum",
+        "satisfies"
+      ],
+      "answer": 2,
+      "explanation": "Enums are emitted as objects."
+    },
+    {
+      "id": "enums-2",
+      "prompt": "In `enum E { A, B, C }`, what is `E.C`?",
+      "options": [
+        "\"C\"",
+        "2",
+        "3",
+        "undefined"
+      ],
+      "answer": 1,
+      "explanation": "Numeric enums start at 0."
+    }
+  ]
+}

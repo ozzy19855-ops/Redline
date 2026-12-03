@@ -1,0 +1,50 @@
+{
+  "id": "exhaustive-checks",
+  "moduleId": "ts-guards",
+  "order": 34,
+  "title": "Exhaustiveness with never",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Never forget a case\n\nWhen every member of a union has been handled, what's left is `never`. Use that to make TypeScript **warn you when someone adds a new member**:\n\n```ts\ntype Shape = { kind: \"circle\"; r: number } | { kind: \"square\"; s: number };\n\nfunction assertNever(x: never): never {\n  throw new Error(\"Unexpected: \" + JSON.stringify(x));\n}\n\nfunction area(sh: Shape): number {\n  switch (sh.kind) {\n    case \"circle\": return Math.PI * sh.r ** 2;\n    case \"square\": return sh.s ** 2;\n    default: return assertNever(sh);   // error here if a kind is missing\n  }\n}\n```\n\nAdd `{ kind: \"hex\" ... }` to `Shape` and the `default` line becomes a type error until you handle it.\n",
+  "taskDescription": "The `Event` union has a new member, `\"scroll\"`, which `describe` doesn't handle yet.\n\n1. Write `assertNever(x: never): never` that throws `Error(\"Unhandled: \" + JSON.stringify(x))`\n2. Add `default: return assertNever(e);` to the switch\n3. Handle `\"scroll\"`: return `\"Scrolled to y\"`\n",
+  "checklist": [
+    "assertNever",
+    "default uses assertNever",
+    "scroll handled"
+  ],
+  "starterCode": "type Event =\n  | { type: \"click\"; x: number; y: number }\n  | { type: \"key\"; key: string }\n  | { type: \"scroll\"; y: number };\n\nfunction describe(e: Event): string {\n  switch (e.type) {\n    case \"click\":\n      return `Clicked at ${e.x},${e.y}`;\n    case \"key\":\n      return `Pressed ${e.key}`;\n  }\n}\n",
+  "hints": [
+    "Without the scroll case, `assertNever(e)` is a type error, which is the point.",
+    "`case \"scroll\": return `Scrolled to ${e.y}`;`"
+  ],
+  "solutionCode": "type Event =\n  | { type: \"click\"; x: number; y: number }\n  | { type: \"key\"; key: string }\n  | { type: \"scroll\"; y: number };\n\nfunction assertNever(x: never): never {\n  throw new Error(\"Unhandled: \" + JSON.stringify(x));\n}\n\nfunction describe(e: Event): string {\n  switch (e.type) {\n    case \"click\":\n      return `Clicked at ${e.x},${e.y}`;\n    case \"key\":\n      return `Pressed ${e.key}`;\n    case \"scroll\":\n      return `Scrolled to ${e.y}`;\n    default:\n      return assertNever(e);\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"describe\", () => eq([describe({ type: \"click\", x: 1, y: 2 }), describe({ type: \"key\", key: \"A\" }), describe({ type: \"scroll\", y: 300 })], [\"Clicked at 1,2\", \"Pressed A\", \"Scrolled to 300\"]));\ntest(\"assertNever\", async () => eq((await throwsError(() => assertNever({ type: \"zoom\" })))?.message, 'Unhandled: {\"type\":\"zoom\"}'));\ntest(\"default case\", () => assert(/default\\s*:\\s*return\\s+assertNever\\(\\s*e\\s*\\)/.test(source), \"Add default: return assertNever(e);\"));\n"
+  },
+  "review": [
+    {
+      "id": "exhaustive-checks-1",
+      "prompt": "In the default branch after handling every member, what is the variable's type?",
+      "options": [
+        "The union",
+        "unknown",
+        "never",
+        "any"
+      ],
+      "answer": 2,
+      "explanation": "Nothing is left."
+    },
+    {
+      "id": "exhaustive-checks-2",
+      "prompt": "Why is `assertNever` useful?",
+      "options": [
+        "It's faster",
+        "Adding a new union member becomes a compile error until handled",
+        "It logs events",
+        "It replaces switch"
+      ],
+      "answer": 1,
+      "explanation": "Exhaustiveness checking."
+    }
+  ]
+}

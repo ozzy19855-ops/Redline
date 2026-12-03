@@ -1,0 +1,51 @@
+{
+  "id": "transactions",
+  "moduleId": "sql-integrity",
+  "order": 51,
+  "title": "Transactions",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# All or nothing\n\nA **transaction** groups statements so they either **all** happen or **none** do. The classic example is moving money:\n\n```sql\nBEGIN;\nUPDATE accounts SET balance = balance - 50 WHERE id = 1;\nUPDATE accounts SET balance = balance + 50 WHERE id = 2;\nCOMMIT;\n```\n\nIf something goes wrong halfway, `ROLLBACK` undoes everything since `BEGIN`.\n\nTransactions give the **ACID** guarantees: Atomic (all or nothing), Consistent (constraints hold), Isolated (others don't see half-done work) and Durable (committed data survives crashes).\n",
+  "taskDescription": "`accounts(id, owner, balance)` has a `CHECK (balance >= 0)`.\n\n1. In a transaction, move 30 from Ada (id 1) to Bo (id 2) and commit\n2. Start another transaction that moves 500 from Bo to Cy, but **roll it back** instead of committing (pretend you spotted a mistake)\n3. Finish with `SELECT owner, balance FROM accounts ORDER BY id;`\n",
+  "checklist": [
+    "First transfer committed",
+    "Second rolled back",
+    "Final select"
+  ],
+  "starterCode": "-- BEGIN; ... COMMIT;\n",
+  "hints": [
+    "`BEGIN; UPDATE ...; UPDATE ...; COMMIT;`",
+    "The second: `BEGIN; UPDATE ...; UPDATE ...; ROLLBACK;`"
+  ],
+  "solutionCode": "BEGIN;\nUPDATE accounts SET balance = balance - 30 WHERE id = 1;\nUPDATE accounts SET balance = balance + 30 WHERE id = 2;\nCOMMIT;\nBEGIN;\nUPDATE accounts SET balance = balance - 500 WHERE id = 2;\nUPDATE accounts SET balance = balance + 500 WHERE id = 3;\nROLLBACK;\nSELECT owner, balance FROM accounts ORDER BY id;\n",
+  "validation": {
+    "testCode": "test(\"Balances\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"owner\",\"balance\"], \"Column names\"); eq(s.rows, [[\"Ada\",70],[\"Bo\",630],[\"Cy\",0]]); });\ntest(\"BEGIN\", () => assert(/\\bBEGIN\\b/i.test(source), \"Use BEGIN.\"));\ntest(\"COMMIT\", () => assert(/\\bCOMMIT\\b/i.test(source), \"Use COMMIT.\"));\ntest(\"ROLLBACK\", () => assert(/\\bROLLBACK\\b/i.test(source), \"Use ROLLBACK.\"));\n",
+    "setup": "CREATE TABLE accounts (id INTEGER PRIMARY KEY, owner TEXT NOT NULL, balance INTEGER NOT NULL CHECK (balance >= 0));\nINSERT INTO accounts VALUES (1, 'Ada', 100), (2, 'Bo', 600), (3, 'Cy', 0);\n"
+  },
+  "review": [
+    {
+      "id": "transactions-1",
+      "prompt": "What does ROLLBACK do?",
+      "options": [
+        "Repeats the transaction",
+        "Undoes everything since BEGIN",
+        "Commits",
+        "Deletes the table"
+      ],
+      "answer": 1,
+      "explanation": "All or nothing."
+    },
+    {
+      "id": "transactions-2",
+      "prompt": "What does the A in ACID stand for?",
+      "options": [
+        "Available",
+        "Atomic",
+        "Accurate",
+        "Async"
+      ],
+      "answer": 1,
+      "explanation": "Atomic: all or nothing."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "returntype-parameters",
+  "moduleId": "ts-utility",
+  "order": 54,
+  "title": "ReturnType, Parameters & Awaited",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Types from functions\n\n```ts\nfunction createOrder(customer: string, items: string[], express = false) {\n  return { id: Date.now(), customer, items, express, status: \"new\" as const };\n}\n\ntype Order = ReturnType<typeof createOrder>;\ntype OrderArgs = Parameters<typeof createOrder>;   // [customer: string, items: string[], express?: boolean]\ntype FirstArg = Parameters<typeof createOrder>[0]; // string\n```\n\nFor async functions, `Awaited` unwraps the promise:\n\n```ts\nasync function load() { return { ok: true }; }\ntype Loaded = Awaited<ReturnType<typeof load>>;   // { ok: boolean }\n```\n",
+  "taskDescription": "```ts\nfunction makeTicket(event: string, seat: number, vip = false) {\n  return { event, seat, vip, code: `${event.slice(0, 3).toUpperCase()}-${seat}` };\n}\n```\n\n1. `type Ticket = ReturnType<typeof makeTicket>;`\n2. `type TicketArgs = Parameters<typeof makeTicket>;`\n3. `makeAll(list: TicketArgs[]): Ticket[]` (use spread: `makeTicket(...args)`)\n4. `vipCodes(tickets: Ticket[]): string[]`\n",
+  "checklist": [
+    "Ticket",
+    "TicketArgs",
+    "makeAll",
+    "vipCodes"
+  ],
+  "starterCode": "function makeTicket(event: string, seat: number, vip = false) {\n  return { event, seat, vip, code: `${event.slice(0, 3).toUpperCase()}-${seat}` };\n}\n",
+  "hints": [
+    "`list.map((args) => makeTicket(...args))`",
+    "`tickets.filter((t) => t.vip).map((t) => t.code)`"
+  ],
+  "solutionCode": "function makeTicket(event: string, seat: number, vip = false) {\n  return { event, seat, vip, code: `${event.slice(0, 3).toUpperCase()}-${seat}` };\n}\n\ntype Ticket = ReturnType<typeof makeTicket>;\ntype TicketArgs = Parameters<typeof makeTicket>;\n\nfunction makeAll(list: TicketArgs[]): Ticket[] {\n  return list.map((args) => makeTicket(...args));\n}\n\nfunction vipCodes(tickets: Ticket[]): string[] {\n  return tickets.filter((t) => t.vip).map((t) => t.code);\n}\n",
+  "validation": {
+    "testCode": "test(\"makeAll\", () => eq(makeAll([[\"concert\", 4], [\"opera\", 12, true]]).map((t) => t.code), [\"CON-4\", \"OPE-12\"]));\ntest(\"vipCodes\", () => eq(vipCodes(makeAll([[\"concert\", 4], [\"opera\", 12, true], [\"gala\", 1, true]])), [\"OPE-12\", \"GAL-1\"]));\ntest(\"Utility types\", () => assert(/ReturnType<typeof makeTicket>/.test(source) && /Parameters<typeof makeTicket>/.test(source), \"Derive both types from makeTicket.\"));\nrejects(`makeAll([[4, \"concert\"]]);`, \"TicketArgs are [string, number, boolean?]\");\n"
+  },
+  "review": [
+    {
+      "id": "returntype-parameters-1",
+      "prompt": "What does `Parameters<(a: string, b: number) => void>` give?",
+      "options": [
+        "string | number",
+        "[a: string, b: number]",
+        "void",
+        "{ a: string; b: number }"
+      ],
+      "answer": 1,
+      "explanation": "A tuple of parameter types."
+    },
+    {
+      "id": "returntype-parameters-2",
+      "prompt": "What is `Awaited<Promise<string[]>>`?",
+      "options": [
+        "Promise<string>",
+        "string[]",
+        "string",
+        "unknown"
+      ],
+      "answer": 1,
+      "explanation": "It unwraps promises."
+    }
+  ]
+}

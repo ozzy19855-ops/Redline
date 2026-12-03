@@ -1,0 +1,56 @@
+{
+  "id": "sorting-arrays",
+  "moduleId": "js-arrays",
+  "order": 54,
+  "title": "Sorting Arrays",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Putting things in order\n\n`sort()` changes the array in place. It also has a famous trap:\n\n```js\n[10, 9, 100, 1].sort();      // [1, 10, 100, 9]   sorts as TEXT!\n```\n\nGive it a **compare function** that returns a negative number, `0` or a positive number:\n\n```js\nnums.sort((a, b) => a - b);   // ascending numbers\nnums.sort((a, b) => b - a);   // descending\nwords.sort((a, b) => a.localeCompare(b));        // alphabetical, handles case nicely\npeople.sort((a, b) => a.age - b.age);           // by a property\n```\n\nTo sort **without** changing the original, use `toSorted()` (modern JavaScript) or copy first with `[...arr].sort(...)`.\n\nSorting is **stable**: items that compare equal keep their original order.\n",
+  "taskDescription": "1. `sortNumbers(nums)` returns a **new** array sorted from smallest to largest\n2. `topThree(nums)` returns the three biggest numbers, biggest first\n3. `byLength(words)` returns a new array sorted by word length, shortest first. Words of equal length go in alphabetical order.\n\nDon't change the arrays you're given.\n",
+  "checklist": [
+    "Numeric sort",
+    "No mutation",
+    "topThree",
+    "byLength with tie-break"
+  ],
+  "starterCode": "function sortNumbers(nums) {\n  return nums.sort();\n}\n\nfunction topThree(nums) {\n\n}\n\nfunction byLength(words) {\n\n}\n",
+  "hints": [
+    "`[...nums].sort((a, b) => a - b)`",
+    "Sort descending, then `.slice(0, 3)`.",
+    "Compare lengths first: `a.length - b.length || a.localeCompare(b)`."
+  ],
+  "solutionCode": "function sortNumbers(nums) {\n  return [...nums].sort((a, b) => a - b);\n}\n\nfunction topThree(nums) {\n  return [...nums].sort((a, b) => b - a).slice(0, 3);\n}\n\nfunction byLength(words) {\n  return [...words].sort((a, b) => a.length - b.length || a.localeCompare(b));\n}\n",
+  "validation": {
+    "testCode": "test(\"Sorts numbers numerically\", () => eq(sortNumbers([10, 9, 100, 1]), [1, 9, 10, 100]));\ntest(\"Doesn't change the input\", () => { const a = [3, 1, 2]; sortNumbers(a); topThree(a); eq(a, [3, 1, 2]); });\ntest(\"topThree\", () => eq(topThree([5, 40, 3, 22, 18]), [40, 22, 18]));\ntest(\"byLength\", () => { const w = [\"pear\", \"fig\", \"apple\", \"kiwi\", \"date\"]; eq(byLength(w), [\"fig\", \"date\", \"kiwi\", \"pear\", \"apple\"]); eq(w[0], \"pear\"); });\n"
+  },
+  "review": [
+    {
+      "id": "sorting-arrays-1",
+      "prompt": "What does this print?",
+      "code": "console.log([3, 20, 100].sort());",
+      "options": [
+        "[ 100, 20, 3 ]",
+        "[ 3, 20, 100 ]",
+        "[ 100, 3, 20 ]",
+        "[ 20, 3, 100 ]"
+      ],
+      "answer": 0,
+      "explanation": "Without a compare function, numbers are sorted as text: \"100\" < \"20\" < \"3\".",
+      "checkOutput": true
+    },
+    {
+      "id": "sorting-arrays-2",
+      "prompt": "What does this print?",
+      "code": "const a = [2, 1];\nconst b = a.toSorted();\nconsole.log(a, b);",
+      "options": [
+        "[ 2, 1 ] [ 1, 2 ]",
+        "[ 1, 2 ] [ 1, 2 ]",
+        "[ 2, 1 ] [ 2, 1 ]",
+        "[ 1, 2 ] [ 2, 1 ]"
+      ],
+      "answer": 0,
+      "explanation": "toSorted returns a sorted copy and leaves the original alone.",
+      "checkOutput": true
+    }
+  ]
+}

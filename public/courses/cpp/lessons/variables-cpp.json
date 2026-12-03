@@ -1,0 +1,50 @@
+{
+  "id": "variables-cpp",
+  "moduleId": "cpp-foundations",
+  "order": 3,
+  "title": "Variables & Types",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Storing values\n\nC++ is **statically typed**: every variable has a type that never changes.\n\n```cpp\nint score = 10;           // whole numbers\ndouble price = 4.99;      // decimals\nchar grade = 'A';         // one character, single quotes\nbool alive = true;        // true or false\nstd::string name = \"Ada\"; // text, double quotes (#include <string>)\n\nauto lives = 3;           // auto: the compiler works out the type (int)\nscore = score + 5;        // change the value (same type)\n```\n\nName variables clearly: `playerScore`, not `ps`.\n",
+  "taskDescription": "Create these variables, then print `Ada is 36 and has 1250.5 points` using them:\n\n- `std::string name` = `\"Ada\"`\n- `int age` = `36`\n- `double points` = `1250.5`\n",
+  "checklist": [
+    "Create name, age and points",
+    "Print the sentence using the variables"
+  ],
+  "starterCode": "#include <iostream>\n#include <string>\n\nint main() {\n\n    return 0;\n}\n",
+  "hints": [
+    "`std::cout << name << \" is \" << age << ...`"
+  ],
+  "solutionCode": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string name = \"Ada\";\n    int age = 36;\n    double points = 1250.5;\n    std::cout << name << \" is \" << age << \" and has \" << points << \" points\\n\";\n    return 0;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"Variables\") { EXPECT(HAS(\"std::string name\") || HAS(\"string name\"), \"Create a std::string called name.\"); EXPECT(HAS(\"int age\"), \"Create an int called age.\"); EXPECT(HAS(\"double points\"), \"Create a double called points.\"); }\nTEST(\"Output\") { EXPECT(PRINTED(\"Ada is 36 and has 1250.5 points\"), \"Print: Ada is 36 and has 1250.5 points\"); }\n"
+  },
+  "review": [
+    {
+      "id": "variables-cpp-1",
+      "prompt": "Which type stores 3.14?",
+      "options": [
+        "int",
+        "char",
+        "double",
+        "bool"
+      ],
+      "answer": 2,
+      "explanation": "double holds decimals."
+    },
+    {
+      "id": "variables-cpp-2",
+      "prompt": "What does this print?",
+      "code": "auto x = 7;\nx = x * 2;\nstd::cout << x;",
+      "options": [
+        "14",
+        "7",
+        "x",
+        "72"
+      ],
+      "answer": 0,
+      "explanation": "auto deduced int; 7 * 2 = 14.",
+      "checkOutput": true
+    }
+  ]
+}

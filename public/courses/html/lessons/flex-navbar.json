@@ -1,0 +1,51 @@
+{
+  "id": "flex-navbar",
+  "moduleId": "css-flexbox",
+  "order": 30,
+  "title": "Project: Responsive Navbar",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Putting flexbox to work\n\nA typical site header:\n\n```css\n.nav {\n  display: flex;\n  align-items: center;\n  gap: 24px;\n  padding: 12px 24px;\n}\n.nav .brand { margin-right: auto; }   /* auto margin pushes everything else right */\n.nav ul { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; }\n```\n\n**Auto margins** absorb all the spare space in a flex container, which makes them a neat trick for pushing items apart.\n",
+  "taskDescription": "Style the navbar:\n\n1. `.nav` is a flex row, vertically centred, with `24px` gap and `12px 24px` padding, on a `#111827` background\n2. `.brand` is pushed to the left and everything else to the right, using an **auto margin**\n3. The `ul` is a flex row with `16px` gap, no bullets, and no default margin or padding\n4. Links are `white` with no underline. The `.cta` link has a `crimson` background and `8px 16px` padding, with rounded `6px` corners.\n",
+  "checklist": [
+    "Flex nav bar",
+    "Auto margin on brand",
+    "Flex list without bullets",
+    "Link styles and CTA"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Navbar</title>\n  </head>\n  <body>\n    <nav class=\"nav\">\n      <a class=\"brand\" href=\"#\">Redline</a>\n      <ul>\n        <li><a href=\"#\">Courses</a></li>\n        <li><a href=\"#\">Pricing</a></li>\n        <li><a href=\"#\">Blog</a></li>\n      </ul>\n      <a class=\"cta\" href=\"#\">Sign up</a>\n    </nav>\n  </body>\n</html>\n",
+  "hints": [
+    "`.brand { margin-right: auto; }`",
+    "`.nav ul { display: flex; gap: 16px; list-style: none; margin: 0; padding: 0; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Navbar</title>\n    <style>\n      .nav {\n        display: flex;\n        align-items: center;\n        gap: 24px;\n        padding: 12px 24px;\n        background: #111827;\n      }\n\n      .brand {\n        margin-right: auto;\n      }\n\n      .nav ul {\n        display: flex;\n        gap: 16px;\n        list-style: none;\n        margin: 0;\n        padding: 0;\n      }\n\n      .nav a {\n        color: white;\n        text-decoration: none;\n      }\n\n      .cta {\n        background: crimson;\n        padding: 8px 16px;\n        border-radius: 6px;\n      }\n    </style>\n  </head>\n  <body>\n    <nav class=\"nav\">\n      <a class=\"brand\" href=\"#\">Redline</a>\n      <ul>\n        <li><a href=\"#\">Courses</a></li>\n        <li><a href=\"#\">Pricing</a></li>\n        <li><a href=\"#\">Blog</a></li>\n      </ul>\n      <a class=\"cta\" href=\"#\">Sign up</a>\n    </nav>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Nav\", () => { eq(css(\".nav\", \"display\"), \"flex\"); eq(css(\".nav\", \"align-items\"), \"center\"); eq(css(\".nav\", \"column-gap\"), \"24px\"); eq(css(\".nav\", \"padding-left\"), \"24px\"); eq(css(\".nav\", \"background-color\"), rgb(\"#111827\")); });\ntest(\"Brand pushed left\", () => { assert(css(\".brand\", \"margin-right\") !== \"0px\", \"Use margin-right: auto on .brand.\"); assert(rect(\".nav ul\").left - rect(\".brand\").right > 100, \"Everything else should be pushed to the right.\"); assert(Math.abs(rect(\".cta\").right - (rect(\".nav\").right - 24)) < 1, \"The CTA should sit at the right edge.\"); });\ntest(\"List\", () => { eq(css(\".nav ul\", \"display\"), \"flex\"); eq(css(\".nav ul\", \"list-style-type\"), \"none\"); eq(css(\".nav ul\", \"padding-left\"), \"0px\"); eq(css(\".nav ul\", \"margin-top\"), \"0px\"); });\ntest(\"Links\", () => { eq(css(\".nav ul a\", \"color\"), rgb(\"white\")); eq(css(\".nav ul a\", \"text-decoration-line\"), \"none\"); eq(css(\".cta\", \"background-color\"), rgb(\"crimson\")); eq(css(\".cta\", \"padding-top\"), \"8px\"); eq(css(\".cta\", \"border-top-left-radius\"), \"6px\"); });\n"
+  },
+  "review": [
+    {
+      "id": "flex-navbar-1",
+      "prompt": "What does margin-left: auto do to a flex item?",
+      "options": [
+        "Nothing",
+        "Pushes it to the far right by absorbing spare space",
+        "Centres it",
+        "Removes its margin"
+      ],
+      "answer": 1,
+      "explanation": "Auto margins absorb free space."
+    },
+    {
+      "id": "flex-navbar-2",
+      "prompt": "How do you remove the bullets from a list?",
+      "options": [
+        "bullets: none",
+        "list-style: none",
+        "display: none",
+        "text-decoration: none"
+      ],
+      "answer": 1,
+      "explanation": "list-style: none."
+    }
+  ]
+}

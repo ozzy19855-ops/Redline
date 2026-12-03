@@ -1,0 +1,51 @@
+{
+  "id": "literal-types",
+  "moduleId": "ts-unions",
+  "order": 27,
+  "title": "Literal Types",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Exact values as types\n\nA literal type allows one exact value. Unions of literals make great \"enums\":\n\n```ts\ntype Suit = \"hearts\" | \"diamonds\" | \"clubs\" | \"spades\";\ntype Dice = 1 | 2 | 3 | 4 | 5 | 6;\n\nlet s: Suit = \"hearts\";\ns = \"stars\";     // error\n```\n\nTypeScript checks comparisons too:\n\n```ts\nif (s === \"Hearts\") {}   // error: This comparison appears to be unintentional\n```\n\nThey also power autocompletion in your editor, because there's a fixed list.\n",
+  "taskDescription": "```ts\ntype Light = \"red\" | \"amber\" | \"green\";\n```\n\n1. Define `Light`\n2. `next(l: Light): Light`: red → green → amber → red\n3. `canGo(l: Light): boolean` is true only for green\n4. `cycle(start: Light, steps: number): Light[]` returns the lights after each step\n",
+  "checklist": [
+    "Light type",
+    "next",
+    "canGo",
+    "cycle"
+  ],
+  "starterCode": "// type Light = ...\n",
+  "hints": [
+    "`l === \"red\" ? \"green\" : l === \"green\" ? \"amber\" : \"red\"`",
+    "cycle: loop `steps` times, push each new light."
+  ],
+  "solutionCode": "type Light = \"red\" | \"amber\" | \"green\";\n\nfunction next(l: Light): Light {\n  return l === \"red\" ? \"green\" : l === \"green\" ? \"amber\" : \"red\";\n}\n\nfunction canGo(l: Light): boolean {\n  return l === \"green\";\n}\n\nfunction cycle(start: Light, steps: number): Light[] {\n  const out: Light[] = [];\n  let cur = start;\n  for (let i = 0; i < steps; i++) {\n    cur = next(cur);\n    out.push(cur);\n  }\n  return out;\n}\n",
+  "validation": {
+    "testCode": "test(\"next\", () => eq([next(\"red\"), next(\"green\"), next(\"amber\")], [\"green\", \"amber\", \"red\"]));\ntest(\"canGo\", () => eq([canGo(\"red\"), canGo(\"green\")], [false, true]));\ntest(\"cycle\", () => { eq(cycle(\"red\", 4), [\"green\", \"amber\", \"red\", \"green\"]); eq(cycle(\"amber\", 0), []); });\nrejects(`next(\"blue\");`, \"Only red, amber and green are lights\");\nrejects(`const __l: Light = next(\"red\"); if (__l === \"Red\") {}`, \"Comparisons with impossible values are caught\");\n"
+  },
+  "review": [
+    {
+      "id": "literal-types-1",
+      "prompt": "What does `type Coin = \"heads\" | \"tails\"` allow?",
+      "options": [
+        "Any string",
+        "Exactly heads or tails",
+        "Booleans",
+        "Two strings at once"
+      ],
+      "answer": 1,
+      "explanation": "Exactly those two literal values."
+    },
+    {
+      "id": "literal-types-2",
+      "prompt": "Is `1 | 2 | 3` a valid type?",
+      "options": [
+        "Yes",
+        "No, only strings",
+        "Only with as const",
+        "Only in enums"
+      ],
+      "answer": 0,
+      "explanation": "Number literals work too."
+    }
+  ]
+}

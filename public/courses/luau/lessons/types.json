@@ -1,0 +1,51 @@
+{
+  "id": "types",
+  "moduleId": "luau-types",
+  "order": 6,
+  "title": "Types: type() & typeof()",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# What kind of value is it?\n\n```lua\ntype(42)          --> \"number\"\ntype(\"hi\")        --> \"string\"\ntype(true)        --> \"boolean\"\ntype(nil)         --> \"nil\"\ntype({})          --> \"table\"\ntype(print)       --> \"function\"\n\ntypeof(42)        --> \"number\"   (Luau: also knows Roblox types like \"Vector3\")\n```\n\nLuau's value types are `nil`, `boolean`, `number`, `string`, `table`, `function`, `thread` (coroutines), `buffer` and `vector`, plus Roblox `userdata`.\n\nUse `type()` to check inputs before you use them:\n\n```lua\nif type(amount) ~= \"number\" then\n  error(\"amount must be a number\")\nend\n```\n",
+  "taskDescription": "Loop over `values` and print each one's type in the format `42 is a number`. Use `tostring` for the value, and `typeof` for the type.\n",
+  "checklist": [
+    "Loop over values",
+    "Print the value and its type",
+    "Use typeof"
+  ],
+  "starterCode": "local values = {42, \"hello\", false, {}, print}\n\nfor _, value in values do\n  -- print \"<value> is a <type>\"\nend\n",
+  "hints": [
+    "Inside the loop: `print(tostring(value) .. \" is a \" .. typeof(value))`. Table and function addresses will differ, so we only check the types."
+  ],
+  "solutionCode": "local values = {42, \"hello\", false, {}, print}\n\nfor _, value in values do\n  print(tostring(value) .. \" is a \" .. typeof(value))\nend\n",
+  "validation": {
+    "testCode": "test(\"Types printed\", function()\n  local out = OUTPUT()\n  for _, want in {\"42 is a number\", \"hello is a string\", \"false is a boolean\", \"is a table\", \"is a function\"} do\n    expect(string.find(out, want, 1, true), `Expected a line containing \"{want}\".`)\n  end\nend)\ntest(\"Uses typeof\", function() expect(string.find(SOURCE, \"typeof(\", 1, true), \"Use typeof().\") end)\n"
+  },
+  "review": [
+    {
+      "id": "types-1",
+      "prompt": "What does this print?",
+      "code": "print(type({}), type(nil), type(\"1\"))",
+      "options": [
+        "table\tnil\tstring",
+        "object\tnil\tstring",
+        "table\tundefined\tnumber",
+        "array\tnil\tstring"
+      ],
+      "answer": 0,
+      "explanation": "Tables are \"table\", nil is \"nil\", and \"1\" is a string.",
+      "checkOutput": true
+    },
+    {
+      "id": "types-2",
+      "prompt": "What's the difference between type and typeof?",
+      "options": [
+        "None",
+        "typeof also recognises Roblox types like Vector3",
+        "type is faster",
+        "typeof only works on tables"
+      ],
+      "answer": 1,
+      "explanation": "typeof understands Roblox's userdata types."
+    }
+  ]
+}

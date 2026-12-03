@@ -1,0 +1,51 @@
+{
+  "id": "sort-comparators",
+  "moduleId": "luau-higher-order",
+  "order": 38,
+  "title": "Custom Sorting",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Sorting by anything\n\n`table.sort(list, comparator)`: the comparator returns `true` when `a` should come **before** `b`.\n\n```lua\ntable.sort(players, function(a, b)\n  if a.team ~= b.team then\n    return a.team < b.team           -- first by team A→Z\n  end\n  return a.score > b.score           -- then by score, highest first\nend)\n```\n\nRules:\n\n- **Never** return `true` for equal items (`a <= b` is wrong). It can throw `invalid order function for sorting`.\n- `table.sort` isn't stable. Add a tie-breaker if order matters.\n",
+  "taskDescription": "1. `sortBy(list, key, descending)` returns a sorted **copy** by `item[key]`\n2. `leaderboard(players)` sorts a copy by `wins` (most first), then `losses` (fewest first), then `name` A→Z, and returns the names\n",
+  "checklist": [
+    "sortBy ascending",
+    "sortBy descending",
+    "Multi-key leaderboard"
+  ],
+  "starterCode": "local function sortBy(list, key, descending)\n\nend\n\nlocal function leaderboard(players)\n\nend\n",
+  "hints": [
+    "sortBy: `table.sort(copy, function(a, b) if descending then return a[key] > b[key] end return a[key] < b[key] end)`"
+  ],
+  "solutionCode": "local function sortBy(list, key, descending)\n  local copy = table.clone(list)\n  table.sort(copy, function(a, b)\n    if descending then return a[key] > b[key] end\n    return a[key] < b[key]\n  end)\n  return copy\nend\n\nlocal function leaderboard(players)\n  local copy = table.clone(players)\n  table.sort(copy, function(a, b)\n    if a.wins ~= b.wins then return a.wins > b.wins end\n    if a.losses ~= b.losses then return a.losses < b.losses end\n    return a.name < b.name\n  end)\n  local names = {}\n  for _, p in copy do table.insert(names, p.name) end\n  return names\nend\n",
+  "validation": {
+    "testCode": "local items = {{n = \"b\", p = 3}, {n = \"a\", p = 9}, {n = \"c\", p = 1}}\nlocal function ns(list) local out = {} for _, v in list do table.insert(out, v.n) end return out end\ntest(\"sortBy\", function() eq(ns(sortBy(items, \"p\")), {\"c\", \"b\", \"a\"}); eq(ns(sortBy(items, \"p\", true)), {\"a\", \"b\", \"c\"}); eq(items[1].n, \"b\", \"Original order\") end)\ntest(\"leaderboard\", function() eq(leaderboard({{name = \"Cy\", wins = 5, losses = 2}, {name = \"Ada\", wins = 5, losses = 1}, {name = \"Bo\", wins = 7, losses = 9}, {name = \"Al\", wins = 5, losses = 1}}), {\"Bo\", \"Ada\", \"Al\", \"Cy\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "sort-comparators-1",
+      "prompt": "Why is function(a, b) return a <= b end a bad comparator?",
+      "options": [
+        "It's slow",
+        "It returns true for equal items, which can break sorting",
+        "<= doesn't exist",
+        "It sorts descending"
+      ],
+      "answer": 1,
+      "explanation": "Comparators must be strict."
+    },
+    {
+      "id": "sort-comparators-2",
+      "prompt": "What does this print?",
+      "code": "local t = {\"bb\", \"a\", \"ccc\"}\ntable.sort(t, function(x, y) return #x > #y end)\nprint(t[1])",
+      "options": [
+        "ccc",
+        "a",
+        "bb",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Longest first.",
+      "checkOutput": true
+    }
+  ]
+}

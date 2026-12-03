@@ -1,0 +1,59 @@
+{
+  "id": "js-rock-paper-scissors",
+  "moduleId": "js-games",
+  "order": 77,
+  "title": "Project: Rock Paper Scissors",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Rules as data\n\nInstead of nine `if` statements, store what beats what:\n\n```js\nconst BEATS = { rock: \"scissors\", paper: \"rock\", scissors: \"paper\" };\nconst winner = BEATS[a] === b ? \"a\" : BEATS[b] === a ? \"b\" : \"draw\";\n```\n\nThe computer's moves come from a list here so tests are predictable. In a real game you'd pick them randomly.\n",
+  "taskDescription": "1. `judge(player, computer)` returns `\"win\"`, `\"lose\"` or `\"draw\"`\n2. `playRounds(computerMoves)` plays one round per computer move: ask `Your move: `, accept `rock`, `paper` or `scissors` in any case (otherwise print `Invalid move` and ask again for the same round), then print `You win!`, `You lose!` or `Draw!`\n3. after all rounds print `Score: W-L` (wins and losses) and return `[wins, losses]`\n\nCall `playRounds([\"rock\", \"paper\", \"scissors\"])`.\n",
+  "checklist": [
+    "judge",
+    "Rounds play",
+    "Invalid move asks again",
+    "Final score"
+  ],
+  "starterCode": "const BEATS = { rock: \"scissors\", paper: \"rock\", scissors: \"paper\" };\n\nfunction judge(player, computer) {\n\n}\n",
+  "hints": [
+    "`if (player === computer) return \"draw\"; return BEATS[player] === computer ? \"win\" : \"lose\";`",
+    "Inside each round, loop until the move is in `BEATS` (or input is null)."
+  ],
+  "solutionCode": "const BEATS = { rock: \"scissors\", paper: \"rock\", scissors: \"paper\" };\n\nfunction judge(player, computer) {\n  if (player === computer) return \"draw\";\n  return BEATS[player] === computer ? \"win\" : \"lose\";\n}\n\nfunction playRounds(computerMoves) {\n  let wins = 0, losses = 0;\n  for (const computer of computerMoves) {\n    let move = null;\n    while (move === null) {\n      const line = prompt(\"Your move: \");\n      if (line === null) break;\n      const m = line.trim().toLowerCase();\n      if (m in BEATS) move = m;\n      else console.log(\"Invalid move\");\n    }\n    if (move === null) break;\n    const result = judge(move, computer);\n    if (result === \"win\") wins++;\n    if (result === \"lose\") losses++;\n    console.log(result === \"win\" ? \"You win!\" : result === \"lose\" ? \"You lose!\" : \"Draw!\");\n  }\n  console.log(`Score: ${wins}-${losses}`);\n  return [wins, losses];\n}\n\nplayRounds([\"rock\", \"paper\", \"scissors\"]);\n",
+  "validation": {
+    "testCode": "test(\"judge\", () => eq([judge(\"rock\", \"scissors\"), judge(\"rock\", \"paper\"), judge(\"paper\", \"paper\")], [\"win\", \"lose\", \"draw\"]));\ntest(\"Rounds play\", () => eq(output().lines().filter((l) => /You (win|lose)!|Draw!/.test(l)), [\"You win!\", \"Draw!\", \"You lose!\"]));\ntest(\"Invalid move asks again\", () => assert(output().includes(\"Invalid move\")));\ntest(\"Final score\", () => assert(output().includes(\"Score: 1-1\")));\n",
+    "stdin": [
+      "PAPER",
+      "lizard",
+      "paper",
+      "paper"
+    ]
+  },
+  "review": [
+    {
+      "id": "js-rock-paper-scissors-1",
+      "prompt": "What does this print?",
+      "code": "const B = { rock: \"scissors\" };\nconsole.log(B[\"rock\"] === \"scissors\");",
+      "options": [
+        "true",
+        "false",
+        "rock",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Rock beats scissors.",
+      "checkOutput": true
+    },
+    {
+      "id": "js-rock-paper-scissors-2",
+      "prompt": "Why store the rules in an object?",
+      "options": [
+        "Speed",
+        "One line of data per rule instead of many if statements",
+        "Objects are faster than strings",
+        "Required"
+      ],
+      "answer": 1,
+      "explanation": "Rules as data."
+    }
+  ]
+}

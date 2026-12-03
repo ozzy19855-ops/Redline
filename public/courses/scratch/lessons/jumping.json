@@ -1,0 +1,40 @@
+{
+  "id": "jumping",
+  "moduleId": "physics",
+  "order": 50,
+  "title": "Jumping",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Up, then down\n\nA jump is just a burst of upward velocity, gravity does the rest:\n\n```\nforever\n  if <<key [space] pressed?> and <(y position) = (-140)>> then\n    set [vy] to (15)\n  end\n  change [vy] by (-1)\n  change y by (vy)\n  if <(y position) < (-140)> then\n    set y to (-140)\n    set [vy] to (0)\n  end\nend\n```\n\nOnly allow a jump when standing on the ground, otherwise you could fly by holding space!\n",
+  "taskDescription": "Make variables `vy` and `highest`. Start at y: −140 with vy 0 and highest −140. Forever: jump (vy = 15) when space is pressed **and** you're on the ground; apply gravity; land on y −140; and if y is above `highest`, set `highest` to y.\n",
+  "checklist": [
+    "Jump only from the ground",
+    "Gravity",
+    "Land",
+    "Track the highest point"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Combine the two conditions with `and`.",
+    "After moving, if y < -140: set y to -140 and vy to 0.",
+    "Track highest with `if <(y position) > (highest)>`."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -140}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-highest\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -140}}}}, \"next\": {\"block\": {\"type\": \"control_forever\", \"inputs\": {\"SUBSTACK\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_and\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"sensing_keypressed\", \"fields\": {\"KEY\": \"space\"}}}, \"OPERAND2\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"motion_yposition\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -140}}}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 15}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -1}}}}, \"next\": {\"block\": {\"type\": \"motion_changeyby\", \"inputs\": {\"DY\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_lt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"motion_yposition\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -140}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_sety\", \"inputs\": {\"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -140}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"motion_yposition\"}}, \"OPERAND2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-highest\"}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-highest\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"motion_yposition\"}}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"vy\", \"id\": \"var-vy\", \"type\": \"\"}, {\"name\": \"highest\", \"id\": \"var-highest\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "const jump = run({ seconds: 4, events: [{ time: 1, key: \"space\", hold: true }, { time: 1.1, release: \"space\" }] });\nconst still = run({ seconds: 2 });\ntest(\"Jumps when space is pressed\", () => assert(Number(jump.vars.highest) > -60 && Number(jump.vars.highest) < 0, `highest is ${jump.vars.highest}.`));\ntest(\"Lands again\", () => assert(jump.sprite.y === -140, `y is ${jump.sprite.y} at the end; the robot should be back on the ground.`));\ntest(\"Stays down without space\", () => assert(Number(still.vars.highest) === -140, \"Don't jump unless space is pressed.\"));\ntest(\"Only jumps from the ground\", () => assert(uses(\"operator_and\") && uses(\"sensing_keypressed\"), \"Check key space pressed? and y position = -140 together.\"));\n"
+  },
+  "review": [
+    {
+      "id": "jumping-1",
+      "prompt": "Why check the robot is on the ground before jumping?",
+      "options": [
+        "To save CPU",
+        "Otherwise holding space would let it fly",
+        "Gravity needs it",
+        "It isn't needed"
+      ],
+      "answer": 1,
+      "explanation": "Jumps should only start from a surface."
+    }
+  ]
+}

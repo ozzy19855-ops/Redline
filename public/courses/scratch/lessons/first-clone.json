@@ -1,0 +1,39 @@
+{
+  "id": "first-clone",
+  "moduleId": "clones",
+  "order": 31,
+  "title": "Your First Clones",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Copies of a sprite\n\n`create clone of myself` makes an exact copy of the sprite, same position, costume, size and direction.\n\nA clone runs scripts that start with `when I start as a clone`. It also responds to keys, clicks and broadcasts like the original.\n\n```\nwhen ▶ clicked\ngo to x: (-150) y: (0)\nrepeat (4)\n  create clone of myself\n  change x by (100)\nend\nhide\n\nwhen I start as a clone\nshow\nsay [I'm a clone!]\n```\n\nClones live until the project stops or they run `delete this clone`.\n",
+  "taskDescription": "1. When the flag is clicked: go to x: -150, y: 0, then repeat 4 times: create a clone and change x by 100. Finally hide the original.\n2. When I start as a clone: show, then say `I'm a clone!`\n",
+  "checklist": [
+    "Create 4 clones",
+    "Clones say I'm a clone!",
+    "Hide the original"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`create clone of myself` and `when I start as a clone` are in **Control**.",
+    "Create the clone *before* changing x.",
+    "Clones copy the original, including being visible, so hide the original last."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -150}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 4}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_create_clone_of\", \"next\": {\"block\": {\"type\": \"motion_changexby\", \"inputs\": {\"DX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_hide\"}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"control_start_as_clone\", \"next\": {\"block\": {\"type\": \"looks_show\", \"next\": {\"block\": {\"type\": \"looks_say\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"I'm a clone!\"}}}}}}}}, \"x\": 380, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Makes 4 clones\", () => assert(result.clones.length === 4, `There are ${result.clones.length} clones.`));\ntest(\"Spread out\", () => assert(JSON.stringify(result.clones.map((c) => Math.round(c.x)).sort((a, b) => a - b)) === \"[-150,-50,50,150]\", `Clones are at x: ${result.clones.map((c) => Math.round(c.x)).join(\", \")}`));\ntest(\"Clones talk\", () => assert(result.said.filter((s) => same(s, \"I'm a clone!\")).length === 4, \"Each clone should say I'm a clone!\"));\ntest(\"Original hidden\", () => assert(!result.sprite.visible, \"Hide the original at the end.\"));\n"
+  },
+  "review": [
+    {
+      "id": "first-clone-1",
+      "prompt": "Where does a new clone appear?",
+      "options": [
+        "At the centre",
+        "Exactly where the original is",
+        "At a random spot",
+        "Off stage"
+      ],
+      "answer": 1,
+      "explanation": "A clone copies position, costume, size and direction."
+    }
+  ]
+}

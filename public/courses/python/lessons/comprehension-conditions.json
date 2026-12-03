@@ -1,0 +1,55 @@
+{
+  "id": "comprehension-conditions",
+  "moduleId": "comprehensions-deep",
+  "order": 70,
+  "title": "Conditions in Comprehensions",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Filtering vs choosing\n\nThere are two different places to put an `if`:\n\n```python\n[x for x in nums if x > 0]               # FILTER: keep only some items\n[\"pos\" if x > 0 else \"neg\" for x in nums]   # CHOOSE: transform every item\n```\n\n- `if` at the **end** drops items\n- `a if cond else b` at the **start** keeps every item but picks a value\n\nYou can use both: `[x * 2 if x % 2 else x for x in nums if x != 0]`.\n",
+  "taskDescription": "1. `positives(nums)` keeps only numbers above 0\n2. `labels(nums)` turns each number into `\"even\"` or `\"odd\"`\n3. `clip(nums, limit)` replaces anything above `limit` with `limit`, and drops negative numbers completely\n",
+  "checklist": [
+    "positives filters",
+    "labels chooses",
+    "clip does both"
+  ],
+  "starterCode": "def positives(nums):\n    pass\n\ndef labels(nums):\n    pass\n\ndef clip(nums, limit):\n    pass\n",
+  "hints": [
+    "`[x for x in nums if x > 0]`",
+    "`[\"even\" if x % 2 == 0 else \"odd\" for x in nums]`",
+    "`[min(x, limit) for x in nums if x >= 0]` or a conditional expression"
+  ],
+  "solutionCode": "def positives(nums):\n    return [x for x in nums if x > 0]\n\ndef labels(nums):\n    return [\"even\" if x % 2 == 0 else \"odd\" for x in nums]\n\ndef clip(nums, limit):\n    return [limit if x > limit else x for x in nums if x >= 0]\n",
+  "validation": {
+    "testCode": "def test_positives():\n    \"\"\"positives\"\"\"\n    assert positives([3, -1, 0, 5]) == [3, 5]\n\ndef test_labels():\n    \"\"\"labels\"\"\"\n    assert labels([1, 2, 0]) == [\"odd\", \"even\", \"even\"]\n\ndef test_clip():\n    \"\"\"clip\"\"\"\n    assert clip([5, -2, 12, 10, 0], 10) == [5, 10, 10, 0]\n"
+  },
+  "review": [
+    {
+      "id": "comprehension-conditions-1",
+      "prompt": "What does this print?",
+      "code": "print([x for x in range(6) if x % 3 == 0])",
+      "options": [
+        "[0, 3]",
+        "[3]",
+        "[0, 3, 6]",
+        "[1, 2, 4, 5]"
+      ],
+      "answer": 0,
+      "explanation": "A filter at the end.",
+      "checkOutput": true
+    },
+    {
+      "id": "comprehension-conditions-2",
+      "prompt": "What does this print?",
+      "code": "print(['y' if c in 'ae' else '-' for c in 'cat'])",
+      "options": [
+        "['-', 'y', '-']",
+        "['y']",
+        "['c', 'y', 't']",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Every item kept, one value chosen.",
+      "checkOutput": true
+    }
+  ]
+}

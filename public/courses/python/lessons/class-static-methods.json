@@ -1,0 +1,54 @@
+{
+  "id": "class-static-methods",
+  "moduleId": "advanced-oop",
+  "order": 212,
+  "title": "Class & Static Methods",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Methods that don't need an instance\n\n```python\nclass Date:\n    def __init__(self, year, month, day):\n        self.year, self.month, self.day = year, month, day\n\n    @classmethod\n    def from_iso(cls, text):            # an alternative constructor\n        y, m, d = map(int, text.split(\"-\"))\n        return cls(y, m, d)\n\n    @staticmethod\n    def is_leap(year):                  # a plain function that lives in the class\n        return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n```\n\n- A **classmethod** receives the class (`cls`), perfect for alternative constructors, and it works properly for subclasses.\n- A **staticmethod** receives nothing extra; it's grouped with the class because it's related.\n\nClass attributes (defined in the class body) are shared by every instance, handy for counters and constants.\n",
+  "taskDescription": "Write `class Colour` storing `r, g, b` (0–255):\n\n1. `@classmethod from_hex(cls, text)` for `\"#ff8000\"` or `\"ff8000\"`\n2. `@classmethod grey(cls, level)`\n3. `@staticmethod clamp(value)` keeping a number within 0–255 (the constructor uses it)\n4. `to_hex()` → `\"#ff8000\"`\n5. a class attribute `created` counting how many colours were made\n",
+  "checklist": [
+    "from_hex",
+    "grey",
+    "clamp",
+    "to_hex",
+    "created counter"
+  ],
+  "starterCode": "class Colour:\n    def __init__(self, r, g, b):\n        self.r, self.g, self.b = r, g, b\n",
+  "hints": [
+    "`text = text.lstrip(\"#\"); return cls(int(text[0:2], 16), int(text[2:4], 16), int(text[4:6], 16))`",
+    "Increase `Colour.created += 1` in `__init__`."
+  ],
+  "solutionCode": "class Colour:\n    created = 0\n\n    def __init__(self, r, g, b):\n        self.r, self.g, self.b = (Colour.clamp(v) for v in (r, g, b))\n        Colour.created += 1\n\n    @staticmethod\n    def clamp(value):\n        return max(0, min(255, int(value)))\n\n    @classmethod\n    def from_hex(cls, text):\n        text = text.lstrip(\"#\")\n        return cls(int(text[0:2], 16), int(text[2:4], 16), int(text[4:6], 16))\n\n    @classmethod\n    def grey(cls, level):\n        return cls(level, level, level)\n\n    def to_hex(self):\n        return f\"#{self.r:02x}{self.g:02x}{self.b:02x}\"\n",
+  "validation": {
+    "testCode": "def test_from_hex():\n    \"\"\"from_hex\"\"\"\n    c = Colour.from_hex(\"#ff8000\")\n    assert (c.r, c.g, c.b) == (255, 128, 0)\n    assert Colour.from_hex(\"0a0b0c\").b == 12\n\ndef test_grey():\n    \"\"\"grey\"\"\"\n    g = Colour.grey(77)\n    assert (g.r, g.g, g.b) == (77, 77, 77)\n\ndef test_clamp():\n    \"\"\"clamp\"\"\"\n    assert Colour.clamp(300) == 255 and Colour.clamp(-4) == 0\n    c = Colour(999, -1, 10)\n    assert (c.r, c.g, c.b) == (255, 0, 10)\n\ndef test_hex():\n    \"\"\"to_hex\"\"\"\n    assert Colour(255, 128, 0).to_hex() == \"#ff8000\"\n\ndef test_created():\n    \"\"\"created counter\"\"\"\n    before = Colour.created\n    Colour(1, 2, 3); Colour.grey(5)\n    assert Colour.created == before + 2\n\ndef test_subclass():\n    \"\"\"from_hex works for subclasses\"\"\"\n    class Paint(Colour):\n        pass\n    assert type(Paint.from_hex(\"#000000\")) is Paint, \"Use cls(...) in classmethods so subclasses get the right type.\"\n"
+  },
+  "review": [
+    {
+      "id": "class-static-methods-1",
+      "prompt": "What does a classmethod receive as its first argument?",
+      "options": [
+        "The instance",
+        "The class",
+        "Nothing",
+        "The module"
+      ],
+      "answer": 1,
+      "explanation": "Conventionally named cls."
+    },
+    {
+      "id": "class-static-methods-2",
+      "prompt": "What does this print?",
+      "code": "class A:\n    count = 0\n    def __init__(self):\n        A.count += 1\nA(); A(); A()\nprint(A.count)",
+      "options": [
+        "3",
+        "0",
+        "1",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Class attributes are shared by all instances.",
+      "checkOutput": true
+    }
+  ]
+}

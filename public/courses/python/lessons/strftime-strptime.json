@@ -1,0 +1,53 @@
+{
+  "id": "strftime-strptime",
+  "moduleId": "dates-deep",
+  "order": 180,
+  "title": "Formatting & Parsing Dates",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Dates as text and back\n\n`strftime` formats (\"string from time\"); `strptime` parses (\"string parse time\"):\n\n```python\nfrom datetime import datetime\n\ndt = datetime(2024, 6, 1, 14, 5)\ndt.strftime(\"%d/%m/%Y %H:%M\")    # '01/06/2024 14:05'\ndt.strftime(\"%A %d %B\")          # 'Saturday 01 June'\ndatetime.strptime(\"01/06/2024\", \"%d/%m/%Y\")   # back to a datetime\n```\n\n| Code | Meaning |\n|---|---|\n| `%Y` `%m` `%d` | year, month, day (zero-padded) |\n| `%H` `%M` `%S` | hour (24h), minute, second |\n| `%I` `%p` | hour (12h), AM/PM |\n| `%A` `%a` | weekday name, short name |\n| `%B` `%b` | month name, short name |\n",
+  "taskDescription": "1. `uk_to_iso(s)` turns `\"25/12/2024\"` into `\"2024-12-25\"`\n2. `friendly(dt)` returns e.g. `\"Saturday 1 June at 2:05 PM\"` (no leading zeros on the day or hour)\n3. `parse_any(s)` accepts `\"2024-12-25\"`, `\"25/12/2024\"` or `\"Dec 25 2024\"` and returns a `date`, raising `ValueError` if none match\n",
+  "checklist": [
+    "uk_to_iso",
+    "friendly",
+    "parse_any"
+  ],
+  "starterCode": "from datetime import datetime\n",
+  "hints": [
+    "`datetime.strptime(s, \"%d/%m/%Y\").strftime(\"%Y-%m-%d\")`",
+    "Build friendly from parts: `dt.strftime(\"%A\")`, `dt.day`, `dt.strftime(\"%B\")`, and `dt.hour % 12 or 12`",
+    "parse_any: try each format in turn"
+  ],
+  "solutionCode": "from datetime import datetime\n\ndef uk_to_iso(s):\n    return datetime.strptime(s, \"%d/%m/%Y\").strftime(\"%Y-%m-%d\")\n\ndef friendly(dt):\n    hour = dt.hour % 12 or 12\n    return f\"{dt.strftime('%A')} {dt.day} {dt.strftime('%B')} at {hour}:{dt.minute:02d} {dt.strftime('%p')}\"\n\ndef parse_any(s):\n    for fmt in (\"%Y-%m-%d\", \"%d/%m/%Y\", \"%b %d %Y\"):\n        try:\n            return datetime.strptime(s, fmt).date()\n        except ValueError:\n            pass\n    raise ValueError(f\"unrecognised date: {s}\")\n",
+  "validation": {
+    "testCode": "from datetime import datetime as DT, date as D\n\ndef test_uk_to_iso():\n    \"\"\"uk_to_iso\"\"\"\n    assert uk_to_iso(\"25/12/2024\") == \"2024-12-25\"\n\ndef test_friendly():\n    \"\"\"friendly\"\"\"\n    assert friendly(DT(2024, 6, 1, 14, 5)) == \"Saturday 1 June at 2:05 PM\" and friendly(DT(2024, 6, 3, 0, 30)) == \"Monday 3 June at 12:30 AM\"\n\ndef test_parse_any():\n    \"\"\"parse_any\"\"\"\n    assert parse_any(\"2024-12-25\") == parse_any(\"25/12/2024\") == parse_any(\"Dec 25 2024\") == D(2024, 12, 25)\n    try:\n        parse_any(\"next tuesday\")\n    except ValueError:\n        pass\n    else:\n        assert False\n"
+  },
+  "review": [
+    {
+      "id": "strftime-strptime-1",
+      "prompt": "What does this print?",
+      "code": "from datetime import date\nprint(date(2024, 3, 7).strftime('%d-%m'))",
+      "options": [
+        "07-03",
+        "7-3",
+        "03-07",
+        "2024-03"
+      ],
+      "answer": 0,
+      "explanation": "Zero-padded day then month.",
+      "checkOutput": true
+    },
+    {
+      "id": "strftime-strptime-2",
+      "prompt": "Which turns text into a datetime?",
+      "options": [
+        "strftime",
+        "strptime",
+        "isoformat",
+        "fromtimestamp"
+      ],
+      "answer": 1,
+      "explanation": "p for parse."
+    }
+  ]
+}

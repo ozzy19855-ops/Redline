@@ -1,0 +1,59 @@
+{
+  "id": "logical-operators",
+  "moduleId": "js-logic",
+  "order": 23,
+  "title": "Logical Operators",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Combining conditions\n\n| Operator | Meaning |\n|---|---|\n| `&&` | AND: both must be true |\n| `\\|\\|` | OR: at least one is true |\n| `!` | NOT: flips true and false |\n\n```js\nconst age = 15;\nconst withAdult = true;\nif (age >= 12 && age < 18) console.log(\"teen ticket\");\nif (age >= 15 || withAdult) console.log(\"can watch\");\nif (!withAdult) console.log(\"alone\");\n```\n\nThey **short-circuit**: `a && b` doesn't even look at `b` if `a` is falsy. So `user && user.name` is safe when `user` is `null`.\n\nActually, `&&` and `||` return one of the **values**, not just `true` or `false`: `\"\" || \"guest\"` is `\"guest\"`.\n",
+  "taskDescription": "A cinema prices tickets like this. Read the `age` first, then `student` (`\"yes\"` or `\"no\"`):\n\n- under 5 → `Free`\n- under 16 **or** 65 and over → `£6`\n- a student aged 16–25 → `£7`\n- everyone else → `£10`\n\nPrint just the price.\n",
+  "checklist": [
+    "Free under 5",
+    "£6 for children and seniors",
+    "£7 for students 16–25",
+    "£10 otherwise"
+  ],
+  "starterCode": "const age = Number(prompt(\"Age?\"));\nconst student = prompt(\"Student? (yes/no)\");\n",
+  "hints": [
+    "Check Free first, then `age < 16 || age >= 65`.",
+    "Student: `student === \"yes\" && age <= 25`."
+  ],
+  "solutionCode": "const age = Number(prompt(\"Age?\"));\nconst student = prompt(\"Student? (yes/no)\");\n\nif (age < 5) {\n  console.log(\"Free\");\n} else if (age < 16 || age >= 65) {\n  console.log(\"£6\");\n} else if (student === \"yes\" && age <= 25) {\n  console.log(\"£7\");\n} else {\n  console.log(\"£10\");\n}\n",
+  "validation": {
+    "testCode": "const cases = [[[\"3\", \"no\"], \"Free\"], [[\"10\", \"no\"], \"£6\"], [[\"70\", \"yes\"], \"£6\"], [[\"19\", \"yes\"], \"£7\"], [[\"19\", \"no\"], \"£10\"], [[\"30\", \"yes\"], \"£10\"]];\nfor (const [input, want] of cases) {\n  test(`${input.join(\", \")} → ${want}`, async () => {\n    const out = (await run(input)).trim();\n    assert(out === want, `For ${input.join(\", \")} you printed \"${out}\".`);\n  });\n}\ntest(\"Uses && and ||\", () => assert(source.includes(\"&&\") && source.includes(\"||\"), \"Combine conditions with && and ||.\"));\n",
+    "stdin": [
+      "19",
+      "yes"
+    ]
+  },
+  "review": [
+    {
+      "id": "logical-operators-1",
+      "prompt": "What does this print?",
+      "code": "console.log(true && \"yes\", false || \"no\", !\"\");",
+      "options": [
+        "yes no true",
+        "true no true",
+        "yes false false",
+        "true true true"
+      ],
+      "answer": 0,
+      "explanation": "&& returns the last value if all are truthy, || returns the first truthy, and !\"\" is true.",
+      "checkOutput": true
+    },
+    {
+      "id": "logical-operators-2",
+      "prompt": "What does this print?",
+      "code": "const user = null;\nconsole.log(user && user.name);",
+      "options": [
+        "null",
+        "undefined",
+        "TypeError",
+        "false"
+      ],
+      "answer": 0,
+      "explanation": "&& stops at the falsy null and returns it, so user.name is never read.",
+      "checkOutput": true
+    }
+  ]
+}

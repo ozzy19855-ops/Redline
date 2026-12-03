@@ -1,0 +1,52 @@
+{
+  "id": "pivot-reports",
+  "moduleId": "data-processing",
+  "order": 136,
+  "title": "Pivot Tables with Dicts",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Rows into a grid\n\nA pivot table turns a long list into a grid: one row per thing, one column per category.\n\n```python\npivot = {}\nfor s in sales:\n    row = pivot.setdefault(s[\"rep\"], {})\n    row[s[\"month\"]] = row.get(s[\"month\"], 0) + s[\"amount\"]\n# {\"ada\": {\"jan\": 120, \"feb\": 80}, \"bo\": {\"jan\": 40}}\n```\n\nTo print it, collect every column name, then fill missing cells with 0.\n",
+  "taskDescription": "1. `pivot(rows, row_key, col_key, value_key)` builds `{row: {col: total}}`\n2. `pivot_table(rows, row_key, col_key, value_key)` returns a list of text lines: a header line with the row-key name and each column (sorted), then one line per row (sorted) with the totals, all cells separated by ` | ` and missing cells shown as `0`\n",
+  "checklist": [
+    "pivot",
+    "pivot_table header",
+    "pivot_table rows"
+  ],
+  "starterCode": "def pivot(rows, row_key, col_key, value_key):\n    pass\n\ndef pivot_table(rows, row_key, col_key, value_key):\n    pass\n",
+  "hints": [
+    "`cell = result.setdefault(r[row_key], {})` then add to `cell[r[col_key]]`",
+    "`cols = sorted({r[col_key] for r in rows})`"
+  ],
+  "solutionCode": "def pivot(rows, row_key, col_key, value_key):\n    result = {}\n    for r in rows:\n        cell = result.setdefault(r[row_key], {})\n        cell[r[col_key]] = cell.get(r[col_key], 0) + r[value_key]\n    return result\n\ndef pivot_table(rows, row_key, col_key, value_key):\n    data = pivot(rows, row_key, col_key, value_key)\n    cols = sorted({r[col_key] for r in rows})\n    lines = [\" | \".join([row_key] + cols)]\n    for name in sorted(data):\n        lines.append(\" | \".join([name] + [str(data[name].get(c, 0)) for c in cols]))\n    return lines\n",
+  "validation": {
+    "testCode": "ROWS = [\n    {\"rep\": \"bo\", \"month\": \"jan\", \"amount\": 40},\n    {\"rep\": \"ada\", \"month\": \"jan\", \"amount\": 100},\n    {\"rep\": \"ada\", \"month\": \"feb\", \"amount\": 80},\n    {\"rep\": \"ada\", \"month\": \"jan\", \"amount\": 20},\n]\n\ndef test_pivot():\n    \"\"\"pivot\"\"\"\n    assert pivot(ROWS, \"rep\", \"month\", \"amount\") == {\"bo\": {\"jan\": 40}, \"ada\": {\"jan\": 120, \"feb\": 80}}\n\ndef test_table():\n    \"\"\"pivot_table\"\"\"\n    assert pivot_table(ROWS, \"rep\", \"month\", \"amount\") == [\"rep | feb | jan\", \"ada | 80 | 120\", \"bo | 0 | 40\"]\n"
+  },
+  "review": [
+    {
+      "id": "pivot-reports-1",
+      "prompt": "What does a pivot table do?",
+      "options": [
+        "Sorts rows",
+        "Turns rows into a grid of totals by two categories",
+        "Removes duplicates",
+        "Joins tables"
+      ],
+      "answer": 1,
+      "explanation": "Rows by columns."
+    },
+    {
+      "id": "pivot-reports-2",
+      "prompt": "What does this print?",
+      "code": "d = {}\nd.setdefault('a', []).append(1)\nd.setdefault('a', []).append(2)\nprint(d)",
+      "options": [
+        "{'a': [1, 2]}",
+        "{'a': [2]}",
+        "{'a': []}",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "setdefault returns the existing list the second time.",
+      "checkOutput": true
+    }
+  ]
+}

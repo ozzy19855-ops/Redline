@@ -1,0 +1,52 @@
+{
+  "id": "capstone-borrowing",
+  "moduleId": "sql-capstone",
+  "order": 78,
+  "title": "Capstone 3: Borrowing",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Lending books safely\n\nBorrowing must follow rules: a book needs a free copy, and members can't have more than 3 books out. A **trigger** can enforce that whatever app is talking to the database.\n\n```sql\nCREATE TRIGGER check_loan BEFORE INSERT ON loans\nBEGIN\n  SELECT RAISE(ABORT, 'No copies available')\n  WHERE (SELECT ...) <= 0;\nEND;\n```\n\n`SELECT RAISE(...) WHERE condition` only raises when the condition is true.\n\n**Tables**\n\n| table | columns |\n|---|---|\n| `authors` | id, name, born |\n| `books` | id, title, author_id, published, copies |\n| `members` | id, name, joined |\n| `loans` | id, book_id, member_id, borrowed, due, returned (NULL = still out) |\n",
+  "taskDescription": "1. Create a trigger `check_loan` (BEFORE INSERT on loans) that aborts with `'No copies available'` when the book has no free copy, and with `'Loan limit reached'` when the member already has 3 or more books out\n2. Lend book 2 (*The Left Hand of Darkness*) to member 3 on `'2024-04-10'`, due 14 days later (use `date()`)\n3. Return loan 5 on `'2024-04-11'`\n4. Finish with `SELECT id, book_id, member_id, borrowed, due, returned FROM loans WHERE id >= 5 ORDER BY id;`\n",
+  "checklist": [
+    "Trigger",
+    "New loan",
+    "Return",
+    "Final select"
+  ],
+  "starterCode": "-- CREATE TRIGGER check_loan BEFORE INSERT ON loans ...\n",
+  "hints": [
+    "Free copies: `(SELECT copies FROM books WHERE id = NEW.book_id) - (SELECT COUNT(*) FROM loans WHERE book_id = NEW.book_id AND returned IS NULL)`",
+    "Two `SELECT RAISE(...) WHERE ...;` statements inside the trigger body."
+  ],
+  "solutionCode": "CREATE TRIGGER check_loan\nBEFORE INSERT ON loans\nBEGIN\n  SELECT RAISE(ABORT, 'No copies available')\n  WHERE (SELECT copies FROM books WHERE id = NEW.book_id)\n      - (SELECT COUNT(*) FROM loans WHERE book_id = NEW.book_id AND returned IS NULL) <= 0;\n  SELECT RAISE(ABORT, 'Loan limit reached')\n  WHERE (SELECT COUNT(*) FROM loans WHERE member_id = NEW.member_id AND returned IS NULL) >= 3;\nEND;\nINSERT INTO loans (book_id, member_id, borrowed, due) VALUES (2, 3, '2024-04-10', date('2024-04-10', '+14 days'));\nUPDATE loans SET returned = '2024-04-11' WHERE id = 5;\nSELECT id, book_id, member_id, borrowed, due, returned FROM loans WHERE id >= 5 ORDER BY id;\n",
+  "validation": {
+    "testCode": "test(\"Loans\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"id\",\"book_id\",\"member_id\",\"borrowed\",\"due\",\"returned\"], \"Column names\"); eq(s.rows, [[5,8,1,\"2024-03-20\",\"2024-04-03\",\"2024-04-11\"],[6,3,2,\"2024-03-22\",\"2024-04-05\",null],[7,7,3,\"2024-03-25\",\"2024-04-08\",\"2024-04-01\"],[8,1,4,\"2024-04-01\",\"2024-04-15\",null],[9,4,1,\"2024-04-02\",\"2024-04-16\",\"2024-04-12\"],[10,3,4,\"2024-04-03\",\"2024-04-17\",null],[11,2,3,\"2024-04-10\",\"2024-04-24\",null]]); });\nconst err = (sql) => { try { query(sql); return \"\"; } catch (e) { return String(e.message ?? e); } };\ntest(\"No free copies\", () => assert(err(\"INSERT INTO loans (book_id, member_id, borrowed, due) VALUES (2, 1, '2024-04-12', '2024-04-26')\").includes(\"No copies available\"), \"Book 2 has no free copy now.\"));\ntest(\"Loan limit\", () => { query(\"INSERT INTO loans (book_id, member_id, borrowed, due) VALUES (6, 1, '2024-04-12', '2024-04-26')\"); query(\"INSERT INTO loans (book_id, member_id, borrowed, due) VALUES (5, 1, '2024-04-12', '2024-04-26')\"); query(\"INSERT INTO loans (book_id, member_id, borrowed, due) VALUES (7, 1, '2024-04-12', '2024-04-26')\"); assert(err(\"INSERT INTO loans (book_id, member_id, borrowed, due) VALUES (8, 1, '2024-04-12', '2024-04-26')\").includes(\"Loan limit reached\"), \"Ada has 3 books out, so a 4th loan must be refused.\"); });\n",
+    "setup": "CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, born INTEGER);\nINSERT INTO authors VALUES (1,'Ursula K. Le Guin',1929),(2,'Terry Pratchett',1948),(3,'Octavia E. Butler',1947),(4,'Iain M. Banks',1954),(5,'N. K. Jemisin',1972);\n\nCREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author_id INTEGER NOT NULL REFERENCES authors(id),\n  published INTEGER,\n  copies INTEGER NOT NULL DEFAULT 1 CHECK (copies >= 0)\n);\nCREATE TABLE members (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  joined TEXT NOT NULL\n);\nCREATE TABLE loans (\n  id INTEGER PRIMARY KEY,\n  book_id INTEGER NOT NULL REFERENCES books(id),\n  member_id INTEGER NOT NULL REFERENCES members(id),\n  borrowed TEXT NOT NULL,\n  due TEXT NOT NULL,\n  returned TEXT,\n  CHECK (due > borrowed),\n  CHECK (returned IS NULL OR returned >= borrowed)\n);\n\nINSERT INTO books (id, title, author_id, published, copies) VALUES\n (1,'A Wizard of Earthsea',1,1968,2),(2,'The Left Hand of Darkness',1,1969,1),(3,'Guards! Guards!',2,1989,3),\n (4,'Small Gods',2,1992,1),(5,'Kindred',3,1979,2),(6,'Parable of the Sower',3,1993,1),\n (7,'The Player of Games',4,1988,1),(8,'The Fifth Season',5,2015,2);\nINSERT INTO members (id, name, joined) VALUES (1,'Ada','2023-09-01'),(2,'Bo','2023-11-15'),(3,'Cy','2024-01-10'),(4,'Dee','2024-02-20');\nINSERT INTO loans (id, book_id, member_id, borrowed, due, returned) VALUES\n (1,1,1,'2024-03-01','2024-03-15','2024-03-10'),\n (2,3,1,'2024-03-05','2024-03-19','2024-03-25'),\n (3,5,2,'2024-03-07','2024-03-21',NULL),\n (4,3,3,'2024-03-10','2024-03-24','2024-03-20'),\n (5,8,1,'2024-03-20','2024-04-03',NULL),\n (6,3,2,'2024-03-22','2024-04-05',NULL),\n (7,7,3,'2024-03-25','2024-04-08','2024-04-01'),\n (8,1,4,'2024-04-01','2024-04-15',NULL),\n (9,4,1,'2024-04-02','2024-04-16','2024-04-12'),\n (10,3,4,'2024-04-03','2024-04-17',NULL);\n"
+  },
+  "review": [
+    {
+      "id": "capstone-borrowing-1",
+      "prompt": "Why enforce loan rules in a trigger rather than only in the app?",
+      "options": [
+        "Speed",
+        "Every app or script that touches the database must obey them",
+        "Triggers are required",
+        "Style"
+      ],
+      "answer": 1,
+      "explanation": "The database protects itself."
+    },
+    {
+      "id": "capstone-borrowing-2",
+      "prompt": "What does `SELECT RAISE(ABORT, 'x') WHERE cond` do?",
+      "options": [
+        "Always aborts",
+        "Aborts only when cond is true",
+        "Returns x",
+        "Logs x"
+      ],
+      "answer": 1,
+      "explanation": "No rows means no raise."
+    }
+  ]
+}

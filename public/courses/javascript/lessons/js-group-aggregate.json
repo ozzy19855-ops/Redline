@@ -1,0 +1,53 @@
+{
+  "id": "js-group-aggregate",
+  "moduleId": "js-data",
+  "order": 136,
+  "title": "Grouping & Totals",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Group, then summarise\n\nMost reports are \"group by something, then total it\". `reduce` building an object does the job:\n\n```js\nconst totals = sales.reduce((acc, s) => {\n  acc[s.region] = (acc[s.region] ?? 0) + s.amount;\n  return acc;\n}, {});\n```\n\nA reusable `groupBy` helper returns arrays per key, which you can then summarise however you like.\n",
+  "taskDescription": "Sales are objects like `{ region: \"north\", rep: \"ada\", amount: 120 }`.\n\n1. `groupBy(items, keyFn)` returns `{ key: [items] }`\n2. `totalsBy(sales, field)` returns `{ value: total }` rounded to 2 places\n3. `summary(sales, field)` returns `{ value: { count, total, average } }` (total and average rounded to 2 places)\n4. `topBy(sales, field)` returns the value with the highest total\n",
+  "checklist": [
+    "groupBy",
+    "totalsBy",
+    "summary",
+    "topBy"
+  ],
+  "starterCode": "function groupBy(items, keyFn) {\n\n}\n",
+  "hints": [
+    "`items.reduce((acc, item) => { (acc[keyFn(item)] ??= []).push(item); return acc; }, {})`",
+    "summary: group first, then `mapValues`-style with Object.entries"
+  ],
+  "solutionCode": "const round2 = (n) => Math.round(n * 100) / 100;\n\nfunction groupBy(items, keyFn) {\n  return items.reduce((acc, item) => {\n    (acc[keyFn(item)] ??= []).push(item);\n    return acc;\n  }, {});\n}\n\nfunction totalsBy(sales, field) {\n  const groups = groupBy(sales, (s) => s[field]);\n  return Object.fromEntries(Object.entries(groups).map(([k, list]) => [k, round2(list.reduce((t, s) => t + s.amount, 0))]));\n}\n\nfunction summary(sales, field) {\n  const groups = groupBy(sales, (s) => s[field]);\n  return Object.fromEntries(Object.entries(groups).map(([k, list]) => {\n    const total = list.reduce((t, s) => t + s.amount, 0);\n    return [k, { count: list.length, total: round2(total), average: round2(total / list.length) }];\n  }));\n}\n\nfunction topBy(sales, field) {\n  return Object.entries(totalsBy(sales, field)).reduce((a, b) => (b[1] > a[1] ? b : a))[0];\n}\n",
+  "validation": {
+    "testCode": "const SALES = [\n  { region: \"north\", rep: \"ada\", amount: 120 },\n  { region: \"south\", rep: \"bo\", amount: 80.5 },\n  { region: \"north\", rep: \"bo\", amount: 40.25 },\n  { region: \"south\", rep: \"cy\", amount: 99.99 },\n];\ntest(\"groupBy\", () => eq(Object.keys(groupBy(SALES, (s) => s.rep)), [\"ada\", \"bo\", \"cy\"]));\ntest(\"totalsBy\", () => eq(totalsBy(SALES, \"region\"), { north: 160.25, south: 180.49 }));\ntest(\"summary\", () => eq(summary(SALES, \"rep\").bo, { count: 2, total: 120.75, average: 60.38 }));\ntest(\"topBy\", () => eq(topBy(SALES, \"rep\"), \"bo\"));\n"
+  },
+  "review": [
+    {
+      "id": "js-group-aggregate-1",
+      "prompt": "What does this print?",
+      "code": "const a = {};\n(a.x ??= []).push(1);\n(a.x ??= []).push(2);\nconsole.log(a.x.length);",
+      "options": [
+        "2",
+        "1",
+        "0",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "??= only creates the array once.",
+      "checkOutput": true
+    },
+    {
+      "id": "js-group-aggregate-2",
+      "prompt": "What does reduce's second argument `{}` do?",
+      "options": [
+        "Nothing",
+        "Sets the starting value of the accumulator",
+        "Sets this",
+        "Copies the array"
+      ],
+      "answer": 1,
+      "explanation": "The initial accumulator."
+    }
+  ]
+}

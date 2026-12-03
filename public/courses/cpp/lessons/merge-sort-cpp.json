@@ -1,0 +1,49 @@
+{
+  "id": "merge-sort-cpp",
+  "moduleId": "cpp-dsa",
+  "order": 72,
+  "title": "Merge Sort & Quicksort",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Divide and conquer\n\n**Merge sort**: split in half, sort each half, merge them. Always O(n log n) and **stable**.\n\n**Quicksort**: pick a pivot, partition into smaller and larger, recurse. Usually the fastest in practice; `std::sort` uses a hybrid of it.\n\n```cpp\nstd::vector<int> merge(const std::vector<int>& a, const std::vector<int>& b) {\n    std::vector<int> out;\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) out.push_back(a[i] <= b[j] ? a[i++] : b[j++]);\n    out.insert(out.end(), a.begin() + i, a.end());\n    out.insert(out.end(), b.begin() + j, b.end());\n    return out;\n}\n```\n",
+  "taskDescription": "Without `std::sort`:\n\n1. `std::vector<int> mergeSort(const std::vector<int>& v)`\n2. `void quickSort(std::vector<int>& v)` in place (any pivot strategy; write a helper taking `lo` and `hi`)\n3. `long long countInversions(const std::vector<int>& v)`: pairs i < j with v[i] > v[j], in O(n log n) by counting during the merge\n",
+  "checklist": [
+    "mergeSort",
+    "quickSort",
+    "countInversions"
+  ],
+  "starterCode": "#include <vector>\n\nstd::vector<int> mergeSort(const std::vector<int>& v) {\n    return v;\n}\n\nvoid quickSort(std::vector<int>& v) {\n}\n\nlong long countInversions(const std::vector<int>& v) {\n    return 0;\n}\n",
+  "hints": [
+    "Inversions: when you take from the right half during a merge, every remaining element in the left half forms an inversion with it: add `a.size() - i`."
+  ],
+  "solutionCode": "#include <utility>\n#include <vector>\n\nstd::vector<int> mergeSort(const std::vector<int>& v) {\n    if (v.size() <= 1) return v;\n    size_t mid = v.size() / 2;\n    auto a = mergeSort(std::vector<int>(v.begin(), v.begin() + mid));\n    auto b = mergeSort(std::vector<int>(v.begin() + mid, v.end()));\n    std::vector<int> out;\n    size_t i = 0, j = 0;\n    while (i < a.size() && j < b.size()) out.push_back(a[i] <= b[j] ? a[i++] : b[j++]);\n    out.insert(out.end(), a.begin() + i, a.end());\n    out.insert(out.end(), b.begin() + j, b.end());\n    return out;\n}\n\nvoid quickSortRange(std::vector<int>& v, int lo, int hi) {\n    if (lo >= hi) return;\n    int pivot = v[lo + (hi - lo) / 2];\n    int i = lo, j = hi;\n    while (i <= j) {\n        while (v[i] < pivot) i++;\n        while (v[j] > pivot) j--;\n        if (i <= j) std::swap(v[i++], v[j--]);\n    }\n    quickSortRange(v, lo, j);\n    quickSortRange(v, i, hi);\n}\n\nvoid quickSort(std::vector<int>& v) {\n    quickSortRange(v, 0, static_cast<int>(v.size()) - 1);\n}\n\nlong long sortCount(std::vector<int>& v) {\n    if (v.size() <= 1) return 0;\n    size_t mid = v.size() / 2;\n    std::vector<int> a(v.begin(), v.begin() + mid), b(v.begin() + mid, v.end());\n    long long count = sortCount(a) + sortCount(b);\n    size_t i = 0, j = 0, k = 0;\n    while (i < a.size() && j < b.size()) {\n        if (a[i] <= b[j]) v[k++] = a[i++];\n        else {\n            count += static_cast<long long>(a.size() - i);\n            v[k++] = b[j++];\n        }\n    }\n    while (i < a.size()) v[k++] = a[i++];\n    while (j < b.size()) v[k++] = b[j++];\n    return count;\n}\n\nlong long countInversions(const std::vector<int>& v) {\n    std::vector<int> copy = v;\n    return sortCount(copy);\n}\n",
+  "validation": {
+    "testCode": "std::vector<int> big() { std::vector<int> v; unsigned x = 7; for (int i = 0; i < 5000; i++) { x = x * 1103515245u + 12345u; v.push_back(static_cast<int>(x % 10000)); } return v; }\nbool isSorted(const std::vector<int>& v) { for (size_t i = 1; i < v.size(); i++) if (v[i - 1] > v[i]) return false; return true; }\nTEST(\"mergeSort\") { EQ(mergeSort({5, 2, 9, 1, 5}), std::vector<int>{1, 2, 5, 5, 9}); EXPECT(isSorted(mergeSort(big())), \"Sort 5000 values.\"); EXPECT(!HAS(\"std::sort\"), \"Write it yourself.\"); }\nTEST(\"quickSort\") { std::vector<int> v = {3, -1, 2, 2, 0}; quickSort(v); EQ(v, std::vector<int>{-1, 0, 2, 2, 3}); auto b = big(); quickSort(b); EXPECT(isSorted(b), \"Sort 5000 values.\"); }\nTEST(\"countInversions\") { EQ(countInversions({2, 4, 1, 3, 5}), 3LL); EQ(countInversions({5, 4, 3, 2, 1}), 10LL); EQ(countInversions({}), 0LL); }\n"
+  },
+  "review": [
+    {
+      "id": "merge-sort-cpp-1",
+      "prompt": "Which sort is always O(n log n) and stable?",
+      "options": [
+        "Quicksort",
+        "Merge sort",
+        "Bubble sort",
+        "Selection sort"
+      ],
+      "answer": 1,
+      "explanation": "Quicksort can degrade to O(n²) and isn't stable."
+    },
+    {
+      "id": "merge-sort-cpp-2",
+      "prompt": "What does std::stable_sort guarantee that std::sort doesn't?",
+      "options": [
+        "Speed",
+        "Equal elements keep their relative order",
+        "Less memory",
+        "Sorting descending"
+      ],
+      "answer": 1,
+      "explanation": "Stability preserves ties."
+    }
+  ]
+}

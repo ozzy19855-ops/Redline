@@ -1,0 +1,50 @@
+{
+  "id": "responsive-images",
+  "moduleId": "css-responsive",
+  "order": 44,
+  "title": "Responsive Images",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# The right image for every screen\n\n**`srcset`** lets the browser pick the best file for the screen:\n\n```html\n<img src=\"photo-800.jpg\"\n     srcset=\"photo-400.jpg 400w, photo-800.jpg 800w, photo-1600.jpg 1600w\"\n     sizes=\"(min-width: 800px) 800px, 100vw\"\n     alt=\"Mountain at sunrise\" loading=\"lazy\">\n```\n\n**`<picture>`** gives you full control, for example a different crop on phones, or modern formats with a fallback:\n\n```html\n<picture>\n  <source media=\"(min-width: 800px)\" srcset=\"wide.jpg\">\n  <source type=\"image/avif\" srcset=\"photo.avif\">\n  <img src=\"narrow.jpg\" alt=\"...\">\n</picture>\n```\n\n**`object-fit`** controls how an image fills a fixed box:\n\n```css\n.thumb { width: 200px; height: 200px; object-fit: cover; }   /* crop to fill */\n.logo  { object-fit: contain; }                               /* fit inside, no crop */\n```\n\n`loading=\"lazy\"` delays loading off-screen images until they're needed.\n",
+  "taskDescription": "1. Add `loading=\"lazy\"` to the `.photo` image, and a `srcset` listing `small.svg 400w, large.svg 1200w`\n2. Make `.thumb` images `150px` × `150px` with `object-fit: cover`\n3. Wrap the banner in a `<picture>` with a `<source media=\"(min-width: 800px)\" srcset=\"WIDE\">`, using the wide data URL from the comment. The `<img>` inside keeps the narrow one.\n",
+  "checklist": [
+    "lazy + srcset",
+    "object-fit thumbnails",
+    "picture with a media source"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Images</title>\n  </head>\n  <body>\n    <img class=\"photo\" src=\"small.svg\" alt=\"Sample photo\">\n    <img class=\"thumb\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='100'%3E%3Crect width='300' height='100' fill='orange'/%3E%3C/svg%3E\" alt=\"Orange thumbnail\">\n    <!-- wide banner:\n    data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='800'%20height='100'%3E%3Crect%20width='800'%20height='100'%20fill='navy'/%3E%3C/svg%3E\n    -->\n    <img class=\"banner\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='green'/%3E%3C/svg%3E\" alt=\"Banner\">\n  </body>\n</html>\n",
+  "hints": [
+    "`<img class=\"photo\" src=\"small.svg\" srcset=\"small.svg 400w, large.svg 1200w\" loading=\"lazy\" alt=\"...\">`",
+    "`<picture><source media=\"(min-width: 800px)\" srcset=\"data:...\"><img class=\"banner\" ...></picture>`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Images</title>\n    <style>\n      .thumb {\n        width: 150px;\n        height: 150px;\n        object-fit: cover;\n      }\n    </style>\n  </head>\n  <body>\n    <img class=\"photo\" src=\"small.svg\" srcset=\"small.svg 400w, large.svg 1200w\" sizes=\"100vw\" loading=\"lazy\" alt=\"Sample photo\">\n    <img class=\"thumb\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='100'%3E%3Crect width='300' height='100' fill='orange'/%3E%3C/svg%3E\" alt=\"Orange thumbnail\">\n    <picture>\n      <source media=\"(min-width: 800px)\" srcset=\"data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='800'%20height='100'%3E%3Crect%20width='800'%20height='100'%20fill='navy'/%3E%3C/svg%3E\">\n      <img class=\"banner\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200'%3E%3Crect width='300' height='200' fill='green'/%3E%3C/svg%3E\" alt=\"Banner\">\n    </picture>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Lazy srcset\", () => { eq($(\".photo\").getAttribute(\"loading\"), \"lazy\"); assert(/small\\.svg\\s+400w/.test($(\".photo\").getAttribute(\"srcset\") ?? \"\") && /large\\.svg\\s+1200w/.test($(\".photo\").getAttribute(\"srcset\") ?? \"\"), \"Add the srcset.\"); });\ntest(\"Thumbnail\", () => { eq([Math.round(rect(\".thumb\").width), Math.round(rect(\".thumb\").height)], [150, 150]); eq(css(\".thumb\", \"object-fit\"), \"cover\"); });\ntest(\"picture\", async () => { assert(has(\"picture source[media] + img.banner\") || has(\"picture img.banner\"), \"Wrap the banner image in <picture>.\"); assert(/min-width:\\s*800px/.test($(\"picture source\")?.media ?? \"\"), \"Add a source for (min-width: 800px).\"); await wait(50); eq(Math.round($(\".banner\").naturalWidth), 800, \"At 1024px the wide image should be used\"); });\n"
+  },
+  "review": [
+    {
+      "id": "responsive-images-1",
+      "prompt": "What does srcset with 400w and 1200w let the browser do?",
+      "options": [
+        "Show both images",
+        "Pick the most suitable file for the screen",
+        "Resize the image",
+        "Load them lazily"
+      ],
+      "answer": 1,
+      "explanation": "The browser chooses based on the size and screen density."
+    },
+    {
+      "id": "responsive-images-2",
+      "prompt": "Which object-fit crops the image to fill the box?",
+      "options": [
+        "contain",
+        "cover",
+        "fill",
+        "none"
+      ],
+      "answer": 1,
+      "explanation": "cover fills the box and crops the overflow."
+    }
+  ]
+}

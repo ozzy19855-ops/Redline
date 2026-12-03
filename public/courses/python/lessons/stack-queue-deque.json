@@ -1,0 +1,53 @@
+{
+  "id": "stack-queue-deque",
+  "moduleId": "ds-from-scratch",
+  "order": 247,
+  "title": "Stacks, Queues & Deques",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Last in first out, first in first out\n\n- A **stack** (LIFO): add and remove from the same end. A Python list's `append` and `pop()` are perfect.\n- A **queue** (FIFO): add at the back, remove from the front. `list.pop(0)` is slow (every item shifts), so use `collections.deque`:\n\n```python\nfrom collections import deque\nq = deque()\nq.append(\"a\")\nq.popleft()        # fast from either end\n```\n\n`deque(maxlen=3)` keeps only the newest 3 items, great for \"recent history\".\n",
+  "taskDescription": "1. `balanced(text)` uses a stack to check `()`, `[]`, `{}` are properly nested (other characters ignored)\n2. `hot_potato(names, k)` uses a deque: repeatedly move `k` people from the front to the back, then remove the front person; return the last one left\n3. `class RecentFiles(limit)` with `open(name)` (moving a re-opened file to the newest position) and `list()` returning newest first, using `deque(maxlen=limit)`\n",
+  "checklist": [
+    "balanced",
+    "hot_potato",
+    "RecentFiles"
+  ],
+  "starterCode": "from collections import deque\n",
+  "hints": [
+    "balanced: push opening brackets; on a closing one, check the top matches",
+    "hot_potato: `q.rotate(-k)` moves k from front to back, then `q.popleft()`",
+    "RecentFiles.open: remove the name if present, then append"
+  ],
+  "solutionCode": "from collections import deque\n\ndef balanced(text):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in text:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack\n\ndef hot_potato(names, k):\n    q = deque(names)\n    while len(q) > 1:\n        q.rotate(-k)\n        q.popleft()\n    return q[0]\n\nclass RecentFiles:\n    def __init__(self, limit):\n        self.files = deque(maxlen=limit)\n\n    def open(self, name):\n        if name in self.files:\n            self.files.remove(name)\n        self.files.append(name)\n\n    def list(self):\n        return list(reversed(self.files))\n",
+  "validation": {
+    "testCode": "def test_balanced():\n    \"\"\"balanced\"\"\"\n    assert [balanced(s) for s in (\"(a[b]{c})\", \"([)]\", \"((\", \"\", \"}{\", \"x(y)z\")] == [True, False, False, True, False, True]\n\ndef test_potato():\n    \"\"\"hot_potato\"\"\"\n    assert hot_potato([\"a\", \"b\", \"c\", \"d\", \"e\"], 2) == \"d\" and hot_potato([\"solo\"], 3) == \"solo\"\n\ndef test_recent():\n    \"\"\"RecentFiles\"\"\"\n    r = RecentFiles(3)\n    for f in (\"a\", \"b\", \"c\", \"a\", \"d\"):\n        r.open(f)\n    assert r.list() == [\"d\", \"a\", \"c\"]\n    assert \"deque\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "stack-queue-deque-1",
+      "prompt": "Why use deque instead of list for a queue?",
+      "options": [
+        "It's sorted",
+        "popleft is fast, list.pop(0) shifts every item",
+        "Lists can't remove items",
+        "deque uses less memory always"
+      ],
+      "answer": 1,
+      "explanation": "O(1) at both ends."
+    },
+    {
+      "id": "stack-queue-deque-2",
+      "prompt": "What does this print?",
+      "code": "from collections import deque\nd = deque([1, 2, 3], maxlen=3)\nd.append(4)\nprint(list(d))",
+      "options": [
+        "[1, 2, 3, 4]",
+        "[2, 3, 4]",
+        "[1, 2, 3]",
+        "[4]"
+      ],
+      "answer": 1,
+      "explanation": "The oldest item drops off.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "structs-cpp",
+  "moduleId": "cpp-classes",
+  "order": 36,
+  "title": "Structs",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Grouping data\n\nA `struct` bundles related values into one type:\n\n```cpp\nstruct Point {\n    double x = 0;\n    double y = 0;\n};\n\nPoint p{3, 4};              // aggregate initialisation\np.x = 10;\nstd::vector<Point> path = {{0, 0}, {1, 2}};\n```\n\nDefault values (`= 0`) are used when you don't give one. C++20 also allows designated initialisers: `Point p{.x = 1, .y = 2};`\n\n**Structured bindings** unpack a struct: `auto [x, y] = p;`\n",
+  "taskDescription": "`struct Book { std::string title; std::string author; int year = 0; double rating = 0; };` is provided.\n\n1. `std::string describe(const Book& b)` → `\"Dune by Frank Herbert (1965)\"`\n2. `const Book* topRated(const std::vector<Book>& books)` (`nullptr` if empty)\n3. `std::vector<std::string> titlesBefore(const std::vector<Book>& books, int year)`\n4. `double averageRating(const std::vector<Book>& books)` (0 if empty)\n",
+  "checklist": [
+    "describe",
+    "topRated",
+    "titlesBefore",
+    "averageRating"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nstruct Book {\n    std::string title;\n    std::string author;\n    int year = 0;\n    double rating = 0;\n};\n",
+  "hints": [
+    "`return b.title + \" by \" + b.author + \" (\" + std::to_string(b.year) + \")\";`"
+  ],
+  "solutionCode": "#include <string>\n#include <vector>\n\nstruct Book {\n    std::string title;\n    std::string author;\n    int year = 0;\n    double rating = 0;\n};\n\nstd::string describe(const Book& b) {\n    return b.title + \" by \" + b.author + \" (\" + std::to_string(b.year) + \")\";\n}\n\nconst Book* topRated(const std::vector<Book>& books) {\n    const Book* best = nullptr;\n    for (const auto& b : books) {\n        if (!best || b.rating > best->rating) best = &b;\n    }\n    return best;\n}\n\nstd::vector<std::string> titlesBefore(const std::vector<Book>& books, int year) {\n    std::vector<std::string> out;\n    for (const auto& b : books) {\n        if (b.year < year) out.push_back(b.title);\n    }\n    return out;\n}\n\ndouble averageRating(const std::vector<Book>& books) {\n    if (books.empty()) return 0;\n    double total = 0;\n    for (const auto& b : books) total += b.rating;\n    return total / books.size();\n}\n",
+  "validation": {
+    "testCode": "std::vector<Book> shelf = {{\"Dune\", \"Frank Herbert\", 1965, 4.3}, {\"Neuromancer\", \"William Gibson\", 1984, 3.9}, {\"Foundation\", \"Isaac Asimov\", 1951, 4.2}};\nTEST(\"describe\") { EQ(describe(shelf[0]), \"Dune by Frank Herbert (1965)\"); }\nTEST(\"topRated\") { EXPECT(topRated(shelf) == &shelf[0], \"Dune is top rated.\"); EXPECT(topRated({}) == nullptr, \"nullptr for no books.\"); }\nTEST(\"titlesBefore\") { EQ(titlesBefore(shelf, 1970), std::vector<std::string>{\"Dune\", \"Foundation\"}); }\nTEST(\"averageRating\") { NEAR(averageRating(shelf), 4.133333333); EQ(averageRating({}), 0.0); }\n"
+  },
+  "review": [
+    {
+      "id": "structs-cpp-1",
+      "prompt": "What does this print?",
+      "code": "struct P { int x = 1; int y = 2; };\nP p{5};\nauto [a, b] = p;\nstd::cout << a << b;",
+      "options": [
+        "52",
+        "12",
+        "55",
+        "50"
+      ],
+      "answer": 0,
+      "explanation": "x = 5, y keeps its default 2.",
+      "checkOutput": true
+    },
+    {
+      "id": "structs-cpp-2",
+      "prompt": "What's the difference between struct and class?",
+      "options": [
+        "struct can't have functions",
+        "Only the default access: struct members are public, class members private",
+        "class is faster",
+        "struct can't be copied"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise they're the same."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "typed-functions",
+  "moduleId": "ts-functions",
+  "order": 6,
+  "title": "Typed Functions",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Parameters and return types\n\nEvery parameter needs a type (strict mode won't guess):\n\n```ts\nfunction area(width: number, height: number): number {\n  return width * height;\n}\n\narea(3, 4);       // 12\narea(\"3\", 4);     // error: string is not assignable to number\narea(3);          // error: Expected 2 arguments, but got 1\n```\n\nThe return type (`: number` after the brackets) is optional because it can be inferred, but writing it documents the function and catches mistakes inside it.\n\nArrow functions work the same way:\n\n```ts\nconst double = (n: number): number => n * 2;\n```\n",
+  "taskDescription": "1. `fullName(first: string, last: string): string` returns `\"first last\"`\n2. `isAdult(age: number): boolean` is true for 18 and over\n3. `const average = (a: number, b: number): number => ...` returns the mean\n",
+  "checklist": [
+    "fullName",
+    "isAdult",
+    "average arrow function"
+  ],
+  "starterCode": "function fullName(first: string, last: string): string {\n\n}\n\nfunction isAdult(age: number): boolean {\n\n}\n\nconst average = (a: number, b: number): number => 0;\n",
+  "hints": [
+    "`` return `${first} ${last}`; ``",
+    "`(a + b) / 2`"
+  ],
+  "solutionCode": "function fullName(first: string, last: string): string {\n  return `${first} ${last}`;\n}\n\nfunction isAdult(age: number): boolean {\n  return age >= 18;\n}\n\nconst average = (a: number, b: number): number => (a + b) / 2;\n",
+  "validation": {
+    "testCode": "test(\"fullName\", () => eq(fullName(\"Grace\", \"Hopper\"), \"Grace Hopper\"));\ntest(\"isAdult\", () => eq([isAdult(17), isAdult(18), isAdult(40)], [false, true, true]));\ntest(\"average\", () => eq([average(2, 4), average(1, 2)], [3, 1.5]));\nrejects(`fullName(\"Ada\");`, \"fullName needs two arguments\");\nrejects(`const __s: string = isAdult(3);`, \"isAdult returns a boolean\");\n"
+  },
+  "review": [
+    {
+      "id": "typed-functions-1",
+      "prompt": "What does strict mode say about `function f(x) {}`?",
+      "options": [
+        "Nothing",
+        "x implicitly has an 'any' type",
+        "x is a string",
+        "f returns void"
+      ],
+      "answer": 1,
+      "explanation": "Parameters need annotations (noImplicitAny)."
+    },
+    {
+      "id": "typed-functions-2",
+      "prompt": "Where does the return type go?",
+      "options": [
+        "Before the name",
+        "After the parameter list",
+        "Inside the body",
+        "After return"
+      ],
+      "answer": 1,
+      "explanation": "function f(a: number): number { ... }"
+    }
+  ]
+}

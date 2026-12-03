@@ -1,0 +1,50 @@
+{
+  "id": "gaps-islands",
+  "moduleId": "sql-analytics",
+  "order": 72,
+  "title": "Gaps & Islands",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Finding streaks\n\n\"Longest winning streak\" or \"consecutive days active\" are **islands** problems. The trick: for consecutive values, `value - ROW_NUMBER()` is **constant** within each streak.\n\n```sql\nWITH numbered AS (\n  SELECT day, julianday(day) - ROW_NUMBER() OVER (ORDER BY day) AS grp\n  FROM active_days\n)\nSELECT MIN(day) AS start, MAX(day) AS finish, COUNT(*) AS length\nFROM numbered\nGROUP BY grp;\n```\n\nDays 1, 2, 3, 7, 8 give `grp` = 0, 0, 0, 3, 3: two islands.\n\nFor win streaks, number all games and the wins separately; the difference is constant within a streak.\n",
+  "taskDescription": "`logins(user, day)` holds one row per user per day they logged in.\n\nWrite **two** queries:\n\n1. Every streak: `user`, `start`, `finish` and `days`, ordered by user, start\n2. Each user's **longest** streak length: `user`, `best`, ordered by best descending then user\n",
+  "checklist": [
+    "Streaks",
+    "Longest streak"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`julianday(day) - ROW_NUMBER() OVER (PARTITION BY user ORDER BY day) AS grp`",
+    "Group by user and grp, then take the MAX per user."
+  ],
+  "solutionCode": "WITH numbered AS (\n  SELECT user, day, julianday(day) - ROW_NUMBER() OVER (PARTITION BY user ORDER BY day) AS grp\n  FROM logins\n)\nSELECT user, MIN(day) AS start, MAX(day) AS finish, COUNT(*) AS days\nFROM numbered\nGROUP BY user, grp\nORDER BY user, start;\nWITH numbered AS (\n  SELECT user, day, julianday(day) - ROW_NUMBER() OVER (PARTITION BY user ORDER BY day) AS grp\n  FROM logins\n),\nstreaks AS (\n  SELECT user, COUNT(*) AS days FROM numbered GROUP BY user, grp\n)\nSELECT user, MAX(days) AS best FROM streaks GROUP BY user ORDER BY best DESC, user;\n",
+  "validation": {
+    "testCode": "test(\"Streaks\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"user\",\"start\",\"finish\",\"days\"], \"Column names\"); eq(s.rows, [[\"ada\",\"2024-03-01\",\"2024-03-03\",3],[\"ada\",\"2024-03-06\",\"2024-03-07\",2],[\"bo\",\"2024-03-02\",\"2024-03-02\",1],[\"bo\",\"2024-03-04\",\"2024-03-08\",5],[\"cy\",\"2024-03-10\",\"2024-03-10\",1],[\"dee\",\"2024-02-28\",\"2024-03-01\",3]]); });\ntest(\"Longest\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"user\",\"best\"], \"Column names\"); eq(s.rows, [[\"bo\",5],[\"ada\",3],[\"dee\",3],[\"cy\",1]]); });\n",
+    "setup": "CREATE TABLE logins (user TEXT, day TEXT);\nINSERT INTO logins VALUES\n ('ada','2024-03-01'),('ada','2024-03-02'),('ada','2024-03-03'),('ada','2024-03-06'),('ada','2024-03-07'),\n ('bo','2024-03-02'),('bo','2024-03-04'),('bo','2024-03-05'),('bo','2024-03-06'),('bo','2024-03-07'),('bo','2024-03-08'),\n ('cy','2024-03-10'),\n ('dee','2024-02-28'),('dee','2024-02-29'),('dee','2024-03-01');\n"
+  },
+  "review": [
+    {
+      "id": "gaps-islands-1",
+      "prompt": "Why does `day - ROW_NUMBER()` identify a streak?",
+      "options": [
+        "Magic",
+        "Both go up by 1 together inside a streak, so the difference stays the same",
+        "It sorts",
+        "It counts days"
+      ],
+      "answer": 1,
+      "explanation": "A jump in days changes the difference."
+    },
+    {
+      "id": "gaps-islands-2",
+      "prompt": "Does the gaps-and-islands trick handle month boundaries like Feb 29 → Mar 1?",
+      "options": [
+        "No",
+        "Yes, julianday counts real days",
+        "Only in leap years",
+        "Only with strftime"
+      ],
+      "answer": 1,
+      "explanation": "julianday is continuous."
+    }
+  ]
+}

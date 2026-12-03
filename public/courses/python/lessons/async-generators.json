@@ -1,0 +1,51 @@
+{
+  "id": "async-generators",
+  "moduleId": "async-deep",
+  "order": 198,
+  "title": "Async Generators & async for",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Streams of results\n\nA function with both `async def` and `yield` is an **async generator**. Loop over it with `async for`:\n\n```python\nasync def ticks(n):\n    for i in range(n):\n        await asyncio.sleep(1)\n        yield i\n\nasync def main():\n    async for t in ticks(3):\n        print(t)\n```\n\nThey're great for things that arrive over time: messages, sensor readings, pages of results. You can also write **async comprehensions**: `[x async for x in ticks(3)]`.\n",
+  "taskDescription": "1. `async def countdown(n, gap)` yields `n, n-1, ... 1`, sleeping `gap` seconds before each\n2. `async def pages(total, size)` yields lists of numbers `1..total` in pages of `size` (sleeping 1 second per page, like a slow API)\n3. `async def collect(total, size)` uses an async comprehension over `pages` and returns all numbers in one flat list\n",
+  "checklist": [
+    "countdown",
+    "pages",
+    "collect uses an async comprehension"
+  ],
+  "starterCode": "import asyncio\n\nasync def countdown(n, gap):\n    pass\n",
+  "hints": [
+    "`for i in range(n, 0, -1): await asyncio.sleep(gap); yield i`",
+    "pages: `for start in range(1, total + 1, size): yield list(range(start, min(start + size, total + 1)))`",
+    "collect: `[x async for page in pages(total, size) for x in page]`"
+  ],
+  "solutionCode": "import asyncio\n\nasync def countdown(n, gap):\n    for i in range(n, 0, -1):\n        await asyncio.sleep(gap)\n        yield i\n\nasync def pages(total, size):\n    for start in range(1, total + 1, size):\n        await asyncio.sleep(1)\n        yield list(range(start, min(start + size, total + 1)))\n\nasync def collect(total, size):\n    return [x async for page in pages(total, size) for x in page]\n",
+  "validation": {
+    "testCode": "import asyncio as _a, inspect\n\nasync def _gather(agen):\n    loop = _a.get_running_loop()\n    start = loop.time()\n    items = [x async for x in agen]\n    return items, loop.time() - start\n\ndef test_countdown():\n    \"\"\"countdown\"\"\"\n    assert inspect.isasyncgenfunction(countdown)\n    items, t = _a.run(_gather(countdown(3, 2)))\n    assert items == [3, 2, 1] and abs(t - 6) < 0.01\n\ndef test_pages():\n    \"\"\"pages\"\"\"\n    items, t = _a.run(_gather(pages(7, 3)))\n    assert items == [[1, 2, 3], [4, 5, 6], [7]] and abs(t - 3) < 0.01\n\ndef test_collect():\n    \"\"\"collect\"\"\"\n    assert _a.run(collect(5, 2)) == [1, 2, 3, 4, 5]\n    assert \"async for\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "async-generators-1",
+      "prompt": "How do you loop over an async generator?",
+      "options": [
+        "for",
+        "async for",
+        "await for",
+        "while await"
+      ],
+      "answer": 1,
+      "explanation": "async for."
+    },
+    {
+      "id": "async-generators-2",
+      "prompt": "What makes a function an async generator?",
+      "options": [
+        "async def plus yield",
+        "def plus await",
+        "async def plus return",
+        "A decorator"
+      ],
+      "answer": 0,
+      "explanation": "Both async def and yield."
+    }
+  ]
+}

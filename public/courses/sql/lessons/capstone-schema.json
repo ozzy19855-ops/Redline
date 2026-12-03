@@ -1,0 +1,53 @@
+{
+  "id": "capstone-schema",
+  "moduleId": "sql-capstone",
+  "order": 76,
+  "title": "Capstone 1: The Schema",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Library System\n\nOver five lessons you'll build a library database and its reports. This lesson creates the tables. The `authors` table already exists.\n\nRequirements:\n\n- **books**: id, title (required), author_id (required, must be a real author), published (year), copies (required, default 1, never negative)\n- **members**: id, name (required), joined (required date)\n- **loans**: id, book_id and member_id (required, must exist), borrowed and due (required), returned (NULL while the book is out). The due date must be after the borrowed date, and a return can't be before the borrow\n",
+  "taskDescription": "Create `books`, `members` and `loans` exactly as described, then finish with:\n\n```sql\nSELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name;\n```\n",
+  "checklist": [
+    "books",
+    "members",
+    "loans",
+    "Checks",
+    "Final select"
+  ],
+  "starterCode": "-- CREATE TABLE books (...);\n",
+  "hints": [
+    "`copies INTEGER NOT NULL DEFAULT 1 CHECK (copies >= 0)`",
+    "Table-level checks: `CHECK (due > borrowed)` and `CHECK (returned IS NULL OR returned >= borrowed)`"
+  ],
+  "solutionCode": "CREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author_id INTEGER NOT NULL REFERENCES authors(id),\n  published INTEGER,\n  copies INTEGER NOT NULL DEFAULT 1 CHECK (copies >= 0)\n);\nCREATE TABLE members (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  joined TEXT NOT NULL\n);\nCREATE TABLE loans (\n  id INTEGER PRIMARY KEY,\n  book_id INTEGER NOT NULL REFERENCES books(id),\n  member_id INTEGER NOT NULL REFERENCES members(id),\n  borrowed TEXT NOT NULL,\n  due TEXT NOT NULL,\n  returned TEXT,\n  CHECK (due > borrowed),\n  CHECK (returned IS NULL OR returned >= borrowed)\n);\nSELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name;\n",
+  "validation": {
+    "testCode": "test(\"Tables\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\"], \"Column names\"); eq(s.rows, [[\"authors\"],[\"books\"],[\"loans\"],[\"members\"]]); });\nconst rejects = (sql) => { try { query(sql); return false; } catch { return true; } };\ntest(\"books rules\", () => {\n  assert(rejects(\"INSERT INTO books (title, author_id) VALUES ('x', 99)\"), \"author_id must reference authors.\");\n  assert(rejects(\"INSERT INTO books (author_id) VALUES (1)\"), \"title is required.\");\n  assert(rejects(\"INSERT INTO books (title, author_id, copies) VALUES ('x', 1, -1)\"), \"copies can't be negative.\");\n  query(\"INSERT INTO books (id, title, author_id) VALUES (50, 'Test', 1)\");\n  eq(query(\"SELECT copies FROM books WHERE id = 50\"), [[1]], \"Default copies\");\n});\ntest(\"members rules\", () => { assert(rejects(\"INSERT INTO members (name) VALUES ('x')\"), \"joined is required.\"); query(\"INSERT INTO members (id, name, joined) VALUES (50, 'T', '2024-01-01')\"); });\ntest(\"loans rules\", () => {\n  assert(rejects(\"INSERT INTO loans (book_id, member_id, borrowed, due) VALUES (999, 50, '2024-01-01', '2024-01-10')\"), \"book_id must exist.\");\n  assert(rejects(\"INSERT INTO loans (book_id, member_id, borrowed, due) VALUES (50, 50, '2024-01-10', '2024-01-01')\"), \"due must be after borrowed.\");\n  assert(rejects(\"INSERT INTO loans (book_id, member_id, borrowed, due, returned) VALUES (50, 50, '2024-01-10', '2024-01-20', '2024-01-05')\"), \"returned can't be before borrowed.\");\n  query(\"INSERT INTO loans (book_id, member_id, borrowed, due) VALUES (50, 50, '2024-01-10', '2024-01-20')\");\n});\n",
+    "setup": "CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, born INTEGER);\nINSERT INTO authors VALUES (1,'Ursula K. Le Guin',1929),(2,'Terry Pratchett',1948),(3,'Octavia E. Butler',1947),(4,'Iain M. Banks',1954),(5,'N. K. Jemisin',1972);\n"
+  },
+  "review": [
+    {
+      "id": "capstone-schema-1",
+      "prompt": "Where do checks that compare two columns go?",
+      "options": [
+        "On one column",
+        "As a table-level CHECK",
+        "In a trigger only",
+        "They're impossible"
+      ],
+      "answer": 1,
+      "explanation": "A table constraint can see every column."
+    },
+    {
+      "id": "capstone-schema-2",
+      "prompt": "Why is `returned` nullable?",
+      "options": [
+        "Mistake",
+        "NULL means the book is still out",
+        "Dates can't be required",
+        "Speed"
+      ],
+      "answer": 1,
+      "explanation": "Missing return = on loan."
+    }
+  ]
+}

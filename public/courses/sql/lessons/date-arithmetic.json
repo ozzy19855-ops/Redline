@@ -1,0 +1,50 @@
+{
+  "id": "date-arithmetic",
+  "moduleId": "sql-sets-dates",
+  "order": 34,
+  "title": "Date Differences",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# How long between two dates?\n\n`julianday()` turns a date into a number of days, so subtracting gives the gap:\n\n```sql\nSELECT julianday('2024-03-10') - julianday('2024-03-01');   -- 9.0\nSELECT CAST(julianday('now') - julianday(hired) AS INTEGER) AS days_employed FROM employees;\n```\n\nFor whole years, divide by 365.25 and cast, or compare dates directly:\n\n```sql\nSELECT name FROM employees WHERE hired < date('2020-01-01', '-3 years');\n```\n\nAvoid `'now'` in tests and reports that must be repeatable: pass in a fixed date instead.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `departments` | id, name, budget |\n| `employees` | id, name, title, department_id, manager_id, salary, hired |\n\n`manager_id` points at another row in `employees`.\n",
+  "taskDescription": "Treat **2024-01-01** as \"today\". Write **two** queries over `employees`:\n\n1. `name`, `hired` and `days`: whole days employed as of 2024-01-01, longest-serving first\n2. `name` and `years`: whole years of service (`days / 365.25`, cast to integer) for people with **5 or more** years, by years descending then name\n",
+  "checklist": [
+    "Days employed",
+    "Five-year club"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`CAST(julianday('2024-01-01') - julianday(hired) AS INTEGER) AS days`",
+    "`CAST((julianday('2024-01-01') - julianday(hired)) / 365.25 AS INTEGER) AS years`"
+  ],
+  "solutionCode": "SELECT name, hired, CAST(julianday('2024-01-01') - julianday(hired) AS INTEGER) AS days\nFROM employees\nORDER BY days DESC;\nSELECT name, CAST((julianday('2024-01-01') - julianday(hired)) / 365.25 AS INTEGER) AS years\nFROM employees\nWHERE (julianday('2024-01-01') - julianday(hired)) / 365.25 >= 5\nORDER BY years DESC, name;\n",
+  "validation": {
+    "testCode": "test(\"Days\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"name\",\"hired\",\"days\"], \"Column names\"); eq(s.rows, [[\"Olivia\",\"2015-03-01\",3228],[\"Noah\",\"2016-01-11\",2912],[\"Mia\",\"2016-07-04\",2737],[\"Ava\",\"2017-09-30\",2284],[\"Leo\",\"2018-02-19\",2142],[\"Sam\",\"2018-08-08\",1972],[\"Max\",\"2019-06-10\",1666],[\"Eli\",\"2019-11-02\",1521],[\"Ivy\",\"2020-03-23\",1379],[\"Zoe\",\"2021-05-17\",959],[\"Ruby\",\"2022-01-03\",728],[\"Tia\",\"2023-02-14\",321]]); });\ntest(\"Years\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"name\",\"years\"], \"Column names\"); eq(s.rows, [[\"Olivia\",8],[\"Mia\",7],[\"Noah\",7],[\"Ava\",6],[\"Leo\",5],[\"Sam\",5]]); });\ntest(\"julianday\", () => assert(/julianday/i.test(source), \"Use julianday.\"));\n",
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, budget INTEGER);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT, department_id INTEGER REFERENCES departments(id), manager_id INTEGER REFERENCES employees(id), salary INTEGER, hired TEXT);\nINSERT INTO departments VALUES (1,'Engineering',900000),(2,'Sales',400000),(3,'Design',250000),(4,'Support',200000),(5,'Research',NULL);\nINSERT INTO employees VALUES\n (1,'Olivia','CEO',NULL,NULL,180000,'2015-03-01'),\n (2,'Noah','CTO',1,1,160000,'2016-01-11'),\n (3,'Mia','Head of Sales',2,1,120000,'2016-07-04'),\n (4,'Leo','Engineer',1,2,95000,'2018-02-19'),\n (5,'Ava','Engineer',1,2,105000,'2017-09-30'),\n (6,'Zoe','Engineer',1,5,82000,'2021-05-17'),\n (7,'Eli','Sales Rep',2,8,66000,'2019-11-02'),\n (8,'Ivy','Sales Rep',2,3,64000,'2020-03-23'),\n (9,'Max','Designer',3,2,78000,'2019-06-10'),\n (10,'Ruby','Designer',3,9,81000,'2022-01-03'),\n (11,'Sam','Support Lead',4,3,58000,'2018-08-08'),\n (12,'Tia','Support',4,11,42000,'2023-02-14');\n"
+  },
+  "review": [
+    {
+      "id": "date-arithmetic-1",
+      "prompt": "What does `julianday(a) - julianday(b)` give?",
+      "options": [
+        "Months",
+        "Days between them (may be fractional)",
+        "Text",
+        "Seconds"
+      ],
+      "answer": 1,
+      "explanation": "A difference in days."
+    },
+    {
+      "id": "date-arithmetic-2",
+      "prompt": "Why avoid `'now'` in checked reports?",
+      "options": [
+        "It's slow",
+        "Results change every day",
+        "It's not valid",
+        "It returns NULL"
+      ],
+      "answer": 1,
+      "explanation": "Repeatability."
+    }
+  ]
+}

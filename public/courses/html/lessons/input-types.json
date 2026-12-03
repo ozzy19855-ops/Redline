@@ -1,0 +1,52 @@
+{
+  "id": "input-types",
+  "moduleId": "html-forms",
+  "order": 12,
+  "title": "Input Types",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# The right input for the job\n\n```html\n<input type=\"email\">            <!-- email keyboard on phones, basic checking -->\n<input type=\"number\" min=\"1\" max=\"10\" step=\"1\">\n<input type=\"range\" min=\"0\" max=\"100\" value=\"50\">\n<input type=\"date\">\n<input type=\"color\">\n<input type=\"tel\">\n<input type=\"url\">\n<input type=\"search\">\n\n<input type=\"checkbox\" id=\"news\" name=\"news\" checked>\n<label for=\"news\">Send me news</label>\n\n<fieldset>\n  <legend>Size</legend>\n  <input type=\"radio\" id=\"s\" name=\"size\" value=\"s\"><label for=\"s\">Small</label>\n  <input type=\"radio\" id=\"m\" name=\"size\" value=\"m\" checked><label for=\"m\">Medium</label>\n</fieldset>\n```\n\n**Radio buttons** in the same group share a `name`, so only one can be picked. Each needs a `value`. **Checkboxes** are independent on/off switches.\n",
+  "taskDescription": "Build a pizza order form with labelled inputs:\n\n- `email` input, `name=\"email\"`\n- `number` input, `name=\"quantity\"`, with min `1`, max `10`, value `1`\n- a radio group `name=\"size\"` with values `small`, `medium` (checked) and `large`, inside a `<fieldset>` with `<legend>Size</legend>`\n- checkboxes `name=\"topping\"` with values `cheese` (checked) and `olives`\n- a `date` input, `name=\"delivery\"`\n",
+  "checklist": [
+    "Email and number",
+    "Radio group in a fieldset",
+    "Checkboxes",
+    "Date input",
+    "Everything labelled"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Pizza</title>\n  </head>\n  <body>\n    <h1>Order pizza</h1>\n    <form>\n\n    </form>\n  </body>\n</html>\n",
+  "hints": [
+    "Radio buttons: `<input type=\"radio\" id=\"medium\" name=\"size\" value=\"medium\" checked>`",
+    "Every input needs an id and a matching `<label for>`."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Pizza</title>\n  </head>\n  <body>\n    <h1>Order pizza</h1>\n    <form>\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\" type=\"email\">\n\n      <label for=\"quantity\">Quantity</label>\n      <input id=\"quantity\" name=\"quantity\" type=\"number\" min=\"1\" max=\"10\" value=\"1\">\n\n      <fieldset>\n        <legend>Size</legend>\n        <input type=\"radio\" id=\"small\" name=\"size\" value=\"small\"><label for=\"small\">Small</label>\n        <input type=\"radio\" id=\"medium\" name=\"size\" value=\"medium\" checked><label for=\"medium\">Medium</label>\n        <input type=\"radio\" id=\"large\" name=\"size\" value=\"large\"><label for=\"large\">Large</label>\n      </fieldset>\n\n      <input type=\"checkbox\" id=\"cheese\" name=\"topping\" value=\"cheese\" checked><label for=\"cheese\">Cheese</label>\n      <input type=\"checkbox\" id=\"olives\" name=\"topping\" value=\"olives\"><label for=\"olives\">Olives</label>\n\n      <label for=\"delivery\">Delivery date</label>\n      <input id=\"delivery\" name=\"delivery\" type=\"date\">\n      <button>Order</button>\n    </form>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const input = (sel) => { const i = $(sel); assert(i, `Couldn't find ${sel}.`); return i; };\ntest(\"Email and quantity\", () => { eq(input(\"[name=email]\").type, \"email\"); const q = input(\"[name=quantity]\"); eq([q.type, q.min, q.max, q.value], [\"number\", \"1\", \"10\", \"1\"]); });\ntest(\"Size radios\", () => { const r = $$(\"fieldset input[name=size]\"); eq(r.map((x) => [x.type, x.value]), [[\"radio\", \"small\"], [\"radio\", \"medium\"], [\"radio\", \"large\"]]); eq(new FormData($(\"form\")).get(\"size\"), \"medium\"); assert(same($(\"fieldset legend\")?.textContent, \"Size\"), \"Add <legend>Size</legend>.\"); });\ntest(\"Toppings\", () => { eq($$(\"input[name=topping]\").map((x) => x.type + \":\" + x.value), [\"checkbox:cheese\", \"checkbox:olives\"]); eq(new FormData($(\"form\")).getAll(\"topping\"), [\"cheese\"]); });\ntest(\"Date\", () => eq(input(\"[name=delivery]\").type, \"date\"));\ntest(\"All labelled\", () => assert($$(\"form input\").every((i) => i.labels && i.labels.length > 0), \"Every input needs a label.\"));\n"
+  },
+  "review": [
+    {
+      "id": "input-types-1",
+      "prompt": "Why do radio buttons in a group share the same name?",
+      "options": [
+        "For styling",
+        "So only one of them can be selected",
+        "To submit them all",
+        "It's optional"
+      ],
+      "answer": 1,
+      "explanation": "Same name = one choice."
+    },
+    {
+      "id": "input-types-2",
+      "prompt": "Which input type shows a number keypad and only accepts numbers?",
+      "options": [
+        "text",
+        "number",
+        "tel",
+        "range"
+      ],
+      "answer": 1,
+      "explanation": "type=\"number\"."
+    }
+  ]
+}

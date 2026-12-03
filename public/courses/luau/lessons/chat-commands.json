@@ -1,0 +1,53 @@
+{
+  "id": "chat-commands",
+  "moduleId": "luau-strings",
+  "order": 65,
+  "title": "Project: Chat Commands",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# An admin command system\n\nMany Roblox games have chat commands like `/kick Bob` or `/tp me spawn`. A good command system:\n\n1. **parses** the message into a command and arguments\n2. looks the command up in a **registry** (a dispatch table)\n3. checks **permissions**\n4. validates the arguments, and returns a helpful message\n\n```lua\nlocal commands = {}\nlocal function register(name, minRank, usage, fn)\n  commands[name] = { minRank = minRank, usage = usage, fn = fn }\nend\n```\n",
+  "taskDescription": "Build a command system:\n\n- `register(name, minRank, usage, fn)` adds a command. `fn(caller, args)` returns a message.\n- `run(caller, message)` (where caller is `{ name, rank }`) returns:\n  - `nil` if the message doesn't start with `/`\n  - `\"Unknown command: <name>\"`\n  - `\"You need rank <minRank>\"` if the caller's rank is too low\n  - otherwise whatever the command returns. If the command raises an error, return `\"Usage: <usage>\"`.\n- Register **`/give <player> <amount>`** (rank 2): amount must be a positive number, otherwise `error`. It returns `\"Gave <amount> coins to <player>\"`.\n- Register **`/help`** (rank 0): returns `\"Commands: give, help\"` with the names sorted.\n",
+  "checklist": [
+    "Parsing",
+    "Unknown / permission checks",
+    "Usage on errors",
+    "give and help"
+  ],
+  "starterCode": "local commands = {}\n\nlocal function register(name, minRank, usage, fn)\n\nend\n\nlocal function run(caller, message)\n\nend\n",
+  "hints": [
+    "run: `local name, rest = message:match(\"^/(%w+)%s*(.*)$\")`, then `local ok, result = pcall(cmd.fn, caller, args)`.",
+    "help: collect the keys of `commands`, sort them and `table.concat` them."
+  ],
+  "solutionCode": "local commands = {}\n\nlocal function register(name, minRank, usage, fn)\n  commands[name] = { minRank = minRank, usage = usage, fn = fn }\nend\n\nlocal function run(caller, message)\n  local name, rest = message:match(\"^/(%w+)%s*(.*)$\")\n  if not name then return nil end\n  local cmd = commands[name:lower()]\n  if not cmd then return \"Unknown command: \" .. name end\n  if caller.rank < cmd.minRank then return \"You need rank \" .. cmd.minRank end\n  local args = {}\n  for word in rest:gmatch(\"%S+\") do table.insert(args, word) end\n  local ok, result = pcall(cmd.fn, caller, args)\n  if not ok then return \"Usage: \" .. cmd.usage end\n  return result\nend\n\nregister(\"give\", 2, \"/give <player> <amount>\", function(_, args)\n  local amount = tonumber(args[2])\n  if not args[1] or not amount or amount <= 0 then error(\"bad args\") end\n  return `Gave {amount} coins to {args[1]}`\nend)\n\nregister(\"help\", 0, \"/help\", function()\n  local names = {}\n  for n in commands do table.insert(names, n) end\n  table.sort(names)\n  return \"Commands: \" .. table.concat(names, \", \")\nend)\n",
+  "validation": {
+    "testCode": "local admin, guest = {name = \"Ada\", rank = 3}, {name = \"Bo\", rank = 0}\ntest(\"Parsing\", function() eq(run(admin, \"hello\"), nil); eq(run(admin, \"/dance\"), \"Unknown command: dance\") end)\ntest(\"Permissions\", function() eq(run(guest, \"/give Cy 5\"), \"You need rank 2\") end)\ntest(\"give\", function() eq(run(admin, \"/give Cy 50\"), \"Gave 50 coins to Cy\"); eq(run(admin, \"/give Cy lots\"), \"Usage: /give <player> <amount>\"); eq(run(admin, \"/give\"), \"Usage: /give <player> <amount>\") end)\ntest(\"help\", function() eq(run(guest, \"/help\"), \"Commands: give, help\") end)\n"
+  },
+  "review": [
+    {
+      "id": "chat-commands-1",
+      "prompt": "Why wrap each command call in pcall?",
+      "options": [
+        "Speed",
+        "So one broken command or bad argument can't crash the whole chat system",
+        "It's required",
+        "To log messages"
+      ],
+      "answer": 1,
+      "explanation": "Errors become a friendly usage message."
+    },
+    {
+      "id": "chat-commands-2",
+      "prompt": "What does this print?",
+      "code": "local words = {}\nfor w in (\"/tp  me   spawn\"):gmatch(\"%S+\") do table.insert(words, w) end\nprint(#words, words[2])",
+      "options": [
+        "3\tme",
+        "5\tme",
+        "3\t",
+        "2\tspawn"
+      ],
+      "answer": 0,
+      "explanation": "%S+ skips any amount of whitespace.",
+      "checkOutput": true
+    }
+  ]
+}

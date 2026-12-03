@@ -1,0 +1,53 @@
+{
+  "id": "textwrap-module",
+  "moduleId": "stdlib-tour",
+  "order": 176,
+  "title": "textwrap",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Wrapping and tidying text\n\n```python\nimport textwrap\n\ntextwrap.wrap(long_text, width=40)      # list of lines, each at most 40 chars\ntextwrap.fill(long_text, width=40)      # one string with new lines\ntextwrap.shorten(\"Hello big world\", width=12)   # 'Hello [...]'\ntextwrap.dedent(code)                   # remove common leading spaces\ntextwrap.indent(text, \"> \")             # add a prefix to each line\n```\n\nUseful for command-line output, emails and quoting.\n",
+  "taskDescription": "1. `format_paragraph(text, width)` returns the text wrapped to `width` as one string\n2. `quote(text)` puts `\"> \"` in front of every line\n3. `preview(text)` shortens text to at most 20 characters with `\"...\"` as the placeholder\n",
+  "checklist": [
+    "format_paragraph",
+    "quote",
+    "preview"
+  ],
+  "starterCode": "import textwrap\n",
+  "hints": [
+    "`textwrap.fill(text, width=width)`",
+    "`textwrap.indent(text, \"> \")`",
+    "`textwrap.shorten(text, width=20, placeholder=\"...\")`"
+  ],
+  "solutionCode": "import textwrap\n\ndef format_paragraph(text, width):\n    return textwrap.fill(text, width=width)\n\ndef quote(text):\n    return textwrap.indent(text, \"> \")\n\ndef preview(text):\n    return textwrap.shorten(text, width=20, placeholder=\"...\")\n",
+  "validation": {
+    "testCode": "def test_paragraph():\n    \"\"\"format_paragraph\"\"\"\n    out = format_paragraph(\"the quick brown fox jumps over the lazy dog\", 15)\n    assert out == \"the quick brown\\nfox jumps over\\nthe lazy dog\"\n\ndef test_quote():\n    \"\"\"quote\"\"\"\n    assert quote(\"a\\nb\") == \"> a\\n> b\"\n\ndef test_preview():\n    \"\"\"preview\"\"\"\n    assert preview(\"short\") == \"short\" and preview(\"this sentence is far too long to show\") == \"this sentence is...\"\n"
+  },
+  "review": [
+    {
+      "id": "textwrap-module-1",
+      "prompt": "What does textwrap.wrap return?",
+      "options": [
+        "One string",
+        "A list of lines",
+        "A dict",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "fill returns one string instead."
+    },
+    {
+      "id": "textwrap-module-2",
+      "prompt": "What does this print?",
+      "code": "import textwrap\nprint(textwrap.dedent('    a\\n    b'))",
+      "options": [
+        "    a\n    b",
+        "a\nb",
+        "a b",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "The common indent is removed.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "string-slicing",
+  "moduleId": "js-strings-deep",
+  "order": 16,
+  "title": "Slicing & Searching Strings",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Cutting text up\n\nStrings have positions starting at 0:\n\n```js\nconst word = \"JavaScript\";\nword[0];              // \"J\"\nword.at(-1);          // \"t\"  (negative counts from the end)\nword.slice(0, 4);     // \"Java\"  (start included, end not)\nword.slice(-6);       // \"Script\"\nword.indexOf(\"a\");    // 1   (first match, or -1)\nword.lastIndexOf(\"a\");// 3\nword.includes(\"Script\");    // true\nword.startsWith(\"Java\");    // true\n```\n\nStrings can't be changed in place. Methods always return a **new** string.\n",
+  "taskDescription": "1. `initials(name)` returns the capital first letter of each word: `\"ada king lovelace\"` gives `\"AKL\"`\n2. `domain(email)` returns everything after the `@`, or `null` if there's no `@`\n3. `middle(text)` returns the middle character, or the middle two if the length is even\n4. `fileExt(name)` returns the extension after the last dot in lower case (`\"Photo.JPG\"` gives `\"jpg\"`), or `\"\"` if there's no dot\n",
+  "checklist": [
+    "initials",
+    "domain",
+    "middle",
+    "fileExt"
+  ],
+  "starterCode": "function initials(name) {\n\n}\n",
+  "hints": [
+    "`name.split(\" \").map((w) => w[0].toUpperCase()).join(\"\")`",
+    "`const at = email.indexOf(\"@\"); return at === -1 ? null : email.slice(at + 1);`",
+    "middle: `const m = Math.floor(text.length / 2)`; even lengths need `slice(m - 1, m + 1)`"
+  ],
+  "solutionCode": "function initials(name) {\n  return name.split(\" \").filter(Boolean).map((w) => w[0].toUpperCase()).join(\"\");\n}\n\nfunction domain(email) {\n  const at = email.indexOf(\"@\");\n  return at === -1 ? null : email.slice(at + 1);\n}\n\nfunction middle(text) {\n  const m = Math.floor(text.length / 2);\n  return text.length % 2 ? text[m] : text.slice(m - 1, m + 1);\n}\n\nfunction fileExt(name) {\n  const dot = name.lastIndexOf(\".\");\n  return dot === -1 ? \"\" : name.slice(dot + 1).toLowerCase();\n}\n",
+  "validation": {
+    "testCode": "test(\"initials\", () => { eq(initials(\"ada king lovelace\"), \"AKL\"); eq(initials(\"Bo\"), \"B\"); });\ntest(\"domain\", () => { eq(domain(\"ada@example.com\"), \"example.com\"); eq(domain(\"nope\"), null); });\ntest(\"middle\", () => { eq(middle(\"abc\"), \"b\"); eq(middle(\"abcd\"), \"bc\"); eq(middle(\"x\"), \"x\"); });\ntest(\"fileExt\", () => { eq(fileExt(\"Photo.JPG\"), \"jpg\"); eq(fileExt(\"archive.tar.gz\"), \"gz\"); eq(fileExt(\"README\"), \"\"); });\n"
+  },
+  "review": [
+    {
+      "id": "string-slicing-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"hello\".slice(1, 3));",
+      "options": [
+        "el",
+        "ell",
+        "he",
+        "hel"
+      ],
+      "answer": 0,
+      "explanation": "Start included, end not.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-slicing-2",
+      "prompt": "What does this print?",
+      "code": "console.log(\"banana\".lastIndexOf(\"a\"));",
+      "options": [
+        "5",
+        "1",
+        "3",
+        "-1"
+      ],
+      "answer": 0,
+      "explanation": "The last a is at index 5.",
+      "checkOutput": true
+    }
+  ]
+}

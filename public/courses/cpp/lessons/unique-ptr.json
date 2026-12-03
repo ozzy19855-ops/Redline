@@ -1,0 +1,53 @@
+{
+  "id": "unique-ptr",
+  "moduleId": "cpp-memory",
+  "order": 52,
+  "title": "std::unique_ptr",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# One owner, automatic cleanup\n\n`std::unique_ptr` owns a heap object and deletes it automatically:\n\n```cpp\n#include <memory>\nauto p = std::make_unique<Monster>(\"Orc\", 50);\np->attack();\n// no delete needed: freed when p goes out of scope\n```\n\nIt **can't be copied** (there's only one owner), but ownership can be **moved**:\n\n```cpp\nauto q = std::move(p);   // q owns it now; p is empty (nullptr)\n```\n\nA `std::vector<std::unique_ptr<T>>` owns a collection of objects. Use `.get()` for a plain non-owning pointer.\n",
+  "taskDescription": "`struct Node { int value; std::unique_ptr<Node> next; };` is provided: a singly linked list where each node **owns** the next.\n\n1. `std::unique_ptr<Node> push_front(std::unique_ptr<Node> head, int value)` returns the new head\n2. `int sumList(const Node* head)` walks with a raw (non-owning) pointer\n3. `std::unique_ptr<Node> fromVector(const std::vector<int>& v)` builds a list in the same order\n4. `std::unique_ptr<Node> reverseList(std::unique_ptr<Node> head)` reverses it by moving the links\n",
+  "checklist": [
+    "push_front",
+    "sumList",
+    "fromVector",
+    "reverseList"
+  ],
+  "starterCode": "#include <memory>\n#include <vector>\n\nstruct Node {\n    int value;\n    std::unique_ptr<Node> next;\n};\n",
+  "hints": [
+    "push_front: `auto node = std::make_unique<Node>(); node->value = value; node->next = std::move(head); return node;`",
+    "reverseList: `std::unique_ptr<Node> prev; while (head) { auto next = std::move(head->next); head->next = std::move(prev); prev = std::move(head); head = std::move(next); } return prev;`"
+  ],
+  "solutionCode": "#include <memory>\n#include <vector>\n\nstruct Node {\n    int value;\n    std::unique_ptr<Node> next;\n};\n\nstd::unique_ptr<Node> push_front(std::unique_ptr<Node> head, int value) {\n    auto node = std::make_unique<Node>();\n    node->value = value;\n    node->next = std::move(head);\n    return node;\n}\n\nint sumList(const Node* head) {\n    int total = 0;\n    for (const Node* n = head; n != nullptr; n = n->next.get()) total += n->value;\n    return total;\n}\n\nstd::unique_ptr<Node> fromVector(const std::vector<int>& v) {\n    std::unique_ptr<Node> head;\n    for (auto it = v.rbegin(); it != v.rend(); ++it) head = push_front(std::move(head), *it);\n    return head;\n}\n\nstd::unique_ptr<Node> reverseList(std::unique_ptr<Node> head) {\n    std::unique_ptr<Node> prev;\n    while (head) {\n        auto next = std::move(head->next);\n        head->next = std::move(prev);\n        prev = std::move(head);\n        head = std::move(next);\n    }\n    return prev;\n}\n",
+  "validation": {
+    "testCode": "std::vector<int> toVector(const Node* n) { std::vector<int> out; for (; n; n = n->next.get()) out.push_back(n->value); return out; }\nTEST(\"push_front\") { auto h = push_front(nullptr, 2); h = push_front(std::move(h), 1); EQ(toVector(h.get()), std::vector<int>{1, 2}); }\nTEST(\"sumList\") { auto h = push_front(push_front(nullptr, 5), 10); EQ(sumList(h.get()), 15); EQ(sumList(nullptr), 0); }\nTEST(\"fromVector\") { EQ(toVector(fromVector({3, 1, 4}).get()), std::vector<int>{3, 1, 4}); }\nTEST(\"reverseList\") { EQ(toVector(reverseList(fromVector({1, 2, 3, 4})).get()), std::vector<int>{4, 3, 2, 1}); }\n"
+  },
+  "review": [
+    {
+      "id": "unique-ptr-1",
+      "prompt": "Why can't you copy a unique_ptr?",
+      "options": [
+        "It's a bug",
+        "Two owners would both try to delete the object",
+        "Copying is slow",
+        "You can"
+      ],
+      "answer": 1,
+      "explanation": "Ownership is unique; move it instead."
+    },
+    {
+      "id": "unique-ptr-2",
+      "prompt": "What does this print?",
+      "code": "auto p = std::make_unique<int>(7);\nauto q = std::move(p);\nstd::cout << (p == nullptr) << *q;",
+      "options": [
+        "17",
+        "07",
+        "1",
+        "77"
+      ],
+      "answer": 0,
+      "explanation": "After the move, p is empty and q owns the 7.",
+      "checkOutput": true
+    }
+  ]
+}

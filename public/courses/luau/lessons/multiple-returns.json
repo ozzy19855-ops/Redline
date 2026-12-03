@@ -1,0 +1,55 @@
+{
+  "id": "multiple-returns",
+  "moduleId": "luau-functions",
+  "order": 22,
+  "title": "Multiple Return Values",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Returning several values\n\n```lua\nlocal function minMax(list)\n  local lo, hi = math.huge, -math.huge\n  for _, v in list do\n    lo = math.min(lo, v)\n    hi = math.max(hi, v)\n  end\n  return lo, hi\nend\n\nlocal smallest, largest = minMax({4, 9, 1})   --> 1  9\nlocal onlyFirst = minMax({4, 9, 1})           --> 1  (extra values are dropped)\nprint(minMax({4, 9, 1}))                      --> 1\t9\nlocal all = {minMax({4, 9, 1})}               --> {1, 9}   (wrap in a table to collect them)\n```\n\nThe `success, result` pattern is everywhere in Luau: `pcall`, `string.find` and many Roblox APIs all return more than one value.\n",
+  "taskDescription": "1. `divide(a, b)` returns `quotient, remainder` (both whole numbers, using `//` and `%`). For `b == 0` it returns `nil, \"Cannot divide by zero\"`.\n2. `stats(list)` returns `min, max, average` (the average rounded to 1 decimal place)\n3. `parseCoords(text)` takes `\"10,-4\"` and returns two numbers, `10, -4`. For bad input it returns `nil`.\n",
+  "checklist": [
+    "divide",
+    "Divide by zero",
+    "stats",
+    "parseCoords"
+  ],
+  "starterCode": "local function divide(a, b)\n\nend\n\nlocal function stats(list)\n\nend\n\nlocal function parseCoords(text)\n\nend\n",
+  "hints": [
+    "`if b == 0 then return nil, \"Cannot divide by zero\" end return a // b, a % b`",
+    "parseCoords: `local parts = text:split(\",\")`, then `tonumber` each and check for nil."
+  ],
+  "solutionCode": "local function divide(a, b)\n  if b == 0 then return nil, \"Cannot divide by zero\" end\n  return a // b, a % b\nend\n\nlocal function stats(list)\n  local lo, hi, total = math.huge, -math.huge, 0\n  for _, v in list do\n    lo = math.min(lo, v)\n    hi = math.max(hi, v)\n    total += v\n  end\n  return lo, hi, math.round(total / #list * 10) / 10\nend\n\nlocal function parseCoords(text)\n  local parts = text:split(\",\")\n  if #parts ~= 2 then return nil end\n  local x, y = tonumber(parts[1]), tonumber(parts[2])\n  if x == nil or y == nil then return nil end\n  return x, y\nend\n",
+  "validation": {
+    "testCode": "test(\"divide\", function() eq({divide(17, 5)}, {3, 2}); eq({divide(1, 0)}, {nil, \"Cannot divide by zero\"}) end)\ntest(\"stats\", function() eq({stats({4, 9, 1, 3})}, {1, 9, 4.3}) end)\ntest(\"parseCoords\", function() eq({parseCoords(\"10,-4\")}, {10, -4}); eq(parseCoords(\"a,b\"), nil); eq(parseCoords(\"5\"), nil) end)\n"
+  },
+  "review": [
+    {
+      "id": "multiple-returns-1",
+      "prompt": "What does this print?",
+      "code": "local function two() return 1, 2 end\nlocal a = two()\nlocal t = {two()}\nprint(a, #t)",
+      "options": [
+        "1\t2",
+        "1\t1",
+        "2\t2",
+        "nil\t2"
+      ],
+      "answer": 0,
+      "explanation": "One variable keeps only the first value; a table collects both.",
+      "checkOutput": true
+    },
+    {
+      "id": "multiple-returns-2",
+      "prompt": "What does this print?",
+      "code": "local function two() return 1, 2 end\nprint(two(), 10)",
+      "options": [
+        "1\t10",
+        "1\t2\t10",
+        "2\t10",
+        "10"
+      ],
+      "answer": 0,
+      "explanation": "A call that isn't last in a list is cut to one value.",
+      "checkOutput": true
+    }
+  ]
+}

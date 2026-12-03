@@ -1,0 +1,57 @@
+{
+  "id": "defensive-code",
+  "moduleId": "js-errors",
+  "order": 85,
+  "title": "Defensive Programming",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Code that doesn't break easily\n\nReal data is messy: fields go missing, types are wrong and lists come back empty. Defensive code expects this.\n\n```js\nfunction getCity(user) {\n  return user?.address?.city ?? \"Unknown\";         // missing pieces are OK\n}\n\nfunction toNumber(value, fallback = 0) {\n  const n = Number(value);\n  return Number.isFinite(n) ? n : fallback;        // rejects NaN and Infinity\n}\n\nfunction firstWord(text) {\n  if (typeof text !== \"string\") return \"\";         // guard clause\n  return text.trim().split(/\\s+/)[0] ?? \"\";\n}\n```\n\n**Guard clauses** return early, which keeps the main logic flat and readable.\n",
+  "taskDescription": "`raw` records come from an unreliable API. Write `cleanRecord(raw)`, which **never throws**, and always returns:\n\n```js\n{ id, name, email, age, tags }\n```\n\n- `id`: a positive whole number, or `null`\n- `name`: the trimmed string, or `\"Anonymous\"` if missing or blank\n- `email`: lower-cased and trimmed if it contains `@`, otherwise `null`\n- `age`: a number between 0 and 150 (number-like strings such as `\"42\"` count), otherwise `null`\n- `tags`: an array of non-empty trimmed strings. Accept an array, or a comma-separated string. Anything else gives `[]`.\n\nIt must also cope with `raw` itself being `null` or not an object.\n",
+  "checklist": [
+    "id",
+    "name",
+    "email",
+    "age",
+    "tags",
+    "Never throws"
+  ],
+  "starterCode": "function cleanRecord(raw) {\n\n}\n",
+  "hints": [
+    "Start with `const r = raw && typeof raw === \"object\" ? raw : {};`",
+    "tags: `const list = Array.isArray(r.tags) ? r.tags : typeof r.tags === \"string\" ? r.tags.split(\",\") : [];`, then keep only strings and trim them."
+  ],
+  "solutionCode": "function cleanRecord(raw) {\n  const r = raw && typeof raw === \"object\" ? raw : {};\n  const id = Number.isInteger(r.id) && r.id > 0 ? r.id : null;\n  const name = typeof r.name === \"string\" && r.name.trim() ? r.name.trim() : \"Anonymous\";\n  const email = typeof r.email === \"string\" && r.email.includes(\"@\") ? r.email.trim().toLowerCase() : null;\n  const n = typeof r.age === \"string\" && r.age.trim() === \"\" ? NaN : Number(r.age);\n  const age = r.age !== null && r.age !== undefined && typeof r.age !== \"boolean\" && Number.isFinite(n) && n >= 0 && n <= 150 ? n : null;\n  const list = Array.isArray(r.tags) ? r.tags : typeof r.tags === \"string\" ? r.tags.split(\",\") : [];\n  const tags = list.filter((t) => typeof t === \"string\").map((t) => t.trim()).filter(Boolean);\n  return { id, name, email, age, tags };\n}\n",
+  "validation": {
+    "testCode": "test(\"A good record\", () => eq(cleanRecord({ id: 7, name: \" Ada \", email: \" ADA@X.com\", age: 36, tags: [\"a\", \" b \"] }), { id: 7, name: \"Ada\", email: \"ada@x.com\", age: 36, tags: [\"a\", \"b\"] }));\ntest(\"Messy values\", () => eq(cleanRecord({ id: \"7\", name: \"   \", email: \"nope\", age: \"42\", tags: \"js, web, ,css\" }), { id: null, name: \"Anonymous\", email: null, age: 42, tags: [\"js\", \"web\", \"css\"] }));\ntest(\"Bad ages\", () => { eq(cleanRecord({ age: -1 }).age, null); eq(cleanRecord({ age: \"old\" }).age, null); eq(cleanRecord({ age: 151 }).age, null); eq(cleanRecord({}).age, null); });\ntest(\"Never throws\", () => { for (const r of [null, undefined, 42, \"x\", [], { tags: 5, email: 3 }]) eq(cleanRecord(r).name, \"Anonymous\"); });\n"
+  },
+  "review": [
+    {
+      "id": "defensive-code-1",
+      "prompt": "What does this print?",
+      "code": "console.log(Number(\"\") , Number(\" \"), Number(null), Number(undefined));",
+      "options": [
+        "0 0 0 NaN",
+        "NaN NaN NaN NaN",
+        "0 0 NaN NaN",
+        "0 NaN 0 NaN"
+      ],
+      "answer": 0,
+      "explanation": "Empty and blank strings and null all convert to 0, which is why defensive code checks them separately.",
+      "checkOutput": true
+    },
+    {
+      "id": "defensive-code-2",
+      "prompt": "What does this print?",
+      "code": "console.log(Number.isFinite(\"5\"), isFinite(\"5\"));",
+      "options": [
+        "false true",
+        "true true",
+        "false false",
+        "true false"
+      ],
+      "answer": 0,
+      "explanation": "Number.isFinite never converts; the old global isFinite does.",
+      "checkOutput": true
+    }
+  ]
+}

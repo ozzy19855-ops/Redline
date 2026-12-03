@@ -1,0 +1,55 @@
+{
+  "id": "list-methods",
+  "moduleId": "lists-deep",
+  "order": 41,
+  "title": "List Methods",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Changing lists\n\nLists **can** be changed in place:\n\n```python\nitems = [\"a\", \"b\"]\nitems.append(\"c\")         # ['a', 'b', 'c']\nitems.extend([\"d\", \"e\"])  # adds each item\nitems.insert(0, \"z\")      # put at position 0\nitems.remove(\"b\")         # remove the first \"b\" (error if missing)\nlast = items.pop()        # remove and return the last item\nfirst = items.pop(0)      # remove and return item 0\nitems.index(\"c\")          # position of \"c\"\nitems.count(\"a\")          # how many \"a\"\nitems.clear()             # empty it\n```\n\nMost of these return `None`, because they change the list itself. `items = items.append(x)` is a classic bug: it sets `items` to `None`.\n",
+  "taskDescription": "Write `process(commands)` that starts with an empty list and applies each command, then returns the list:\n\n- `\"add X\"` appends X\n- `\"front X\"` inserts X at the start\n- `\"remove X\"` removes the first X (ignore it if X isn't there)\n- `\"pop\"` removes the last item (ignore it if the list is empty)\n",
+  "checklist": [
+    "add",
+    "front",
+    "remove",
+    "pop"
+  ],
+  "starterCode": "def process(commands):\n    items = []\n    for command in commands:\n        pass\n    return items\n",
+  "hints": [
+    "`action, _, value = command.partition(\" \")`",
+    "Check `value in items` before `remove`."
+  ],
+  "solutionCode": "def process(commands):\n    items = []\n    for command in commands:\n        action, _, value = command.partition(\" \")\n        if action == \"add\":\n            items.append(value)\n        elif action == \"front\":\n            items.insert(0, value)\n        elif action == \"remove\":\n            if value in items:\n                items.remove(value)\n        elif action == \"pop\":\n            if items:\n                items.pop()\n    return items\n",
+  "validation": {
+    "testCode": "def test_add_front():\n    \"\"\"add and front\"\"\"\n    assert process([\"add b\", \"front a\", \"add c\"]) == [\"a\", \"b\", \"c\"]\n\ndef test_remove():\n    \"\"\"remove\"\"\"\n    assert process([\"add x\", \"add y\", \"add x\", \"remove x\", \"remove zzz\"]) == [\"y\", \"x\"]\n\ndef test_pop():\n    \"\"\"pop\"\"\"\n    assert process([\"pop\", \"add a\", \"add b\", \"pop\"]) == [\"a\"]\n"
+  },
+  "review": [
+    {
+      "id": "list-methods-1",
+      "prompt": "What does this print?",
+      "code": "a = [1, 2]\nb = a.append(3)\nprint(b)",
+      "options": [
+        "[1, 2, 3]",
+        "None",
+        "3",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "append changes the list and returns None.",
+      "checkOutput": true
+    },
+    {
+      "id": "list-methods-2",
+      "prompt": "What does this print?",
+      "code": "a = [5, 6, 7]\nprint(a.pop(0), a)",
+      "options": [
+        "5 [6, 7]",
+        "7 [5, 6]",
+        "[6, 7] 5",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "pop(0) removes the first item.",
+      "checkOutput": true
+    }
+  ]
+}

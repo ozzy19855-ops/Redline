@@ -1,0 +1,53 @@
+{
+  "id": "timedelta-arithmetic",
+  "moduleId": "dates-deep",
+  "order": 179,
+  "title": "Date Arithmetic",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Adding and subtracting time\n\n```python\nfrom datetime import date, datetime, timedelta\n\nd = date(2024, 6, 1)\nd + timedelta(days=30)          # date(2024, 7, 1)\ndate(2024, 12, 25) - d          # timedelta(days=207)\n(date(2024, 12, 25) - d).days   # 207\nd.weekday()                     # 0 = Monday ... 6 = Sunday\nd.replace(day=15)               # same month, day 15\n```\n\n`timedelta` can't do months (they're different lengths). To add a month, change the month number yourself and handle the year wrapping.\n",
+  "taskDescription": "1. `days_until(today, event)` returns how many days from `today` to `event` (both `date`s; negative if it's passed)\n2. `add_working_days(start, n)` returns the date `n` working days (Mon-Fri) after `start`\n3. `add_months(d, n)` adds `n` months, clamping the day to the last day of the new month (31 Jan + 1 month = 29 Feb 2024)\n",
+  "checklist": [
+    "days_until",
+    "add_working_days",
+    "add_months clamps"
+  ],
+  "starterCode": "from datetime import date, timedelta\nimport calendar\n",
+  "hints": [
+    "`(event - today).days`",
+    "Loop: add a day, count it only if `d.weekday() < 5`",
+    "`calendar.monthrange(year, month)[1]` is the number of days in a month"
+  ],
+  "solutionCode": "from datetime import date, timedelta\nimport calendar\n\ndef days_until(today, event):\n    return (event - today).days\n\ndef add_working_days(start, n):\n    d = start\n    while n > 0:\n        d += timedelta(days=1)\n        if d.weekday() < 5:\n            n -= 1\n    return d\n\ndef add_months(d, n):\n    month_index = d.month - 1 + n\n    year = d.year + month_index // 12\n    month = month_index % 12 + 1\n    day = min(d.day, calendar.monthrange(year, month)[1])\n    return date(year, month, day)\n",
+  "validation": {
+    "testCode": "from datetime import date as D\n\ndef test_days_until():\n    \"\"\"days_until\"\"\"\n    assert days_until(D(2024, 6, 1), D(2024, 12, 25)) == 207 and days_until(D(2024, 6, 2), D(2024, 6, 1)) == -1\n\ndef test_working_days():\n    \"\"\"add_working_days\"\"\"\n    assert add_working_days(D(2024, 6, 7), 1) == D(2024, 6, 10)\n    assert add_working_days(D(2024, 6, 3), 5) == D(2024, 6, 10)\n\ndef test_add_months():\n    \"\"\"add_months\"\"\"\n    assert add_months(D(2024, 1, 31), 1) == D(2024, 2, 29) and add_months(D(2024, 11, 15), 3) == D(2025, 2, 15) and add_months(D(2024, 3, 31), -1) == D(2024, 2, 29)\n"
+  },
+  "review": [
+    {
+      "id": "timedelta-arithmetic-1",
+      "prompt": "What does this print?",
+      "code": "from datetime import date\nprint(date(2024, 6, 1).weekday())",
+      "options": [
+        "5",
+        "6",
+        "0",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "1 June 2024 was a Saturday, and Saturday is 5.",
+      "checkOutput": true
+    },
+    {
+      "id": "timedelta-arithmetic-2",
+      "prompt": "Why can't timedelta add a month?",
+      "options": [
+        "It can",
+        "Months have different lengths",
+        "It only does seconds",
+        "It's a bug"
+      ],
+      "answer": 1,
+      "explanation": "Days, seconds and weeks only."
+    }
+  ]
+}

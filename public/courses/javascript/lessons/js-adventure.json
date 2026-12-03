@@ -1,0 +1,69 @@
+{
+  "id": "js-adventure",
+  "moduleId": "js-games",
+  "order": 80,
+  "title": "Project: Text Adventure",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# A world made of data\n\nA text adventure is a map of **rooms**, each with a description and exits:\n\n```js\nconst ROOMS = {\n  hall: { text: \"A dusty hall.\", exits: { north: \"library\" } },\n  library: { text: \"Books everywhere.\", exits: { south: \"hall\" }, item: \"key\" },\n};\n```\n\nThe game loop reads a command, changes the state (current room, inventory), and prints what happened. This is the same structure as most real games, just with text.\n",
+  "taskDescription": "Using the `ROOMS` provided, write `adventure()` starting in `\"hall\"`:\n\n- on entering a room (including the start) print its text\n- commands: `go DIR` moves if there's an exit (else `You can't go that way`), `take` picks up the room's item (`Took KEY`) or prints `Nothing here`, `inv` prints `Carrying: a, b` or `Carrying: nothing`, `quit` ends\n- the `vault` needs the key: going there without it prints `The vault is locked`\n- reaching the vault prints its text then `You win!` and ends\n- anything else prints `I don't understand`\n",
+  "checklist": [
+    "Moving between rooms",
+    "Taking items",
+    "Locked vault",
+    "Winning"
+  ],
+  "starterCode": "const ROOMS = {\n  hall: { text: \"You are in a dusty hall.\", exits: { north: \"library\", east: \"kitchen\" } },\n  library: { text: \"Books line every wall.\", exits: { south: \"hall\" }, item: \"key\" },\n  kitchen: { text: \"Pots hang from hooks.\", exits: { west: \"hall\", down: \"vault\" }, item: \"bread\" },\n  vault: { text: \"Gold glitters everywhere.\", exits: {} },\n};\n",
+  "hints": [
+    "Keep `let room = \"hall\"` and `const inventory = []`, and track taken items by deleting `ROOMS[room].item` or using a Set.",
+    "`const [cmd, arg] = line.trim().split(/\\s+/);`"
+  ],
+  "solutionCode": "const ROOMS = {\n  hall: { text: \"You are in a dusty hall.\", exits: { north: \"library\", east: \"kitchen\" } },\n  library: { text: \"Books line every wall.\", exits: { south: \"hall\" }, item: \"key\" },\n  kitchen: { text: \"Pots hang from hooks.\", exits: { west: \"hall\", down: \"vault\" }, item: \"bread\" },\n  vault: { text: \"Gold glitters everywhere.\", exits: {} },\n};\n\nfunction adventure() {\n  let room = \"hall\";\n  const inventory = [];\n  const taken = new Set();\n  console.log(ROOMS[room].text);\n  let line;\n  while ((line = prompt(\"> \")) !== null) {\n    const [cmd, arg] = line.trim().toLowerCase().split(/\\s+/);\n    if (cmd === \"quit\") break;\n    if (cmd === \"go\") {\n      const next = ROOMS[room].exits[arg];\n      if (!next) {\n        console.log(\"You can't go that way\");\n      } else if (next === \"vault\" && !inventory.includes(\"key\")) {\n        console.log(\"The vault is locked\");\n      } else {\n        room = next;\n        console.log(ROOMS[room].text);\n        if (room === \"vault\") {\n          console.log(\"You win!\");\n          return;\n        }\n      }\n    } else if (cmd === \"take\") {\n      const item = ROOMS[room].item;\n      if (item && !taken.has(item)) {\n        taken.add(item);\n        inventory.push(item);\n        console.log(`Took ${item}`);\n      } else {\n        console.log(\"Nothing here\");\n      }\n    } else if (cmd === \"inv\") {\n      console.log(`Carrying: ${inventory.length ? inventory.join(\", \") : \"nothing\"}`);\n    } else {\n      console.log(\"I don't understand\");\n    }\n  }\n}\n\nadventure();\n",
+  "validation": {
+    "testCode": "test(\"Moving between rooms\", () => assert(output().includes(\"You are in a dusty hall.\") && output().includes(\"Books line every wall.\") && output().includes(\"You can't go that way\")));\ntest(\"Taking items\", () => assert(output().includes(\"Took key\") && output().includes(\"Nothing here\") && output().includes(\"Carrying: nothing\") && output().includes(\"Carrying: bread, key\")));\ntest(\"Locked vault\", () => assert(output().includes(\"The vault is locked\") && output().includes(\"I don't understand\")));\ntest(\"Winning\", () => assert(output().includes(\"Gold glitters everywhere.\") && output().includes(\"You win!\")));\n",
+    "stdin": [
+      "inv",
+      "go west",
+      "go east",
+      "take",
+      "go down",
+      "dance",
+      "go west",
+      "go north",
+      "take",
+      "take",
+      "inv",
+      "go south",
+      "go east",
+      "go down"
+    ]
+  },
+  "review": [
+    {
+      "id": "js-adventure-1",
+      "prompt": "Why store rooms as data?",
+      "options": [
+        "Speed",
+        "Adding rooms means adding data, not rewriting the game loop",
+        "Objects are required",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "Data-driven design."
+    },
+    {
+      "id": "js-adventure-2",
+      "prompt": "What does this print?",
+      "code": "const [a, b] = \"go north\".split(\" \");\nconsole.log(b);",
+      "options": [
+        "north",
+        "go",
+        "go north",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Destructuring the split.",
+      "checkOutput": true
+    }
+  ]
+}

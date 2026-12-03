@@ -1,0 +1,56 @@
+{
+  "id": "sets",
+  "moduleId": "collections",
+  "order": 40,
+  "title": "Sets",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Unique values\n\nA **set** is an unordered collection with **no duplicates**:\n\n```python\ntags = {\"python\", \"games\", \"python\"}\nprint(tags)          # {'python', 'games'}\n```\n\nTurn a list into a set to remove duplicates: `set(names)`. Membership checks with `in` are very fast.\n\n## Set maths\n\n```python\na = {1, 2, 3}\nb = {3, 4}\na | b    # union        {1, 2, 3, 4}\na & b    # intersection {3}\na - b    # difference   {1, 2}\n```\n\nAn empty set is written `set()`, `{}` makes an empty **dictionary**.\n",
+  "taskDescription": "Two days of visitor logs contain repeats. Create:\n\n1. `monday`: the unique visitors from `monday_log`\n2. `tuesday`: the unique visitors from `tuesday_log`\n3. `both_days`: people who visited on both days\n4. `everyone`: everyone who visited at all\n5. `only_monday`: people who came Monday but not Tuesday\n",
+  "checklist": [
+    "Convert both logs to sets",
+    "Intersection for `both_days`",
+    "Union for `everyone`",
+    "Difference for `only_monday`"
+  ],
+  "starterCode": "monday_log = [\"ana\", \"ben\", \"ana\", \"cy\", \"dev\", \"ben\"]\ntuesday_log = [\"cy\", \"eli\", \"dev\", \"eli\", \"fay\"]\n\n# Build the five sets\n",
+  "hints": [
+    "`monday = set(monday_log)`",
+    "`both_days = monday & tuesday` and `everyone = monday | tuesday`.",
+    "`only_monday = monday - tuesday`"
+  ],
+  "solutionCode": "monday_log = [\"ana\", \"ben\", \"ana\", \"cy\", \"dev\", \"ben\"]\ntuesday_log = [\"cy\", \"eli\", \"dev\", \"eli\", \"fay\"]\n\nmonday = set(monday_log)\ntuesday = set(tuesday_log)\nboth_days = monday & tuesday\neveryone = monday | tuesday\nonly_monday = monday - tuesday\n",
+  "validation": {
+    "testCode": "def test_unique():\n    \"\"\"monday and tuesday are sets\"\"\"\n    assert monday == {\"ana\", \"ben\", \"cy\", \"dev\"} and isinstance(monday, set), f\"Got {monday!r}.\"\n    assert tuesday == {\"cy\", \"eli\", \"dev\", \"fay\"} and isinstance(tuesday, set), f\"Got {tuesday!r}.\"\n\ndef test_both():\n    \"\"\"both_days\"\"\"\n    assert both_days == {\"cy\", \"dev\"}, f\"Got {both_days!r}.\"\n\ndef test_everyone():\n    \"\"\"everyone\"\"\"\n    assert everyone == {\"ana\", \"ben\", \"cy\", \"dev\", \"eli\", \"fay\"}, f\"Got {everyone!r}.\"\n\ndef test_only_monday():\n    \"\"\"only_monday\"\"\"\n    assert only_monday == {\"ana\", \"ben\"}, f\"Got {only_monday!r}.\"\n\ndef test_not_typed():\n    \"\"\"Built with set operations\"\"\"\n    assert \"set(\" in CODE, \"Convert the logs with set().\"\n"
+  },
+  "review": [
+    {
+      "id": "sets-1",
+      "prompt": "What does this print?",
+      "code": "a = {1, 2, 3}\nb = {2, 3, 4}\nprint(sorted(a & b), sorted(a - b))",
+      "options": [
+        "[2, 3] [1]",
+        "[1, 2, 3, 4] [1]",
+        "[2, 3] [4]",
+        "[1] [2, 3]"
+      ],
+      "answer": 0,
+      "explanation": "& keeps shared items; - keeps what's only in a.",
+      "checkOutput": true
+    },
+    {
+      "id": "sets-2",
+      "prompt": "What does this print?",
+      "code": "print(len(set(\"banana\")))",
+      "options": [
+        "6",
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 1,
+      "explanation": "The unique letters are b, a and n.",
+      "checkOutput": true
+    }
+  ]
+}

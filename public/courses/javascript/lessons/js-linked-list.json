@@ -1,0 +1,52 @@
+{
+  "id": "js-linked-list",
+  "moduleId": "js-ds",
+  "order": 146,
+  "title": "Linked Lists",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Nodes pointing to nodes\n\nA **linked list** stores each value in a node that points to the next:\n\n```js\nclass Node {\n  constructor(value, next = null) {\n    this.value = value;\n    this.next = next;\n  }\n}\n```\n\nAdding at the front is instant (no shifting like an array), but reaching item 500 means walking 500 nodes.\n",
+  "taskDescription": "Write `class LinkedList` using `Node`:\n\n1. `prepend(value)` and `append(value)`\n2. iterable (so `[...list]` works) and a `size` getter\n3. `remove(value)` removes the first match and returns `true`, or `false`\n4. `reverse()` reverses in place by re-pointing nodes\n",
+  "checklist": [
+    "prepend and append",
+    "Iterable and size",
+    "remove",
+    "reverse in place"
+  ],
+  "starterCode": "class Node {\n  constructor(value, next = null) {\n    this.value = value;\n    this.next = next;\n  }\n}\n\nclass LinkedList {\n  head = null;\n}\n",
+  "hints": [
+    "append: walk to the node whose `next` is null",
+    "remove: handle the head first, then look one node ahead",
+    "reverse: `let prev = null, node = this.head; while (node) { const next = node.next; node.next = prev; prev = node; node = next; }`"
+  ],
+  "solutionCode": "class Node {\n  constructor(value, next = null) {\n    this.value = value;\n    this.next = next;\n  }\n}\n\nclass LinkedList {\n  head = null;\n\n  prepend(value) {\n    this.head = new Node(value, this.head);\n  }\n\n  append(value) {\n    if (!this.head) {\n      this.head = new Node(value);\n      return;\n    }\n    let node = this.head;\n    while (node.next) node = node.next;\n    node.next = new Node(value);\n  }\n\n  *[Symbol.iterator]() {\n    for (let node = this.head; node; node = node.next) yield node.value;\n  }\n\n  get size() {\n    return [...this].length;\n  }\n\n  remove(value) {\n    if (!this.head) return false;\n    if (this.head.value === value) {\n      this.head = this.head.next;\n      return true;\n    }\n    for (let node = this.head; node.next; node = node.next) {\n      if (node.next.value === value) {\n        node.next = node.next.next;\n        return true;\n      }\n    }\n    return false;\n  }\n\n  reverse() {\n    let prev = null, node = this.head;\n    while (node) {\n      const next = node.next;\n      node.next = prev;\n      prev = node;\n      node = next;\n    }\n    this.head = prev;\n  }\n}\n",
+  "validation": {
+    "testCode": "const make = (...vals) => { const l = new LinkedList(); vals.forEach((v) => l.append(v)); return l; };\ntest(\"prepend and append\", () => { const l = new LinkedList(); l.append(2); l.prepend(1); l.append(3); eq([...l], [1, 2, 3]); assert(l.head instanceof Node); });\ntest(\"Iterable and size\", () => { eq(make(5, 6, 7).size, 3); eq(new LinkedList().size, 0); });\ntest(\"remove\", () => { const l = make(1, 2, 3, 2); assert(l.remove(2)); eq([...l], [1, 3, 2]); assert(l.remove(1)); eq([...l], [3, 2]); assert(!l.remove(9)); });\ntest(\"reverse in place\", () => { const l = make(1, 2, 3); const first = l.head; l.reverse(); eq([...l], [3, 2, 1]); assert(l.head.next.next === first); });\n"
+  },
+  "review": [
+    {
+      "id": "js-linked-list-1",
+      "prompt": "What's fast in a linked list?",
+      "options": [
+        "Reaching item 500",
+        "Adding at the front",
+        "Sorting",
+        "Binary search"
+      ],
+      "answer": 1,
+      "explanation": "No shifting needed."
+    },
+    {
+      "id": "js-linked-list-2",
+      "prompt": "What does a node store?",
+      "options": [
+        "Only a value",
+        "A value and a link to the next node",
+        "An index",
+        "The whole list"
+      ],
+      "answer": 1,
+      "explanation": "Value plus next."
+    }
+  ]
+}

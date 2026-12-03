@@ -1,0 +1,51 @@
+{
+  "id": "data-report-project",
+  "moduleId": "data-processing",
+  "order": 137,
+  "title": "Practice: Monthly Sales Report",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Bringing it all together\n\nA real report pipeline: **clean** the raw data, **join** it with a lookup, **group** it, then **format** it.\n\nKeeping each step in its own small function makes the whole thing easy to test and change.\n",
+  "taskDescription": "Raw sales are strings like `\"2024-06-03,P2, 3\"` (date, product code, quantity). Products are `{\"P1\": (\"Pen\", 1.20), \"P2\": (\"Pad\", 3.50)}`.\n\nWrite `monthly_report(raw_lines, products)` that returns lines:\n\n- skip blank lines, lines with unknown products, and lines whose quantity isn't a whole number\n- group revenue (quantity × price) by month (`YYYY-MM`) and product name\n- for each month in order: a line `YYYY-MM` then one line per product (sorted by revenue, highest first) like `  Pad: £10.50`\n- a final line `Total: £X.XX`\n",
+  "checklist": [
+    "Skips bad lines",
+    "Groups by month and product",
+    "Formatting",
+    "Total line"
+  ],
+  "starterCode": "def monthly_report(raw_lines, products):\n    pass\n",
+  "hints": [
+    "Split each line on `,`, strip each part, and check `qty.isdigit()` and `code in products`.",
+    "Use `report.setdefault(month, {})` then add revenue per product name."
+  ],
+  "solutionCode": "def monthly_report(raw_lines, products):\n    report = {}\n    total = 0\n    for line in raw_lines:\n        parts = [p.strip() for p in line.split(\",\")]\n        if len(parts) != 3:\n            continue\n        day, code, qty = parts\n        if code not in products or not qty.isdigit():\n            continue\n        name, price = products[code]\n        revenue = int(qty) * price\n        month = report.setdefault(day[:7], {})\n        month[name] = month.get(name, 0) + revenue\n        total += revenue\n    lines = []\n    for month in sorted(report):\n        lines.append(month)\n        for name, revenue in sorted(report[month].items(), key=lambda kv: -kv[1]):\n            lines.append(f\"  {name}: £{revenue:.2f}\")\n    lines.append(f\"Total: £{total:.2f}\")\n    return lines\n",
+  "validation": {
+    "testCode": "PRODUCTS = {\"P1\": (\"Pen\", 1.20), \"P2\": (\"Pad\", 3.50)}\nRAW = [\"2024-06-03,P2, 3\", \"\", \"2024-06-10,P1,5\", \"2024-06-11,P9,1\", \"2024-07-01,P1,two\", \"2024-07-02,P1,10\", \"2024-06-30, P2 ,1\"]\n\ndef test_report():\n    \"\"\"monthly_report\"\"\"\n    assert monthly_report(RAW, PRODUCTS) == [\"2024-06\", \"  Pad: £14.00\", \"  Pen: £6.00\", \"2024-07\", \"  Pen: £12.00\", \"Total: £32.00\"]\n\ndef test_empty():\n    \"\"\"No data\"\"\"\n    assert monthly_report([], PRODUCTS) == [\"Total: £0.00\"]\n"
+  },
+  "review": [
+    {
+      "id": "data-report-project-1",
+      "prompt": "What's the usual order for a report pipeline?",
+      "options": [
+        "Format, group, clean",
+        "Clean, join, group, format",
+        "Group, clean, format",
+        "Join, format, clean"
+      ],
+      "answer": 1,
+      "explanation": "Clean data first, format last."
+    },
+    {
+      "id": "data-report-project-2",
+      "prompt": "Why split a pipeline into small functions?",
+      "options": [
+        "Speed",
+        "Each step is easy to test and change on its own",
+        "Python requires it",
+        "To use more memory"
+      ],
+      "answer": 1,
+      "explanation": "Small pieces are easier to work with."
+    }
+  ]
+}

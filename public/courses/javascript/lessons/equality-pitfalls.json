@@ -1,0 +1,56 @@
+{
+  "id": "equality-pitfalls",
+  "moduleId": "js-logic-deep",
+  "order": 27,
+  "title": "== vs === and Other Traps",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Why we use ===\n\n`==` converts types before comparing, which gives odd results:\n\n```js\n0 == \"\";         // true\n\"1\" == 1;        // true\nnull == undefined;   // true\n[] == false;     // true\n```\n\n`===` never converts: same type **and** value. Use it everywhere (the one common exception is `x == null`, which checks for both null and undefined).\n\nObjects and arrays compare by **identity**, not contents:\n\n```js\n[1, 2] === [1, 2];       // false: two different arrays\nconst a = [1]; a === a;  // true\n```\n",
+  "taskDescription": "1. `strictCount(values, target)` counts values that are `===` target\n2. `isMissing(x)` returns `true` for `null` or `undefined` only\n3. `sameArray(a, b)` compares two flat arrays by their contents\n4. `sameShape(a, b)` compares two plain objects: same keys and `===` values (order of keys doesn't matter)\n",
+  "checklist": [
+    "strictCount",
+    "isMissing",
+    "sameArray",
+    "sameShape"
+  ],
+  "starterCode": "function strictCount(values, target) {\n\n}\n",
+  "hints": [
+    "`values.filter((v) => v === target).length`",
+    "sameArray: same length and `a.every((v, i) => v === b[i])`",
+    "sameShape: compare `Object.keys` lengths, then check every key"
+  ],
+  "solutionCode": "function strictCount(values, target) {\n  return values.filter((v) => v === target).length;\n}\n\nfunction isMissing(x) {\n  return x === null || x === undefined;\n}\n\nfunction sameArray(a, b) {\n  return a.length === b.length && a.every((v, i) => v === b[i]);\n}\n\nfunction sameShape(a, b) {\n  const ka = Object.keys(a), kb = Object.keys(b);\n  return ka.length === kb.length && ka.every((k) => Object.hasOwn(b, k) && a[k] === b[k]);\n}\n",
+  "validation": {
+    "testCode": "test(\"strictCount\", () => eq(strictCount([1, \"1\", 1, true, 1.0], 1), 3));\ntest(\"isMissing\", () => eq([null, undefined, 0, \"\", false, NaN].map(isMissing), [true, true, false, false, false, false]));\ntest(\"sameArray\", () => { assert(sameArray([1, 2], [1, 2])); assert(!sameArray([1, 2], [1, \"2\"])); assert(!sameArray([1], [1, 1])); });\ntest(\"sameShape\", () => { assert(sameShape({ a: 1, b: 2 }, { b: 2, a: 1 })); assert(!sameShape({ a: 1 }, { a: 1, b: undefined })); assert(!sameShape({ a: 1 }, { b: 1 })); });\n"
+  },
+  "review": [
+    {
+      "id": "equality-pitfalls-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"1\" == 1, \"1\" === 1);",
+      "options": [
+        "true false",
+        "false false",
+        "true true",
+        "false true"
+      ],
+      "answer": 0,
+      "explanation": "== converts; === doesn't.",
+      "checkOutput": true
+    },
+    {
+      "id": "equality-pitfalls-2",
+      "prompt": "What does this print?",
+      "code": "console.log([1] === [1]);",
+      "options": [
+        "false",
+        "true",
+        "undefined",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Different arrays.",
+      "checkOutput": true
+    }
+  ]
+}

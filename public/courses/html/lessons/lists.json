@@ -1,0 +1,51 @@
+{
+  "id": "lists",
+  "moduleId": "html-structure",
+  "order": 6,
+  "title": "Lists",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Lists\n\n```html\n<ul>                    <!-- unordered: bullet points -->\n  <li>Milk</li>\n  <li>Bread</li>\n</ul>\n\n<ol>                    <!-- ordered: numbered steps -->\n  <li>Preheat oven</li>\n  <li>Mix ingredients\n    <ul>                <!-- nested list inside an item -->\n      <li>Flour</li>\n      <li>Eggs</li>\n    </ul>\n  </li>\n</ol>\n\n<dl>                    <!-- description list -->\n  <dt>HTML</dt><dd>Structure</dd>\n  <dt>CSS</dt><dd>Style</dd>\n</dl>\n```\n\nOnly `<li>` elements can be direct children of `<ul>` and `<ol>`. Put nested lists **inside** an `<li>`.\n\n`<ol start=\"5\">` starts counting at 5, and `reversed` counts down.\n",
+  "taskDescription": "Make a recipe:\n\n1. An `<h2>Ingredients</h2>` followed by an unordered list of **at least 4** ingredients\n2. An `<h2>Method</h2>` followed by an ordered list of **3 steps**. The second step contains a **nested** unordered list of 2 sub-points.\n3. A description list with 2 terms: `Prep time` → `10 minutes`, `Serves` → `4`\n",
+  "checklist": [
+    "Ingredients ul",
+    "Method ol with 3 steps",
+    "Nested list inside step 2",
+    "Description list"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Recipe</title>\n  </head>\n  <body>\n    <h1>Pancakes</h1>\n  </body>\n</html>\n",
+  "hints": [
+    "The nested list goes *inside* the second `<li>`, before its `</li>`.",
+    "`<dl><dt>Prep time</dt><dd>10 minutes</dd>...</dl>`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Recipe</title>\n  </head>\n  <body>\n    <h1>Pancakes</h1>\n    <h2>Ingredients</h2>\n    <ul>\n      <li>Flour</li>\n      <li>Eggs</li>\n      <li>Milk</li>\n      <li>Butter</li>\n    </ul>\n    <h2>Method</h2>\n    <ol>\n      <li>Whisk everything together.</li>\n      <li>Cook the batter\n        <ul>\n          <li>Use a hot pan</li>\n          <li>Flip after a minute</li>\n        </ul>\n      </li>\n      <li>Serve warm.</li>\n    </ol>\n    <dl>\n      <dt>Prep time</dt><dd>10 minutes</dd>\n      <dt>Serves</dt><dd>4</dd>\n    </dl>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Ingredients list\", () => assert($$(\"body > ul > li\").length >= 4, \"Add a <ul> with at least 4 <li> ingredients.\"));\ntest(\"Three steps\", () => eq($$(\"ol > li\").length, 3, \"Number of steps\"));\ntest(\"Nested list in step 2\", () => { const step = $$(\"ol > li\")[1]; assert(step && step.querySelectorAll(\":scope > ul > li\").length === 2, \"Put a <ul> with 2 items inside the second step.\"); });\ntest(\"Description list\", () => { eq($$(\"dt\").map((x) => x.textContent.trim()), [\"Prep time\", \"Serves\"]); eq($$(\"dd\").map((x) => x.textContent.trim()), [\"10 minutes\", \"4\"]); });\ntest(\"Lists only contain li\", () => assert($$(\"ul, ol\").every((l) => [...l.children].every((c) => c.tagName === \"LI\")), \"Only <li> can sit directly inside <ul> and <ol>.\"));\n"
+  },
+  "review": [
+    {
+      "id": "lists-1",
+      "prompt": "Where must a nested list go?",
+      "options": [
+        "Directly inside <ul>",
+        "Inside an <li>",
+        "After the </ul>",
+        "In the <head>"
+      ],
+      "answer": 1,
+      "explanation": "A nested list belongs inside a list item."
+    },
+    {
+      "id": "lists-2",
+      "prompt": "Which list suits step-by-step instructions?",
+      "options": [
+        "<ul>",
+        "<ol>",
+        "<dl>",
+        "<li>"
+      ],
+      "answer": 1,
+      "explanation": "Order matters, so use an ordered list."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "countdown",
+  "moduleId": "projects",
+  "order": 22,
+  "title": "Countdown Timer",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Counting down\n\nCombine a variable, a loop and a condition to make a countdown:\n\n```\nset [count] to (5)\nrepeat until <(count) = (0)>\n  say (count) for (1) seconds\n  change [count] by (-1)\nend\nsay [Liftoff!]\n```\n\nEach pass shows the number, waits a second, and subtracts one, until it reaches zero.\n",
+  "taskDescription": "Make a variable `count`. Count down from **5** to **1**, saying each number for 1 second, then say `Liftoff!` for 1 second.\n",
+  "checklist": [
+    "Set count to 5",
+    "Repeat until count = 0",
+    "Say Liftoff!"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Make a `count` variable and set it to 5.",
+    "Inside the loop: say `count` for 1 second, then change count by -1.",
+    "Use `(count) = (0)` as the repeat until condition."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-count\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"5\"}}}}, \"next\": {\"block\": {\"type\": \"control_repeat_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-count\"}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-count\"}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-count\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -1}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Liftoff!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"count\", \"id\": \"var-count\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"Counts 5 to 1\", () => assert(same(result.said.slice(0, 5).join(\",\"), \"5,4,3,2,1\"), `The robot said: ${result.said.join(\", \")}`));\ntest(\"Then Liftoff!\", () => assert(same(result.said.at(-1), \"Liftoff!\") && result.said.length === 6, \"Say Liftoff! once, after the countdown.\"));\ntest(\"Uses a loop and a variable\", () => assert(uses(\"control_repeat_until\") || uses(\"control_repeat\"), \"Use a loop for the countdown.\"));\ntest(\"Takes about 6 seconds\", () => assert(result.time >= 5.9, \"Show each number for 1 second.\"));\n"
+  },
+  "review": [
+    {
+      "id": "countdown-1",
+      "prompt": "count starts at 3. The loop runs until count = 0, changing it by -1 each time. How many times does it loop?",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "Forever"
+      ],
+      "answer": 1,
+      "explanation": "3 → 2 → 1 → 0: three passes."
+    }
+  ]
+}

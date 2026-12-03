@@ -1,0 +1,50 @@
+{
+  "id": "canvas",
+  "moduleId": "web-components",
+  "order": 74,
+  "title": "Drawing with Canvas",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Pixels with JavaScript\n\n`<canvas>` is a drawing surface for charts, games and visual effects:\n\n```html\n<canvas id=\"c\" width=\"300\" height=\"150\"></canvas>\n<script>\n  const ctx = document.querySelector(\"#c\").getContext(\"2d\");\n  ctx.fillStyle = \"crimson\";\n  ctx.fillRect(10, 10, 100, 50);          // x, y, width, height\n\n  ctx.strokeStyle = \"#333\";\n  ctx.lineWidth = 4;\n  ctx.beginPath();\n  ctx.moveTo(150, 20);\n  ctx.lineTo(280, 120);\n  ctx.stroke();\n\n  ctx.beginPath();\n  ctx.arc(200, 75, 30, 0, Math.PI * 2);   // a circle\n  ctx.fill();\n\n  ctx.font = \"20px sans-serif\";\n  ctx.fillText(\"Hi!\", 20, 120);\n</script>\n```\n\nThe origin (0, 0) is the **top-left** corner. Canvas content isn't accessible to screen readers, so give it a text alternative too.\n",
+  "taskDescription": "Draw a bar chart on the `400×200` canvas from `data = [50, 120, 80, 160]`:\n\n1. Each bar is `60px` wide, starting at `x = 20 + i * 90`, and rising from the bottom (`y = 200 - value`)\n2. Fill the bars with `crimson`\n3. Add `role=\"img\"` and an `aria-label` on the canvas describing the chart\n",
+  "checklist": [
+    "Four bars",
+    "Correct heights",
+    "crimson fill",
+    "Accessible label"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Canvas</title>\n  </head>\n  <body>\n    <canvas id=\"chart\" width=\"400\" height=\"200\" style=\"border: 1px solid #ccc\"></canvas>\n    <script>\n      const data = [50, 120, 80, 160];\n      const ctx = document.querySelector(\"#chart\").getContext(\"2d\");\n      // draw here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "`data.forEach((v, i) => ctx.fillRect(20 + i * 90, 200 - v, 60, v));`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Canvas</title>\n  </head>\n  <body>\n    <canvas id=\"chart\" width=\"400\" height=\"200\" style=\"border: 1px solid #ccc\" role=\"img\" aria-label=\"Bar chart of four values: 50, 120, 80 and 160\"></canvas>\n    <script>\n      const data = [50, 120, 80, 160];\n      const ctx = document.querySelector(\"#chart\").getContext(\"2d\");\n      ctx.fillStyle = \"crimson\";\n      data.forEach((value, i) => ctx.fillRect(20 + i * 90, 200 - value, 60, value));\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const ctx = $(\"#chart\").getContext(\"2d\");\nconst pixel = (x, y) => [...ctx.getImageData(x, y, 1, 1).data].slice(0, 3).join(\",\");\ntest(\"Bars drawn in crimson\", () => { for (const [i, v] of [50, 120, 80, 160].entries()) eq(pixel(20 + i * 90 + 30, 200 - v + 2), \"220,20,60\", `Inside bar ${i + 1}`); });\ntest(\"Correct heights\", () => { for (const [i, v] of [50, 120, 80, 160].entries()) assert(pixel(20 + i * 90 + 30, 200 - v - 3) !== \"220,20,60\", `Bar ${i + 1} is too tall.`); });\ntest(\"Gaps between bars\", () => eq(pixel(85, 195), \"0,0,0\", \"Between bars 1 and 2 (transparent)\"));\ntest(\"Accessible\", () => { eq(attr(\"#chart\", \"role\"), \"img\"); assert((attr(\"#chart\", \"aria-label\") ?? \"\").length > 10, \"Describe the chart in aria-label.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "canvas-1",
+      "prompt": "Where is (0, 0) on a canvas?",
+      "options": [
+        "The centre",
+        "The top-left corner",
+        "The bottom-left corner",
+        "Wherever you clicked"
+      ],
+      "answer": 1,
+      "explanation": "y grows downwards."
+    },
+    {
+      "id": "canvas-2",
+      "prompt": "Why give a canvas a text alternative?",
+      "options": [
+        "To speed it up",
+        "Screen readers can't see what's drawn on it",
+        "It's required to draw",
+        "For SEO only"
+      ],
+      "answer": 1,
+      "explanation": "Canvas pixels have no meaning to assistive tech."
+    }
+  ]
+}

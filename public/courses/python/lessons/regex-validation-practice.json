@@ -1,0 +1,53 @@
+{
+  "id": "regex-validation-practice",
+  "moduleId": "regex-deep",
+  "order": 161,
+  "title": "Practice: Validating Real Formats",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Common validation patterns\n\nSome useful patterns (simplified, but good for forms):\n\n| Format | Pattern |\n|---|---|\n| UK postcode | `[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}` |\n| Time 24h | `([01]\\d\\|2[0-3]):[0-5]\\d` |\n| Hex colour | `#[0-9a-fA-F]{6}` |\n| Username | `[a-z][a-z0-9_]{2,15}` |\n\nAlways use `re.fullmatch` for validation, otherwise `\"12:30xyz\"` would match a time pattern.\n",
+  "taskDescription": "Write each with `re.fullmatch` (case-insensitive where it makes sense):\n\n1. `valid_postcode(s)` for UK postcodes like `SW1A 1AA`, `M1 1AE`, `B33 8TH` (space optional)\n2. `valid_time(s)` for 24-hour `HH:MM`\n3. `valid_colour(s)` for `#rrggbb`\n4. `find_times(text)` returns every valid `HH:MM` time inside a sentence (use word boundaries)\n",
+  "checklist": [
+    "valid_postcode",
+    "valid_time",
+    "valid_colour",
+    "find_times"
+  ],
+  "starterCode": "import re\n",
+  "hints": [
+    "`re.fullmatch(r\"[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}\", s, re.IGNORECASE)`",
+    "find_times: `re.findall(r\"\\b(?:[01]\\d|2[0-3]):[0-5]\\d\\b\", text)`"
+  ],
+  "solutionCode": "import re\n\ndef valid_postcode(s):\n    return re.fullmatch(r\"[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}\", s, re.IGNORECASE) is not None\n\ndef valid_time(s):\n    return re.fullmatch(r\"(?:[01]\\d|2[0-3]):[0-5]\\d\", s) is not None\n\ndef valid_colour(s):\n    return re.fullmatch(r\"#[0-9a-fA-F]{6}\", s) is not None\n\ndef find_times(text):\n    return re.findall(r\"\\b(?:[01]\\d|2[0-3]):[0-5]\\d\\b\", text)\n",
+  "validation": {
+    "testCode": "def test_postcode():\n    \"\"\"valid_postcode\"\"\"\n    assert all(valid_postcode(p) for p in (\"SW1A 1AA\", \"M1 1AE\", \"b338th\")) and not any(valid_postcode(p) for p in (\"12345\", \"SW1A\", \"SW1A 1AAA\"))\n\ndef test_time():\n    \"\"\"valid_time\"\"\"\n    assert [valid_time(t) for t in (\"00:00\", \"23:59\", \"24:00\", \"9:30\", \"12:60\", \"12:30x\")] == [True, True, False, False, False, False]\n\ndef test_colour():\n    \"\"\"valid_colour\"\"\"\n    assert valid_colour(\"#FF8800\") and valid_colour(\"#a1b2c3\") and not valid_colour(\"#ff88\") and not valid_colour(\"ff8800\")\n\ndef test_find_times():\n    \"\"\"find_times\"\"\"\n    assert find_times(\"Open 09:00 to 17:30, not 25:00 or 123:45.\") == [\"09:00\", \"17:30\"]\n"
+  },
+  "review": [
+    {
+      "id": "regex-validation-practice-1",
+      "prompt": "Why use fullmatch for validation?",
+      "options": [
+        "Speed",
+        "It checks the whole string, not just a part of it",
+        "It ignores case",
+        "It returns a list"
+      ],
+      "answer": 1,
+      "explanation": "re.search would accept extra junk."
+    },
+    {
+      "id": "regex-validation-practice-2",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(bool(re.fullmatch(r'\\d{2}', '123')))",
+      "options": [
+        "True",
+        "False",
+        "None",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "Three digits isn't exactly two.",
+      "checkOutput": true
+    }
+  ]
+}

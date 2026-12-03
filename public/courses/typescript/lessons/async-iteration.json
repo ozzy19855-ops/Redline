@@ -1,0 +1,50 @@
+{
+  "id": "async-iteration",
+  "moduleId": "ts-async",
+  "order": 65,
+  "title": "Async Generators",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Streams of values over time\n\nAn `async function*` yields values one at a time, waiting between them:\n\n```ts\nasync function* countdown(from: number): AsyncGenerator<number> {\n  for (let i = from; i > 0; i--) {\n    await wait(100);\n    yield i;\n  }\n}\n\nfor await (const n of countdown(3)) {\n  console.log(n);   // 3, 2, 1 (100ms apart)\n}\n```\n\nThey're perfect for paging through an API:\n\n```ts\nasync function* allPages(): AsyncGenerator<Item[]> {\n  let page = 1;\n  while (true) {\n    const items = await fetchPage(page++);\n    if (items.length === 0) return;\n    yield items;\n  }\n}\n```\n",
+  "taskDescription": "`fetchPage(n)` returns 3 pages of numbers, then an empty array (50ms per call).\n\n1. `async function* pages(): AsyncGenerator<number[]>` yields each non-empty page\n2. `collect<T>(gen: AsyncIterable<T>): Promise<T[]>` gathers every value with `for await`\n3. `async function* flatten<T>(gen: AsyncIterable<T[]>): AsyncGenerator<T>` yields individual items\n",
+  "checklist": [
+    "pages",
+    "collect",
+    "flatten"
+  ],
+  "starterCode": "const DATA = [[1, 2], [3, 4, 5], [6]];\nfunction fetchPage(n: number): Promise<number[]> {\n  return new Promise((resolve) => setTimeout(() => resolve(DATA[n - 1] ?? []), 50));\n}\n",
+  "hints": [
+    "pages: `for (let n = 1; ; n++) { const p = await fetchPage(n); if (!p.length) return; yield p; }`",
+    "flatten: `for await (const list of gen) yield* list;`"
+  ],
+  "solutionCode": "const DATA = [[1, 2], [3, 4, 5], [6]];\nfunction fetchPage(n: number): Promise<number[]> {\n  return new Promise((resolve) => setTimeout(() => resolve(DATA[n - 1] ?? []), 50));\n}\n\nasync function* pages(): AsyncGenerator<number[]> {\n  for (let n = 1; ; n++) {\n    const p = await fetchPage(n);\n    if (!p.length) return;\n    yield p;\n  }\n}\n\nasync function collect<T>(gen: AsyncIterable<T>): Promise<T[]> {\n  const out: T[] = [];\n  for await (const v of gen) out.push(v);\n  return out;\n}\n\nasync function* flatten<T>(gen: AsyncIterable<T[]>): AsyncGenerator<T> {\n  for await (const list of gen) yield* list;\n}\n",
+  "validation": {
+    "testCode": "test(\"pages\", async () => { const t = clock(); eq(await collect(pages()), [[1, 2], [3, 4, 5], [6]]); eq(clock() - t, 200, \"Four page requests\"); });\ntest(\"flatten\", async () => eq(await collect(flatten(pages())), [1, 2, 3, 4, 5, 6]));\ntest(\"for await\", () => assert(/for\\s+await/.test(source), \"Use for await.\"));\n"
+  },
+  "review": [
+    {
+      "id": "async-iteration-1",
+      "prompt": "How do you loop over an async generator?",
+      "options": [
+        "for...of",
+        "for await...of",
+        "forEach",
+        "while (await gen)"
+      ],
+      "answer": 1,
+      "explanation": "for await handles the promises."
+    },
+    {
+      "id": "async-iteration-2",
+      "prompt": "What does `yield* list` do?",
+      "options": [
+        "Yields the list once",
+        "Yields each item of list",
+        "Returns the list",
+        "Throws"
+      ],
+      "answer": 1,
+      "explanation": "It delegates to another iterable."
+    }
+  ]
+}

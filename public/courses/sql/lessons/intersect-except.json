@@ -1,0 +1,50 @@
+{
+  "id": "intersect-except",
+  "moduleId": "sql-sets-dates",
+  "order": 32,
+  "title": "INTERSECT & EXCEPT",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Overlaps and differences\n\n```sql\n-- in both\nSELECT student_id FROM enrollments WHERE course_id = 1\nINTERSECT\nSELECT student_id FROM enrollments WHERE course_id = 3;\n\n-- in the first but not the second\nSELECT student_id FROM enrollments WHERE course_id = 3\nEXCEPT\nSELECT student_id FROM enrollments WHERE course_id = 4;\n```\n\nLike `UNION`, they remove duplicates and need matching column counts.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `artists` | id, name, country, formed |\n| `albums` | id, artist_id, title, released |\n| `tracks` | id, album_id, title, seconds, genre |\n| `plays` | track_id, listener, played_at |\n",
+  "taskDescription": "Write **two** queries over `plays`, each returning `listener`, ordered by listener:\n\n1. Listeners who played **both** track 1 and track 4\n2. Listeners who played some `'Rock'` track but **never** an `'Ambient'` track (join `plays` to `tracks`)\n",
+  "checklist": [
+    "INTERSECT",
+    "EXCEPT"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`SELECT listener FROM plays WHERE track_id = 1 INTERSECT SELECT listener FROM plays WHERE track_id = 4`",
+    "Join plays to tracks in each half and use EXCEPT."
+  ],
+  "solutionCode": "SELECT listener FROM plays WHERE track_id = 1\nINTERSECT\nSELECT listener FROM plays WHERE track_id = 4\nORDER BY listener;\nSELECT p.listener FROM plays p JOIN tracks t ON t.id = p.track_id WHERE t.genre = 'Rock'\nEXCEPT\nSELECT p.listener FROM plays p JOIN tracks t ON t.id = p.track_id WHERE t.genre = 'Ambient'\nORDER BY listener;\n",
+  "validation": {
+    "testCode": "test(\"Both tracks\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"listener\"], \"Column names\"); eq(s.rows, [[\"sam\"]]); });\ntest(\"Rock, no Ambient\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"listener\"], \"Column names\"); eq(s.rows, [[\"jo\"],[\"mo\"]]); });\ntest(\"INTERSECT\", () => assert(/INTERSECT/i.test(source), \"Use INTERSECT.\"));\ntest(\"EXCEPT\", () => assert(/EXCEPT/i.test(source), \"Use EXCEPT.\"));\n",
+    "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+  },
+  "review": [
+    {
+      "id": "intersect-except-1",
+      "prompt": "`A EXCEPT B` returns...",
+      "options": [
+        "Rows in both",
+        "Rows in A but not B",
+        "Rows in B but not A",
+        "All rows"
+      ],
+      "answer": 1,
+      "explanation": "The difference."
+    },
+    {
+      "id": "intersect-except-2",
+      "prompt": "Do INTERSECT results contain duplicates?",
+      "options": [
+        "Yes",
+        "No",
+        "Sometimes",
+        "Only with ALL in SQLite"
+      ],
+      "answer": 1,
+      "explanation": "Like UNION, duplicates are removed."
+    }
+  ]
+}

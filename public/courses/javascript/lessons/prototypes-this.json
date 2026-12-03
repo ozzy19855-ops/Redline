@@ -1,0 +1,55 @@
+{
+  "id": "prototypes-this",
+  "moduleId": "js-classes",
+  "order": 90,
+  "title": "Prototypes & this",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Under the hood\n\nClasses are a nicer way of writing JavaScript's original system: **prototypes**. Every object has a hidden link to a prototype object, and property lookups follow that chain.\n\n```js\nconst animal = { speak() { return `${this.name} makes a sound`; } };\nconst cat = Object.create(animal);     // cat's prototype is animal\ncat.name = \"Tom\";\ncat.speak();                            // found on the prototype\nObject.getPrototypeOf(cat) === animal;  // true\n```\n\n**`this` depends on how a function is called**, not where it was written:\n\n```js\nconst counter = {\n  n: 0,\n  inc() { this.n++; },\n};\nconst loose = counter.inc;\n// loose();          TypeError in strict mode: this is undefined\nconst bound = counter.inc.bind(counter);\nbound();             // works: this is fixed to counter\n```\n\nArrow functions don't have their own `this`. They use the `this` of the code around them, which makes them perfect for callbacks inside methods:\n\n```js\nclass Timer {\n  constructor() { this.ticks = 0; }\n  start() {\n    [1, 2, 3].forEach(() => this.ticks++);   // the arrow keeps the Timer's this\n  }\n}\n```\n",
+  "taskDescription": "1. `makeGreeter(greeting)` uses `Object.create` to return an object whose **prototype** has a `greet(name)` method returning `\"<greeting>, <name>!\"`. `greeting` must be an **own** property of the new object.\n2. Fix `class Ticker`: its `start(times)` method should add 1 to `this.count` `times` times, using `forEach` over `Array.from({ length: times })`. Right now it crashes.\n3. `bindAll(obj)` binds every function property of `obj` to `obj` (replacing them), and returns `obj`.\n",
+  "checklist": [
+    "Object.create prototype",
+    "Ticker fixed with an arrow",
+    "bindAll"
+  ],
+  "starterCode": "function makeGreeter(greeting) {\n\n}\n\nclass Ticker {\n  constructor() {\n    this.count = 0;\n  }\n  start(times) {\n    Array.from({ length: times }).forEach(function () {\n      this.count++;\n    });\n    return this.count;\n  }\n}\n\nfunction bindAll(obj) {\n\n}\n",
+  "hints": [
+    "`const proto = { greet(name) { return `${this.greeting}, ${name}!`; } }; const g = Object.create(proto); g.greeting = greeting; return g;`",
+    "Change `function () { ... }` into `() => { ... }`.",
+    "`for (const key of Object.keys(obj)) if (typeof obj[key] === \"function\") obj[key] = obj[key].bind(obj);`"
+  ],
+  "solutionCode": "const greeterProto = {\n  greet(name) {\n    return `${this.greeting}, ${name}!`;\n  },\n};\n\nfunction makeGreeter(greeting) {\n  const g = Object.create(greeterProto);\n  g.greeting = greeting;\n  return g;\n}\n\nclass Ticker {\n  constructor() {\n    this.count = 0;\n  }\n  start(times) {\n    Array.from({ length: times }).forEach(() => {\n      this.count++;\n    });\n    return this.count;\n  }\n}\n\nfunction bindAll(obj) {\n  for (const key of Object.keys(obj)) {\n    if (typeof obj[key] === \"function\") obj[key] = obj[key].bind(obj);\n  }\n  return obj;\n}\n",
+  "validation": {
+    "testCode": "test(\"makeGreeter\", () => {\n  const g = makeGreeter(\"Hello\");\n  eq(g.greet(\"Ada\"), \"Hello, Ada!\");\n  assert(Object.hasOwn(g, \"greeting\") && !Object.hasOwn(g, \"greet\"), \"greeting should be an own property, and greet should live on the prototype.\");\n  eq(Object.getPrototypeOf(g), Object.getPrototypeOf(makeGreeter(\"Hi\")), \"Greeters share one prototype\");\n});\ntest(\"Ticker\", () => eq(new Ticker().start(3), 3));\ntest(\"bindAll\", () => { const o = bindAll({ n: 2, get() { return this.n; } }); const f = o.get; eq(f(), 2); });\n"
+  },
+  "review": [
+    {
+      "id": "prototypes-this-1",
+      "prompt": "What does this print?",
+      "code": "const base = { kind: \"base\" };\nconst child = Object.create(base);\nconsole.log(child.kind, Object.keys(child).length);",
+      "options": [
+        "base 0",
+        "undefined 0",
+        "base 1",
+        "child 0"
+      ],
+      "answer": 0,
+      "explanation": "kind is found on the prototype, not on child itself.",
+      "checkOutput": true
+    },
+    {
+      "id": "prototypes-this-2",
+      "prompt": "What does this print?",
+      "code": "const o = {\n  v: 1,\n  get() {\n    return this?.v;\n  },\n};\nconst f = o.get;\nconsole.log(o.get(), f());",
+      "options": [
+        "1 undefined",
+        "1 1",
+        "undefined undefined",
+        "TypeError"
+      ],
+      "answer": 0,
+      "explanation": "Called on its own, f has no this (undefined in strict mode).",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "permutations-subsets",
+  "moduleId": "recursion-deep",
+  "order": 170,
+  "title": "Generating Combinations",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Making every possibility\n\nRecursion naturally builds all arrangements:\n\n```python\ndef subsets(items):\n    if not items:\n        return [[]]\n    rest = subsets(items[1:])\n    return rest + [[items[0]] + s for s in rest]\n\nsubsets([1, 2])   # [[], [2], [1], [1, 2]]\n```\n\nFor each item there are two choices (in or out), so n items give 2ⁿ subsets. Permutations give n! orderings. These numbers explode fast, so keep inputs small. (`itertools` has fast versions, but writing them yourself teaches the idea.)\n",
+  "taskDescription": "Without `itertools`:\n\n1. `subsets(items)` returns every subset, as in the theory\n2. `permutations(items)` returns every ordering of a list\n3. `make_change(amount, coins)` returns the number of ways to make `amount` from unlimited coins of the given values (order doesn't matter: `make_change(4, [1, 2])` is 3)\n",
+  "checklist": [
+    "subsets",
+    "permutations",
+    "make_change"
+  ],
+  "starterCode": "def subsets(items):\n    pass\n\ndef permutations(items):\n    pass\n\ndef make_change(amount, coins):\n    pass\n",
+  "hints": [
+    "permutations: for each index i, take `items[i]` and put it in front of every permutation of the rest",
+    "make_change: either use the first coin (amount drops) or skip it (coins[1:])"
+  ],
+  "solutionCode": "def subsets(items):\n    if not items:\n        return [[]]\n    rest = subsets(items[1:])\n    return rest + [[items[0]] + s for s in rest]\n\ndef permutations(items):\n    if len(items) <= 1:\n        return [list(items)]\n    result = []\n    for i, item in enumerate(items):\n        for p in permutations(items[:i] + items[i + 1:]):\n            result.append([item] + p)\n    return result\n\ndef make_change(amount, coins):\n    if amount == 0:\n        return 1\n    if amount < 0 or not coins:\n        return 0\n    return make_change(amount - coins[0], coins) + make_change(amount, coins[1:])\n",
+  "validation": {
+    "testCode": "def test_subsets():\n    \"\"\"subsets\"\"\"\n    assert sorted(map(sorted, subsets([1, 2, 3]))) == [[], [1], [1, 2], [1, 2, 3], [1, 3], [2], [2, 3], [3]]\n\ndef test_permutations():\n    \"\"\"permutations\"\"\"\n    assert sorted(permutations([1, 2, 3])) == [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]\n    assert permutations([]) == [[]]\n\ndef test_change():\n    \"\"\"make_change\"\"\"\n    assert make_change(4, [1, 2]) == 3 and make_change(10, [1, 2, 5]) == 10 and make_change(3, []) == 0\n    assert \"itertools\" not in CODE\n"
+  },
+  "review": [
+    {
+      "id": "permutations-subsets-1",
+      "prompt": "How many subsets does a 4-item list have?",
+      "options": [
+        "4",
+        "8",
+        "16",
+        "24"
+      ],
+      "answer": 2,
+      "explanation": "2 to the power 4."
+    },
+    {
+      "id": "permutations-subsets-2",
+      "prompt": "How many orderings of 4 items?",
+      "options": [
+        "16",
+        "24",
+        "12",
+        "8"
+      ],
+      "answer": 1,
+      "explanation": "4! = 24."
+    }
+  ]
+}

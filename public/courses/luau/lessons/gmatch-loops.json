@@ -1,0 +1,52 @@
+{
+  "id": "gmatch-loops",
+  "moduleId": "luau-strings",
+  "order": 63,
+  "title": "gmatch: Every Match",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Looping over matches\n\n`string.gmatch` returns an **iterator** over every match:\n\n```lua\nfor word in (\"the quick brown fox\"):gmatch(\"%a+\") do\n  print(word)\nend\n\nfor key, value in (\"hp=100;mp=30\"):gmatch(\"(%w+)=(%w+)\") do\n  print(key, value)\nend\n```\n\nWith captures, each step gives you the captures. Without them, it gives the whole match.\n",
+  "taskDescription": "1. `words(text)` returns an array of words (runs of letters and apostrophes), lower-cased\n2. `parseStats(text)` takes `\"hp=100; mp=30; name=Nova\"` and returns `{hp = 100, mp = 30, name = \"Nova\"}`, converting numbers\n3. `hashtags(text)` returns the unique `#tags` (letters, digits and `_`), lower-cased, in order of first appearance, without the `#`\n",
+  "checklist": [
+    "words",
+    "parseStats",
+    "hashtags"
+  ],
+  "starterCode": "local function words(text)\n\nend\n\nlocal function parseStats(text)\n\nend\n\nlocal function hashtags(text)\n\nend\n",
+  "hints": [
+    "`for w in text:gmatch(\"[%a']+\") do table.insert(out, w:lower()) end`",
+    "`for k, v in text:gmatch(\"(%w+)%s*=%s*([^;]+)\") do ... end` (trim v)"
+  ],
+  "solutionCode": "local function words(text)\n  local out = {}\n  for w in text:gmatch(\"[%a']+\") do table.insert(out, w:lower()) end\n  return out\nend\n\nlocal function parseStats(text)\n  local out = {}\n  for k, v in text:gmatch(\"(%w+)%s*=%s*([^;]+)\") do\n    v = v:match(\"^%s*(.-)%s*$\")\n    out[k] = tonumber(v) or v\n  end\n  return out\nend\n\nlocal function hashtags(text)\n  local out, seen = {}, {}\n  for tag in text:gmatch(\"#([%w_]+)\") do\n    tag = tag:lower()\n    if not seen[tag] then\n      seen[tag] = true\n      table.insert(out, tag)\n    end\n  end\n  return out\nend\n",
+  "validation": {
+    "testCode": "test(\"words\", function() eq(words(\"Don't stop, BELIEVING!\"), {\"don't\", \"stop\", \"believing\"}) end)\ntest(\"parseStats\", function() eq(parseStats(\"hp=100; mp=30; name=Nova\"), {hp = 100, mp = 30, name = \"Nova\"}) end)\ntest(\"hashtags\", function() eq(hashtags(\"New #Roblox game! #obby #roblox #Obby_2\"), {\"roblox\", \"obby\", \"obby_2\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "gmatch-loops-1",
+      "prompt": "What does this print?",
+      "code": "local n = 0\nfor _ in (\"a1b22c333\"):gmatch(\"%d+\") do n += 1 end\nprint(n)",
+      "options": [
+        "3",
+        "6",
+        "1",
+        "9"
+      ],
+      "answer": 0,
+      "explanation": "Three runs of digits.",
+      "checkOutput": true
+    },
+    {
+      "id": "gmatch-loops-2",
+      "prompt": "With captures in the pattern, what does each gmatch step return?",
+      "options": [
+        "The whole match",
+        "The captures",
+        "The position",
+        "A table"
+      ],
+      "answer": 1,
+      "explanation": "Captures replace the whole match."
+    }
+  ]
+}

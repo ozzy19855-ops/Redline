@@ -1,0 +1,50 @@
+{
+  "id": "running-totals",
+  "moduleId": "sql-windows",
+  "order": 64,
+  "title": "Running Totals",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Cumulative sums\n\nWhen a window has an `ORDER BY`, aggregates become **running** values: each row sees itself and all rows before it.\n\n```sql\nSELECT ordered, total,\n       SUM(total) OVER (ORDER BY ordered) AS running_total,\n       COUNT(*) OVER (ORDER BY ordered) AS orders_so_far\nFROM order_totals;\n```\n\nCombine with `PARTITION BY` for a running total per group (per customer, per player...).\n\nCareful with ties in the `ORDER BY`: rows with the same value are treated as one step. Add a tie-breaker like `id` to make it row-by-row.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `players` | id, handle, region, joined |\n| `matches` | id, played_on, mode |\n| `scores` | match_id, player_id, points, kills, won |\n",
+  "taskDescription": "Write **two** queries:\n\n1. Per match (by match id): `match_id`, `played_on`, `points` (total points in that match), and `running_points` (cumulative total across matches in id order)\n2. For player 1 (`pixel`): `match_id`, `points`, `career_points` (their running total) and `wins_so_far` (running sum of `won`), by match id\n",
+  "checklist": [
+    "Running points per match",
+    "Player career"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "Query 1: aggregate per match in a CTE, then `SUM(points) OVER (ORDER BY match_id)`.",
+    "Query 2: `SUM(points) OVER (ORDER BY match_id)` with `WHERE player_id = 1`."
+  ],
+  "solutionCode": "WITH per_match AS (\n  SELECT m.id AS match_id, m.played_on, SUM(s.points) AS points\n  FROM matches m JOIN scores s ON s.match_id = m.id\n  GROUP BY m.id\n)\nSELECT match_id, played_on, points, SUM(points) OVER (ORDER BY match_id) AS running_points\nFROM per_match\nORDER BY match_id;\nSELECT match_id, points,\n       SUM(points) OVER (ORDER BY match_id) AS career_points,\n       SUM(won) OVER (ORDER BY match_id) AS wins_so_far\nFROM scores\nWHERE player_id = 1\nORDER BY match_id;\n",
+  "validation": {
+    "testCode": "test(\"Running points\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"match_id\",\"played_on\",\"points\",\"running_points\"], \"Column names\"); eq(s.rows, [[1,\"2024-04-01\",2100,2100],[2,\"2024-04-01\",3650,5750],[3,\"2024-04-02\",2400,8150],[4,\"2024-04-03\",4200,12350],[5,\"2024-04-05\",2000,14350],[6,\"2024-04-06\",4200,18550],[7,\"2024-04-08\",3150,21700],[8,\"2024-04-09\",4050,25750]]); });\ntest(\"Career\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"match_id\",\"points\",\"career_points\",\"wins_so_far\"], \"Column names\"); eq(s.rows, [[1,1200,1200,1],[2,800,2000,2],[4,950,2950,2],[6,1700,4650,3],[7,1550,6200,3]]); });\n",
+    "setup": "CREATE TABLE players (id INTEGER PRIMARY KEY, handle TEXT NOT NULL UNIQUE, region TEXT, joined TEXT);\nCREATE TABLE matches (id INTEGER PRIMARY KEY, played_on TEXT, mode TEXT);\nCREATE TABLE scores (match_id INTEGER REFERENCES matches(id), player_id INTEGER REFERENCES players(id), points INTEGER, kills INTEGER, won INTEGER);\nINSERT INTO players VALUES (1,'pixel','EU','2024-01-02'),(2,'nova','NA','2024-01-05'),(3,'byte','EU','2024-01-20'),(4,'echo','AS','2024-02-11'),(5,'zen','NA','2024-03-01'),(6,'drift','EU','2024-03-15');\nINSERT INTO matches VALUES (1,'2024-04-01','duel'),(2,'2024-04-01','squad'),(3,'2024-04-02','duel'),(4,'2024-04-03','squad'),(5,'2024-04-05','duel'),(6,'2024-04-06','squad'),(7,'2024-04-08','duel'),(8,'2024-04-09','squad');\nINSERT INTO scores VALUES\n (1,1,1200,8,1),(1,2,900,5,0),\n (2,1,800,4,1),(2,3,1500,11,1),(2,4,700,3,0),(2,5,650,2,0),\n (3,2,1300,9,1),(3,6,1100,7,0),\n (4,1,950,6,0),(4,2,1400,10,1),(4,5,1250,8,1),(4,6,600,2,0),\n (5,3,1000,6,1),(5,4,1000,6,0),\n (6,1,1700,12,1),(6,3,900,5,1),(6,4,1100,7,0),(6,6,500,1,0),\n (7,5,1600,11,1),(7,1,1550,10,0),\n (8,2,800,4,0),(8,3,1350,9,1),(8,4,1200,8,1),(8,5,700,3,0);\n"
+  },
+  "review": [
+    {
+      "id": "running-totals-1",
+      "prompt": "With `SUM(x) OVER (ORDER BY d)`, what does each row see?",
+      "options": [
+        "Only itself",
+        "All rows up to and including it",
+        "All rows",
+        "The next row"
+      ],
+      "answer": 1,
+      "explanation": "That's a running total."
+    },
+    {
+      "id": "running-totals-2",
+      "prompt": "Why add a tie-breaker to the window ORDER BY?",
+      "options": [
+        "Speed",
+        "Rows with equal values are otherwise added together in one step",
+        "Required syntax",
+        "To remove ties"
+      ],
+      "answer": 1,
+      "explanation": "Peers share the same running value."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "static-members",
+  "moduleId": "cpp-classes",
+  "order": 40,
+  "title": "static Members & Friends",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Shared by every object\n\nA **static** member belongs to the class itself, not to any one object:\n\n```cpp\nclass Enemy {\npublic:\n    Enemy() { ++count; }\n    ~Enemy() { --count; }               // destructor (more in Module 11)\n    static int alive() { return count; }\nprivate:\n    static inline int count = 0;        // one counter shared by all enemies\n};\n\nEnemy::alive();\n```\n\nUse static members for counters, shared configuration and **factory functions** like `Color::fromHex(\"#ff0000\")`.\n\nA **`friend`** function can access private members. Use it sparingly, typically for `operator<<`.\n",
+  "taskDescription": "Write `class Ticket`:\n\n- each ticket gets a unique, increasing `id()` starting at 1 (use a `static inline int nextId`)\n- `static int issued()` returns how many tickets were created in total\n- `static Ticket vip()` is a factory returning a ticket with `isVip()` true (normal tickets are false)\n- a `friend std::ostream& operator<<` printing `Ticket #3` or `Ticket #4 (VIP)`\n",
+  "checklist": [
+    "Unique ids",
+    "issued() counter",
+    "vip() factory",
+    "friend operator<<"
+  ],
+  "starterCode": "#include <ostream>\n\nclass Ticket {\npublic:\n\nprivate:\n};\n",
+  "hints": [
+    "Constructor: `Ticket(bool vip = false) : number(nextId++), vipFlag(vip) {}`"
+  ],
+  "solutionCode": "#include <ostream>\n\nclass Ticket {\npublic:\n    explicit Ticket(bool vip = false) : number(nextId++), vipFlag(vip) {}\n\n    int id() const { return number; }\n    bool isVip() const { return vipFlag; }\n    static int issued() { return nextId - 1; }\n    static Ticket vip() { return Ticket(true); }\n\n    friend std::ostream& operator<<(std::ostream& os, const Ticket& t) {\n        os << \"Ticket #\" << t.number;\n        if (t.vipFlag) os << \" (VIP)\";\n        return os;\n    }\n\nprivate:\n    static inline int nextId = 1;\n    int number;\n    bool vipFlag;\n};\n",
+  "validation": {
+    "testCode": "TEST(\"Unique ids\") { int before = Ticket::issued(); Ticket a, b; EQ(a.id(), before + 1); EQ(b.id(), before + 2); }\nTEST(\"issued\") { int before = Ticket::issued(); Ticket a; Ticket b; Ticket c; EQ(Ticket::issued(), before + 3); }\nTEST(\"vip\") { Ticket v = Ticket::vip(); EQ(v.isVip(), true); Ticket n; EQ(n.isVip(), false); }\nTEST(\"<<\") { Ticket v = Ticket::vip(); std::ostringstream os; os << v; EQ(os.str(), \"Ticket #\" + std::to_string(v.id()) + \" (VIP)\"); }\n"
+  },
+  "review": [
+    {
+      "id": "static-members-1",
+      "prompt": "How many copies of a static data member exist?",
+      "options": [
+        "One per object",
+        "One for the whole class",
+        "None",
+        "Two"
+      ],
+      "answer": 1,
+      "explanation": "Static members are shared."
+    },
+    {
+      "id": "static-members-2",
+      "prompt": "What can a friend function do?",
+      "options": [
+        "Inherit the class",
+        "Access the class's private members",
+        "Nothing special",
+        "Delete objects"
+      ],
+      "answer": 1,
+      "explanation": "Friendship grants access."
+    }
+  ]
+}

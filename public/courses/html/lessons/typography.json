@@ -1,0 +1,51 @@
+{
+  "id": "typography",
+  "moduleId": "css-basics",
+  "order": 20,
+  "title": "Typography",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Making text look good\n\n```css\nbody {\n  font-family: system-ui, -apple-system, \"Segoe UI\", sans-serif;  /* fallbacks */\n  font-size: 1.125rem;\n  line-height: 1.6;          /* unitless: 1.6 × the font size */\n  color: #1f2937;\n}\n\nh1 {\n  font-weight: 800;\n  letter-spacing: -0.02em;\n  text-transform: uppercase;\n}\n\n.subtitle { font-style: italic; text-align: center; }\na { text-decoration: none; }\na:hover { text-decoration: underline; }\n.mono { font-family: ui-monospace, monospace; }\n```\n\nReadable text has a line height of about 1.4–1.7, lines of 45–75 characters, and good contrast.\n\nAlways end a `font-family` list with a **generic family** (`serif`, `sans-serif` or `monospace`), in case the others aren't available.\n",
+  "taskDescription": "Style the article:\n\n1. `body`: font-family list ending in `sans-serif`, and `line-height: 1.6`\n2. `h1`: weight `800`, `uppercase`, letter-spacing `0.05em`\n3. `.subtitle`: italic and centred\n4. `article` links: no underline. `code`: a monospace family.\n",
+  "checklist": [
+    "body font & line-height",
+    "h1 weight/case/spacing",
+    ".subtitle",
+    "Links and code"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Typography</title>\n  </head>\n  <body>\n    <article>\n      <h1>Readable text</h1>\n      <p class=\"subtitle\">A short guide</p>\n      <p>Good typography uses a <a href=\"#\">comfortable line height</a> and the <code>font-family</code> property.</p>\n    </article>\n  </body>\n</html>\n",
+  "hints": [
+    "`h1 { font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; }`",
+    "`article a { text-decoration: none; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Typography</title>\n    <style>\n      body {\n        font-family: system-ui, \"Segoe UI\", sans-serif;\n        line-height: 1.6;\n      }\n\n      h1 {\n        font-weight: 800;\n        text-transform: uppercase;\n        letter-spacing: 0.05em;\n      }\n\n      .subtitle {\n        font-style: italic;\n        text-align: center;\n      }\n\n      article a {\n        text-decoration: none;\n      }\n\n      code {\n        font-family: ui-monospace, Consolas, monospace;\n      }\n    </style>\n  </head>\n  <body>\n    <article>\n      <h1>Readable text</h1>\n      <p class=\"subtitle\">A short guide</p>\n      <p>Good typography uses a <a href=\"#\">comfortable line height</a> and the <code>font-family</code> property.</p>\n    </article>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"body\", () => { assert(/sans-serif\\s*$/.test(css(\"body\", \"font-family\")), \"End the font-family list with sans-serif.\"); eq(Math.round(px(\"p\", \"line-height\") / px(\"p\", \"font-size\") * 10) / 10, 1.6, \"line-height ratio\"); });\ntest(\"h1\", () => { eq(css(\"h1\", \"font-weight\"), \"800\"); eq(css(\"h1\", \"text-transform\"), \"uppercase\"); eq(Math.round(px(\"h1\", \"letter-spacing\") / px(\"h1\", \"font-size\") * 100) / 100, 0.05, \"letter-spacing in em\"); });\ntest(\"subtitle\", () => { eq(css(\".subtitle\", \"font-style\"), \"italic\"); eq(css(\".subtitle\", \"text-align\"), \"center\"); });\ntest(\"links and code\", () => { eq(css(\"article a\", \"text-decoration-line\"), \"none\"); assert(/monospace/.test(css(\"code\", \"font-family\")), \"Use a monospace font for code.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "typography-1",
+      "prompt": "Why end a font-family list with sans-serif?",
+      "options": [
+        "It's required syntax",
+        "It's a fallback if none of the named fonts are available",
+        "It makes text bold",
+        "It loads a font"
+      ],
+      "answer": 1,
+      "explanation": "Generic families always exist."
+    },
+    {
+      "id": "typography-2",
+      "prompt": "What does line-height: 1.6 mean?",
+      "options": [
+        "1.6px",
+        "1.6 times the font size",
+        "1.6em margin",
+        "1.6 lines per paragraph"
+      ],
+      "answer": 1,
+      "explanation": "Unitless line heights multiply the font size."
+    }
+  ]
+}

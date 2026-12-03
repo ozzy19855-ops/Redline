@@ -1,0 +1,55 @@
+{
+  "id": "nested-dicts",
+  "moduleId": "dicts-sets-deep",
+  "order": 48,
+  "title": "Nested Data",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Dicts inside dicts (and lists)\n\nReal data is nested, like JSON:\n\n```python\nschool = {\n    \"name\": \"Hillside\",\n    \"classes\": {\n        \"7A\": {\"teacher\": \"Ms Patel\", \"pupils\": [\"Ada\", \"Bo\"]},\n        \"7B\": {\"teacher\": \"Mr Lee\", \"pupils\": [\"Cy\"]},\n    },\n}\nschool[\"classes\"][\"7A\"][\"pupils\"][1]   # 'Bo'\n```\n\nChained `.get()` calls avoid crashes when something is missing:\n\n```python\nschool.get(\"classes\", {}).get(\"8C\", {}).get(\"teacher\")   # None\n```\n",
+  "taskDescription": "Using the `school` structure shown in the theory:\n\n1. `teacher_of(school, cls)` returns the teacher's name, or `None` if the class doesn't exist\n2. `all_pupils(school)` returns every pupil's name, sorted\n3. `add_pupil(school, cls, name)` adds a pupil, creating the class (teacher `None`, empty list) if needed\n",
+  "checklist": [
+    "teacher_of",
+    "all_pupils",
+    "add_pupil"
+  ],
+  "starterCode": "def teacher_of(school, cls):\n    pass\n\ndef all_pupils(school):\n    pass\n\ndef add_pupil(school, cls, name):\n    pass\n",
+  "hints": [
+    "`school[\"classes\"].get(cls, {}).get(\"teacher\")`",
+    "`sorted(p for c in school[\"classes\"].values() for p in c[\"pupils\"])`",
+    "`school[\"classes\"].setdefault(cls, {\"teacher\": None, \"pupils\": []})`"
+  ],
+  "solutionCode": "def teacher_of(school, cls):\n    return school[\"classes\"].get(cls, {}).get(\"teacher\")\n\ndef all_pupils(school):\n    return sorted(p for c in school[\"classes\"].values() for p in c[\"pupils\"])\n\ndef add_pupil(school, cls, name):\n    entry = school[\"classes\"].setdefault(cls, {\"teacher\": None, \"pupils\": []})\n    entry[\"pupils\"].append(name)\n",
+  "validation": {
+    "testCode": "def _school():\n    return {\"name\": \"Hillside\", \"classes\": {\"7A\": {\"teacher\": \"Ms Patel\", \"pupils\": [\"Ada\", \"Bo\"]}, \"7B\": {\"teacher\": \"Mr Lee\", \"pupils\": [\"Cy\"]}}}\n\ndef test_teacher():\n    \"\"\"teacher_of\"\"\"\n    s = _school()\n    assert teacher_of(s, \"7B\") == \"Mr Lee\" and teacher_of(s, \"9Z\") is None\n\ndef test_all():\n    \"\"\"all_pupils\"\"\"\n    assert all_pupils(_school()) == [\"Ada\", \"Bo\", \"Cy\"]\n\ndef test_add():\n    \"\"\"add_pupil\"\"\"\n    s = _school()\n    add_pupil(s, \"7A\", \"Dee\")\n    add_pupil(s, \"8C\", \"Eli\")\n    assert s[\"classes\"][\"7A\"][\"pupils\"] == [\"Ada\", \"Bo\", \"Dee\"]\n    assert s[\"classes\"][\"8C\"] == {\"teacher\": None, \"pupils\": [\"Eli\"]}\n"
+  },
+  "review": [
+    {
+      "id": "nested-dicts-1",
+      "prompt": "What does this print?",
+      "code": "d = {\"a\": {\"b\": [1, 2]}}\nprint(d[\"a\"][\"b\"][-1])",
+      "options": [
+        "1",
+        "2",
+        "[1, 2]",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "Step in one level at a time.",
+      "checkOutput": true
+    },
+    {
+      "id": "nested-dicts-2",
+      "prompt": "What does this print?",
+      "code": "d = {}\nprint(d.get(\"x\", {}).get(\"y\"))",
+      "options": [
+        "None",
+        "{}",
+        "KeyError",
+        "y"
+      ],
+      "answer": 0,
+      "explanation": "Safe chained lookups.",
+      "checkOutput": true
+    }
+  ]
+}

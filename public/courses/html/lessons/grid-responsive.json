@@ -1,0 +1,50 @@
+{
+  "id": "grid-responsive",
+  "moduleId": "css-grid",
+  "order": 34,
+  "title": "Responsive Grids with auto-fit",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Grids that adapt without media queries\n\n```css\n.gallery {\n  display: grid;\n  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));\n  gap: 16px;\n}\n```\n\nThis one line says: \"fit in as many columns as possible, each at least 200px wide, and share any leftover space equally\". As the container shrinks, columns drop to the next row by themselves.\n\n- `minmax(min, max)` gives a track a size range.\n- `auto-fit` collapses empty tracks so the items stretch to fill the space. `auto-fill` keeps the empty tracks.\n\n**Implicit rows** use `grid-auto-rows: 150px;` to size rows you didn't define.\n",
+  "taskDescription": "1. `.gallery` uses `repeat(auto-fit, minmax(150px, 1fr))` with a `10px` gap, and all rows `100px` tall (`grid-auto-rows`)\n2. In the `700px`-wide container, that gives **4** columns. In the `320px` one it gives **2**.\n",
+  "checklist": [
+    "auto-fit with minmax",
+    "Auto rows",
+    "Adapts to width"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>auto-fit</title>\n  </head>\n  <body>\n    <div class=\"gallery\" id=\"wide\" style=\"width: 700px\"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>\n    <div class=\"gallery\" id=\"narrow\" style=\"width: 320px\"><div>1</div><div>2</div><div>3</div></div>\n  </body>\n</html>\n",
+  "hints": [
+    "`grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));`",
+    "`grid-auto-rows: 100px;`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>auto-fit</title>\n    <style>\n      .gallery {\n        display: grid;\n        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));\n        grid-auto-rows: 100px;\n        gap: 10px;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"gallery\" id=\"wide\" style=\"width: 700px\"><div>1</div><div>2</div><div>3</div><div>4</div><div>5</div></div>\n    <div class=\"gallery\" id=\"narrow\" style=\"width: 320px\"><div>1</div><div>2</div><div>3</div></div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const cols = (sel) => css(sel, \"grid-template-columns\").split(\" \").length;\ntest(\"Wide container\", () => eq(cols(\"#wide\"), 4, \"Columns at 700px\"));\ntest(\"Narrow container\", () => eq(cols(\"#narrow\"), 2, \"Columns at 320px\"));\ntest(\"Rows\", () => eq(Math.round(rect(\"#wide div\").height), 100));\ntest(\"Uses minmax\", () => assert(/auto-fit/.test(source) && /minmax\\(/.test(source), \"Use repeat(auto-fit, minmax(...)).\"));\n"
+  },
+  "review": [
+    {
+      "id": "grid-responsive-1",
+      "prompt": "What does minmax(200px, 1fr) mean?",
+      "options": [
+        "Exactly 200px",
+        "At least 200px, at most one fraction of the space",
+        "200 columns",
+        "Between 1px and 200px"
+      ],
+      "answer": 1,
+      "explanation": "A size range for the track."
+    },
+    {
+      "id": "grid-responsive-2",
+      "prompt": "What's the advantage of repeat(auto-fit, minmax(...))?",
+      "options": [
+        "It's faster",
+        "Columns adapt to the width without media queries",
+        "It removes gaps",
+        "It sorts items"
+      ],
+      "answer": 1,
+      "explanation": "Responsive with one line."
+    }
+  ]
+}

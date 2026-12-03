@@ -1,0 +1,51 @@
+{
+  "id": "producer-consumer",
+  "moduleId": "luau-coroutines",
+  "order": 60,
+  "title": "Queues of Work",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Processing jobs over time\n\nGames often have a **queue** of work: spawning enemies wave by wave, sending notifications, or saving data without hitting rate limits.\n\n```lua\nlocal queue = {}\nlocal function enqueue(job) table.insert(queue, job) end\n\ntask.spawn(function()             -- a worker loop\n  while true do\n    local job = table.remove(queue, 1)\n    if job then\n      job()\n      task.wait(0.5)             -- rate limit: at most 2 jobs a second\n    else\n      task.wait(0.1)\n    end\n  end\nend)\n```\n\nCombined with signals, this is how you build systems like \"save each player's data, one every 6 seconds\".\n",
+  "taskDescription": "Write `JobQueue.new(interval)`:\n\n- `:add(name, fn)` queues a job\n- `:start()` spawns a worker that runs jobs in order, waiting `interval` seconds **after** each job. It stops when the queue is empty (no infinite loop!).\n- `:log()` returns a list of `\"<name>@<time>\"` entries recording when each job started (use `time()`)\n",
+  "checklist": [
+    "Jobs run in order",
+    "Spaced by the interval",
+    "Worker stops when empty"
+  ],
+  "starterCode": "local JobQueue = {}\nJobQueue.__index = JobQueue\n",
+  "hints": [
+    "`function JobQueue:start() task.spawn(function() while #self.jobs > 0 do local job = table.remove(self.jobs, 1) table.insert(self.entries, `{job.name}@{time()}`) job.fn() task.wait(self.interval) end end) end`"
+  ],
+  "solutionCode": "local JobQueue = {}\nJobQueue.__index = JobQueue\n\nfunction JobQueue.new(interval)\n  return setmetatable({ interval = interval, jobs = {}, entries = {} }, JobQueue)\nend\n\nfunction JobQueue:add(name, fn)\n  table.insert(self.jobs, { name = name, fn = fn })\nend\n\nfunction JobQueue:start()\n  task.spawn(function()\n    while #self.jobs > 0 do\n      local job = table.remove(self.jobs, 1)\n      table.insert(self.entries, `{job.name}@{time()}`)\n      job.fn()\n      task.wait(self.interval)\n    end\n  end)\nend\n\nfunction JobQueue:log()\n  return table.clone(self.entries)\nend\n",
+  "validation": {
+    "testCode": "test(\"Runs in order, spaced out\", function()\n  local q = JobQueue.new(2)\n  local done = {}\n  local start = time()\n  for _, name in {\"save\", \"notify\", \"spawn\"} do q:add(name, function() table.insert(done, name) end) end\n  q:start()\n  task.wait(10)\n  eq(done, {\"save\", \"notify\", \"spawn\"})\n  local log = q:log()\n  eq(#log, 3)\n  local t = {}\n  for _, entry in log do table.insert(t, tonumber(entry:split(\"@\")[2]) - start) end\n  eq(t, {0, 2, 4})\nend)\n"
+  },
+  "review": [
+    {
+      "id": "producer-consumer-1",
+      "prompt": "Why add task.wait between jobs?",
+      "options": [
+        "To look busy",
+        "To rate-limit, for example to respect DataStore limits",
+        "It's required",
+        "To fix bugs"
+      ],
+      "answer": 1,
+      "explanation": "Spacing jobs avoids hitting limits."
+    },
+    {
+      "id": "producer-consumer-2",
+      "prompt": "What does this print?",
+      "code": "local q = {1, 2, 3}\nlocal first = table.remove(q, 1)\nprint(first, #q, q[1])",
+      "options": [
+        "1\t2\t2",
+        "3\t2\t1",
+        "1\t3\t1",
+        "1\t2\t3"
+      ],
+      "answer": 0,
+      "explanation": "Removing index 1 takes from the front: a queue.",
+      "checkOutput": true
+    }
+  ]
+}

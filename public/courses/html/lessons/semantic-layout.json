@@ -1,0 +1,51 @@
+{
+  "id": "semantic-layout",
+  "moduleId": "html-structure",
+  "order": 7,
+  "title": "Semantic Layout",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Elements that mean something\n\nInstead of building everything from anonymous `<div>`s, HTML has **semantic** elements that describe each region:\n\n```html\n<header>\n  <h1>Daily Bugle</h1>\n  <nav>\n    <a href=\"#news\">News</a> <a href=\"#sport\">Sport</a>\n  </nav>\n</header>\n<main>\n  <article>\n    <h2>Spider spotted downtown</h2>\n    <p>...</p>\n  </article>\n  <aside>Related stories</aside>\n</main>\n<footer>&copy; 2026 Daily Bugle</footer>\n```\n\n| Element | Use for |\n|---|---|\n| `<header>` / `<footer>` | introductory / closing content |\n| `<nav>` | the main navigation links |\n| `<main>` | the page's main content (only one) |\n| `<article>` | a self-contained piece, like a post or a card |\n| `<section>` | a themed group, usually with a heading |\n| `<aside>` | side content |\n\nScreen readers, search engines and browser reader modes all rely on these.\n",
+  "taskDescription": "Lay out a blog page:\n\n- a `<header>` containing the `<h1>` and a `<nav>` with at least 2 links\n- one `<main>` containing **two** `<article>`s, each with an `<h2>` and a paragraph\n- an `<aside>` inside `main` titled `About the author`\n- a `<footer>` with a copyright line\n",
+  "checklist": [
+    "header with h1 and nav",
+    "main with two articles",
+    "aside",
+    "footer"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Blog</title>\n  </head>\n  <body>\n    <div>\n      <h1>Nova's Blog</h1>\n    </div>\n    <div>\n      <h2>First post</h2>\n      <p>Hello world!</p>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "Replace the generic `<div>`s with semantic elements.",
+    "`<aside><h2>About the author</h2>...</aside>` goes inside `<main>`."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Blog</title>\n  </head>\n  <body>\n    <header>\n      <h1>Nova's Blog</h1>\n      <nav>\n        <a href=\"#\">Home</a>\n        <a href=\"#\">Archive</a>\n      </nav>\n    </header>\n    <main>\n      <article>\n        <h2>First post</h2>\n        <p>Hello world!</p>\n      </article>\n      <article>\n        <h2>Learning CSS</h2>\n        <p>Flexbox is brilliant.</p>\n      </article>\n      <aside>\n        <h2>About the author</h2>\n        <p>Nova writes code.</p>\n      </aside>\n    </main>\n    <footer>\n      <p>&copy; 2026 Nova</p>\n    </footer>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"header with h1 and nav\", () => { assert(has(\"header h1\"), \"Put the <h1> inside <header>.\"); assert($$(\"header nav a\").length >= 2, \"Add a <nav> with at least 2 links inside the header.\"); });\ntest(\"One main\", () => eq($$(\"main\").length, 1, \"Number of <main>\"));\ntest(\"Two articles\", () => { const arts = $$(\"main article\"); eq(arts.length, 2, \"Articles in main\"); for (const a of arts) assert(a.querySelector(\"h2\") && a.querySelector(\"p\"), \"Each article needs an <h2> and a <p>.\"); });\ntest(\"aside\", () => assert(has(\"main aside\") && same($(\"main aside\").textContent.trim().split(\"\\n\")[0], \"About the author\"), \"Add <aside> starting with the heading About the author inside main.\"));\ntest(\"footer\", () => assert(has(\"footer\") && /©|&copy;|copyright/i.test($(\"footer\").textContent), \"Add a footer with a copyright line (&copy;).\"));\n"
+  },
+  "review": [
+    {
+      "id": "semantic-layout-1",
+      "prompt": "How many <main> elements should a page have?",
+      "options": [
+        "None",
+        "One",
+        "One per article",
+        "Two"
+      ],
+      "answer": 1,
+      "explanation": "main holds the page's unique main content."
+    },
+    {
+      "id": "semantic-layout-2",
+      "prompt": "Which element fits a self-contained blog post?",
+      "options": [
+        "<section>",
+        "<article>",
+        "<div>",
+        "<aside>"
+      ],
+      "answer": 1,
+      "explanation": "An article can stand on its own."
+    }
+  ]
+}

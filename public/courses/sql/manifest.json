@@ -1,0 +1,220 @@
+{
+  "id": "sql",
+  "title": "SQL",
+  "language": "sql",
+  "runnerType": "sql",
+  "icon": "sql",
+  "accentColor": "#06B6D4",
+  "fileName": "query.sql",
+  "description": "Talk to databases: from your first SELECT to joins, subqueries, window functions, recursive queries and database design, all on a real SQLite engine. Runs offline.",
+  "modules": [
+    {
+      "id": "sql-basics",
+      "title": "SQL Basics",
+      "description": "SELECT, columns, aliases, DISTINCT and ORDER BY.",
+      "badge": "Query Rookie",
+      "lessons": [
+        "hello-sql",
+        "select-columns",
+        "column-aliases",
+        "distinct-values",
+        "order-by"
+      ]
+    },
+    {
+      "id": "sql-filtering",
+      "title": "Filtering Rows",
+      "description": "WHERE, AND / OR / NOT, IN, BETWEEN, LIKE and NULL.",
+      "badge": "Filter Finder",
+      "lessons": [
+        "where-clause",
+        "and-or-not",
+        "in-between",
+        "like-patterns",
+        "null-values"
+      ]
+    },
+    {
+      "id": "sql-expressions",
+      "title": "Expressions & Functions",
+      "description": "LIMIT and OFFSET, maths, string functions and CASE.",
+      "badge": "Expression Expert",
+      "lessons": [
+        "limit-offset",
+        "math-functions",
+        "string-functions",
+        "case-expressions",
+        "type-conversion"
+      ]
+    },
+    {
+      "id": "sql-aggregates",
+      "title": "Aggregates & Grouping",
+      "description": "COUNT, SUM, AVG, MIN, MAX, GROUP BY and HAVING.",
+      "badge": "Number Cruncher",
+      "lessons": [
+        "count-rows",
+        "sum-avg-min-max",
+        "group-by",
+        "having-clause",
+        "group-multiple"
+      ]
+    },
+    {
+      "id": "sql-joins",
+      "title": "Joins",
+      "description": "INNER, LEFT, multi-table, self and anti joins.",
+      "badge": "Connector",
+      "lessons": [
+        "inner-join",
+        "left-join",
+        "multi-joins",
+        "self-join",
+        "anti-join"
+      ]
+    },
+    {
+      "id": "sql-subqueries",
+      "title": "Subqueries",
+      "description": "Scalar, IN, EXISTS, correlated and derived-table subqueries.",
+      "badge": "Nested Thinker",
+      "lessons": [
+        "scalar-subquery",
+        "in-subquery",
+        "exists-subquery",
+        "correlated-subquery",
+        "derived-tables"
+      ]
+    },
+    {
+      "id": "sql-sets-dates",
+      "title": "Set Operations & Dates",
+      "description": "UNION, INTERSECT, EXCEPT and working with dates.",
+      "badge": "Time Keeper",
+      "lessons": [
+        "union-queries",
+        "intersect-except",
+        "date-functions",
+        "date-arithmetic",
+        "group-by-period"
+      ]
+    },
+    {
+      "id": "sql-ddl",
+      "title": "Creating Tables",
+      "description": "CREATE TABLE, types, constraints, keys and ALTER / DROP.",
+      "badge": "Builder",
+      "lessons": [
+        "create-table",
+        "constraints",
+        "primary-foreign-keys",
+        "alter-drop",
+        "data-types-affinity"
+      ]
+    },
+    {
+      "id": "sql-dml",
+      "title": "Changing Data",
+      "description": "INSERT, INSERT ... SELECT, UPDATE, DELETE and upserts.",
+      "badge": "Data Editor",
+      "lessons": [
+        "insert-rows",
+        "insert-select",
+        "update-rows",
+        "delete-rows",
+        "upsert"
+      ]
+    },
+    {
+      "id": "sql-design",
+      "title": "Database Design",
+      "description": "Normalisation, relationships, junction tables, indexes and views.",
+      "badge": "Designer",
+      "lessons": [
+        "normalisation",
+        "many-to-many",
+        "indexes",
+        "views",
+        "schema-design"
+      ]
+    },
+    {
+      "id": "sql-integrity",
+      "title": "Transactions & Integrity",
+      "description": "Transactions, conflict handling, triggers and RETURNING.",
+      "badge": "Guardian",
+      "lessons": [
+        "transactions",
+        "conflict-clauses",
+        "triggers",
+        "returning-clause",
+        "json-data"
+      ]
+    },
+    {
+      "id": "sql-ctes",
+      "title": "Common Table Expressions",
+      "description": "WITH, chained CTEs and recursive queries over trees and graphs.",
+      "badge": "Recursion Ranger",
+      "lessons": [
+        "cte-basics",
+        "chained-ctes",
+        "recursive-counting",
+        "recursive-hierarchy",
+        "recursive-graphs"
+      ]
+    },
+    {
+      "id": "sql-windows",
+      "title": "Window Functions",
+      "description": "ROW_NUMBER, RANK, PARTITION BY, running totals, LAG and LEAD.",
+      "badge": "Window Washer",
+      "lessons": [
+        "row-number",
+        "rank-dense-rank",
+        "partition-by",
+        "running-totals",
+        "lag-lead"
+      ]
+    },
+    {
+      "id": "sql-windows-advanced",
+      "title": "Advanced Windows",
+      "description": "Frames, moving averages, NTILE, FIRST_VALUE and top-N per group.",
+      "badge": "Analyst",
+      "lessons": [
+        "window-frames",
+        "moving-averages",
+        "ntile-percent",
+        "first-last-value",
+        "top-n-per-group"
+      ]
+    },
+    {
+      "id": "sql-analytics",
+      "title": "Analytics Patterns",
+      "description": "Pivots, gaps and islands, deduplication, JSON and reporting.",
+      "badge": "Data Detective",
+      "lessons": [
+        "pivot-tables",
+        "gaps-islands",
+        "deduplication",
+        "cohort-analysis",
+        "full-report"
+      ]
+    },
+    {
+      "id": "sql-capstone",
+      "title": "Capstone: Library System",
+      "description": "Design, load, query and report on a complete library database.",
+      "badge": "SQL Engineer",
+      "lessons": [
+        "capstone-schema",
+        "capstone-availability",
+        "capstone-borrowing",
+        "capstone-overdue",
+        "capstone-insights"
+      ]
+    }
+  ]
+}

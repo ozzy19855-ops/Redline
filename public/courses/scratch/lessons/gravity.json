@@ -1,0 +1,39 @@
+{
+  "id": "gravity",
+  "moduleId": "physics",
+  "order": 49,
+  "title": "Gravity",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Falling realistically\n\nReal objects speed up as they fall. Store a **vertical velocity** and change it every frame:\n\n```\nset [vy] to (0)\nrepeat until <(y position) < (-140)>\n  change [vy] by (-1)        ← gravity pulls down\n  change y by (vy)\nend\nset y to (-140)              ← land exactly on the ground\n```\n\nSmall changes to velocity (instead of position) are what make movement feel natural.\n",
+  "taskDescription": "Make a variable `vy`. Start at x: 0, y: 150. Fall with gravity (vy decreases by 1 each pass) until y is below −140, then set y to −140 and say `Landed!` for 1 second.\n",
+  "checklist": [
+    "vy variable",
+    "Gravity -1 per pass",
+    "Land on y -140"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Set vy to 0 before falling.",
+    "Inside the loop: change vy by -1, then change y by vy.",
+    "After the loop, set y to -140."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 150}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_repeat_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_lt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"motion_yposition\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -140}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -1}}}}, \"next\": {\"block\": {\"type\": \"motion_changeyby\", \"inputs\": {\"DY\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"motion_sety\", \"inputs\": {\"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -140}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Landed!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"vy\", \"id\": \"var-vy\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"Lands on the ground\", () => assert(result.sprite.y === -140, `y is ${result.sprite.y}, should be -140.`));\ntest(\"Says Landed!\", () => assert(result.said.includes(\"Landed!\"), \"Say Landed! after landing.\"));\ntest(\"Speeds up\", () => assert(Number(result.vars.vy) <= -20, `vy ended at ${result.vars.vy}; it should grow more negative as it falls.`));\ntest(\"Uses velocity\", () => assert(uses(\"data_changevariableby\") && uses(\"motion_changeyby\"), \"Change vy, then change y by vy.\"));\n"
+  },
+  "review": [
+    {
+      "id": "gravity-1",
+      "prompt": "Why change velocity instead of moving a fixed amount each frame?",
+      "options": [
+        "It's shorter",
+        "It makes the fall speed up like real gravity",
+        "Scratch requires it",
+        "It uses less memory"
+      ],
+      "answer": 1,
+      "explanation": "Acceleration comes from changing velocity."
+    }
+  ]
+}

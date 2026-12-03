@@ -1,0 +1,50 @@
+{
+  "id": "group-multiple",
+  "moduleId": "sql-aggregates",
+  "order": 20,
+  "title": "Grouping by Several Columns",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Finer groups\n\nGroup by more than one column to get one row per **combination**:\n\n```sql\nSELECT category, stock > 0 AS in_stock, COUNT(*) AS n\nFROM products\nGROUP BY category, in_stock;\n```\n\nYou can group by expressions, such as the month of a date (`SUBSTR(ordered, 1, 7)` gives `'2024-03'`):\n\n```sql\nSELECT SUBSTR(ordered, 1, 7) AS month, COUNT(*) AS orders\nFROM orders\nGROUP BY month\nORDER BY month;\n```\n\n`GROUP_CONCAT(col, ', ')` joins the values of a group into one string.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `students` | id, name, year, house |\n| `teachers` | id, name, subject |\n| `courses` | id, title, teacher_id, credits |\n| `enrollments` | student_id, course_id, grade |\n",
+  "taskDescription": "Write **two** queries over `students`:\n\n1. `year`, `house` and `students` (count), ignoring students with no house, ordered by year then house\n2. `house` and `names`: the names in each house joined with `', '` in alphabetical order (use `GROUP_CONCAT` over a sorted subquery: `FROM (SELECT * FROM students ORDER BY name)`), skipping NULL houses, ordered by house\n",
+  "checklist": [
+    "Year and house",
+    "Names per house"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`WHERE house IS NOT NULL GROUP BY year, house`",
+    "`SELECT house, GROUP_CONCAT(name, ', ') AS names FROM (SELECT * FROM students ORDER BY name) WHERE house IS NOT NULL GROUP BY house ORDER BY house`"
+  ],
+  "solutionCode": "SELECT year, house, COUNT(*) AS students FROM students WHERE house IS NOT NULL GROUP BY year, house ORDER BY year, house;\nSELECT house, GROUP_CONCAT(name, ', ') AS names FROM (SELECT * FROM students ORDER BY name) WHERE house IS NOT NULL GROUP BY house ORDER BY house;\n",
+  "validation": {
+    "testCode": "test(\"Year and house\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"year\",\"house\",\"students\"], \"Column names\"); eq(s.rows, [[10,\"Blue\",1],[10,\"Green\",1],[10,\"Red\",1],[11,\"Green\",1],[11,\"Red\",1],[12,\"Blue\",1],[12,\"Green\",1],[13,\"Red\",1]]); });\ntest(\"Names per house\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"house\",\"names\"], \"Column names\"); eq(s.rows, [[\"Blue\",\"Ben, Ella\"],[\"Green\",\"Dev, Finn, Gita\"],[\"Red\",\"Amira, Chloe, Hugo\"]]); });\ntest(\"GROUP_CONCAT\", () => assert(/GROUP_CONCAT/i.test(source), \"Use GROUP_CONCAT.\"));\n",
+    "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+  },
+  "review": [
+    {
+      "id": "group-multiple-1",
+      "prompt": "With `GROUP BY a, b`, what is one group?",
+      "options": [
+        "Each a",
+        "Each b",
+        "Each (a, b) combination",
+        "Everything"
+      ],
+      "answer": 2,
+      "explanation": "Combinations."
+    },
+    {
+      "id": "group-multiple-2",
+      "prompt": "What does GROUP_CONCAT return?",
+      "options": [
+        "A count",
+        "The group's values joined into a string",
+        "An array",
+        "The first value"
+      ],
+      "answer": 1,
+      "explanation": "It concatenates the values."
+    }
+  ]
+}

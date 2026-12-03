@@ -1,0 +1,53 @@
+{
+  "id": "js-anagrams",
+  "moduleId": "js-interview",
+  "order": 152,
+  "title": "Anagrams & Canonical Keys",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Same letters, different order\n\nGive each word a **canonical key** that's equal for all its anagrams: its letters sorted.\n\n```js\nconst key = (w) => [...w.toLowerCase()].sort().join(\"\");\nkey(\"listen\") === key(\"silent\");   // true\n```\n\nGroup by that key with a `Map`. The same trick (a key that's equal for things you consider \"the same\") solves many grouping problems.\n",
+  "taskDescription": "1. `isAnagram(a, b)` ignoring case and spaces\n2. `groupAnagrams(words)` returns groups in first-seen order, each group in original order\n3. `canBePalindrome(text)` returns `true` if the letters (ignoring case and spaces) could be rearranged into a palindrome\n",
+  "checklist": [
+    "isAnagram",
+    "groupAnagrams",
+    "canBePalindrome"
+  ],
+  "starterCode": "function isAnagram(a, b) {\n\n}\n",
+  "hints": [
+    "`const clean = (s) => [...s.replace(/\\s/g, \"\").toLowerCase()].sort().join(\"\");`",
+    "groupAnagrams: Maps keep insertion order, so `[...groups.values()]` is already in first-seen order",
+    "canBePalindrome: at most one letter can have an odd count"
+  ],
+  "solutionCode": "const clean = (s) => [...s.replace(/\\s/g, \"\").toLowerCase()].sort().join(\"\");\n\nfunction isAnagram(a, b) {\n  return clean(a) === clean(b);\n}\n\nfunction groupAnagrams(words) {\n  const groups = new Map();\n  for (const w of words) {\n    const key = clean(w);\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(w);\n  }\n  return [...groups.values()];\n}\n\nfunction canBePalindrome(text) {\n  const counts = {};\n  for (const ch of text.replace(/\\s/g, \"\").toLowerCase()) counts[ch] = (counts[ch] ?? 0) + 1;\n  return Object.values(counts).filter((c) => c % 2).length <= 1;\n}\n",
+  "validation": {
+    "testCode": "test(\"isAnagram\", () => { assert(isAnagram(\"Listen\", \"Silent\")); assert(isAnagram(\"dormitory\", \"dirty room\")); assert(!isAnagram(\"abc\", \"abd\")); });\ntest(\"groupAnagrams\", () => eq(groupAnagrams([\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]), [[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]));\ntest(\"canBePalindrome\", () => eq([\"Tact Coa\", \"aab\", \"abc\", \"\"].map(canBePalindrome), [true, true, false, true]));\n"
+  },
+  "review": [
+    {
+      "id": "js-anagrams-1",
+      "prompt": "What does this print?",
+      "code": "console.log([...\"cab\"].sort().join(\"\"));",
+      "options": [
+        "abc",
+        "cab",
+        "bac",
+        "a,b,c"
+      ],
+      "answer": 0,
+      "explanation": "Sorted letters.",
+      "checkOutput": true
+    },
+    {
+      "id": "js-anagrams-2",
+      "prompt": "What makes a good canonical key?",
+      "options": [
+        "Short",
+        "Equal for everything you consider the same",
+        "Random",
+        "A number"
+      ],
+      "answer": 1,
+      "explanation": "Same key, same group."
+    }
+  ]
+}

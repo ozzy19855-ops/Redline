@@ -1,0 +1,55 @@
+{
+  "id": "arrays-practice",
+  "moduleId": "js-arrays-deep",
+  "order": 60,
+  "title": "Practice: Inventory Grid",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Arrays of arrays\n\nA 2D grid is an array of rows. `grid[row][col]` reads a cell. To get a **column**, map over the rows. To **transpose** (swap rows and columns), build each new row from one old column.\n",
+  "taskDescription": "Shelves are a grid of item names (or `null` for empty):\n\n1. `findItem(grid, name)` returns `[row, col]` or `null`\n2. `column(grid, c)` returns that column as an array\n3. `transpose(grid)` swaps rows and columns\n4. `emptySlots(grid)` counts the `null` cells\n5. `compact(grid)` returns a new grid where each row's items are moved to the left and nulls to the right\n",
+  "checklist": [
+    "findItem",
+    "column",
+    "transpose",
+    "emptySlots",
+    "compact"
+  ],
+  "starterCode": "function findItem(grid, name) {\n\n}\n",
+  "hints": [
+    "column: `grid.map((row) => row[c])`",
+    "transpose: `grid[0].map((_, c) => column(grid, c))`",
+    "compact: for each row, items `row.filter((x) => x !== null)` then pad with nulls"
+  ],
+  "solutionCode": "function findItem(grid, name) {\n  for (let r = 0; r < grid.length; r++) {\n    const c = grid[r].indexOf(name);\n    if (c !== -1) return [r, c];\n  }\n  return null;\n}\n\nfunction column(grid, c) {\n  return grid.map((row) => row[c]);\n}\n\nfunction transpose(grid) {\n  return grid.length ? grid[0].map((_, c) => column(grid, c)) : [];\n}\n\nfunction emptySlots(grid) {\n  return grid.flat().filter((x) => x === null).length;\n}\n\nfunction compact(grid) {\n  return grid.map((row) => {\n    const items = row.filter((x) => x !== null);\n    return [...items, ...Array(row.length - items.length).fill(null)];\n  });\n}\n",
+  "validation": {
+    "testCode": "const G = [[\"pen\", null, \"pad\"], [null, null, \"ink\"]];\ntest(\"findItem\", () => { eq(findItem(G, \"ink\"), [1, 2]); eq(findItem(G, \"cup\"), null); });\ntest(\"column\", () => eq(column(G, 2), [\"pad\", \"ink\"]));\ntest(\"transpose\", () => { eq(transpose(G), [[\"pen\", null], [null, null], [\"pad\", \"ink\"]]); eq(transpose([]), []); });\ntest(\"emptySlots\", () => eq(emptySlots(G), 3));\ntest(\"compact\", () => { eq(compact(G), [[\"pen\", \"pad\", null], [\"ink\", null, null]]); eq(G[0], [\"pen\", null, \"pad\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "arrays-practice-1",
+      "prompt": "What does this print?",
+      "code": "const g = [[1, 2], [3, 4]];\nconsole.log(g.map((r) => r[1]).join());",
+      "options": [
+        "2,4",
+        "3,4",
+        "1,3",
+        "1,2"
+      ],
+      "answer": 0,
+      "explanation": "Second item of each row.",
+      "checkOutput": true
+    },
+    {
+      "id": "arrays-practice-2",
+      "prompt": "What shape is a transposed 2 by 3 grid?",
+      "options": [
+        "2 by 3",
+        "3 by 2",
+        "3 by 3",
+        "6 by 1"
+      ],
+      "answer": 1,
+      "explanation": "Rows and columns swap."
+    }
+  ]
+}

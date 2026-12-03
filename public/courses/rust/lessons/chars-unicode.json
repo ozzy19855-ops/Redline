@@ -1,0 +1,55 @@
+{
+  "id": "chars-unicode",
+  "moduleId": "rust-strings",
+  "order": 23,
+  "title": "Characters & Unicode",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Text is UTF-8\n\nRust strings are UTF-8, so one character can take several bytes:\n\n```rust\nlet word = \"héllo\";\nword.len()              // 6 bytes!\nword.chars().count()    // 5 characters\nfor c in word.chars() { }          // each char\nfor (i, c) in word.char_indices() { }   // byte index + char\n\n'7'.to_digit(10)        // Some(7)\n'a'.is_alphabetic()     // true\n'A'.to_ascii_lowercase()\n```\n\nNever index a string with `s[3]`, Rust doesn't allow it, because a byte index might land in the middle of a character. Use `chars()` instead.\n",
+  "taskDescription": "1. `fn char_count(s: &str) -> usize` (characters, not bytes)\n2. `fn is_palindrome(s: &str) -> bool`, ignoring case and anything that isn't alphanumeric\n3. `fn caesar(s: &str, shift: u8) -> String` shifting ASCII letters, keeping case and leaving everything else\n4. `fn digit_sum(s: &str) -> u32`: add up every digit character in the string\n",
+  "checklist": [
+    "char_count",
+    "is_palindrome",
+    "caesar",
+    "digit_sum"
+  ],
+  "starterCode": "fn char_count(s: &str) -> usize {\n    todo!()\n}\n\nfn is_palindrome(s: &str) -> bool {\n    todo!()\n}\n\nfn caesar(s: &str, shift: u8) -> String {\n    todo!()\n}\n\nfn digit_sum(s: &str) -> u32 {\n    todo!()\n}\n",
+  "hints": [
+    "is_palindrome: `let clean: Vec<char> = s.chars().filter(|c| c.is_alphanumeric()).flat_map(|c| c.to_lowercase()).collect();` then compare with its reverse.",
+    "caesar: `let base = if c.is_ascii_uppercase() { b'A' } else { b'a' }; ((c as u8 - base + shift) % 26 + base) as char`"
+  ],
+  "solutionCode": "fn char_count(s: &str) -> usize {\n    s.chars().count()\n}\n\nfn is_palindrome(s: &str) -> bool {\n    let clean: Vec<char> = s.chars().filter(|c| c.is_alphanumeric()).flat_map(|c| c.to_lowercase()).collect();\n    clean.iter().eq(clean.iter().rev())\n}\n\nfn caesar(s: &str, shift: u8) -> String {\n    s.chars()\n        .map(|c| {\n            if c.is_ascii_alphabetic() {\n                let base = if c.is_ascii_uppercase() { b'A' } else { b'a' };\n                ((c as u8 - base + shift) % 26 + base) as char\n            } else {\n                c\n            }\n        })\n        .collect()\n}\n\nfn digit_sum(s: &str) -> u32 {\n    s.chars().filter_map(|c| c.to_digit(10)).sum()\n}\n",
+  "validation": {
+    "testCode": "check!(\"char_count\", { eq!(char_count(\"héllo 🦀\"), 7); });\ncheck!(\"is_palindrome\", { eq!(is_palindrome(\"Never odd or even\"), true); eq!(is_palindrome(\"Was it a car or a cat I saw?\"), true); eq!(is_palindrome(\"hello\"), false); });\ncheck!(\"caesar\", { eq!(caesar(\"Hello, World!\", 3), \"Khoor, Zruog!\"); eq!(caesar(\"xyz\", 2), \"zab\"); });\ncheck!(\"digit_sum\", { eq!(digit_sum(\"a1b2c3 and 44\"), 14); });\n"
+  },
+  "review": [
+    {
+      "id": "chars-unicode-1",
+      "prompt": "What does this print?",
+      "code": "let s = \"café\";\nprintln!(\"{} {}\", s.len(), s.chars().count());",
+      "options": [
+        "5 4",
+        "4 4",
+        "4 5",
+        "5 5"
+      ],
+      "answer": 0,
+      "explanation": "é is two bytes in UTF-8.",
+      "checkOutput": true
+    },
+    {
+      "id": "chars-unicode-2",
+      "prompt": "What does this print?",
+      "code": "println!(\"{:?} {:?}\", '9'.to_digit(10), 'x'.to_digit(10));",
+      "options": [
+        "Some(9) None",
+        "9 0",
+        "Some(9) Some(0)",
+        "None None"
+      ],
+      "answer": 0,
+      "explanation": "to_digit returns an Option.",
+      "checkOutput": true
+    }
+  ]
+}

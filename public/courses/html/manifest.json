@@ -1,0 +1,220 @@
+{
+  "id": "html",
+  "title": "HTML & CSS",
+  "language": "html",
+  "runnerType": "html-preview",
+  "icon": "html",
+  "accentColor": "#F97316",
+  "fileName": "index.html",
+  "description": "Build real web pages: semantic HTML, modern CSS layouts, responsive design, accessibility and interactive JavaScript.",
+  "modules": [
+    {
+      "id": "html-foundations",
+      "title": "HTML Foundations",
+      "description": "Documents, headings, text, links and images.",
+      "badge": "First Page",
+      "lessons": [
+        "first-page",
+        "headings-paragraphs",
+        "text-formatting",
+        "links",
+        "images"
+      ]
+    },
+    {
+      "id": "html-structure",
+      "title": "Structure & Semantics",
+      "description": "Lists, semantic layout, tables, classes and metadata.",
+      "badge": "Structurer",
+      "lessons": [
+        "lists",
+        "semantic-layout",
+        "tables",
+        "classes-ids",
+        "entities-meta"
+      ]
+    },
+    {
+      "id": "html-forms",
+      "title": "Forms",
+      "description": "Inputs, labels, choices, validation and accessible forms.",
+      "badge": "Form Builder",
+      "lessons": [
+        "form-basics",
+        "input-types",
+        "select-textarea",
+        "form-validation",
+        "accessible-forms"
+      ]
+    },
+    {
+      "id": "css-basics",
+      "title": "CSS Basics",
+      "description": "Selectors, the cascade, colours, units and typography.",
+      "badge": "Stylist",
+      "lessons": [
+        "css-intro",
+        "selectors",
+        "cascade-specificity",
+        "colors-units",
+        "typography"
+      ]
+    },
+    {
+      "id": "css-box",
+      "title": "The Box Model",
+      "description": "Margin, padding, borders, box-sizing, display and overflow.",
+      "badge": "Box Master",
+      "lessons": [
+        "box-model",
+        "box-sizing",
+        "display",
+        "borders-shadows",
+        "sizing-overflow"
+      ]
+    },
+    {
+      "id": "css-flexbox",
+      "title": "Flexbox",
+      "description": "Flex containers, alignment, wrapping, growing and a nav bar.",
+      "badge": "Flex Pro",
+      "lessons": [
+        "flex-basics",
+        "flex-alignment",
+        "flex-wrap",
+        "flex-grow",
+        "flex-navbar"
+      ]
+    },
+    {
+      "id": "css-grid",
+      "title": "CSS Grid",
+      "description": "Columns, placement, areas, responsive grids and page layouts.",
+      "badge": "Grid Architect",
+      "lessons": [
+        "grid-basics",
+        "grid-placement",
+        "grid-areas",
+        "grid-responsive",
+        "grid-dashboard"
+      ]
+    },
+    {
+      "id": "css-position",
+      "title": "Positioning & Layers",
+      "description": "Relative, absolute, fixed, sticky, z-index, centring and pseudo-elements.",
+      "badge": "Layer Lord",
+      "lessons": [
+        "position-basics",
+        "fixed-sticky",
+        "z-index",
+        "centering",
+        "pseudo-elements"
+      ]
+    },
+    {
+      "id": "css-responsive",
+      "title": "Responsive Design",
+      "description": "Viewport, fluid units, media queries, mobile-first and responsive images.",
+      "badge": "Responsive Ranger",
+      "lessons": [
+        "fluid-layout",
+        "media-queries",
+        "mobile-first",
+        "responsive-images",
+        "fluid-type"
+      ]
+    },
+    {
+      "id": "css-advanced",
+      "title": "Advanced CSS",
+      "description": "Custom properties, pseudo-classes, transitions, animations and transforms.",
+      "badge": "Animator",
+      "lessons": [
+        "custom-properties",
+        "pseudo-classes",
+        "transitions",
+        "animations",
+        "transforms"
+      ]
+    },
+    {
+      "id": "css-modern",
+      "title": "Modern CSS",
+      "description": "CSS functions, :has and :is, theming, aspect-ratio and naming conventions.",
+      "badge": "Modern Stylist",
+      "lessons": [
+        "css-functions",
+        "modern-selectors",
+        "theming",
+        "aspect-ratio",
+        "css-architecture"
+      ]
+    },
+    {
+      "id": "dom-basics",
+      "title": "JavaScript & the DOM",
+      "description": "Selecting, changing, creating and removing elements, events and delegation.",
+      "badge": "DOM Wrangler",
+      "lessons": [
+        "dom-select",
+        "dom-classes-styles",
+        "dom-create",
+        "dom-events",
+        "event-delegation"
+      ]
+    },
+    {
+      "id": "dom-interactive",
+      "title": "Interactive Pages",
+      "description": "Form handling, live input, keyboard events, state and safe rendering.",
+      "badge": "Interaction Designer",
+      "lessons": [
+        "form-handling",
+        "live-input",
+        "keyboard-events",
+        "ui-state",
+        "safe-rendering"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "title": "Accessibility",
+      "description": "Alt text, landmarks, headings, ARIA, keyboard focus and contrast.",
+      "badge": "Accessibility Champion",
+      "lessons": [
+        "a11y-images-landmarks",
+        "a11y-headings-buttons",
+        "aria-states",
+        "keyboard-focus",
+        "contrast"
+      ]
+    },
+    {
+      "id": "web-components",
+      "title": "UI Components",
+      "description": "Tabs, dialogs, loading states, canvas and SVG.",
+      "badge": "Component Crafter",
+      "lessons": [
+        "tabs-component",
+        "dialogs",
+        "async-ui",
+        "canvas",
+        "svg-graphics"
+      ]
+    },
+    {
+      "id": "html-capstone",
+      "title": "Capstone: Portfolio Site",
+      "description": "Build a complete, responsive, accessible portfolio website.",
+      "badge": "Web Developer",
+      "lessons": [
+        "portfolio-structure",
+        "portfolio-style",
+        "portfolio-layout",
+        "portfolio-interactive",
+        "portfolio-polish"
+      ]
+    }
+  ]
+}

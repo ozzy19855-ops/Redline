@@ -1,0 +1,39 @@
+{
+  "id": "arcade-player",
+  "moduleId": "arcade",
+  "order": 65,
+  "title": "Star Dodger 1: The Player",
+  "xpReward": 35,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Building an arcade game\n\nOver six lessons you'll build **Star Dodger**: stars fall in five lanes, you dodge them, score points and level up. Each lesson's starter contains everything from the lesson before.\n\n## Smooth controls\n\n`when key pressed` hats fire once per press, with a delay before repeating. For smooth movement, check keys **every frame** instead:\n\n```\nforever\n  if <key [right arrow] pressed?> then change x by (6)\n  if <key [left arrow] pressed?> then change x by (-6)\n  if <(x position) > (210)> then set x to (210)\n  if <(x position) < (-210)> then set x to (-210)\nend\n```\n\nThe last two checks keep the player on screen.\n",
+  "taskDescription": "When the flag is clicked: switch to `standing`, go to x: 0, y: −140, point in direction 90, show. Then forever: move 6 with the arrow keys and keep x between −210 and 210.\n",
+  "checklist": [
+    "Start position",
+    "Arrow keys",
+    "Stay on screen"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Use `key [right arrow] pressed?` in Sensing.",
+    "Four ifs inside one forever.",
+    "Clamp with set x to 210 / -210."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"standing\"}, \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -140}}}}, \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}, \"next\": {\"block\": {\"type\": \"looks_show\", \"next\": {\"block\": {\"type\": \"control_forever\", \"inputs\": {\"SUBSTACK\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"sensing_keypressed\", \"fields\": {\"KEY\": \"right\"}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_changexby\", \"inputs\": {\"DX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 6}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"sensing_keypressed\", \"fields\": {\"KEY\": \"left\"}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_changexby\", \"inputs\": {\"DX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -6}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"motion_xposition\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 210}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_setx\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 210}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_lt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"motion_xposition\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -210}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_setx\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -210}}}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "const right = run({ seconds: 3, events: [{ time: 0.1, key: \"right\", hold: true }] });\nconst left = run({ seconds: 1, events: [{ time: 0.1, key: \"left\", hold: true }] });\ntest(\"Starts at the bottom\", () => assert(near(run({ seconds: 0.5 }).sprite.y, -140) && near(run({ seconds: 0.5 }).sprite.x, 0), \"Start at x: 0, y: -140.\"));\ntest(\"Moves left\", () => assert(left.sprite.x < -100, `Holding left for a second reached x: ${Math.round(left.sprite.x)}.`));\ntest(\"Stays on screen\", () => assert(right.sprite.x === 210, `Holding right ended at x: ${Math.round(right.sprite.x)}; it should stop at 210.`));\ntest(\"Smooth control\", () => assert(uses(\"sensing_keypressed\") && uses(\"control_forever\"), \"Check key pressed? inside forever.\"));\n"
+  },
+  "review": [
+    {
+      "id": "arcade-player-1",
+      "prompt": "Why check 'key pressed?' in a forever loop instead of using 'when key pressed'?",
+      "options": [
+        "It's required",
+        "It moves smoothly every frame",
+        "It uses less memory",
+        "Hats don't work with arrows"
+      ],
+      "answer": 1,
+      "explanation": "Polling every frame gives smooth, continuous movement."
+    }
+  ]
+}

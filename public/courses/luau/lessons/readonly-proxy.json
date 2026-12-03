@@ -1,0 +1,53 @@
+{
+  "id": "readonly-proxy",
+  "moduleId": "luau-oop",
+  "order": 50,
+  "title": "__newindex & Read-only Tables",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Controlling writes\n\n**`__newindex`** is triggered when you assign to a key that **doesn't exist** yet:\n\n```lua\nlocal logged = setmetatable({}, {\n  __newindex = function(t, key, value)\n    print(\"setting\", key, value)\n    rawset(t, key, value)          -- rawset avoids calling __newindex again\n  end,\n})\n```\n\n**Read-only tables:** Luau has `table.freeze(t)` built in. Writes to a frozen table error. (The freeze is shallow!)\n\n**Proxies:** keep the real data in a hidden table and give the user an empty table whose `__index` and `__newindex` control all access. This is how you can validate every assignment.\n",
+  "taskDescription": "1. `deepFreeze(t)` freezes `t` and every table inside it (use `table.freeze` and `table.isfrozen`), and returns it\n2. `typedRecord(schema)` returns a proxy table. Assigning a key that's not in `schema` raises `error(\"Unknown field: <key>\", 0)`. Assigning the wrong type raises `error(\"<key> must be a <type>\", 0)`. Valid values are stored and can be read back.\n",
+  "checklist": [
+    "deepFreeze",
+    "Proxy stores values",
+    "Unknown fields rejected",
+    "Types checked"
+  ],
+  "starterCode": "local function deepFreeze(t)\n\nend\n\nlocal function typedRecord(schema)\n\nend\n",
+  "hints": [
+    "deepFreeze: `for _, v in t do if type(v) == \"table\" and not table.isfrozen(v) then deepFreeze(v) end end return table.freeze(t)`",
+    "Proxy: `local data = {} return setmetatable({}, { __index = data, __newindex = function(_, k, v) ... data[k] = v end })`"
+  ],
+  "solutionCode": "local function deepFreeze(t)\n  for _, v in t do\n    if type(v) == \"table\" and not table.isfrozen(v) then deepFreeze(v) end\n  end\n  return table.freeze(t)\nend\n\nlocal function typedRecord(schema)\n  local data = {}\n  return setmetatable({}, {\n    __index = data,\n    __newindex = function(_, key, value)\n      local expected = schema[key]\n      if expected == nil then error(\"Unknown field: \" .. tostring(key), 0) end\n      if typeof(value) ~= expected then error(`{key} must be a {expected}`, 0) end\n      data[key] = value\n    end,\n  })\nend\n",
+  "validation": {
+    "testCode": "test(\"deepFreeze\", function() local t = deepFreeze({a = {b = {}}}); expect(table.isfrozen(t) and table.isfrozen(t.a) and table.isfrozen(t.a.b), \"Freeze every level.\"); expect(not pcall(function() t.a.x = 1 end), \"Writing should error.\") end)\ntest(\"typedRecord\", function()\n  local r = typedRecord({name = \"string\", level = \"number\"})\n  r.name = \"Ada\"; r.level = 5\n  eq({r.name, r.level}, {\"Ada\", 5})\n  eq(throws(function() r.level = \"high\" end), \"level must be a number\")\n  eq(throws(function() r.email = \"x\" end), \"Unknown field: email\")\nend)\n"
+  },
+  "review": [
+    {
+      "id": "readonly-proxy-1",
+      "prompt": "When is __newindex called?",
+      "options": [
+        "On every write",
+        "When assigning to a key that doesn't exist in the table",
+        "On reads",
+        "When printing"
+      ],
+      "answer": 1,
+      "explanation": "Existing keys are written directly."
+    },
+    {
+      "id": "readonly-proxy-2",
+      "prompt": "What does this print?",
+      "code": "local t = table.freeze({a = {}})\nlocal ok = pcall(function() t.a.b = 1 end)\nprint(ok, t.a.b)",
+      "options": [
+        "true\t1",
+        "false\tnil",
+        "true\tnil",
+        "false\t1"
+      ],
+      "answer": 0,
+      "explanation": "freeze is shallow: t.a can still change.",
+      "checkOutput": true
+    }
+  ]
+}

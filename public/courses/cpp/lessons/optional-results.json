@@ -1,0 +1,52 @@
+{
+  "id": "optional-results",
+  "moduleId": "cpp-errors",
+  "order": 67,
+  "title": "std::optional",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Maybe a value\n\n`std::optional<T>` either holds a `T` or holds nothing (`std::nullopt`). It's the clearest way to say \"this might not have an answer\":\n\n```cpp\nstd::optional<int> findIndex(const std::vector<int>& v, int target) {\n    for (size_t i = 0; i < v.size(); i++)\n        if (v[i] == target) return static_cast<int>(i);\n    return std::nullopt;\n}\n\nif (auto i = findIndex(v, 7)) std::cout << *i;   // only if found\nfindIndex(v, 7).value_or(-1);                    // a fallback\n```\n\nC++23 adds chaining: `opt.transform(f)`, `opt.and_then(g)` and `opt.or_else(h)`.\n",
+  "taskDescription": "1. `std::optional<int> toInt(const std::string& s)` (whole string, via `std::from_chars`)\n2. `std::optional<std::string> lookup(const std::map<std::string, std::string>& m, const std::string& key)`\n3. `std::optional<double> average(const std::vector<int>& v)`: empty → nullopt\n4. `std::optional<int> portFromConfig(const std::map<std::string, std::string>& cfg)`: look up `\"port\"`, convert it, and require 1–65535, using `and_then` chaining\n",
+  "checklist": [
+    "toInt",
+    "lookup",
+    "average",
+    "portFromConfig chains"
+  ],
+  "starterCode": "#include <map>\n#include <optional>\n#include <string>\n#include <vector>\n",
+  "hints": [
+    "portFromConfig: `return lookup(cfg, \"port\").and_then(toInt).and_then([](int p) -> std::optional<int> { if (p < 1 || p > 65535) return std::nullopt; return p; });`"
+  ],
+  "solutionCode": "#include <charconv>\n#include <map>\n#include <optional>\n#include <string>\n#include <vector>\n\nstd::optional<int> toInt(const std::string& s) {\n    int value = 0;\n    auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);\n    if (s.empty() || ec != std::errc() || ptr != s.data() + s.size()) return std::nullopt;\n    return value;\n}\n\nstd::optional<std::string> lookup(const std::map<std::string, std::string>& m, const std::string& key) {\n    auto it = m.find(key);\n    if (it == m.end()) return std::nullopt;\n    return it->second;\n}\n\nstd::optional<double> average(const std::vector<int>& v) {\n    if (v.empty()) return std::nullopt;\n    double total = 0;\n    for (int x : v) total += x;\n    return total / v.size();\n}\n\nstd::optional<int> portFromConfig(const std::map<std::string, std::string>& cfg) {\n    return lookup(cfg, \"port\").and_then(toInt).and_then([](int p) -> std::optional<int> {\n        if (p < 1 || p > 65535) return std::nullopt;\n        return p;\n    });\n}\n",
+  "validation": {
+    "testCode": "TEST(\"toInt\") { EQ(toInt(\"123\"), std::optional<int>(123)); EQ(toInt(\"12a\"), std::optional<int>()); }\nTEST(\"lookup\") { std::map<std::string, std::string> m = {{\"a\", \"1\"}}; EQ(lookup(m, \"a\").value_or(\"?\"), \"1\"); EXPECT(!lookup(m, \"b\"), \"Missing keys give nullopt.\"); }\nTEST(\"average\") { EXPECT(!average({}), \"Empty gives nullopt.\"); NEAR(*average({1, 2, 4}), 2.3333333333); }\nTEST(\"portFromConfig\") { EQ(portFromConfig({{\"port\", \"8080\"}}), std::optional<int>(8080)); EXPECT(!portFromConfig({{\"port\", \"99999\"}}), \"Out-of-range port.\"); EXPECT(!portFromConfig({{\"port\", \"http\"}}), \"Not a number.\"); EXPECT(!portFromConfig({}), \"Missing port.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "optional-results-1",
+      "prompt": "What does this print?",
+      "code": "std::optional<int> a = 4, b;\nstd::cout << a.value_or(0) + b.value_or(10) << b.has_value();",
+      "options": [
+        "140",
+        "40",
+        "141",
+        "4100"
+      ],
+      "answer": 0,
+      "explanation": "4 + 10 = 14; b is empty.",
+      "checkOutput": true
+    },
+    {
+      "id": "optional-results-2",
+      "prompt": "What does opt.and_then(f) do when opt is empty?",
+      "options": [
+        "Calls f with 0",
+        "Returns an empty optional without calling f",
+        "Crashes",
+        "Returns f"
+      ],
+      "answer": 1,
+      "explanation": "Empty optionals pass straight through."
+    }
+  ]
+}

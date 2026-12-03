@@ -1,0 +1,50 @@
+{
+  "id": "async-practice",
+  "moduleId": "async-deep",
+  "order": 200,
+  "title": "Practice: Rate-Limited Crawler",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Putting async together\n\nA crawler fetches a page, finds links, then fetches those. Real crawlers:\n\n- remember which pages they've **seen** so they don't loop\n- **limit** how many requests run at once\n- give up on pages that are too **slow**\n\nAll three tools are ones you know: a set, a `Semaphore`, and `asyncio.timeout` (or `wait_for`).\n",
+  "taskDescription": "`SITE` maps each page to `(seconds_to_load, links)`. `load(page)` (provided) sleeps then returns the links.\n\nWrite `async def crawl(start, max_at_once, limit)`:\n\n- start at `start` and visit every page reachable through links, each only once\n- at most `max_at_once` loads running together\n- if a page takes longer than `limit` seconds, skip it (record it as failed and don't follow its links)\n- return `(visited, failed)` as two sorted lists\n",
+  "checklist": [
+    "Visits every reachable page once",
+    "Skips slow pages",
+    "Respects the limit"
+  ],
+  "starterCode": "import asyncio\n\nSITE = {\n    \"home\": (1, [\"about\", \"blog\"]),\n    \"about\": (1, [\"home\", \"team\"]),\n    \"blog\": (2, [\"post1\", \"post2\"]),\n    \"team\": (1, []),\n    \"post1\": (1, [\"home\"]),\n    \"post2\": (9, [\"secret\"]),\n    \"secret\": (1, []),\n}\n\nasync def load(page):\n    seconds, links = SITE[page]\n    await asyncio.sleep(seconds)\n    return links\n\nasync def crawl(start, max_at_once, limit):\n    pass\n",
+  "hints": [
+    "Keep a `seen` set; add pages to it when you schedule them, not when they finish.",
+    "A recursive helper `async def visit(page)` can load the page under the semaphore and timeout, then `gather` visits of any unseen links."
+  ],
+  "solutionCode": "import asyncio\n\nSITE = {\n    \"home\": (1, [\"about\", \"blog\"]),\n    \"about\": (1, [\"home\", \"team\"]),\n    \"blog\": (2, [\"post1\", \"post2\"]),\n    \"team\": (1, []),\n    \"post1\": (1, [\"home\"]),\n    \"post2\": (9, [\"secret\"]),\n    \"secret\": (1, []),\n}\n\nasync def load(page):\n    seconds, links = SITE[page]\n    await asyncio.sleep(seconds)\n    return links\n\nasync def crawl(start, max_at_once, limit):\n    sem = asyncio.Semaphore(max_at_once)\n    seen = {start}\n    visited, failed = [], []\n\n    async def visit(page):\n        try:\n            async with sem:\n                async with asyncio.timeout(limit):\n                    links = await load(page)\n        except TimeoutError:\n            failed.append(page)\n            return\n        visited.append(page)\n        new = [link for link in links if link not in seen]\n        seen.update(new)\n        await asyncio.gather(*(visit(link) for link in new))\n\n    await visit(start)\n    return sorted(visited), sorted(failed)\n",
+  "validation": {
+    "testCode": "import asyncio as _a\n\ndef test_crawl():\n    \"\"\"Visits every reachable page once\"\"\"\n    visited, failed = _a.run(crawl(\"home\", 5, 20))\n    assert visited == [\"about\", \"blog\", \"home\", \"post1\", \"post2\", \"secret\", \"team\"] and failed == []\n\ndef test_slow():\n    \"\"\"Skips slow pages\"\"\"\n    visited, failed = _a.run(crawl(\"home\", 5, 3))\n    assert failed == [\"post2\"] and \"secret\" not in visited and len(visited) == 5\n\ndef test_limit():\n    \"\"\"Respects the limit\"\"\"\n    global load\n    original = load\n    state = {\"now\": 0, \"most\": 0}\n    async def counting(page):\n        state[\"now\"] += 1\n        state[\"most\"] = max(state[\"most\"], state[\"now\"])\n        try:\n            return await original(page)\n        finally:\n            state[\"now\"] -= 1\n    load = counting\n    try:\n        _a.run(crawl(\"home\", 1, 20))\n    finally:\n        load = original\n    assert state[\"most\"] == 1\n"
+  },
+  "review": [
+    {
+      "id": "async-practice-1",
+      "prompt": "Why add a page to `seen` when you schedule it rather than when it finishes?",
+      "options": [
+        "Speed",
+        "Otherwise two tasks could both schedule the same page",
+        "Sets are slow",
+        "It doesn't matter"
+      ],
+      "answer": 1,
+      "explanation": "Mark early to avoid duplicates."
+    },
+    {
+      "id": "async-practice-2",
+      "prompt": "Which tool limits how many loads run at once?",
+      "options": [
+        "Queue",
+        "Semaphore",
+        "timeout",
+        "gather"
+      ],
+      "answer": 1,
+      "explanation": "Semaphore."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "associated-functions",
+  "moduleId": "rust-structs",
+  "order": 28,
+  "title": "Associated Functions & Constructors",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions on the type itself\n\nFunctions in an `impl` block without `self` are called with `Type::name()`. The convention for constructors is `new`:\n\n```rust\nimpl Temperature {\n    fn new(celsius: f64) -> Self { Temperature { celsius } }\n    fn from_fahrenheit(f: f64) -> Self { Self::new((f - 32.0) * 5.0 / 9.0) }\n    const FREEZING: f64 = 0.0;   // associated constant\n}\n\nlet t = Temperature::from_fahrenheit(212.0);\n```\n\n`Self` means \"the type this impl is for\". Constructors are a good place to enforce rules, like returning `Option<Self>` when the input is invalid.\n",
+  "taskDescription": "`struct Fraction { num: i64, den: i64 }`\n\n- `fn new(num: i64, den: i64) -> Option<Self>`: `None` if den is 0; otherwise store it **simplified** with a positive denominator\n- `fn whole(n: i64) -> Self`\n- `fn value(&self) -> f64`\n- `fn to_string(&self) -> String` → `\"3/4\"`, or `\"5\"` when den is 1\n",
+  "checklist": [
+    "new simplifies",
+    "new rejects zero",
+    "whole",
+    "value and to_string"
+  ],
+  "starterCode": "struct Fraction {\n    num: i64,\n    den: i64,\n}\n\nimpl Fraction {\n\n}\n",
+  "hints": [
+    "Write a small `fn gcd(a: i64, b: i64) -> i64` (use `abs`).",
+    "new: `if den == 0 { return None; } let g = gcd(num, den); let (mut n, mut d) = (num / g, den / g); if d < 0 { n = -n; d = -d; }`"
+  ],
+  "solutionCode": "struct Fraction {\n    num: i64,\n    den: i64,\n}\n\nfn gcd(a: i64, b: i64) -> i64 {\n    if b == 0 { a.abs() } else { gcd(b, a % b) }\n}\n\nimpl Fraction {\n    fn new(num: i64, den: i64) -> Option<Self> {\n        if den == 0 {\n            return None;\n        }\n        let g = gcd(num, den).max(1);\n        let (mut n, mut d) = (num / g, den / g);\n        if d < 0 {\n            n = -n;\n            d = -d;\n        }\n        Some(Self { num: n, den: d })\n    }\n\n    fn whole(n: i64) -> Self {\n        Self { num: n, den: 1 }\n    }\n\n    fn value(&self) -> f64 {\n        self.num as f64 / self.den as f64\n    }\n\n    fn to_string(&self) -> String {\n        if self.den == 1 { self.num.to_string() } else { format!(\"{}/{}\", self.num, self.den) }\n    }\n}\n",
+  "validation": {
+    "testCode": "check!(\"new simplifies\", { let f = Fraction::new(6, 8).unwrap(); eq!((f.num, f.den), (3, 4)); eq!(Fraction::new(2, -4).unwrap().to_string(), \"-1/2\"); });\ncheck!(\"new rejects zero\", { expect!(Fraction::new(1, 0).is_none(), \"A zero denominator gives None.\"); });\ncheck!(\"whole\", { eq!(Fraction::whole(5).to_string(), \"5\"); });\ncheck!(\"value\", { near!(Fraction::new(1, 8).unwrap().value(), 0.125); eq!(Fraction::new(10, 5).unwrap().to_string(), \"2\"); });\n"
+  },
+  "review": [
+    {
+      "id": "associated-functions-1",
+      "prompt": "How do you call an associated function without self?",
+      "options": [
+        "value.new()",
+        "Type::new()",
+        "new(Type)",
+        "Type.new()"
+      ],
+      "answer": 1,
+      "explanation": "Use the type name and ::."
+    },
+    {
+      "id": "associated-functions-2",
+      "prompt": "What does `Self` mean inside an impl block?",
+      "options": [
+        "The current value",
+        "The type the impl is for",
+        "A trait",
+        "The parent type"
+      ],
+      "answer": 1,
+      "explanation": "Self is the implementing type."
+    }
+  ]
+}

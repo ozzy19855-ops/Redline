@@ -1,0 +1,52 @@
+{
+  "id": "dijkstra-python",
+  "moduleId": "algorithms-2",
+  "order": 242,
+  "title": "Weighted Paths with Dijkstra",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# When edges have costs\n\nRoad lengths, ticket prices, travel times: when edges have weights, use **Dijkstra's algorithm**. It always expands the closest unfinished node, using a heap:\n\n```python\nimport heapq\n\ndef cheapest(graph, start):\n    best = {start: 0}\n    heap = [(0, start)]\n    while heap:\n        cost, node = heapq.heappop(heap)\n        if cost > best[node]:\n            continue                       # an outdated entry\n        for nxt, weight in graph.get(node, []):\n            new = cost + weight\n            if new < best.get(nxt, float(\"inf\")):\n                best[nxt] = new\n                heapq.heappush(heap, (new, nxt))\n    return best\n```\n\nEdges here are `(neighbour, weight)` pairs. Dijkstra needs non-negative weights.\n",
+  "taskDescription": "`graph` maps each node to a list of `(neighbour, weight)` pairs (directed).\n\n1. `def cheapest(graph, start)`: a dict of the cheapest cost to every reachable node\n2. `def route(graph, start, goal)`: `(cost, [nodes...])` for the cheapest route, or `None`\n3. `def within_budget(graph, start, budget)`: a **sorted** list of nodes reachable for at most `budget`\n",
+  "checklist": [
+    "cheapest",
+    "route",
+    "within_budget"
+  ],
+  "starterCode": "import heapq\n",
+  "hints": [
+    "route: record `previous[nxt] = node` whenever you improve a cost, then walk back from goal.",
+    "within_budget: `sorted(n for n, c in cheapest(graph, start).items() if c <= budget)`"
+  ],
+  "solutionCode": "import heapq\n\n\ndef _search(graph, start):\n    best = {start: 0}\n    previous = {start: None}\n    heap = [(0, start)]\n    while heap:\n        cost, node = heapq.heappop(heap)\n        if cost > best[node]:\n            continue\n        for nxt, weight in graph.get(node, []):\n            new = cost + weight\n            if new < best.get(nxt, float(\"inf\")):\n                best[nxt] = new\n                previous[nxt] = node\n                heapq.heappush(heap, (new, nxt))\n    return best, previous\n\n\ndef cheapest(graph, start):\n    return _search(graph, start)[0]\n\n\ndef route(graph, start, goal):\n    best, previous = _search(graph, start)\n    if goal not in best:\n        return None\n    path = []\n    node = goal\n    while node is not None:\n        path.append(node)\n        node = previous[node]\n    return best[goal], path[::-1]\n\n\ndef within_budget(graph, start, budget):\n    return sorted(n for n, c in cheapest(graph, start).items() if c <= budget)\n",
+  "validation": {
+    "testCode": "G = {\"home\": [(\"shop\", 4), (\"park\", 1)], \"park\": [(\"shop\", 2), (\"school\", 5)], \"shop\": [(\"school\", 1)], \"school\": [(\"library\", 3)], \"zoo\": []}\n\ndef test_cheapest():\n    \"\"\"cheapest\"\"\"\n    assert cheapest(G, \"home\") == {\"home\": 0, \"park\": 1, \"shop\": 3, \"school\": 4, \"library\": 7}\n\ndef test_route():\n    \"\"\"route\"\"\"\n    assert route(G, \"home\", \"library\") == (7, [\"home\", \"park\", \"shop\", \"school\", \"library\"])\n    assert route(G, \"home\", \"zoo\") is None\n    assert route(G, \"shop\", \"shop\") == (0, [\"shop\"])\n\ndef test_budget():\n    \"\"\"within_budget\"\"\"\n    assert within_budget(G, \"home\", 3) == [\"home\", \"park\", \"shop\"]\n"
+  },
+  "review": [
+    {
+      "id": "dijkstra-python-1",
+      "prompt": "What does this print?",
+      "code": "import heapq\nh = []\nfor x in (5, 1, 4):\n    heapq.heappush(h, (x, str(x)))\nprint(heapq.heappop(h))",
+      "options": [
+        "(1, '1')",
+        "(5, '5')",
+        "(4, '4')",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "heapq always pops the smallest item; tuples compare by their first element.",
+      "checkOutput": true
+    },
+    {
+      "id": "dijkstra-python-2",
+      "prompt": "What kind of edge weights break Dijkstra's algorithm?",
+      "options": [
+        "Large ones",
+        "Negative ones",
+        "Decimal ones",
+        "Equal ones"
+      ],
+      "answer": 1,
+      "explanation": "It assumes costs never go down along a path."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "exception-chaining",
+  "moduleId": "testing",
+  "order": 205,
+  "title": "Tracebacks & Exception Chaining",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Errors that explain themselves\n\nWhen you catch a low-level error and raise a clearer one, **chain** them with `from` so the original cause isn't lost:\n\n```python\nclass ConfigError(Exception):\n    pass\n\ndef load_port(text):\n    try:\n        return int(text)\n    except ValueError as e:\n        raise ConfigError(f\"port must be a number, got {text!r}\") from e\n```\n\nThe new exception's `__cause__` holds the original. The `traceback` module can turn exceptions into text for logs:\n\n```python\nimport traceback\ntry:\n    1 / 0\nexcept ZeroDivisionError as e:\n    lines = traceback.format_exception_only(e)   # ['ZeroDivisionError: division by zero\\n']\n```\n\nPython 3.11+ can also attach extra context with `e.add_note(\"while loading settings\")`, and raise several errors at once with `ExceptionGroup`.\n",
+  "taskDescription": "1. `class ConfigError(Exception)`\n2. `parse_setting(line)` for `\"key=value\"` lines: return `(key, int(value))`. A line without `=` raises `ConfigError(\"missing '=' in <line>\")`; a bad number raises `ConfigError(\"bad number for <key>\")` **chained** from the `ValueError`.\n3. `load(lines)`: parse every line, collecting the `ConfigError`s; if there are any, raise `ExceptionGroup(\"config errors\", errors)`; otherwise return a dict.\n4. `describe(exc)`: return the last line of `traceback.format_exception_only(exc)`, stripped.\n",
+  "checklist": [
+    "parse_setting",
+    "Errors are chained",
+    "load raises an ExceptionGroup",
+    "describe"
+  ],
+  "starterCode": "import traceback\n\n\ndef parse_setting(line):\n    pass\n\n\ndef load(lines):\n    pass\n\n\ndef describe(exc):\n    pass\n",
+  "hints": [
+    "`key, sep, value = line.partition(\"=\")` and `if not sep: raise ConfigError(...)`",
+    "`except ValueError as e: raise ConfigError(f\"bad number for {key}\") from e`"
+  ],
+  "solutionCode": "import traceback\n\n\nclass ConfigError(Exception):\n    pass\n\n\ndef parse_setting(line):\n    key, sep, value = line.partition(\"=\")\n    if not sep:\n        raise ConfigError(f\"missing '=' in {line}\")\n    key = key.strip()\n    try:\n        return key, int(value)\n    except ValueError as e:\n        raise ConfigError(f\"bad number for {key}\") from e\n\n\ndef load(lines):\n    result, errors = {}, []\n    for line in lines:\n        try:\n            key, value = parse_setting(line)\n            result[key] = value\n        except ConfigError as e:\n            errors.append(e)\n    if errors:\n        raise ExceptionGroup(\"config errors\", errors)\n    return result\n\n\ndef describe(exc):\n    return traceback.format_exception_only(exc)[-1].strip()\n",
+  "validation": {
+    "testCode": "def test_parse():\n    \"\"\"parse_setting\"\"\"\n    assert parse_setting(\"port=8080\") == (\"port\", 8080)\n\ndef test_chain():\n    \"\"\"Errors are chained\"\"\"\n    try:\n        parse_setting(\"port=eighty\")\n    except ConfigError as e:\n        assert str(e) == \"bad number for port\", str(e)\n        assert isinstance(e.__cause__, ValueError), \"Chain it with `raise ... from e`.\"\n    else:\n        assert False, \"A bad number should raise ConfigError.\"\n    try:\n        parse_setting(\"nonsense\")\n    except ConfigError as e:\n        assert str(e) == \"missing '=' in nonsense\", str(e)\n\ndef test_group():\n    \"\"\"load raises an ExceptionGroup\"\"\"\n    assert load([\"a=1\", \"b=2\"]) == {\"a\": 1, \"b\": 2}\n    try:\n        load([\"a=1\", \"b=x\", \"c\"])\n    except ExceptionGroup as g:\n        assert len(g.exceptions) == 2 and all(isinstance(x, ConfigError) for x in g.exceptions)\n    else:\n        assert False, \"Expected an ExceptionGroup.\"\n\ndef test_describe():\n    \"\"\"describe\"\"\"\n    try:\n        1 / 0\n    except ZeroDivisionError as e:\n        assert describe(e) == \"ZeroDivisionError: division by zero\", describe(e)\n"
+  },
+  "review": [
+    {
+      "id": "exception-chaining-1",
+      "prompt": "What does this print?",
+      "code": "try:\n    try:\n        int(\"x\")\n    except ValueError as e:\n        raise KeyError(\"bad\") from e\nexcept KeyError as k:\n    print(type(k.__cause__).__name__)",
+      "options": [
+        "ValueError",
+        "KeyError",
+        "None",
+        "Exception"
+      ],
+      "answer": 0,
+      "explanation": "`from e` stores the original error in __cause__.",
+      "checkOutput": true
+    },
+    {
+      "id": "exception-chaining-2",
+      "prompt": "What does an ExceptionGroup let you do?",
+      "options": [
+        "Ignore errors",
+        "Raise several unrelated exceptions together",
+        "Retry code",
+        "Log errors"
+      ],
+      "answer": 1,
+      "explanation": "Handle them with except* or by looking at .exceptions."
+    }
+  ]
+}

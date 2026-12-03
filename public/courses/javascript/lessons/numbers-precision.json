@@ -1,0 +1,56 @@
+{
+  "id": "numbers-precision",
+  "moduleId": "js-advanced",
+  "order": 142,
+  "title": "Number Precision & BigInt",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# When maths goes weird\n\nJavaScript numbers are 64-bit floating point, which can't store most decimals exactly:\n\n```js\n0.1 + 0.2;                 // 0.30000000000000004\n0.1 + 0.2 === 0.3;         // false!\nMath.abs(0.1 + 0.2 - 0.3) < Number.EPSILON;   // true: compare with a tolerance\n```\n\nFor **money**, work in whole pence or cents (integers), and only format at the end.\n\nIntegers are only exact up to `Number.MAX_SAFE_INTEGER` (9,007,199,254,740,991). Beyond that, use **BigInt**:\n\n```js\n2 ** 53 + 1;               // 9007199254740992  (wrong!)\n2n ** 53n + 1n;            // 9007199254740993n\nBigInt(10) * 3n;           // 30n. You can't mix BigInt and normal numbers directly\n```\n\nOther handy tools: `Number.isInteger`, `Number.isSafeInteger` and `n.toPrecision(3)`.\n",
+  "taskDescription": "1. `nearlyEqual(a, b, epsilon = 1e-9)`: compares with a tolerance\n2. `splitBill(totalPounds, people)`: works in **pence**, and returns an array of amounts in pounds that add up **exactly** to the total. Any leftover pennies go one each to the first people.\n3. `factorial(n)`: returns a **BigInt**, exactly (`factorial(25)` is `15511210043330985984000000n`)\n4. `addLarge(a, b)`: adds two huge whole numbers given as strings, and returns a string\n",
+  "checklist": [
+    "nearlyEqual",
+    "splitBill in pence",
+    "BigInt factorial",
+    "addLarge"
+  ],
+  "starterCode": "function nearlyEqual(a, b, epsilon = 1e-9) {\n\n}\n\nfunction splitBill(totalPounds, people) {\n\n}\n\nfunction factorial(n) {\n\n}\n\nfunction addLarge(a, b) {\n\n}\n",
+  "hints": [
+    "splitBill: `const pence = Math.round(totalPounds * 100); const base = Math.floor(pence / people); const extra = pence % people;`",
+    "factorial: `let r = 1n; for (let i = 2n; i <= BigInt(n); i++) r *= i;`",
+    "addLarge: `(BigInt(a) + BigInt(b)).toString()`"
+  ],
+  "solutionCode": "function nearlyEqual(a, b, epsilon = 1e-9) {\n  return Math.abs(a - b) < epsilon;\n}\n\nfunction splitBill(totalPounds, people) {\n  const pence = Math.round(totalPounds * 100);\n  const base = Math.floor(pence / people);\n  const extra = pence % people;\n  return Array.from({ length: people }, (_, i) => (base + (i < extra ? 1 : 0)) / 100);\n}\n\nfunction factorial(n) {\n  let result = 1n;\n  for (let i = 2n; i <= BigInt(n); i++) result *= i;\n  return result;\n}\n\nfunction addLarge(a, b) {\n  return (BigInt(a) + BigInt(b)).toString();\n}\n",
+  "validation": {
+    "testCode": "test(\"nearlyEqual\", () => { eq(nearlyEqual(0.1 + 0.2, 0.3), true); eq(nearlyEqual(1, 1.1), false); });\ntest(\"splitBill\", () => { eq(splitBill(10, 3), [3.34, 3.33, 3.33]); eq(splitBill(0.1 + 0.2, 2), [0.15, 0.15]); const parts = splitBill(100.01, 7); eq(Math.round(parts.reduce((a, b) => a + b, 0) * 100), 10001, \"Total in pence\"); });\ntest(\"factorial\", () => { eq(factorial(5), 120n); eq(factorial(25), 15511210043330985984000000n); });\ntest(\"addLarge\", () => eq(addLarge(\"9007199254740993\", \"9007199254740993\"), \"18014398509481986\"));\n"
+  },
+  "review": [
+    {
+      "id": "numbers-precision-1",
+      "prompt": "What does this print?",
+      "code": "console.log(0.1 + 0.2 === 0.3, (0.1 + 0.2).toFixed(2) === \"0.30\");",
+      "options": [
+        "false true",
+        "true true",
+        "false false",
+        "true false"
+      ],
+      "answer": 0,
+      "explanation": "The sum isn't exactly 0.3, but it rounds to \"0.30\".",
+      "checkOutput": true
+    },
+    {
+      "id": "numbers-precision-2",
+      "prompt": "What does this print?",
+      "code": "console.log(typeof 10n, 7n / 2n);",
+      "options": [
+        "bigint 3n",
+        "number 3.5",
+        "bigint 3.5n",
+        "bigint 4n"
+      ],
+      "answer": 0,
+      "explanation": "BigInt division drops the remainder.",
+      "checkOutput": true
+    }
+  ]
+}

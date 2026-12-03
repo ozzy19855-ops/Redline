@@ -1,0 +1,50 @@
+{
+  "id": "capstone-availability",
+  "moduleId": "sql-capstone",
+  "order": 77,
+  "title": "Capstone 2: Availability",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# What's on the shelf?\n\nA book is **out** when it has a loan with `returned IS NULL`. Available copies = `copies` − loans still out.\n\nThis lesson's database already has the schema from last time, filled with authors, books, members and loans.\n\n**Tables**\n\n| table | columns |\n|---|---|\n| `authors` | id, name, born |\n| `books` | id, title, author_id, published, copies |\n| `members` | id, name, joined |\n| `loans` | id, book_id, member_id, borrowed, due, returned (NULL = still out) |\n",
+  "taskDescription": "Write **two** queries:\n\n1. Every book: `title`, `author` (name), `copies`, `out` (loans not returned) and `available`, ordered by title\n2. Create a view `available_books` with `id`, `title` and `available` for books with at least one copy available, then `SELECT title, available FROM available_books ORDER BY title;`\n",
+  "checklist": [
+    "Availability per book",
+    "available_books view"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`COUNT(l.id)` with `LEFT JOIN loans l ON l.book_id = b.id AND l.returned IS NULL` counts loans still out.",
+    "Put the condition in the JOIN's ON, not WHERE, so books without loans stay."
+  ],
+  "solutionCode": "SELECT b.title, a.name AS author, b.copies, COUNT(l.id) AS out, b.copies - COUNT(l.id) AS available\nFROM books b\nJOIN authors a ON a.id = b.author_id\nLEFT JOIN loans l ON l.book_id = b.id AND l.returned IS NULL\nGROUP BY b.id\nORDER BY b.title;\nCREATE VIEW available_books AS\nSELECT b.id, b.title, b.copies - COUNT(l.id) AS available\nFROM books b\nLEFT JOIN loans l ON l.book_id = b.id AND l.returned IS NULL\nGROUP BY b.id\nHAVING b.copies - COUNT(l.id) > 0;\nSELECT title, available FROM available_books ORDER BY title;\n",
+  "validation": {
+    "testCode": "test(\"Availability\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"title\",\"author\",\"copies\",\"out\",\"available\"], \"Column names\"); eq(s.rows, [[\"A Wizard of Earthsea\",\"Ursula K. Le Guin\",2,1,1],[\"Guards! Guards!\",\"Terry Pratchett\",3,2,1],[\"Kindred\",\"Octavia E. Butler\",2,1,1],[\"Parable of the Sower\",\"Octavia E. Butler\",1,0,1],[\"Small Gods\",\"Terry Pratchett\",1,0,1],[\"The Fifth Season\",\"N. K. Jemisin\",2,1,1],[\"The Left Hand of Darkness\",\"Ursula K. Le Guin\",1,0,1],[\"The Player of Games\",\"Iain M. Banks\",1,0,1]]); });\ntest(\"Available view\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"title\",\"available\"], \"Column names\"); eq(s.rows, [[\"A Wizard of Earthsea\",1],[\"Guards! Guards!\",1],[\"Kindred\",1],[\"Parable of the Sower\",1],[\"Small Gods\",1],[\"The Fifth Season\",1],[\"The Left Hand of Darkness\",1],[\"The Player of Games\",1]]); });\ntest(\"View updates\", () => { query(\"UPDATE loans SET returned = '2024-04-20' WHERE id = 3\"); assert(query(\"SELECT available FROM available_books WHERE title = 'Kindred'\")[0]?.[0] === 2, \"Returning a loan should increase availability.\"); });\n",
+    "setup": "CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, born INTEGER);\nINSERT INTO authors VALUES (1,'Ursula K. Le Guin',1929),(2,'Terry Pratchett',1948),(3,'Octavia E. Butler',1947),(4,'Iain M. Banks',1954),(5,'N. K. Jemisin',1972);\n\nCREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author_id INTEGER NOT NULL REFERENCES authors(id),\n  published INTEGER,\n  copies INTEGER NOT NULL DEFAULT 1 CHECK (copies >= 0)\n);\nCREATE TABLE members (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  joined TEXT NOT NULL\n);\nCREATE TABLE loans (\n  id INTEGER PRIMARY KEY,\n  book_id INTEGER NOT NULL REFERENCES books(id),\n  member_id INTEGER NOT NULL REFERENCES members(id),\n  borrowed TEXT NOT NULL,\n  due TEXT NOT NULL,\n  returned TEXT,\n  CHECK (due > borrowed),\n  CHECK (returned IS NULL OR returned >= borrowed)\n);\n\nINSERT INTO books (id, title, author_id, published, copies) VALUES\n (1,'A Wizard of Earthsea',1,1968,2),(2,'The Left Hand of Darkness',1,1969,1),(3,'Guards! Guards!',2,1989,3),\n (4,'Small Gods',2,1992,1),(5,'Kindred',3,1979,2),(6,'Parable of the Sower',3,1993,1),\n (7,'The Player of Games',4,1988,1),(8,'The Fifth Season',5,2015,2);\nINSERT INTO members (id, name, joined) VALUES (1,'Ada','2023-09-01'),(2,'Bo','2023-11-15'),(3,'Cy','2024-01-10'),(4,'Dee','2024-02-20');\nINSERT INTO loans (id, book_id, member_id, borrowed, due, returned) VALUES\n (1,1,1,'2024-03-01','2024-03-15','2024-03-10'),\n (2,3,1,'2024-03-05','2024-03-19','2024-03-25'),\n (3,5,2,'2024-03-07','2024-03-21',NULL),\n (4,3,3,'2024-03-10','2024-03-24','2024-03-20'),\n (5,8,1,'2024-03-20','2024-04-03',NULL),\n (6,3,2,'2024-03-22','2024-04-05',NULL),\n (7,7,3,'2024-03-25','2024-04-08','2024-04-01'),\n (8,1,4,'2024-04-01','2024-04-15',NULL),\n (9,4,1,'2024-04-02','2024-04-16','2024-04-12'),\n (10,3,4,'2024-04-03','2024-04-17',NULL);\n"
+  },
+  "review": [
+    {
+      "id": "capstone-availability-1",
+      "prompt": "Why put `l.returned IS NULL` in the ON clause, not WHERE?",
+      "options": [
+        "Style",
+        "In WHERE it would drop books with no open loans",
+        "Speed",
+        "It's required"
+      ],
+      "answer": 1,
+      "explanation": "A LEFT JOIN condition in WHERE turns it into an inner join."
+    },
+    {
+      "id": "capstone-availability-2",
+      "prompt": "What does a view give the rest of the app?",
+      "options": [
+        "Faster storage",
+        "A simple, always-current 'table' to query",
+        "Extra copies",
+        "Constraints"
+      ],
+      "answer": 1,
+      "explanation": "It hides the logic."
+    }
+  ]
+}

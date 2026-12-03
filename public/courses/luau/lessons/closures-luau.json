@@ -1,0 +1,54 @@
+{
+  "id": "closures-luau",
+  "moduleId": "luau-functions",
+  "order": 24,
+  "title": "Scope & Closures",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions that remember\n\nLocals live inside the **block** (`do ... end`, a function, a loop or an `if`) where they're declared.\n\nA **closure** is a function that keeps access to the locals around it, even after the outer function has returned. These are called **upvalues**:\n\n```lua\nlocal function makeCounter()\n  local count = 0\n  return function()\n    count += 1\n    return count\n  end\nend\n\nlocal nextId = makeCounter()\nprint(nextId(), nextId())   --> 1  2\nlocal other = makeCounter()\nprint(other())              --> 1   (each counter has its own count)\n```\n\nClosures keep data **private**. Nothing outside can touch `count`.\n",
+  "taskDescription": "1. `makeCounter(start)` returns a table with `increment()`, `decrement()` and `reset()` functions (`start` defaults to 0). Each returns the new value. Keep the count private.\n2. `makeCooldown(seconds)` returns a function `canUse(now)`. It returns `true` and remembers `now` if at least `seconds` have passed since the last successful use (or it's the first use). Otherwise it returns `false`.\n",
+  "checklist": [
+    "Counter functions",
+    "Counters are independent",
+    "Cooldown"
+  ],
+  "starterCode": "local function makeCounter(start)\n\nend\n\nlocal function makeCooldown(seconds)\n\nend\n",
+  "hints": [
+    "`local count = start or 0 return { increment = function() count += 1 return count end, ... }`",
+    "Cooldown: `local last = nil return function(now) if last == nil or now - last >= seconds then last = now return true end return false end`"
+  ],
+  "solutionCode": "local function makeCounter(start)\n  local count = start or 0\n  local initial = count\n  return {\n    increment = function()\n      count += 1\n      return count\n    end,\n    decrement = function()\n      count -= 1\n      return count\n    end,\n    reset = function()\n      count = initial\n      return count\n    end,\n  }\nend\n\nlocal function makeCooldown(seconds)\n  local last = nil\n  return function(now)\n    if last == nil or now - last >= seconds then\n      last = now\n      return true\n    end\n    return false\n  end\nend\n",
+  "validation": {
+    "testCode": "test(\"Counter\", function() local c = makeCounter(); eq(c.increment(), 1); eq(c.increment(), 2); eq(c.decrement(), 1); local d = makeCounter(10); d.increment(); eq(d.reset(), 10) end)\ntest(\"Independent\", function() local a, b = makeCounter(), makeCounter(); a.increment(); a.increment(); eq(b.increment(), 1) end)\ntest(\"Private\", function() local c = makeCounter(); local keys = {}; for k in c do table.insert(keys, k) end; table.sort(keys); eq(keys, {\"decrement\", \"increment\", \"reset\"}) end)\ntest(\"Cooldown\", function() local canUse = makeCooldown(5); eq(canUse(0), true); eq(canUse(3), false); eq(canUse(5), true); eq(canUse(9), false); eq(canUse(10.5), true) end)\n"
+  },
+  "review": [
+    {
+      "id": "closures-luau-1",
+      "prompt": "What does this print?",
+      "code": "local function make()\n  local n = 0\n  return function() n += 1 return n end\nend\nlocal a = make()\na()\nprint(a(), make()())",
+      "options": [
+        "2\t1",
+        "1\t1",
+        "2\t2",
+        "1\t2"
+      ],
+      "answer": 0,
+      "explanation": "a keeps its own n; a fresh make() starts again.",
+      "checkOutput": true
+    },
+    {
+      "id": "closures-luau-2",
+      "prompt": "What does this print?",
+      "code": "local x = 1\ndo\n  local x = 2\nend\nprint(x)",
+      "options": [
+        "1",
+        "2",
+        "nil",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The inner x only exists inside the do block.",
+      "checkOutput": true
+    }
+  ]
+}

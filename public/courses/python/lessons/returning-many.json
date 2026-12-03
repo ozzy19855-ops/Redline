@@ -1,0 +1,54 @@
+{
+  "id": "returning-many",
+  "moduleId": "functions-deep",
+  "order": 58,
+  "title": "Returning Several Values",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Tuples as return values\n\nA function can return several values at once, as a tuple:\n\n```python\ndef min_max(nums):\n    return min(nums), max(nums)\n\nlow, high = min_max([4, 1, 9])   # unpack straight away\n```\n\nIf you return lots of values, a dict (or a dataclass, later) is clearer than a long tuple, because the caller can use names instead of positions.\n",
+  "taskDescription": "1. `divide(a, b)` returns `(quotient, remainder)` using `//` and `%`\n2. `word_stats(text)` returns `(word_count, longest_word, average_length)` with the average rounded to 1 place\n3. Unpack `word_stats(\"the quick brown fox\")` into three variables and print them on one line separated by spaces\n",
+  "checklist": [
+    "divide",
+    "word_stats",
+    "Unpack and print"
+  ],
+  "starterCode": "def divide(a, b):\n    pass\n\ndef word_stats(text):\n    pass\n",
+  "hints": [
+    "`return a // b, a % b`",
+    "`words = text.split()` then `max(words, key=len)`"
+  ],
+  "solutionCode": "def divide(a, b):\n    return a // b, a % b\n\ndef word_stats(text):\n    words = text.split()\n    average = round(sum(len(w) for w in words) / len(words), 1)\n    return len(words), max(words, key=len), average\n\ncount, longest, average = word_stats(\"the quick brown fox\")\nprint(count, longest, average)\n",
+  "validation": {
+    "testCode": "def test_divide():\n    \"\"\"divide\"\"\"\n    assert divide(17, 5) == (3, 2)\n\ndef test_word_stats():\n    \"\"\"word_stats\"\"\"\n    assert word_stats(\"the quick brown fox\") == (4, \"quick\", 4.0)\n    assert word_stats(\"a bb ccc\") == (3, \"ccc\", 2.0)\n\ndef test_print():\n    \"\"\"Unpack and print\"\"\"\n    assert OUTPUT.strip() == \"4 quick 4.0\"\n"
+  },
+  "review": [
+    {
+      "id": "returning-many-1",
+      "prompt": "What does this print?",
+      "code": "def f():\n    return 1, 2\nprint(type(f()).__name__)",
+      "options": [
+        "list",
+        "tuple",
+        "int",
+        "dict"
+      ],
+      "answer": 1,
+      "explanation": "Commas make a tuple.",
+      "checkOutput": true
+    },
+    {
+      "id": "returning-many-2",
+      "prompt": "What does this print?",
+      "code": "def f():\n    return 1, 2\na, b = f()\nprint(b)",
+      "options": [
+        "1",
+        "2",
+        "(1, 2)",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "Unpacking.",
+      "checkOutput": true
+    }
+  ]
+}

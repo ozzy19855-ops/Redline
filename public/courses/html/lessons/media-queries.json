@@ -1,0 +1,50 @@
+{
+  "id": "media-queries",
+  "moduleId": "css-responsive",
+  "order": 42,
+  "title": "Media Queries",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Different styles for different screens\n\n```css\n.cards { display: grid; grid-template-columns: 1fr; }\n\n@media (min-width: 600px) {\n  .cards { grid-template-columns: repeat(2, 1fr); }\n}\n\n@media (min-width: 900px) {\n  .cards { grid-template-columns: repeat(3, 1fr); }\n}\n```\n\nThe rules inside only apply when the condition is true. Useful conditions:\n\n- `(min-width: 600px)` / `(max-width: 599px)`\n- `(orientation: landscape)`\n- `(prefers-color-scheme: dark)` and `(prefers-reduced-motion: reduce)`\n- `(hover: hover)`, for devices with a mouse\n\nChoose **breakpoints** where your design breaks, not around particular devices.\n",
+  "taskDescription": "`.cards` holds six cards:\n\n- by default: **1** column\n- from `600px` wide: **2** columns\n- from `900px` wide: **3** columns\n- `.menu-toggle` is shown (`display: block`) on narrow screens, and hidden (`display: none`) from `600px` up\n",
+  "checklist": [
+    "1 column on phones",
+    "2 columns from 600px",
+    "3 columns from 900px",
+    "Toggle button hidden on wider screens"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Media queries</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <style>\n      .cards {\n        display: grid;\n        gap: 10px;\n      }\n    </style>\n  </head>\n  <body>\n    <button class=\"menu-toggle\">Menu</button>\n    <div class=\"cards\">\n      <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`@media (min-width: 600px) { .cards { grid-template-columns: repeat(2, 1fr); } .menu-toggle { display: none; } }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Media queries</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <style>\n      .cards {\n        display: grid;\n        gap: 10px;\n        grid-template-columns: 1fr;\n      }\n\n      .menu-toggle {\n        display: block;\n      }\n\n      @media (min-width: 600px) {\n        .cards {\n          grid-template-columns: repeat(2, 1fr);\n        }\n\n        .menu-toggle {\n          display: none;\n        }\n      }\n\n      @media (min-width: 900px) {\n        .cards {\n          grid-template-columns: repeat(3, 1fr);\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <button class=\"menu-toggle\">Menu</button>\n    <div class=\"cards\">\n      <div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const columnsAt = async (w) => { const v = await viewport(w); const n = v.css(\".cards\", \"grid-template-columns\").split(\" \").length; const toggle = v.css(\".menu-toggle\", \"display\"); v.close(); return [n, toggle]; };\ntest(\"Phone (400px)\", async () => eq(await columnsAt(400), [1, \"block\"], \"[columns, toggle] at 400px\"));\ntest(\"Tablet (700px)\", async () => eq(await columnsAt(700), [2, \"none\"], \"[columns, toggle] at 700px\"));\ntest(\"Desktop (1000px)\", async () => eq(await columnsAt(1000), [3, \"none\"], \"[columns, toggle] at 1000px\"));\n"
+  },
+  "review": [
+    {
+      "id": "media-queries-1",
+      "prompt": "When does @media (min-width: 768px) apply?",
+      "options": [
+        "Below 768px",
+        "At 768px and wider",
+        "Only at exactly 768px",
+        "Always"
+      ],
+      "answer": 1,
+      "explanation": "min-width means \"at least\"."
+    },
+    {
+      "id": "media-queries-2",
+      "prompt": "How should you choose breakpoints?",
+      "options": [
+        "Copy the iPhone's width",
+        "Where your design starts to look broken",
+        "Every 100px",
+        "Only one at 1024px"
+      ],
+      "answer": 1,
+      "explanation": "Let the content decide."
+    }
+  ]
+}

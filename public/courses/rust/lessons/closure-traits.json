@@ -1,0 +1,51 @@
+{
+  "id": "closure-traits",
+  "moduleId": "rust-iterators",
+  "order": 56,
+  "title": "Fn, FnMut & FnOnce",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# How closures use what they capture\n\n| Trait | The closure… | Can be called |\n|---|---|---|\n| `Fn` | only reads captured values | many times |\n| `FnMut` | changes captured values | many times (needs `mut`) |\n| `FnOnce` | consumes captured values | once |\n\n```rust\nlet mut count = 0;\nlet mut inc = || count += 1;      // FnMut\ninc(); inc();\n\nlet name = String::from(\"Ada\");\nlet consume = move || name;       // FnOnce: gives away its String\n```\n\nAccept the most flexible bound you can: `FnOnce` accepts everything, `Fn` accepts the fewest closures but can be called anywhere.\n",
+  "taskDescription": "1. `fn call_n_times(n: usize, mut f: impl FnMut())`\n2. `fn make_counter() -> impl FnMut() -> u32` returning 1, 2, 3…\n3. `fn run_once<T>(f: impl FnOnce() -> T) -> T`\n4. `fn memo_square() -> impl FnMut(u64) -> u64` that caches each result in a `HashMap` the closure owns\n",
+  "checklist": [
+    "call_n_times",
+    "make_counter",
+    "run_once",
+    "memo_square"
+  ],
+  "starterCode": "use std::collections::HashMap;\n\nfn call_n_times(n: usize, mut f: impl FnMut()) {\n    todo!()\n}\n\nfn make_counter() -> impl FnMut() -> u32 {\n    || 0\n}\n\nfn run_once<T>(f: impl FnOnce() -> T) -> T {\n    todo!()\n}\n\nfn memo_square() -> impl FnMut(u64) -> u64 {\n    |n| 0\n}\n",
+  "hints": [
+    "make_counter: `let mut n = 0; move || { n += 1; n }`",
+    "memo_square: `let mut cache = HashMap::new(); move |n| *cache.entry(n).or_insert_with(|| n * n)`"
+  ],
+  "solutionCode": "use std::collections::HashMap;\n\nfn call_n_times(n: usize, mut f: impl FnMut()) {\n    for _ in 0..n {\n        f();\n    }\n}\n\nfn make_counter() -> impl FnMut() -> u32 {\n    let mut n = 0;\n    move || {\n        n += 1;\n        n\n    }\n}\n\nfn run_once<T>(f: impl FnOnce() -> T) -> T {\n    f()\n}\n\nfn memo_square() -> impl FnMut(u64) -> u64 {\n    let mut cache: HashMap<u64, u64> = HashMap::new();\n    move |n| *cache.entry(n).or_insert_with(|| n * n)\n}\n",
+  "validation": {
+    "testCode": "check!(\"call_n_times\", { let mut total = 0; call_n_times(4, || total += 5); eq!(total, 20); });\ncheck!(\"make_counter\", { let mut a = make_counter(); let mut b = make_counter(); a(); a(); eq!(a(), 3); eq!(b(), 1); });\ncheck!(\"run_once\", { let s = String::from(\"owned\"); eq!(run_once(move || s), \"owned\"); });\ncheck!(\"memo_square\", { let mut sq = memo_square(); eq!(sq(12), 144); eq!(sq(12), 144); eq!(sq(3), 9); expect!(has!(\"HashMap\"), \"Cache results in a HashMap.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "closure-traits-1",
+      "prompt": "A closure that changes a captured variable implements…",
+      "options": [
+        "Fn",
+        "FnMut",
+        "Only FnOnce",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "Mutation needs FnMut."
+    },
+    {
+      "id": "closure-traits-2",
+      "prompt": "Which bound accepts the most closures?",
+      "options": [
+        "Fn",
+        "FnMut",
+        "FnOnce",
+        "They're equal"
+      ],
+      "answer": 2,
+      "explanation": "Every closure can be called at least once."
+    }
+  ]
+}

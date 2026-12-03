@@ -1,0 +1,38 @@
+{
+  "id": "key-events",
+  "moduleId": "events-decisions",
+  "order": 13,
+  "title": "Keyboard Controls",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Reacting to keys\n\n`when [space] key pressed` is a hat block that starts a script **every time** that key is pressed. You can have many scripts in one project:\n\n```\nwhen [right arrow] key pressed\nchange x by (20)\n\nwhen [left arrow] key pressed\nchange x by (-20)\n```\n\nClick the stage, then press the keys to test it.\n",
+  "taskDescription": "Make the arrow keys move the robot:\n\n- Right arrow → change x by **20**\n- Left arrow → change x by **-20**\n",
+  "checklist": [
+    "A script for the right arrow",
+    "A script for the left arrow"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Find `when [space] key pressed` in **Events**.",
+    "Click its dropdown to pick right arrow.",
+    "Make a second one for the left arrow."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"event_whenkeypressed\", \"fields\": {\"KEY\": \"right\"}, \"next\": {\"block\": {\"type\": \"motion_changexby\", \"inputs\": {\"DX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 20}}}}}}, \"x\": 380, \"y\": 40}, {\"type\": \"event_whenkeypressed\", \"fields\": {\"KEY\": \"left\"}, \"next\": {\"block\": {\"type\": \"motion_changexby\", \"inputs\": {\"DX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -20}}}}}}, \"x\": 40, \"y\": 340}]}}",
+  "validation": {
+    "testCode": "const r = run({ events: [{ time: 0.2, key: \"right\" }, { time: 0.4, key: \"right\" }, { time: 0.6, key: \"left\" }, { time: 0.8, key: \"right\" }] });\ntest(\"Right arrow moves right\", () => assert(near(run({ events: [{ time: 0.2, key: \"right\" }] }).sprite.x, 20), \"Right arrow should change x by 20.\"));\ntest(\"Left arrow moves left\", () => assert(near(run({ events: [{ time: 0.2, key: \"left\" }] }).sprite.x, -20), \"Left arrow should change x by -20.\"));\ntest(\"Several presses add up\", () => assert(near(r.sprite.x, 40), `After right, right, left, right the robot is at x: ${Math.round(r.sprite.x)}; expected 40.`));\n"
+  },
+  "review": [
+    {
+      "id": "key-events-1",
+      "prompt": "How many 'when key pressed' scripts can one project have?",
+      "options": [
+        "One",
+        "Two",
+        "As many as you like",
+        "None"
+      ],
+      "answer": 2,
+      "explanation": "Each key can have its own script."
+    }
+  ]
+}

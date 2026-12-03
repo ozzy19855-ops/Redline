@@ -1,0 +1,54 @@
+{
+  "id": "call-apply-bind",
+  "moduleId": "js-this",
+  "order": 93,
+  "title": "call, apply & bind",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Choosing this yourself\n\nEvery function has three methods for setting `this`:\n\n```js\nfunction intro(greeting, punct) {\n  return `${greeting}, I'm ${this.name}${punct}`;\n}\nconst ada = { name: \"Ada\" };\n\nintro.call(ada, \"Hi\", \"!\");        // call: arguments one by one\nintro.apply(ada, [\"Hi\", \"!\"]);     // apply: arguments as an array\nconst adaIntro = intro.bind(ada);  // bind: returns a NEW function with this fixed\nadaIntro(\"Hello\", \".\");\n```\n\n`bind` can also fix leading arguments: `intro.bind(ada, \"Hey\")` makes a function needing only `punct`.\n",
+  "taskDescription": "1. `describe` is a function using `this.name` and `this.price` that returns `\"NAME costs £PRICE\"` (price with 2 decimals). Write `describeAll(products)` that uses `describe.call` for each product\n2. `maxOf(nums)` uses `Math.max.apply` (not spread)\n3. `button` has a `label` and a `click()` method returning `\"Clicked LABEL\"`. Write `getHandler()` that returns `button.click` bound to `button`, so it works when called on its own\n4. `makeDoubler()` uses `bind` to fix the first argument of `multiply(a, b)` to 2\n",
+  "checklist": [
+    "describeAll with call",
+    "maxOf with apply",
+    "getHandler with bind",
+    "makeDoubler"
+  ],
+  "starterCode": "function describe() {\n  return `${this.name} costs £${this.price.toFixed(2)}`;\n}\n\nfunction multiply(a, b) {\n  return a * b;\n}\n\nconst button = {\n  label: \"Save\",\n  click() {\n    return `Clicked ${this.label}`;\n  },\n};\n\nfunction getHandler() {\n  return button.click;\n}\n",
+  "hints": [
+    "`products.map((p) => describe.call(p))`",
+    "`Math.max.apply(null, nums)`",
+    "`multiply.bind(null, 2)`"
+  ],
+  "solutionCode": "function describe() {\n  return `${this.name} costs £${this.price.toFixed(2)}`;\n}\n\nfunction multiply(a, b) {\n  return a * b;\n}\n\nconst button = {\n  label: \"Save\",\n  click() {\n    return `Clicked ${this.label}`;\n  },\n};\n\nfunction describeAll(products) {\n  return products.map((p) => describe.call(p));\n}\n\nfunction maxOf(nums) {\n  return Math.max.apply(null, nums);\n}\n\nfunction getHandler() {\n  return button.click.bind(button);\n}\n\nfunction makeDoubler() {\n  return multiply.bind(null, 2);\n}\n",
+  "validation": {
+    "testCode": "test(\"describeAll with call\", () => { eq(describeAll([{ name: \"Tea\", price: 1.5 }, { name: \"Cake\", price: 3 }]), [\"Tea costs £1.50\", \"Cake costs £3.00\"]); assert(source.includes(\"describe.call\")); });\ntest(\"maxOf with apply\", () => { eq(maxOf([3, 9, 2]), 9); assert(source.includes(\".apply(\")); });\ntest(\"getHandler with bind\", () => { const h = getHandler(); eq(h(), \"Clicked Save\"); });\ntest(\"makeDoubler\", () => { eq(makeDoubler()(21), 42); assert(source.includes(\".bind(\")); });\n"
+  },
+  "review": [
+    {
+      "id": "call-apply-bind-1",
+      "prompt": "What does this print?",
+      "code": "function f() { return this.x; }\nconsole.log(f.call({ x: 7 }));",
+      "options": [
+        "7",
+        "undefined",
+        "Error",
+        "x"
+      ],
+      "answer": 0,
+      "explanation": "call sets this.",
+      "checkOutput": true
+    },
+    {
+      "id": "call-apply-bind-2",
+      "prompt": "What does bind return?",
+      "options": [
+        "The result of calling the function",
+        "A new function with this (and maybe arguments) fixed",
+        "undefined",
+        "The original function"
+      ],
+      "answer": 1,
+      "explanation": "It doesn't call it."
+    }
+  ]
+}

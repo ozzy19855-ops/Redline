@@ -1,0 +1,53 @@
+{
+  "id": "match-tuples",
+  "moduleId": "rust-control",
+  "order": 10,
+  "title": "Matching Tuples & Destructuring",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Patterns everywhere\n\nPatterns can take values apart:\n\n```rust\nlet point = (3, -2);\nmatch point {\n    (0, 0) => println!(\"origin\"),\n    (x, 0) => println!(\"on the x axis at {x}\"),\n    (0, y) => println!(\"on the y axis at {y}\"),\n    (x, y) if x == y => println!(\"on the diagonal\"),\n    _ => println!(\"somewhere else\"),\n}\n\nlet (q, r) = (17 / 5, 17 % 5);   // destructuring in let\n```\n\nMatching a tuple of conditions is a neat replacement for nested `if`s, like FizzBuzz with `match (i % 3, i % 5)`.\n",
+  "taskDescription": "1. `fn quadrant(x: i32, y: i32) -> &'static str`: `\"origin\"`, `\"x-axis\"`, `\"y-axis\"`, or `\"Q1\"`–`\"Q4\"` (match on `(x, y)` with guards)\n2. `fn rps(a: &str, b: &str) -> &'static str` for rock-paper-scissors: `\"player 1\"`, `\"player 2\"` or `\"draw\"` (match on `(a, b)`)\n3. `fn divmod(a: i32, b: i32) -> (i32, i32)` and use it with destructuring in `fn describe_division(a: i32, b: i32) -> String` → `\"17 / 5 = 3 remainder 2\"`\n",
+  "checklist": [
+    "quadrant",
+    "rps",
+    "divmod and describe_division"
+  ],
+  "starterCode": "fn quadrant(x: i32, y: i32) -> &'static str {\n    todo!()\n}\n\nfn rps(a: &str, b: &str) -> &'static str {\n    todo!()\n}\n\nfn divmod(a: i32, b: i32) -> (i32, i32) {\n    todo!()\n}\n\nfn describe_division(a: i32, b: i32) -> String {\n    todo!()\n}\n",
+  "hints": [
+    "rps: `(\"rock\", \"scissors\") | (\"scissors\", \"paper\") | (\"paper\", \"rock\") => \"player 1\"`"
+  ],
+  "solutionCode": "fn quadrant(x: i32, y: i32) -> &'static str {\n    match (x, y) {\n        (0, 0) => \"origin\",\n        (_, 0) => \"x-axis\",\n        (0, _) => \"y-axis\",\n        (x, y) if x > 0 && y > 0 => \"Q1\",\n        (x, y) if x < 0 && y > 0 => \"Q2\",\n        (x, y) if x < 0 && y < 0 => \"Q3\",\n        _ => \"Q4\",\n    }\n}\n\nfn rps(a: &str, b: &str) -> &'static str {\n    match (a, b) {\n        _ if a == b => \"draw\",\n        (\"rock\", \"scissors\") | (\"scissors\", \"paper\") | (\"paper\", \"rock\") => \"player 1\",\n        _ => \"player 2\",\n    }\n}\n\nfn divmod(a: i32, b: i32) -> (i32, i32) {\n    (a / b, a % b)\n}\n\nfn describe_division(a: i32, b: i32) -> String {\n    let (q, r) = divmod(a, b);\n    format!(\"{} / {} = {} remainder {}\", a, b, q, r)\n}\n",
+  "validation": {
+    "testCode": "check!(\"quadrant\", { eq!(quadrant(0, 0), \"origin\"); eq!(quadrant(5, 0), \"x-axis\"); eq!(quadrant(0, -1), \"y-axis\"); eq!(quadrant(2, 3), \"Q1\"); eq!(quadrant(-2, 3), \"Q2\"); eq!(quadrant(-2, -3), \"Q3\"); eq!(quadrant(2, -3), \"Q4\"); });\ncheck!(\"rps\", { eq!(rps(\"rock\", \"scissors\"), \"player 1\"); eq!(rps(\"rock\", \"paper\"), \"player 2\"); eq!(rps(\"paper\", \"paper\"), \"draw\"); });\ncheck!(\"divmod\", { eq!(divmod(17, 5), (3, 2)); eq!(describe_division(17, 5), \"17 / 5 = 3 remainder 2\"); });\n"
+  },
+  "review": [
+    {
+      "id": "match-tuples-1",
+      "prompt": "What does this print?",
+      "code": "let (a, b, c) = (1, \"two\", 3.0);\nprintln!(\"{b} {}\", a as f64 + c);",
+      "options": [
+        "two 4",
+        "two 4.0",
+        "1 two",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Destructuring a tuple; 1.0 + 3.0 prints as 4.",
+      "checkOutput": true
+    },
+    {
+      "id": "match-tuples-2",
+      "prompt": "What does this print?",
+      "code": "let p = (2, 2);\nlet s = match p { (x, y) if x == y => \"same\", _ => \"different\" };\nprintln!(\"{s}\");",
+      "options": [
+        "same",
+        "different",
+        "2",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The guard matches.",
+      "checkOutput": true
+    }
+  ]
+}

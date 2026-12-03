@@ -1,0 +1,42 @@
+{
+  "id": "merging-dicts",
+  "moduleId": "data-structures",
+  "order": 131,
+  "title": "Merging Dicts & ChainMap",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Combining dictionaries\n\nThe `|` operator merges two dicts into a new one. When keys clash, the **right** side wins:\n\n```python\ndefaults = {\"volume\": 50, \"theme\": \"dark\"}\nuser = {\"volume\": 80}\ndefaults | user          # {'volume': 80, 'theme': 'dark'}\ndefaults |= user         # update in place\n```\n\n`setdefault` reads a key, inserting a default first if it's missing:\n\n```python\nstats = {}\nstats.setdefault(\"visits\", 0)\n```\n\n## ChainMap\n\n`ChainMap` looks keys up through several dicts in order **without copying** them, handy for layered settings:\n\n```python\nfrom collections import ChainMap\nsettings = ChainMap(command_line, user_prefs, defaults)\nsettings[\"theme\"]   # first dict that has 'theme' wins\n```\n",
+  "taskDescription": "1. `merged`: `defaults` merged with `user_prefs` using `|` (user values win)\n2. `layered`: a `ChainMap` of `session`, `user_prefs` and `defaults` (in that order)\n3. `font_size`: read `\"font_size\"` from `layered`\n4. Use `setdefault` to add `\"language\": \"en\"` to `user_prefs` only if it's missing\n",
+  "checklist": [
+    "Merge with |",
+    "Build a ChainMap",
+    "Look up through the layers",
+    "Use setdefault"
+  ],
+  "starterCode": "from collections import ChainMap\n\ndefaults = {\"theme\": \"light\", \"font_size\": 14, \"autosave\": True}\nuser_prefs = {\"theme\": \"dark\"}\nsession = {\"font_size\": 18}\n\n# Build merged, layered and font_size, then use setdefault\n",
+  "hints": [
+    "`merged = defaults | user_prefs`",
+    "`layered = ChainMap(session, user_prefs, defaults)`",
+    "`user_prefs.setdefault(\"language\", \"en\")`"
+  ],
+  "solutionCode": "from collections import ChainMap\n\ndefaults = {\"theme\": \"light\", \"font_size\": 14, \"autosave\": True}\nuser_prefs = {\"theme\": \"dark\"}\nsession = {\"font_size\": 18}\n\nmerged = defaults | user_prefs\nlayered = ChainMap(session, user_prefs, defaults)\nfont_size = layered[\"font_size\"]\nuser_prefs.setdefault(\"language\", \"en\")\n",
+  "validation": {
+    "testCode": "from collections import ChainMap as _CM\n\ndef test_merged():\n    \"\"\"merged with |\"\"\"\n    assert merged == {\"theme\": \"dark\", \"font_size\": 14, \"autosave\": True}, f\"Got {merged!r}.\"\n    assert \"|\" in CODE, \"Merge with the | operator.\"\n\ndef test_layered():\n    \"\"\"layered ChainMap\"\"\"\n    assert isinstance(layered, _CM) and layered[\"theme\"] == \"dark\" and layered[\"autosave\"] is True\n    assert font_size == 18, f\"font_size should come from session (18), got {font_size!r}.\"\n\ndef test_setdefault():\n    \"\"\"setdefault adds language\"\"\"\n    assert user_prefs.get(\"language\") == \"en\" and \"setdefault(\" in CODE, \"Use setdefault to add language.\"\n"
+  },
+  "review": [
+    {
+      "id": "merging-dicts-1",
+      "prompt": "What does this print?",
+      "code": "a = {\"x\": 1, \"y\": 2}\nb = {\"y\": 9}\nprint(a | b)",
+      "options": [
+        "{'x': 1, 'y': 9}",
+        "{'x': 1, 'y': 2}",
+        "{'y': 9, 'x': 1}",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "With |, the right-hand dict wins clashes.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "recursion-luau",
+  "moduleId": "luau-functions",
+  "order": 25,
+  "title": "Recursion",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions that call themselves\n\n```lua\nlocal function factorial(n)\n  if n <= 1 then return 1 end       -- base case\n  return n * factorial(n - 1)       -- recursive case\nend\n```\n\nA `local function` can call itself because its name is visible inside its own body. (With `local f = function() ... end`, it can't!)\n\nRecursion is natural for **tree-shaped data**, like a folder of folders, or a Roblox model containing parts containing more parts:\n\n```lua\nlocal function countParts(node)\n  local total = if node.isPart then 1 else 0\n  for _, child in node.children do\n    total += countParts(child)\n  end\n  return total\nend\n```\n",
+  "taskDescription": "1. `sumTo(n)`: 1 + 2 + … + n, recursively\n2. `power(base, exp)`: recursive, for whole `exp ≥ 0`\n3. `countParts(node)`: counts the nodes where `isPart` is `true` anywhere in a tree of `{ name, isPart, children }`\n4. `flatten(list)`: turns nested arrays like `{1, {2, {3}}, 4}` into `{1, 2, 3, 4}`\n",
+  "checklist": [
+    "sumTo",
+    "power",
+    "countParts",
+    "flatten"
+  ],
+  "starterCode": "local function sumTo(n)\n\nend\n\nlocal function power(base, exp)\n\nend\n\nlocal function countParts(node)\n\nend\n\nlocal function flatten(list)\n\nend\n",
+  "hints": [
+    "`if exp == 0 then return 1 end return base * power(base, exp - 1)`",
+    "flatten: `if type(v) == \"table\" then for _, inner in flatten(v) do table.insert(out, inner) end else table.insert(out, v) end`"
+  ],
+  "solutionCode": "local function sumTo(n)\n  if n <= 0 then return 0 end\n  return n + sumTo(n - 1)\nend\n\nlocal function power(base, exp)\n  if exp == 0 then return 1 end\n  return base * power(base, exp - 1)\nend\n\nlocal function countParts(node)\n  local total = if node.isPart then 1 else 0\n  for _, child in node.children or {} do\n    total += countParts(child)\n  end\n  return total\nend\n\nlocal function flatten(list)\n  local out = {}\n  for _, v in list do\n    if type(v) == \"table\" then\n      for _, inner in flatten(v) do table.insert(out, inner) end\n    else\n      table.insert(out, v)\n    end\n  end\n  return out\nend\n",
+  "validation": {
+    "testCode": "test(\"sumTo\", function() eq(sumTo(100), 5050); eq(sumTo(0), 0) end)\ntest(\"power\", function() eq(power(2, 10), 1024); eq(power(5, 0), 1) end)\ntest(\"countParts\", function()\n  local model = {name = \"Car\", isPart = false, children = {\n    {name = \"Body\", isPart = true, children = {}},\n    {name = \"Wheels\", isPart = false, children = {{name = \"W1\", isPart = true}, {name = \"W2\", isPart = true}}},\n  }}\n  eq(countParts(model), 3)\nend)\ntest(\"flatten\", function() eq(flatten({1, {2, {3, {4}}}, 5}), {1, 2, 3, 4, 5}) end)\n"
+  },
+  "review": [
+    {
+      "id": "recursion-luau-1",
+      "prompt": "What does this print?",
+      "code": "local function f(n)\n  if n == 0 then return \"\" end\n  return f(n - 1) .. n\nend\nprint(f(3))",
+      "options": [
+        "123",
+        "321",
+        "6",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "f(3) = f(2)..3 = f(1)..2..3 = \"123\".",
+      "checkOutput": true
+    },
+    {
+      "id": "recursion-luau-2",
+      "prompt": "Why can a local function call itself, but local f = function() ... end can't?",
+      "options": [
+        "It can in both",
+        "local function declares the name before the body, so the body can see it",
+        "Recursion needs globals",
+        "Anonymous functions are slower"
+      ],
+      "answer": 1,
+      "explanation": "local function f is shorthand for local f; f = function..."
+    }
+  ]
+}

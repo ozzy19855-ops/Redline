@@ -1,0 +1,52 @@
+{
+  "id": "string-format",
+  "moduleId": "luau-types",
+  "order": 8,
+  "title": "string.format",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Formatting numbers and text\n\n`string.format` builds text from a **template**:\n\n```lua\nstring.format(\"%s scored %d points\", \"Ada\", 42)    --> \"Ada scored 42 points\"\nstring.format(\"%.2f\", 3.14159)                     --> \"3.14\"\nstring.format(\"%5d|\", 42)                          --> \"   42|\"   (width 5)\nstring.format(\"%-8s|\", \"left\")                     --> \"left    |\"\nstring.format(\"%03d\", 7)                           --> \"007\"\nstring.format(\"%x\", 255)                           --> \"ff\"\nstring.format(\"%q\", 'say \"hi\"')                    --> \"\\\"say \\\\\\\"hi\\\\\\\"\\\"\"   (quoted)\nstring.format(\"%d%%\", 50)                          --> \"50%\"\n```\n\n| Code | Meaning |\n|---|---|\n| `%s` | a string (numbers are converted for you; wrap anything else in `tostring()`) |\n| `%d` | whole number |\n| `%.Nf` | decimal with N places |\n| `%5d` / `%-5s` | padded to width 5 (right / left aligned) |\n",
+  "taskDescription": "Write `formatTime(seconds)` returning `\"mm:ss\"` with leading zeros (`75` → `\"01:15\"`), and `leaderboardRow(rank, name, score)` returning:\n\n- the rank padded to width 2, then `. `\n- the name left-aligned in 10 characters\n- the score with 1 decimal place, right-aligned in width 7\n\nFor example, `leaderboardRow(1, \"Ada\", 1520.5)` → `\" 1. Ada        1520.5\"`\n",
+  "checklist": [
+    "formatTime",
+    "Leading zeros",
+    "leaderboardRow alignment"
+  ],
+  "starterCode": "local function formatTime(seconds)\n\nend\n\nlocal function leaderboardRow(rank, name, score)\n\nend\n",
+  "hints": [
+    "`string.format(\"%02d:%02d\", seconds // 60, seconds % 60)`",
+    "`string.format(\"%2d. %-10s%7.1f\", rank, name, score)`"
+  ],
+  "solutionCode": "local function formatTime(seconds)\n  return string.format(\"%02d:%02d\", seconds // 60, seconds % 60)\nend\n\nlocal function leaderboardRow(rank, name, score)\n  return string.format(\"%2d. %-10s%7.1f\", rank, name, score)\nend\n",
+  "validation": {
+    "testCode": "test(\"formatTime\", function() eq(formatTime(75), \"01:15\"); eq(formatTime(5), \"00:05\"); eq(formatTime(600), \"10:00\") end)\ntest(\"leaderboardRow\", function() eq(leaderboardRow(1, \"Ada\", 1520.5), \" 1. Ada        1520.5\"); eq(leaderboardRow(12, \"Linus\", 7), \"12. Linus         7.0\") end)\n"
+  },
+  "review": [
+    {
+      "id": "string-format-1",
+      "prompt": "What does this print?",
+      "code": "print(string.format(\"%.1f|%03d|%s\", 2.25, 5, tostring(true)))",
+      "options": [
+        "2.2|005|true",
+        "2.3|005|true",
+        "2.25|5|true",
+        "2.2|5|true"
+      ],
+      "answer": 0,
+      "explanation": "%.1f rounds the halfway case 2.25 to the even 2.2, %03d pads with zeros, and %s takes a string.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-format-2",
+      "prompt": "Which code formats a number with exactly 2 decimal places?",
+      "options": [
+        "%2d",
+        "%.2f",
+        "%2s",
+        "%f2"
+      ],
+      "answer": 1,
+      "explanation": "%.2f."
+    }
+  ]
+}

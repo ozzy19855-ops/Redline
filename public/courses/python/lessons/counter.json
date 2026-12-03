@@ -1,0 +1,56 @@
+{
+  "id": "counter",
+  "moduleId": "data-structures",
+  "order": 126,
+  "title": "Counter: Tallying Made Easy",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Counting things\n\n`collections.Counter` is a dictionary built for tallying. Give it any iterable and it counts each item:\n\n```python\nfrom collections import Counter\n\nvotes = Counter([\"red\", \"blue\", \"red\", \"green\", \"red\"])\nvotes[\"red\"]           # 3\nvotes[\"purple\"]        # 0 — missing items count as zero\nvotes.most_common(2)   # [('red', 3), ('blue', 1)]\nvotes.total()          # 5\n```\n\nCounters can be updated and combined:\n\n```python\nvotes.update([\"blue\", \"blue\"])\nmonday = Counter(a=2, b=1)\ntuesday = Counter(a=1, c=4)\nmonday + tuesday       # Counter({'c': 4, 'a': 3, 'b': 1})\n```\n",
+  "taskDescription": "Using `sentence`:\n\n1. `words`: the sentence lower-cased and split into words\n2. `counts`: a `Counter` of `words`\n3. `top_three`: the three most common `(word, count)` pairs\n4. `total_words`: the total number of words, using `counts.total()`\n5. `unique_words`: how many different words there are\n",
+  "checklist": [
+    "Lower-case and split",
+    "Build a Counter",
+    "Use most_common(3)",
+    "Use total()"
+  ],
+  "starterCode": "from collections import Counter\n\nsentence = \"The cat and the hat and the bat sat on the mat\"\n\n# Build words, counts, top_three, total_words and unique_words\n",
+  "hints": [
+    "`words = sentence.lower().split()`",
+    "`counts = Counter(words)` then `counts.most_common(3)`.",
+    "`unique_words = len(counts)`: each key is one distinct word."
+  ],
+  "solutionCode": "from collections import Counter\n\nsentence = \"The cat and the hat and the bat sat on the mat\"\n\nwords = sentence.lower().split()\ncounts = Counter(words)\ntop_three = counts.most_common(3)\ntotal_words = counts.total()\nunique_words = len(counts)\n",
+  "validation": {
+    "testCode": "from collections import Counter as _C\n\ndef test_counts():\n    \"\"\"counts is a Counter of the words\"\"\"\n    assert isinstance(counts, _C), \"Build counts with Counter(words).\"\n    assert counts[\"the\"] == 4 and counts[\"and\"] == 2, f\"Got {dict(counts)!r}.\"\n\ndef test_top_three():\n    \"\"\"top_three\"\"\"\n    assert top_three[0] == (\"the\", 4) and top_three[1] == (\"and\", 2) and len(top_three) == 3, f\"Got {top_three!r}.\"\n    assert \"most_common(\" in CODE, \"Use most_common(3).\"\n\ndef test_totals():\n    \"\"\"total_words and unique_words\"\"\"\n    assert total_words == 12, f\"total_words should be 12, got {total_words!r}.\"\n    assert unique_words == 8, f\"unique_words should be 8, got {unique_words!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "counter-1",
+      "prompt": "What does this print?",
+      "code": "from collections import Counter\nc = Counter(\"banana\")\nprint(c[\"a\"], c[\"z\"])",
+      "options": [
+        "3 0",
+        "3 KeyError",
+        "2 0",
+        "3 None"
+      ],
+      "answer": 0,
+      "explanation": "Missing keys in a Counter count as zero.",
+      "checkOutput": true
+    },
+    {
+      "id": "counter-2",
+      "prompt": "What does this print?",
+      "code": "from collections import Counter\nprint(Counter(a=2, b=1) + Counter(a=1, c=3))",
+      "options": [
+        "Counter({'a': 3, 'c': 3, 'b': 1})",
+        "Counter({'a': 2, 'b': 1, 'c': 3})",
+        "{'a': 3, 'b': 1, 'c': 3}",
+        "Counter({'c': 3, 'a': 3, 'b': 1})"
+      ],
+      "answer": 0,
+      "explanation": "Adding Counters adds counts; they print most common first.",
+      "checkOutput": true
+    }
+  ]
+}

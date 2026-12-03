@@ -1,0 +1,50 @@
+{
+  "id": "function-types",
+  "moduleId": "ts-functions",
+  "order": 9,
+  "title": "Function Types",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions as values\n\nA function's type is written like an arrow:\n\n```ts\ntype MathOp = (a: number, b: number) => number;\n\nconst add: MathOp = (a, b) => a + b;   // a and b are inferred as numbers\n```\n\nThat makes callbacks safe:\n\n```ts\nfunction applyTwice(fn: (n: number) => number, value: number): number {\n  return fn(fn(value));\n}\napplyTwice((n) => n * 3, 2);   // 18\n```\n\nNotice that `(n) => n * 3` didn't need `n: number`. TypeScript knows from context.\n",
+  "taskDescription": "1. Declare `type Transform = (text: string) => string;`\n2. `const shout: Transform` returns the text upper-cased with `\"!\"` added\n3. `pipeline(text: string, steps: Transform[]): string` applies each step in order\n",
+  "checklist": [
+    "Transform type",
+    "shout",
+    "pipeline"
+  ],
+  "starterCode": "// type Transform = ...\n\nfunction pipeline(text: string, steps: Transform[]): string {\n\n}\n",
+  "hints": [
+    "`const shout: Transform = (t) => t.toUpperCase() + \"!\";`",
+    "`steps.reduce((acc, step) => step(acc), text)`"
+  ],
+  "solutionCode": "type Transform = (text: string) => string;\n\nconst shout: Transform = (t) => t.toUpperCase() + \"!\";\n\nfunction pipeline(text: string, steps: Transform[]): string {\n  return steps.reduce((acc, step) => step(acc), text);\n}\n",
+  "validation": {
+    "testCode": "test(\"shout\", () => eq(shout(\"hey\"), \"HEY!\"));\ntest(\"pipeline\", () => { eq(pipeline(\" hi \", [(t) => t.trim(), shout]), \"HI!\"); eq(pipeline(\"x\", []), \"x\"); });\naccepts(`const __t: Transform = (s) => s.repeat(2);`, \"Transform describes string-to-string functions\");\nrejects(`const __t: Transform = (s) => s.length;`, \"A Transform must return a string\");\n"
+  },
+  "review": [
+    {
+      "id": "function-types-1",
+      "prompt": "Which type describes a function taking a string and returning a boolean?",
+      "options": [
+        "string => boolean",
+        "(s: string) => boolean",
+        "function(string): boolean",
+        "boolean(string)"
+      ],
+      "answer": 1,
+      "explanation": "Function types look like arrow functions."
+    },
+    {
+      "id": "function-types-2",
+      "prompt": "Why didn't `(n) => n * 3` need an annotation in `applyTwice`?",
+      "options": [
+        "any is allowed",
+        "Contextual typing: the parameter type is known",
+        "Arrow functions skip checks",
+        "n is a number literal"
+      ],
+      "answer": 1,
+      "explanation": "The callback's expected type tells TypeScript what n is."
+    }
+  ]
+}

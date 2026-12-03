@@ -1,0 +1,52 @@
+{
+  "id": "copying-objects",
+  "moduleId": "js-objects-deep",
+  "order": 68,
+  "title": "Copying, Freezing & Comparing",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Shallow vs deep copies\n\nSpread makes a **shallow** copy: the top level is new, but nested objects are shared.\n\n```js\nconst a = { name: \"Ada\", tags: [\"x\"] };\nconst b = { ...a };\nb.tags.push(\"y\");\na.tags;            // [\"x\", \"y\"]  shared!\n```\n\n`structuredClone(a)` makes a **deep** copy. `Object.freeze(obj)` stops changes to the top level (in strict mode, changes throw errors):\n\n```js\nconst config = Object.freeze({ debug: false });\nconfig.debug = true;   // TypeError in strict mode\n```\n",
+  "taskDescription": "1. `deepCopy(obj)` returns a deep copy (use `structuredClone`)\n2. `deepFreeze(obj)` freezes the object and every nested object/array inside it, and returns it\n3. `deepEqual(a, b)` returns `true` if two values have the same structure and values (handle numbers, strings, booleans, null, arrays and plain objects)\n",
+  "checklist": [
+    "deepCopy",
+    "deepFreeze",
+    "deepEqual"
+  ],
+  "starterCode": "function deepCopy(obj) {\n  return { ...obj };\n}\n",
+  "hints": [
+    "deepFreeze: loop `Object.values(obj)`, recurse into anything with `typeof v === \"object\" && v !== null`, then `Object.freeze(obj)`",
+    "deepEqual: if either isn't an object, return `a === b`; otherwise compare key lists and recurse"
+  ],
+  "solutionCode": "function deepCopy(obj) {\n  return structuredClone(obj);\n}\n\nfunction deepFreeze(obj) {\n  for (const value of Object.values(obj)) {\n    if (typeof value === \"object\" && value !== null) deepFreeze(value);\n  }\n  return Object.freeze(obj);\n}\n\nfunction deepEqual(a, b) {\n  if (typeof a !== \"object\" || typeof b !== \"object\" || a === null || b === null) return a === b;\n  if (Array.isArray(a) !== Array.isArray(b)) return false;\n  const ka = Object.keys(a), kb = Object.keys(b);\n  return ka.length === kb.length && ka.every((k) => deepEqual(a[k], b[k]));\n}\n",
+  "validation": {
+    "testCode": "test(\"deepCopy\", () => { const a = { tags: [\"x\"], meta: { n: 1 } }; const b = deepCopy(a); b.tags.push(\"y\"); b.meta.n = 2; eq(a, { tags: [\"x\"], meta: { n: 1 } }); });\ntest(\"deepFreeze\", () => {\n  const c = deepFreeze({ a: { b: [1] } });\n  assert(Object.isFrozen(c) && Object.isFrozen(c.a) && Object.isFrozen(c.a.b));\n  let threw = false;\n  try { c.a.b.push(2); } catch { threw = true; }\n  assert(threw);\n});\ntest(\"deepEqual\", () => {\n  assert(deepEqual({ a: [1, { b: 2 }] }, { a: [1, { b: 2 }] }));\n  assert(!deepEqual({ a: [1] }, { a: [1, 2] }));\n  assert(!deepEqual([1], { 0: 1 }));\n  assert(deepEqual(null, null) && !deepEqual(null, {}));\n});\n"
+  },
+  "review": [
+    {
+      "id": "copying-objects-1",
+      "prompt": "What does this print?",
+      "code": "const a = { n: { x: 1 } };\nconst b = { ...a };\nb.n.x = 9;\nconsole.log(a.n.x);",
+      "options": [
+        "9",
+        "1",
+        "undefined",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Spread is shallow.",
+      "checkOutput": true
+    },
+    {
+      "id": "copying-objects-2",
+      "prompt": "What does Object.freeze NOT protect?",
+      "options": [
+        "Top-level properties",
+        "Objects nested inside",
+        "Adding new keys",
+        "Deleting keys"
+      ],
+      "answer": 1,
+      "explanation": "It's shallow too."
+    }
+  ]
+}

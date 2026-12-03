@@ -1,0 +1,52 @@
+{
+  "id": "observer-pattern",
+  "moduleId": "oop-patterns",
+  "order": 217,
+  "title": "Observer: Events & Listeners",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Telling others when something happens\n\nThe **observer** pattern lets objects subscribe to events without the sender knowing who they are:\n\n```python\nclass Button:\n    def __init__(self):\n        self.listeners = []\n    def on_click(self, fn):\n        self.listeners.append(fn)\n    def click(self):\n        for fn in self.listeners:\n            fn()\n```\n\nGame engines, GUIs and web frameworks all use this. A general version keeps a dict of event name → list of listeners.\n",
+  "taskDescription": "Write `class EventBus`:\n\n1. `on(event, fn)` subscribes a listener and returns a function that **unsubscribes** it\n2. `emit(event, *args)` calls every listener for that event with the args, in subscription order, and returns how many were called\n3. `once(event, fn)` subscribes a listener that removes itself after its first call\n4. a listener that raises shouldn't stop the others; collect the errors in `self.errors`\n",
+  "checklist": [
+    "on and emit",
+    "Unsubscribe",
+    "once",
+    "Errors don't stop others"
+  ],
+  "starterCode": "class EventBus:\n    pass\n",
+  "hints": [
+    "Store `self.listeners = {}` mapping event to a list.",
+    "Loop over a **copy** of the list in emit (`list(...)`) so `once` listeners can remove themselves safely.",
+    "`once` can wrap `fn` in a helper that unsubscribes then calls fn."
+  ],
+  "solutionCode": "class EventBus:\n    def __init__(self):\n        self.listeners = {}\n        self.errors = []\n\n    def on(self, event, fn):\n        self.listeners.setdefault(event, []).append(fn)\n        def off():\n            if fn in self.listeners.get(event, []):\n                self.listeners[event].remove(fn)\n        return off\n\n    def once(self, event, fn):\n        def wrapper(*args):\n            off()\n            fn(*args)\n        off = self.on(event, wrapper)\n        return off\n\n    def emit(self, event, *args):\n        called = 0\n        for fn in list(self.listeners.get(event, [])):\n            called += 1\n            try:\n                fn(*args)\n            except Exception as e:\n                self.errors.append(e)\n        return called\n",
+  "validation": {
+    "testCode": "def test_on_emit():\n    \"\"\"on and emit\"\"\"\n    bus, seen = EventBus(), []\n    bus.on(\"hit\", lambda d: seen.append((\"a\", d)))\n    bus.on(\"hit\", lambda d: seen.append((\"b\", d)))\n    assert bus.emit(\"hit\", 5) == 2 and seen == [(\"a\", 5), (\"b\", 5)] and bus.emit(\"miss\") == 0\n\ndef test_off():\n    \"\"\"Unsubscribe\"\"\"\n    bus, seen = EventBus(), []\n    off = bus.on(\"x\", seen.append)\n    bus.emit(\"x\", 1)\n    off()\n    bus.emit(\"x\", 2)\n    assert seen == [1]\n\ndef test_once():\n    \"\"\"once\"\"\"\n    bus, seen = EventBus(), []\n    bus.once(\"x\", seen.append)\n    bus.on(\"x\", lambda v: seen.append(v * 10))\n    bus.emit(\"x\", 1)\n    bus.emit(\"x\", 2)\n    assert seen == [1, 10, 20]\n\ndef test_errors():\n    \"\"\"Errors don't stop others\"\"\"\n    bus, seen = EventBus(), []\n    bus.on(\"x\", lambda: 1 / 0)\n    bus.on(\"x\", lambda: seen.append(\"ok\"))\n    bus.emit(\"x\")\n    assert seen == [\"ok\"] and isinstance(bus.errors[0], ZeroDivisionError)\n"
+  },
+  "review": [
+    {
+      "id": "observer-pattern-1",
+      "prompt": "Why loop over a copy of the listener list when emitting?",
+      "options": [
+        "Speed",
+        "Listeners might remove themselves while you loop",
+        "Lists can't be looped",
+        "To sort them"
+      ],
+      "answer": 1,
+      "explanation": "Changing a list while looping over it skips items."
+    },
+    {
+      "id": "observer-pattern-2",
+      "prompt": "What's the main benefit of the observer pattern?",
+      "options": [
+        "Speed",
+        "The sender doesn't need to know who's listening",
+        "Less memory",
+        "Type safety"
+      ],
+      "answer": 1,
+      "explanation": "Loose coupling."
+    }
+  ]
+}

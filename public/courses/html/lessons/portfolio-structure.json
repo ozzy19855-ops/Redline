@@ -1,0 +1,53 @@
+{
+  "id": "portfolio-structure",
+  "moduleId": "html-capstone",
+  "order": 76,
+  "title": "Capstone 1: Structure",
+  "xpReward": 40,
+  "estimatedMinutes": 25,
+  "theoryMarkdown": "# Building your portfolio\n\nOver five lessons you'll build a complete personal portfolio site, using everything from this course:\n\n1. **Structure**: semantic HTML, landmarks and a form\n2. **Style**: a design system made of CSS variables\n3. **Layout**: a responsive flexbox header and a grid of projects\n4. **Interactivity**: a theme toggle and project filters\n5. **Polish**: accessible form validation\n\nStart with solid HTML. Get the content and structure right before you style anything. Each lesson's starter continues from your finished previous lesson.\n",
+  "taskDescription": "Build the page structure:\n\n- the viewport and description `meta` tags\n- a skip link to `#main`, as the first element in the body\n- `header.site-header` containing `a.brand`, a `nav` with `aria-label=\"Main\"` holding a `ul.nav-links` of 3 links (`#about`, `#projects`, `#contact`), and a `button#theme` with `aria-pressed=\"false\"`\n- `main#main` with three sections, `#about` (`.hero` with the `h1`), `#projects` and `#contact`, each with a heading\n- in `#projects`: a `.filters` group of 3 buttons (`data-tag` = `all` / `web` / `game`), and a `.projects` container with 3 `article.project` cards, each with a `data-tag`, an `h3` and a `p`\n- in `#contact`: `form#contact-form` with labelled `name`, `email` and `message` fields (all `required`), a submit button, and `p#form-status` with `role=\"status\"`\n- `footer.site-footer`\n",
+  "checklist": [
+    "Meta tags & skip link",
+    "Header & nav",
+    "Main sections",
+    "Project cards",
+    "Contact form",
+    "Footer"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Nova — Web Developer</title>\n  </head>\n  <body>\n    <!-- Build your portfolio here -->\n  </body>\n</html>\n",
+  "hints": [
+    "Work from top to bottom: header, main, footer.",
+    "Each field needs an id and a `<label for>`."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Nova — Web Developer</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"description\" content=\"Portfolio of Nova, a web developer\">\n  </head>\n  <body>\n    <a class=\"skip\" href=\"#main\">Skip to content</a>\n    <header class=\"site-header\">\n      <a class=\"brand\" href=\"#\">Nova</a>\n      <nav aria-label=\"Main\">\n        <ul class=\"nav-links\">\n          <li><a href=\"#about\">About</a></li>\n          <li><a href=\"#projects\">Projects</a></li>\n          <li><a href=\"#contact\">Contact</a></li>\n        </ul>\n      </nav>\n      <button id=\"theme\" aria-pressed=\"false\">Dark mode</button>\n    </header>\n    <main id=\"main\">\n      <section id=\"about\" class=\"hero\">\n        <h1>Hi, I'm Nova</h1>\n        <p>I build fast, accessible websites.</p>\n      </section>\n      <section id=\"projects\">\n        <h2>Projects</h2>\n        <div class=\"filters\">\n          <button data-tag=\"all\" aria-pressed=\"true\">All</button>\n          <button data-tag=\"web\" aria-pressed=\"false\">Web</button>\n          <button data-tag=\"game\" aria-pressed=\"false\">Games</button>\n        </div>\n        <div class=\"projects\">\n          <article class=\"project\" data-tag=\"web\"><h3>Weather app</h3><p>Forecasts with charts.</p></article>\n          <article class=\"project\" data-tag=\"game\"><h3>Snake</h3><p>Canvas arcade classic.</p></article>\n          <article class=\"project\" data-tag=\"web\"><h3>Recipe site</h3><p>Search 500 recipes.</p></article>\n        </div>\n      </section>\n      <section id=\"contact\">\n        <h2>Contact</h2>\n        <form id=\"contact-form\" novalidate>\n          <label for=\"cname\">Name</label>\n          <input id=\"cname\" name=\"name\" autocomplete=\"name\" required>\n          <label for=\"cemail\">Email</label>\n          <input id=\"cemail\" name=\"email\" type=\"email\" autocomplete=\"email\" required aria-describedby=\"form-status\">\n          <label for=\"cmsg\">Message</label>\n          <textarea id=\"cmsg\" name=\"message\" rows=\"4\" required></textarea>\n          <button>Send</button>\n          <p id=\"form-status\" role=\"status\"></p>\n        </form>\n      </section>\n    </main>\n    <footer class=\"site-footer\"><p>&copy; 2026 Nova</p></footer>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Meta\", () => { assert(has(\"meta[name=viewport]\") && has(\"meta[name=description]\"), \"Add the viewport and description meta tags.\"); const s = document.body.firstElementChild; assert(s?.matches(\"a[href='#main']\"), \"Make the skip link the first element.\"); });\ntest(\"Header\", () => { assert(has(\"header.site-header a.brand\"), \"Add the header with a.brand.\"); eq($$(\"header nav[aria-label=Main] ul.nav-links a\").map((a) => a.getAttribute(\"href\")), [\"#about\", \"#projects\", \"#contact\"]); eq(attr(\"#theme\", \"aria-pressed\"), \"false\"); });\ntest(\"Sections\", () => { eq($(\"main\")?.id, \"main\"); for (const id of [\"about\", \"projects\", \"contact\"]) assert($(`main section#${id}`)?.querySelector(\"h1, h2\"), `Add section#${id} with a heading.`); assert(has(\"#about.hero h1\"), \"#about should be .hero with the h1.\"); });\ntest(\"Projects\", () => { eq($$(\".filters button\").map((b) => b.dataset.tag), [\"all\", \"web\", \"game\"]); const cards = $$(\".projects article.project\"); eq(cards.length, 3); assert(cards.every((c) => c.dataset.tag && c.querySelector(\"h3\") && c.querySelector(\"p\")), \"Each card needs data-tag, h3 and p.\"); });\ntest(\"Form\", () => { for (const n of [\"name\", \"email\", \"message\"]) { const el = $(`#contact-form [name=${n}]`); assert(el && el.required && el.labels.length, `Add a labelled, required ${n} field.`); } eq($(\"#contact-form [name=email]\").type, \"email\"); eq(attr(\"#form-status\", \"role\"), \"status\"); });\ntest(\"Footer\", () => assert(has(\"footer.site-footer\"), \"Add footer.site-footer.\"));\n"
+  },
+  "review": [
+    {
+      "id": "portfolio-structure-1",
+      "prompt": "Why build the HTML structure before styling?",
+      "options": [
+        "CSS needs it",
+        "Good structure makes styling, accessibility and SEO easier",
+        "It's faster to load",
+        "Browsers require it"
+      ],
+      "answer": 1,
+      "explanation": "Content and semantics first."
+    },
+    {
+      "id": "portfolio-structure-2",
+      "prompt": "Which element should wrap the main navigation links?",
+      "options": [
+        "<div>",
+        "<nav>",
+        "<menu>",
+        "<section>"
+      ],
+      "answer": 1,
+      "explanation": "nav is the navigation landmark."
+    }
+  ]
+}

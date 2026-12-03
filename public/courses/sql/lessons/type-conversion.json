@@ -1,0 +1,50 @@
+{
+  "id": "type-conversion",
+  "moduleId": "sql-expressions",
+  "order": 15,
+  "title": "Types & Conversion",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# SQLite's types\n\nSQLite stores values as `INTEGER`, `REAL`, `TEXT`, `BLOB` or `NULL`. `typeof()` shows which:\n\n```sql\nSELECT typeof(1), typeof(1.5), typeof('1'), typeof(NULL);\n-- integer, real, text, null\n```\n\nText and numbers compare differently: `'10' < '9'` is true (text compares letter by letter) but `10 < 9` is false.\n\nConvert with `CAST`:\n\n```sql\nSELECT CAST('42' AS INTEGER), CAST(3.99 AS INTEGER), CAST(5 AS TEXT);\n-- 42, 3, '5'\n```\n\n`CAST(x AS INTEGER)` **truncates** towards zero; it doesn't round.\n",
+  "taskDescription": "A table `readings(sensor TEXT, value TEXT)` was imported from a file, so all values are text.\n\nWrite **two** queries:\n\n1. `sensor` and `value` sorted **numerically** by value (highest first)\n2. `sensor` and `reading`: the value as a REAL, rounded to 1 decimal place, only for rows where `CAST(value AS REAL) > 20`, sorted by sensor\n",
+  "checklist": [
+    "Numeric sort",
+    "Converted readings"
+  ],
+  "starterCode": "SELECT sensor, value FROM readings ORDER BY value DESC;\n",
+  "hints": [
+    "`ORDER BY CAST(value AS REAL) DESC`",
+    "`ROUND(CAST(value AS REAL), 1) AS reading`"
+  ],
+  "solutionCode": "SELECT sensor, value FROM readings ORDER BY CAST(value AS REAL) DESC;\nSELECT sensor, ROUND(CAST(value AS REAL), 1) AS reading FROM readings WHERE CAST(value AS REAL) > 20 ORDER BY sensor;\n",
+  "validation": {
+    "testCode": "test(\"Numeric order\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"sensor\",\"value\"], \"Column names\"); eq(s.rows, [[\"garage\",\"104.2\"],[\"loft\",\"30\"],[\"kitchen\",\"21.66\"],[\"shed\",\"20.0\"],[\"cellar\",\"12.04\"],[\"attic\",\"9.75\"],[\"porch\",\"8\"]]); });\ntest(\"Readings\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"sensor\",\"reading\"], \"Column names\"); eq(s.rows, [[\"garage\",104.2],[\"kitchen\",21.7],[\"loft\",30]]); });\ntest(\"CAST\", () => assert(/CAST/i.test(source), \"Use CAST.\"));\n",
+    "setup": "CREATE TABLE readings (sensor TEXT, value TEXT);\nINSERT INTO readings VALUES ('attic','9.75'),('cellar','12.04'),('garage','104.2'),('kitchen','21.66'),('loft','30'),('porch','8'),('shed','20.0');\n"
+  },
+  "review": [
+    {
+      "id": "type-conversion-1",
+      "prompt": "Is `'10' < '9'` true in SQL?",
+      "options": [
+        "Yes, text compares character by character",
+        "No",
+        "Error",
+        "Only in SQLite"
+      ],
+      "answer": 0,
+      "explanation": "'1' comes before '9'."
+    },
+    {
+      "id": "type-conversion-2",
+      "prompt": "What is `CAST(-2.7 AS INTEGER)`?",
+      "options": [
+        "-3",
+        "-2",
+        "-2.7",
+        "3"
+      ],
+      "answer": 1,
+      "explanation": "Truncation towards zero."
+    }
+  ]
+}

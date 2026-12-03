@@ -1,0 +1,40 @@
+{
+  "id": "max-min",
+  "moduleId": "block-algorithms",
+  "order": 60,
+  "title": "Finding the Biggest and Smallest",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# The running champion\n\nTo find the biggest number in a list, keep a \"champion\" and challenge it with every item:\n\n```\nset [max] to (item (1) of [numbers])\nset [i] to (2)\nrepeat ((length of [numbers]) - (1))\n  if <(item (i) of [numbers]) > (max)> then\n    set [max] to (item (i) of [numbers])\n  end\n  change [i] by (1)\nend\n```\n\nThe smallest works the same way with `<`. This pattern appears everywhere: high scores, the fastest lap, the cheapest price.\n",
+  "taskDescription": "Fill a list `numbers` with `7, 3, 12, 5, 9, 1, 8`. Find `max` and `min` with a loop, then say `Max 12` for 1 second and `Min 1` for 1 second (using the variables).\n",
+  "checklist": [
+    "Fill the list",
+    "Find max",
+    "Find min",
+    "Say both"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Start both champions at item 1.",
+    "Loop length − 1 times, starting at item 2.",
+    "Join the text with the variable."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_deletealloflist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 7}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 3}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 12}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 5}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 9}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 8}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-max\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"INDEX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-min\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"INDEX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}}}}, \"OPERAND2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-max\"}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-max\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_lt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}}}}, \"OPERAND2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-min\"}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-min\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-numbers\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Max \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-max\"}}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Min \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-min\"}}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"max\", \"id\": \"var-max\", \"type\": \"\"}, {\"name\": \"min\", \"id\": \"var-min\", \"type\": \"\"}, {\"name\": \"i\", \"id\": \"var-i\", \"type\": \"\"}, {\"name\": \"numbers\", \"id\": \"list-numbers\", \"type\": \"list\"}]}",
+  "validation": {
+    "testCode": "test(\"Fills the list\", () => assert(JSON.stringify(result.lists.numbers.map(Number)) === JSON.stringify([7, 3, 12, 5, 9, 1, 8]), `numbers is ${JSON.stringify(result.lists.numbers)}`));\ntest(\"Finds max\", () => assert(Number(result.vars.max) === 12 && result.said.includes(\"Max 12\"), `max is ${result.vars.max}`));\ntest(\"Finds min\", () => assert(Number(result.vars.min) === 1 && result.said.includes(\"Min 1\"), `min is ${result.vars.min}`));\ntest(\"Uses a loop\", () => assert(uses(\"operator_gt\") && uses(\"operator_lt\") && uses(\"data_itemoflist\"), \"Compare each item with > and <.\"));\n"
+  },
+  "review": [
+    {
+      "id": "max-min-1",
+      "prompt": "Why start max at item 1 instead of 0?",
+      "options": [
+        "It's faster",
+        "If every number were negative, 0 would wrongly win",
+        "Lists start at 0",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Start with a real item from the list."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "dom-create",
+  "moduleId": "dom-basics",
+  "order": 58,
+  "title": "Creating & Removing Elements",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Building the page from data\n\n```js\nconst list = document.querySelector(\"#list\");\nconst fruits = [\"Apple\", \"Pear\"];\n\nfor (const name of fruits) {\n  const li = document.createElement(\"li\");\n  li.textContent = name;\n  li.className = \"fruit\";\n  list.append(li);                 // add at the end (prepend adds at the start)\n}\n\nconst heading = document.createElement(\"h2\");\nheading.textContent = \"Fruit\";\nlist.before(heading);              // before / after / replaceWith\n\nlist.firstElementChild.remove();   // remove an element\nlist.replaceChildren();            // remove all children\n```\n\nFor many items, build them first and add them in one go with a `DocumentFragment`, or `list.append(...items)`, to avoid repeated layout work.\n",
+  "taskDescription": "`products` is an array of `{ name, price, inStock }`. Write a script that:\n\n1. renders each product into `#grid` as `<article class=\"product\">` containing `<h3>` (the name) and `<p class=\"price\">` (like `£4.50`)\n2. adds the class `sold-out` to articles whose product **isn't** in stock\n3. inserts an `<p id=\"summary\">` **after** `#grid` saying `3 products, 1 sold out`\n4. removes the `#placeholder` paragraph\n",
+  "checklist": [
+    "Render articles",
+    "Name and price",
+    "sold-out class",
+    "Summary after the grid",
+    "Remove the placeholder"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Create</title>\n  </head>\n  <body>\n    <div id=\"grid\"><p id=\"placeholder\">Loading…</p></div>\n    <script>\n      const products = [\n        { name: \"Tea\", price: 4.5, inStock: true },\n        { name: \"Cake\", price: 3, inStock: false },\n        { name: \"Jam\", price: 2.25, inStock: true },\n      ];\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "`const article = document.createElement(\"article\"); article.className = \"product\";` then create the h3 and p and `article.append(h3, p)`.",
+    "`document.querySelector(\"#grid\").after(summary);`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Create</title>\n  </head>\n  <body>\n    <div id=\"grid\"><p id=\"placeholder\">Loading…</p></div>\n    <script>\n      const products = [\n        { name: \"Tea\", price: 4.5, inStock: true },\n        { name: \"Cake\", price: 3, inStock: false },\n        { name: \"Jam\", price: 2.25, inStock: true },\n      ];\n      const grid = document.querySelector(\"#grid\");\n      document.querySelector(\"#placeholder\").remove();\n      for (const product of products) {\n        const article = document.createElement(\"article\");\n        article.className = \"product\";\n        if (!product.inStock) article.classList.add(\"sold-out\");\n        const h3 = document.createElement(\"h3\");\n        h3.textContent = product.name;\n        const price = document.createElement(\"p\");\n        price.className = \"price\";\n        price.textContent = `£${product.price.toFixed(2)}`;\n        article.append(h3, price);\n        grid.append(article);\n      }\n      const soldOut = products.filter((p) => !p.inStock).length;\n      const summary = document.createElement(\"p\");\n      summary.id = \"summary\";\n      summary.textContent = `${products.length} products, ${soldOut} sold out`;\n      grid.after(summary);\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Articles\", () => { const arts = $$(\"#grid > article.product\"); eq(arts.length, 3); eq(arts.map((a) => a.querySelector(\"h3\")?.textContent), [\"Tea\", \"Cake\", \"Jam\"]); });\ntest(\"Prices\", () => eq($$(\".product .price\").map((p) => p.textContent), [\"£4.50\", \"£3.00\", \"£2.25\"]));\ntest(\"Sold out\", () => eq($$(\".product.sold-out h3\").map((h) => h.textContent), [\"Cake\"]));\ntest(\"Summary\", () => { const s = $(\"#summary\"); assert(s && $(\"#grid\").nextElementSibling === s, \"Insert #summary right after #grid.\"); eq(s.textContent, \"3 products, 1 sold out\"); });\ntest(\"Placeholder removed\", () => assert(!has(\"#placeholder\"), \"Remove the placeholder.\"));\n"
+  },
+  "review": [
+    {
+      "id": "dom-create-1",
+      "prompt": "Which adds an element at the end of a parent?",
+      "options": [
+        "parent.after(el)",
+        "parent.append(el)",
+        "parent.before(el)",
+        "parent.add(el)"
+      ],
+      "answer": 1,
+      "explanation": "append adds as the last child."
+    },
+    {
+      "id": "dom-create-2",
+      "prompt": "What does el.remove() do?",
+      "options": [
+        "Hides the element",
+        "Takes it out of the DOM",
+        "Clears its text",
+        "Removes its classes"
+      ],
+      "answer": 1,
+      "explanation": "It detaches the element."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "keyboard-events",
+  "moduleId": "dom-interactive",
+  "order": 63,
+  "title": "Keyboard Events",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Shortcuts and key handling\n\n```js\ndocument.addEventListener(\"keydown\", (event) => {\n  if (event.key === \"Escape\") closeMenu();\n  if (event.key === \"ArrowRight\") nextSlide();\n  if ((event.ctrlKey || event.metaKey) && event.key === \"k\") {\n    event.preventDefault();          // stop the browser's own shortcut\n    openSearch();\n  }\n});\n```\n\n- `event.key` is the character or key name: `\"a\"`, `\"Enter\"`, `\"Escape\"`, `\"ArrowUp\"` or `\" \"` (space).\n- Modifier keys: `ctrlKey`, `shiftKey`, `altKey` and `metaKey` (⌘ on a Mac).\n- Don't override shortcuts that people rely on, and **ignore** your shortcuts while the user is typing in a field: `if (event.target.closest(\"input, textarea\")) return;`\n",
+  "taskDescription": "A simple image carousel shows slide `index + 1` of 4 in `#slide`:\n\n1. `ArrowRight` goes to the next slide and `ArrowLeft` to the previous, **wrapping around** (from 4 to 1, and from 1 to 4)\n2. `Escape` hides `#help` (sets `hidden`)\n3. `Ctrl` + `/` shows `#help` again, with `preventDefault`\n4. Keys pressed while typing in `#note` must be **ignored**\n",
+  "checklist": [
+    "Arrow keys",
+    "Wrapping",
+    "Escape",
+    "Ctrl + /",
+    "Ignore typing in inputs"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Keyboard</title>\n  </head>\n  <body>\n    <p id=\"slide\">Slide 1 of 4</p>\n    <div id=\"help\">Use the arrow keys.</div>\n    <input id=\"note\" placeholder=\"Notes\">\n    <script>\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "`index = (index + 1) % 4` wraps forwards, and `(index + 3) % 4` wraps backwards.",
+    "`if (event.target.closest(\"input, textarea\")) return;`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Keyboard</title>\n  </head>\n  <body>\n    <p id=\"slide\">Slide 1 of 4</p>\n    <div id=\"help\">Use the arrow keys.</div>\n    <input id=\"note\" placeholder=\"Notes\">\n    <script>\n      const total = 4;\n      let index = 0;\n      const slide = document.querySelector(\"#slide\");\n      const help = document.querySelector(\"#help\");\n\n      document.addEventListener(\"keydown\", (event) => {\n        if (event.target.closest(\"input, textarea\")) return;\n        if (event.key === \"ArrowRight\") index = (index + 1) % total;\n        else if (event.key === \"ArrowLeft\") index = (index + total - 1) % total;\n        else if (event.key === \"Escape\") help.hidden = true;\n        else if (event.ctrlKey && event.key === \"/\") {\n          event.preventDefault();\n          help.hidden = false;\n        }\n        slide.textContent = `Slide ${index + 1} of ${total}`;\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Arrows\", () => { key(document.body, \"ArrowRight\"); key(document.body, \"ArrowRight\"); eq(text(\"#slide\"), \"Slide 3 of 4\"); key(document.body, \"ArrowLeft\"); eq(text(\"#slide\"), \"Slide 2 of 4\"); });\ntest(\"Wrapping\", () => { key(document.body, \"ArrowLeft\"); key(document.body, \"ArrowLeft\"); eq(text(\"#slide\"), \"Slide 4 of 4\"); key(document.body, \"ArrowRight\"); eq(text(\"#slide\"), \"Slide 1 of 4\"); });\ntest(\"Escape and Ctrl+/\", () => { key(document.body, \"Escape\"); eq($(\"#help\").hidden, true); const e = new KeyboardEvent(\"keydown\", { key: \"/\", ctrlKey: true, bubbles: true, cancelable: true }); document.body.dispatchEvent(e); eq($(\"#help\").hidden, false); eq(e.defaultPrevented, true, \"preventDefault\"); });\ntest(\"Ignored while typing\", () => { const before = text(\"#slide\"); key(\"#note\", \"ArrowRight\"); eq(text(\"#slide\"), before); });\n"
+  },
+  "review": [
+    {
+      "id": "keyboard-events-1",
+      "prompt": "What is event.key for the Esc key?",
+      "options": [
+        "\"Esc\"",
+        "\"Escape\"",
+        "27",
+        "\"esc\""
+      ],
+      "answer": 1,
+      "explanation": "Modern code uses key names like \"Escape\"."
+    },
+    {
+      "id": "keyboard-events-2",
+      "prompt": "Why ignore shortcuts while the focus is in an input?",
+      "options": [
+        "Inputs don't fire keydown",
+        "So typing letters doesn't trigger your shortcuts",
+        "It's required",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise typing \"k\" might open your search."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "iterators-luau",
+  "moduleId": "luau-higher-order",
+  "order": 40,
+  "title": "Custom Iterators",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Your own for-loops\n\nA generic `for` calls an **iterator function** repeatedly until it returns `nil`:\n\n```lua\nlocal function range(from, to, step)\n  step = step or 1\n  local i = from - step\n  return function()\n    i += step\n    if (step > 0 and i <= to) or (step < 0 and i >= to) then\n      return i\n    end\n    return nil\n  end\nend\n\nfor n in range(1, 10, 3) do print(n) end   --> 1 4 7 10\n```\n\nThe iterator is a **closure** that remembers where it's up to. This is how `pairs`, `ipairs` and `string.gmatch` work.\n\nLuau also lets tables control their own iteration with the `__iter` metamethod (covered with metatables).\n",
+  "taskDescription": "1. `range(from, to, step)` as above (default step 1, negative steps allowed)\n2. `evens(list)` returns an iterator over just the even numbers in a list\n3. `pairsSorted(t)` iterates a dictionary's `key, value` pairs in **sorted key order**\n",
+  "checklist": [
+    "range",
+    "Negative steps",
+    "evens",
+    "pairsSorted"
+  ],
+  "starterCode": "local function range(from, to, step)\n\nend\n\nlocal function evens(list)\n\nend\n\nlocal function pairsSorted(t)\n\nend\n",
+  "hints": [
+    "evens: keep an index `i`, advance until you find an even number or run out.",
+    "pairsSorted: collect and sort the keys first, then return a closure that walks through them."
+  ],
+  "solutionCode": "local function range(from, to, step)\n  step = step or 1\n  local i = from - step\n  return function()\n    i += step\n    if (step > 0 and i <= to) or (step < 0 and i >= to) then\n      return i\n    end\n    return nil\n  end\nend\n\nlocal function evens(list)\n  local i = 0\n  return function()\n    while true do\n      i += 1\n      local v = list[i]\n      if v == nil then return nil end\n      if v % 2 == 0 then return v end\n    end\n  end\nend\n\nlocal function pairsSorted(t)\n  local keys = {}\n  for k in t do table.insert(keys, k) end\n  table.sort(keys)\n  local i = 0\n  return function()\n    i += 1\n    local k = keys[i]\n    if k ~= nil then return k, t[k] end\n    return nil\n  end\nend\n",
+  "validation": {
+    "testCode": "local function collect(iter) local out = {} for v in iter do table.insert(out, v) end return out end\ntest(\"range\", function() eq(collect(range(1, 10, 3)), {1, 4, 7, 10}); eq(collect(range(5, 1, -2)), {5, 3, 1}); eq(collect(range(1, 3)), {1, 2, 3}) end)\ntest(\"evens\", function() eq(collect(evens({1, 2, 3, 4, 7, 8})), {2, 4, 8}) end)\ntest(\"pairsSorted\", function() local out = {}; for k, v in pairsSorted({c = 3, a = 1, b = 2}) do table.insert(out, k .. v) end; eq(out, {\"a1\", \"b2\", \"c3\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "iterators-luau-1",
+      "prompt": "When does a generic for loop stop?",
+      "options": [
+        "After 100 steps",
+        "When the iterator returns nil",
+        "When it returns false",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "nil signals the end."
+    },
+    {
+      "id": "iterators-luau-2",
+      "prompt": "What does this print?",
+      "code": "local function count(n)\n  local i = 0\n  return function() i += 1 if i <= n then return i end end\nend\nlocal s = 0\nfor v in count(4) do s += v end\nprint(s)",
+      "options": [
+        "10",
+        "4",
+        "6",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "1 + 2 + 3 + 4.",
+      "checkOutput": true
+    }
+  ]
+}

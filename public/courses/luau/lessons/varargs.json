@@ -1,0 +1,56 @@
+{
+  "id": "varargs",
+  "moduleId": "luau-functions",
+  "order": 23,
+  "title": "Varargs (...)",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Any number of arguments\n\n```lua\nlocal function sum(...)\n  local total = 0\n  for _, v in {...} do      -- pack them into a table\n    total += v\n  end\n  return total\nend\nsum(1, 2, 3)               --> 6\n\nlocal function count(...)\n  return select(\"#\", ...)  -- how many were passed (nil included)\nend\n\nlocal function log(level, ...)\n  print(`[{level}]`, ...)  -- pass them straight on\nend\n\nlocal packed = table.pack(...)   -- like {...}, plus a field n with the count\n```\n\n`table.unpack(t)` does the reverse, spreading a table back into separate values.\n",
+  "taskDescription": "1. `average(...)` returns the average of any numbers, or `0` if none were given\n2. `joinWith(sep, ...)` returns all the values (converted with `tostring`) joined by `sep`. It must handle `nil` values, so use `table.pack` and its `n`.\n3. `maxOf(...)` uses `math.max` with `...` passed straight through\n",
+  "checklist": [
+    "average",
+    "Empty average",
+    "joinWith handles nil",
+    "maxOf"
+  ],
+  "starterCode": "local function average(...)\n\nend\n\nlocal function joinWith(sep, ...)\n\nend\n\nlocal function maxOf(...)\n\nend\n",
+  "hints": [
+    "`local n = select(\"#\", ...) if n == 0 then return 0 end`",
+    "joinWith: `local t = table.pack(...)` then loop `for i = 1, t.n do parts[i] = tostring(t[i]) end`.",
+    "`return math.max(...)`"
+  ],
+  "solutionCode": "local function average(...)\n  local n = select(\"#\", ...)\n  if n == 0 then return 0 end\n  local total = 0\n  for _, v in {...} do total += v end\n  return total / n\nend\n\nlocal function joinWith(sep, ...)\n  local t = table.pack(...)\n  local parts = {}\n  for i = 1, t.n do parts[i] = tostring(t[i]) end\n  return table.concat(parts, sep)\nend\n\nlocal function maxOf(...)\n  return math.max(...)\nend\n",
+  "validation": {
+    "testCode": "test(\"average\", function() eq(average(2, 4, 9), 5); eq(average(), 0) end)\ntest(\"joinWith\", function() eq(joinWith(\", \", 1, \"a\", true), \"1, a, true\"); eq(joinWith(\"-\", \"x\", nil, \"y\"), \"x-nil-y\") end)\ntest(\"maxOf\", function() eq(maxOf(3, 17, 9), 17) end)\n"
+  },
+  "review": [
+    {
+      "id": "varargs-1",
+      "prompt": "What does this print?",
+      "code": "local function f(...) return select(\"#\", ...) end\nprint(f(), f(nil, nil), f(1, 2, 3))",
+      "options": [
+        "0\t2\t3",
+        "0\t0\t3",
+        "nil\t2\t3",
+        "0\t1\t3"
+      ],
+      "answer": 0,
+      "explanation": "select(\"#\") counts nils too.",
+      "checkOutput": true
+    },
+    {
+      "id": "varargs-2",
+      "prompt": "What does this print?",
+      "code": "print(table.unpack({10, 20, 30}))",
+      "options": [
+        "10\t20\t30",
+        "{10, 20, 30}",
+        "10",
+        "table"
+      ],
+      "answer": 0,
+      "explanation": "unpack spreads the values out.",
+      "checkOutput": true
+    }
+  ]
+}

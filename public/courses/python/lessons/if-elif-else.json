@@ -1,0 +1,56 @@
+{
+  "id": "if-elif-else",
+  "moduleId": "logic",
+  "order": 20,
+  "title": "if / elif / else",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Making decisions\n\n`if` runs a block of code only when a condition is `True`. The block is everything **indented** underneath:\n\n```python\ntemperature = 28\nif temperature > 25:\n    print(\"Shorts weather\")\n    print(\"Bring water\")\nprint(\"This always runs\")\n```\n\nAdd more branches with `elif` (else-if) and a fallback with `else`. Python checks them **in order** and runs only the **first** match:\n\n```python\nif temperature > 25:\n    print(\"Hot\")\nelif temperature > 15:\n    print(\"Mild\")\nelse:\n    print(\"Cold\")\n```\n\nDon't forget the colon `:` at the end of each `if`/`elif`/`else` line.\n",
+  "taskDescription": "Read a test score with `int(input(\"Score: \"))` and print the grade:\n\n| Score | Print |\n|---|---|\n| 80 or more | `Grade: A` |\n| 65 – 79 | `Grade: B` |\n| 50 – 64 | `Grade: C` |\n| below 50 | `Grade: Retake` |\n",
+  "checklist": [
+    "Read the score as an int",
+    "Use `if` / `elif` / `else`",
+    "Handle all four bands"
+  ],
+  "starterCode": "score = int(input(\"Score: \"))\n\n# Print the grade\n",
+  "hints": [
+    "Check the highest band first: `if score >= 80:`.",
+    "Each following band can use `elif score >= ...:` because earlier branches already caught higher scores.",
+    "Finish with `else:` for everything below 50."
+  ],
+  "solutionCode": "score = int(input(\"Score: \"))\n\nif score >= 80:\n    print(\"Grade: A\")\nelif score >= 65:\n    print(\"Grade: B\")\nelif score >= 50:\n    print(\"Grade: C\")\nelse:\n    print(\"Grade: Retake\")\n",
+  "validation": {
+    "stdin": [
+      "72"
+    ],
+    "testCode": "CASES = [(\"95\", \"A\"), (\"80\", \"A\"), (\"79\", \"B\"), (\"65\", \"B\"), (\"64\", \"C\"), (\"50\", \"C\"), (\"49\", \"Retake\"), (\"0\", \"Retake\")]\n\ndef test_example():\n    \"\"\"72 gives Grade: B\"\"\"\n    assert \"Grade: B\" in OUTPUT, \"A score of 72 should print Grade: B\"\n\ndef test_all_bands():\n    \"\"\"Every band and boundary is correct\"\"\"\n    for score, grade in CASES:\n        out = run_program([score])\n        assert f\"Grade: {grade}\" in out, f\"A score of {score} should print Grade: {grade}\"\n        assert out.count(\"Grade:\") == 1, f\"Only one grade should print for {score}.\"\n\ndef test_uses_elif():\n    \"\"\"Uses elif and else\"\"\"\n    assert \"elif\" in CODE and \"else\" in CODE, \"Use an if / elif / else chain.\"\n"
+  },
+  "review": [
+    {
+      "id": "if-elif-else-1",
+      "prompt": "What does this print?",
+      "code": "x = 70\nif x > 50:\n    print(\"A\")\nelif x > 60:\n    print(\"B\")\nelse:\n    print(\"C\")",
+      "options": [
+        "A",
+        "B",
+        "A\nB",
+        "C"
+      ],
+      "answer": 0,
+      "explanation": "Only the first matching branch runs.",
+      "checkOutput": true
+    },
+    {
+      "id": "if-elif-else-2",
+      "prompt": "How many branches of an if / elif / else chain can run?",
+      "options": [
+        "All that match",
+        "At most one",
+        "Exactly two",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "Python stops at the first true condition."
+    }
+  ]
+}

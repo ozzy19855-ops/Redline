@@ -1,0 +1,51 @@
+{
+  "id": "lru-cache-build",
+  "moduleId": "ds-from-scratch",
+  "order": 250,
+  "title": "Practice: Build an LRU Cache",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Keeping the most recently used\n\nAn **LRU** (least recently used) cache holds a fixed number of items. When it's full, it throws out the item that was used longest ago.\n\n`collections.OrderedDict` remembers insertion order and can move a key to the end in one step:\n\n```python\nfrom collections import OrderedDict\nod = OrderedDict()\nod[\"a\"] = 1\nod.move_to_end(\"a\")       # now newest\nod.popitem(last=False)    # removes the oldest\n```\n\nThis is exactly how `functools.lru_cache` works inside.\n",
+  "taskDescription": "Write `class LRUCache(capacity)`:\n\n1. `get(key)` returns the value (marking it recently used) or `None`\n2. `put(key, value)` adds or updates (marking it recently used); if over capacity, evict the least recently used\n3. `hits` and `misses` counters updated by `get`\n4. `keys()` returns keys from oldest to newest\n",
+  "checklist": [
+    "get and put",
+    "Evicts least recently used",
+    "get refreshes order",
+    "hits and misses"
+  ],
+  "starterCode": "from collections import OrderedDict\n",
+  "hints": [
+    "get: if present, `self.data.move_to_end(key)`",
+    "put: set the value, move to end, and `popitem(last=False)` while too big"
+  ],
+  "solutionCode": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = OrderedDict()\n        self.hits = 0\n        self.misses = 0\n\n    def get(self, key):\n        if key not in self.data:\n            self.misses += 1\n            return None\n        self.hits += 1\n        self.data.move_to_end(key)\n        return self.data[key]\n\n    def put(self, key, value):\n        self.data[key] = value\n        self.data.move_to_end(key)\n        while len(self.data) > self.capacity:\n            self.data.popitem(last=False)\n\n    def keys(self):\n        return list(self.data)\n",
+  "validation": {
+    "testCode": "def test_basic():\n    \"\"\"get and put\"\"\"\n    c = LRUCache(2)\n    c.put(\"a\", 1)\n    assert c.get(\"a\") == 1 and c.get(\"b\") is None\n\ndef test_evict():\n    \"\"\"Evicts least recently used\"\"\"\n    c = LRUCache(2)\n    c.put(\"a\", 1)\n    c.put(\"b\", 2)\n    c.put(\"c\", 3)\n    assert c.keys() == [\"b\", \"c\"] and c.get(\"a\") is None\n\ndef test_refresh():\n    \"\"\"get refreshes order\"\"\"\n    c = LRUCache(2)\n    c.put(\"a\", 1)\n    c.put(\"b\", 2)\n    c.get(\"a\")\n    c.put(\"c\", 3)\n    assert c.keys() == [\"a\", \"c\"]\n    c.put(\"a\", 9)\n    assert c.keys() == [\"c\", \"a\"] and c.get(\"a\") == 9\n\ndef test_counters():\n    \"\"\"hits and misses\"\"\"\n    c = LRUCache(1)\n    c.put(\"x\", 1)\n    c.get(\"x\")\n    c.get(\"y\")\n    c.get(\"x\")\n    assert (c.hits, c.misses) == (2, 1)\n"
+  },
+  "review": [
+    {
+      "id": "lru-cache-build-1",
+      "prompt": "Which item does an LRU cache evict?",
+      "options": [
+        "The newest",
+        "The one used longest ago",
+        "The biggest",
+        "A random one"
+      ],
+      "answer": 1,
+      "explanation": "Least recently used."
+    },
+    {
+      "id": "lru-cache-build-2",
+      "prompt": "What does od.popitem(last=False) remove?",
+      "options": [
+        "The newest item",
+        "The oldest item",
+        "A random item",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "last=False means the front."
+    }
+  ]
+}

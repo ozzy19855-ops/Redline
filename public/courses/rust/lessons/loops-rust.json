@@ -1,0 +1,52 @@
+{
+  "id": "loops-rust",
+  "moduleId": "rust-control",
+  "order": 8,
+  "title": "loop & while",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Repeating\n\n```rust\nlet mut n = 3;\nwhile n > 0 {\n    println!(\"{n}\");\n    n -= 1;\n}\n\nlet mut attempts = 0;\nlet result = loop {          // loop runs until break\n    attempts += 1;\n    if attempts == 5 {\n        break attempts * 10; // loop can return a value!\n    }\n};\n```\n\nLabels break out of nested loops: `'outer: loop { ... break 'outer; }`.\n",
+  "taskDescription": "1. `fn collatz_steps(n: u64) -> u32` with a `while` loop\n2. `fn first_power_over(base: u64, limit: u64) -> u64`: the first power of base (1, base, base², …) that's greater than limit, using `loop` with `break value`\n3. `fn find_pair(target: i32) -> (i32, i32)`: the first `(a, b)` with `1 <= a <= b <= 20` and `a * b == target`, using nested loops with a **label** (return `(0, 0)` if none)\n",
+  "checklist": [
+    "collatz_steps",
+    "loop with break value",
+    "Labelled break"
+  ],
+  "starterCode": "fn collatz_steps(n: u64) -> u32 {\n    todo!()\n}\n\nfn first_power_over(base: u64, limit: u64) -> u64 {\n    todo!()\n}\n\nfn find_pair(target: i32) -> (i32, i32) {\n    todo!()\n}\n",
+  "hints": [
+    "first_power_over: `let mut p = 1; loop { if p > limit { break p; } p *= base; }`",
+    "find_pair: `let mut found = (0, 0); 'outer: for a in 1..=20 { for b in a..=20 { if a * b == target { found = (a, b); break 'outer; } } }`"
+  ],
+  "solutionCode": "fn collatz_steps(n: u64) -> u32 {\n    let mut n = n;\n    let mut steps = 0;\n    while n != 1 {\n        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };\n        steps += 1;\n    }\n    steps\n}\n\nfn first_power_over(base: u64, limit: u64) -> u64 {\n    let mut p = 1;\n    loop {\n        if p > limit {\n            break p;\n        }\n        p *= base;\n    }\n}\n\nfn find_pair(target: i32) -> (i32, i32) {\n    let mut found = (0, 0);\n    'outer: for a in 1..=20 {\n        for b in a..=20 {\n            if a * b == target {\n                found = (a, b);\n                break 'outer;\n            }\n        }\n    }\n    found\n}\n",
+  "validation": {
+    "testCode": "check!(\"collatz_steps\", { eq!(collatz_steps(6), 8); eq!(collatz_steps(27), 111); });\ncheck!(\"first_power_over\", { eq!(first_power_over(2, 1000), 1024); eq!(first_power_over(10, 0), 1); expect!(has!(\"break p\") || has!(\"break \"), \"Use break with a value.\"); });\ncheck!(\"find_pair\", { eq!(find_pair(36), (2, 18)); eq!(find_pair(397), (0, 0)); expect!(has!(\"'\"), \"Use a loop label.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "loops-rust-1",
+      "prompt": "What does this print?",
+      "code": "let mut i = 0;\nlet v = loop {\n    i += 3;\n    if i > 10 { break i; }\n};\nprintln!(\"{v}\");",
+      "options": [
+        "12",
+        "10",
+        "9",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "3, 6, 9, 12: break returns 12.",
+      "checkOutput": true
+    },
+    {
+      "id": "loops-rust-2",
+      "prompt": "What does `break 'outer;` do?",
+      "options": [
+        "Exits the innermost loop",
+        "Exits the loop labelled 'outer",
+        "Skips one iteration",
+        "Ends the program"
+      ],
+      "answer": 1,
+      "explanation": "Labels pick which loop to leave."
+    }
+  ]
+}

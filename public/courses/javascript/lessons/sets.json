@@ -1,0 +1,57 @@
+{
+  "id": "sets",
+  "moduleId": "js-collections",
+  "order": 97,
+  "title": "Set",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Unique values\n\nA `Set` holds each value **once**:\n\n```js\nconst tags = new Set([\"js\", \"web\", \"js\"]);\ntags.size;           // 2\ntags.add(\"css\");\ntags.has(\"web\");     // true\ntags.delete(\"web\");\n[...tags];           // [\"js\", \"css\"], back to an array\n\nconst unique = [...new Set([3, 1, 3, 2, 1])];   // [3, 1, 2]\n```\n\nSet operations (written with filter):\n\n```js\nconst a = new Set([1, 2, 3]), b = new Set([2, 3, 4]);\nconst union = new Set([...a, ...b]);                   // 1 2 3 4\nconst both = [...a].filter((x) => b.has(x));           // [2, 3]\nconst onlyA = [...a].filter((x) => !b.has(x));         // [1]\n```\n\n`set.has()` is much faster than `array.includes()` for big collections.\n",
+  "taskDescription": "1. `unique(arr)`: remove duplicates, keeping the order of first appearance\n2. `common(a, b)`: items found in **both** arrays, in `a`'s order, without duplicates\n3. `difference(a, b)`: items in `a` but not in `b`, without duplicates\n4. `hasDuplicates(arr)`: `true` if any value appears more than once\n5. `mutualFriends(friends, x, y)`: `friends` is an object of name → array of friend names. Return the friends that `x` and `y` share, **sorted**.\n",
+  "checklist": [
+    "unique",
+    "common",
+    "difference",
+    "hasDuplicates",
+    "mutualFriends"
+  ],
+  "starterCode": "function unique(arr) {\n\n}\n\nfunction common(a, b) {\n\n}\n\nfunction difference(a, b) {\n\n}\n\nfunction hasDuplicates(arr) {\n\n}\n\nfunction mutualFriends(friends, x, y) {\n\n}\n",
+  "hints": [
+    "`[...new Set(arr)]`",
+    "common: `const setB = new Set(b); return unique(a.filter((v) => setB.has(v)));`",
+    "hasDuplicates: compare `new Set(arr).size` with `arr.length`."
+  ],
+  "solutionCode": "function unique(arr) {\n  return [...new Set(arr)];\n}\n\nfunction common(a, b) {\n  const setB = new Set(b);\n  return unique(a.filter((v) => setB.has(v)));\n}\n\nfunction difference(a, b) {\n  const setB = new Set(b);\n  return unique(a.filter((v) => !setB.has(v)));\n}\n\nfunction hasDuplicates(arr) {\n  return new Set(arr).size !== arr.length;\n}\n\nfunction mutualFriends(friends, x, y) {\n  return common(friends[x] ?? [], friends[y] ?? []).sort();\n}\n",
+  "validation": {
+    "testCode": "test(\"unique\", () => eq(unique([3, 1, 3, \"3\", 1]), [3, 1, \"3\"]));\ntest(\"common\", () => eq(common([1, 2, 2, 3, 4], [4, 2, 9]), [2, 4]));\ntest(\"difference\", () => eq(difference([1, 2, 2, 3], [2]), [1, 3]));\ntest(\"hasDuplicates\", () => { eq(hasDuplicates([1, 2, 1]), true); eq(hasDuplicates([\"a\", \"b\"]), false); });\ntest(\"mutualFriends\", () => eq(mutualFriends({ ada: [\"cy\", \"bo\", \"di\"], eve: [\"di\", \"zed\", \"bo\"] }, \"ada\", \"eve\"), [\"bo\", \"di\"]));\ntest(\"Uses Set\", () => assert(source.includes(\"new Set\"), \"Use a Set.\"));\n"
+  },
+  "review": [
+    {
+      "id": "sets-1",
+      "prompt": "What does this print?",
+      "code": "const s = new Set(\"hello\");\nconsole.log(s.size, [...s].join(\"\"));",
+      "options": [
+        "4 helo",
+        "5 hello",
+        "4 hello",
+        "5 helo"
+      ],
+      "answer": 0,
+      "explanation": "The string is split into letters; the duplicate l is dropped.",
+      "checkOutput": true
+    },
+    {
+      "id": "sets-2",
+      "prompt": "What does this print?",
+      "code": "const s = new Set([{ a: 1 }, { a: 1 }]);\nconsole.log(s.size);",
+      "options": [
+        "2",
+        "1",
+        "0",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Two different objects are different values, even if they look the same.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "aria-states",
+  "moduleId": "accessibility",
+  "order": 68,
+  "title": "ARIA Roles & States",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Describing custom widgets\n\n**ARIA** attributes describe what a custom widget is and its current state, for assistive technology:\n\n```html\n<button aria-expanded=\"false\" aria-controls=\"menu\">Menu</button>\n<ul id=\"menu\" hidden>...</ul>\n\n<div role=\"status\" aria-live=\"polite\">3 items added</div>   <!-- announced automatically -->\n<div role=\"alert\">Payment failed</div>                       <!-- announced immediately -->\n\n<button aria-pressed=\"true\">Bold</button>                    <!-- a toggle button -->\n<span aria-hidden=\"true\">★</span>                            <!-- hidden from screen readers -->\n```\n\nThe **first rule of ARIA**: if a native HTML element does the job, use it instead. ARIA changes only what's *announced*, not how anything behaves, so you must keep the attributes in sync with JavaScript.\n",
+  "taskDescription": "1. Clicking `#menu-btn` shows or hides `#menu` (the `hidden` property) and keeps `aria-expanded` in sync (`\"true\"` / `\"false\"`). Add `aria-controls=\"menu\"` to the button.\n2. `#bold` is a toggle button: clicking it flips `aria-pressed` between `\"true\"` and `\"false\"`\n3. `#status` is a polite live region (`role=\"status\"`). Clicking `#save` sets its text to `Saved`.\n4. The decorative `★` span gets `aria-hidden=\"true\"`\n",
+  "checklist": [
+    "aria-expanded menu",
+    "aria-pressed toggle",
+    "Live region",
+    "aria-hidden"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>ARIA</title>\n  </head>\n  <body>\n    <button id=\"menu-btn\" aria-expanded=\"false\">Menu</button>\n    <ul id=\"menu\" hidden><li>Profile</li><li>Logout</li></ul>\n    <button id=\"bold\" aria-pressed=\"false\">Bold</button>\n    <button id=\"save\">Save</button>\n    <p id=\"status\"></p>\n    <p><span class=\"star\">★</span> Favourite</p>\n    <script>\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "`btn.setAttribute(\"aria-expanded\", String(!menu.hidden));`",
+    "`bold.setAttribute(\"aria-pressed\", bold.getAttribute(\"aria-pressed\") === \"true\" ? \"false\" : \"true\");`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>ARIA</title>\n  </head>\n  <body>\n    <button id=\"menu-btn\" aria-expanded=\"false\" aria-controls=\"menu\">Menu</button>\n    <ul id=\"menu\" hidden><li>Profile</li><li>Logout</li></ul>\n    <button id=\"bold\" aria-pressed=\"false\">Bold</button>\n    <button id=\"save\">Save</button>\n    <p id=\"status\" role=\"status\"></p>\n    <p><span class=\"star\" aria-hidden=\"true\">★</span> Favourite</p>\n    <script>\n      const btn = document.querySelector(\"#menu-btn\");\n      const menu = document.querySelector(\"#menu\");\n      btn.addEventListener(\"click\", () => {\n        menu.hidden = !menu.hidden;\n        btn.setAttribute(\"aria-expanded\", String(!menu.hidden));\n      });\n\n      const bold = document.querySelector(\"#bold\");\n      bold.addEventListener(\"click\", () => {\n        const pressed = bold.getAttribute(\"aria-pressed\") === \"true\";\n        bold.setAttribute(\"aria-pressed\", String(!pressed));\n      });\n\n      document.querySelector(\"#save\").addEventListener(\"click\", () => {\n        document.querySelector(\"#status\").textContent = \"Saved\";\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Menu\", () => { eq(attr(\"#menu-btn\", \"aria-controls\"), \"menu\"); click(\"#menu-btn\"); eq([$(\"#menu\").hidden, attr(\"#menu-btn\", \"aria-expanded\")], [false, \"true\"]); click(\"#menu-btn\"); eq([$(\"#menu\").hidden, attr(\"#menu-btn\", \"aria-expanded\")], [true, \"false\"]); });\ntest(\"Toggle\", () => { click(\"#bold\"); eq(attr(\"#bold\", \"aria-pressed\"), \"true\"); click(\"#bold\"); eq(attr(\"#bold\", \"aria-pressed\"), \"false\"); });\ntest(\"Live region\", () => { eq(attr(\"#status\", \"role\"), \"status\"); click(\"#save\"); eq(text(\"#status\"), \"Saved\"); });\ntest(\"Decorative star\", () => eq(attr(\".star\", \"aria-hidden\"), \"true\"));\n"
+  },
+  "review": [
+    {
+      "id": "aria-states-1",
+      "prompt": "What is the first rule of ARIA?",
+      "options": [
+        "Use ARIA everywhere",
+        "If a native HTML element does the job, use that instead",
+        "Always add role=\"button\"",
+        "Never use ARIA"
+      ],
+      "answer": 1,
+      "explanation": "Native elements are accessible by default."
+    },
+    {
+      "id": "aria-states-2",
+      "prompt": "What does aria-expanded=\"true\" tell a screen reader?",
+      "options": [
+        "The text is large",
+        "The thing it controls is currently open",
+        "The button is disabled",
+        "It's a link"
+      ],
+      "answer": 1,
+      "explanation": "It announces the open or closed state."
+    }
+  ]
+}

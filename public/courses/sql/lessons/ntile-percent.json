@@ -1,0 +1,51 @@
+{
+  "id": "ntile-percent",
+  "moduleId": "sql-windows-advanced",
+  "order": 68,
+  "title": "NTILE & Percentiles",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Splitting into buckets\n\n`NTILE(n)` divides rows into `n` roughly equal groups:\n\n```sql\nSELECT name, salary, NTILE(4) OVER (ORDER BY salary) AS quartile FROM employees;\n```\n\nRelative position functions:\n\n- `PERCENT_RANK()`: 0 for the first row up to 1 for the last\n- `CUME_DIST()`: the fraction of rows at or below this one\n\nThey answer questions like \"is this in the top 10%?\".\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `departments` | id, name, budget |\n| `employees` | id, name, title, department_id, manager_id, salary, hired |\n\n`manager_id` points at another row in `employees`.\n",
+  "taskDescription": "One query over `employees`, ordered by salary descending then name:\n\n- `name`, `salary`\n- `band`: `NTILE(3)` over salary **descending** (1 = top third)\n- `pct`: `PERCENT_RANK()` over salary ascending, as a percentage rounded to 0 places (e.g. `100.0` for the highest)\n",
+  "checklist": [
+    "band",
+    "pct",
+    "Ordering"
+  ],
+  "starterCode": "SELECT name, salary\nFROM employees;\n",
+  "hints": [
+    "`NTILE(3) OVER (ORDER BY salary DESC) AS band`",
+    "`ROUND(PERCENT_RANK() OVER (ORDER BY salary) * 100) AS pct`"
+  ],
+  "solutionCode": "SELECT name, salary,\n       NTILE(3) OVER (ORDER BY salary DESC) AS band,\n       ROUND(PERCENT_RANK() OVER (ORDER BY salary) * 100) AS pct\nFROM employees\nORDER BY salary DESC, name;\n",
+  "validation": {
+    "testCode": "test(\"Bands\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"salary\",\"band\",\"pct\"], \"Column names\"); eq(s.rows, [[\"Olivia\",180000,1,100],[\"Noah\",160000,1,91],[\"Mia\",120000,1,82],[\"Ava\",105000,1,73],[\"Leo\",95000,2,64],[\"Zoe\",82000,2,55],[\"Ruby\",81000,2,45],[\"Max\",78000,2,36],[\"Eli\",66000,3,27],[\"Ivy\",64000,3,18],[\"Sam\",58000,3,9],[\"Tia\",42000,3,0]]); });\ntest(\"NTILE\", () => assert(/NTILE\\s*\\(\\s*3\\s*\\)/i.test(source), \"Use NTILE(3).\"));\n",
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, budget INTEGER);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT, department_id INTEGER REFERENCES departments(id), manager_id INTEGER REFERENCES employees(id), salary INTEGER, hired TEXT);\nINSERT INTO departments VALUES (1,'Engineering',900000),(2,'Sales',400000),(3,'Design',250000),(4,'Support',200000),(5,'Research',NULL);\nINSERT INTO employees VALUES\n (1,'Olivia','CEO',NULL,NULL,180000,'2015-03-01'),\n (2,'Noah','CTO',1,1,160000,'2016-01-11'),\n (3,'Mia','Head of Sales',2,1,120000,'2016-07-04'),\n (4,'Leo','Engineer',1,2,95000,'2018-02-19'),\n (5,'Ava','Engineer',1,2,105000,'2017-09-30'),\n (6,'Zoe','Engineer',1,5,82000,'2021-05-17'),\n (7,'Eli','Sales Rep',2,8,66000,'2019-11-02'),\n (8,'Ivy','Sales Rep',2,3,64000,'2020-03-23'),\n (9,'Max','Designer',3,2,78000,'2019-06-10'),\n (10,'Ruby','Designer',3,9,81000,'2022-01-03'),\n (11,'Sam','Support Lead',4,3,58000,'2018-08-08'),\n (12,'Tia','Support',4,11,42000,'2023-02-14');\n"
+  },
+  "review": [
+    {
+      "id": "ntile-percent-1",
+      "prompt": "12 rows with NTILE(4): how many per bucket?",
+      "options": [
+        "4",
+        "3",
+        "12",
+        "It varies randomly"
+      ],
+      "answer": 1,
+      "explanation": "12 / 4 = 3."
+    },
+    {
+      "id": "ntile-percent-2",
+      "prompt": "What is PERCENT_RANK of the first row?",
+      "options": [
+        "1",
+        "0",
+        "0.5",
+        "NULL"
+      ],
+      "answer": 1,
+      "explanation": "It starts at 0."
+    }
+  ]
+}

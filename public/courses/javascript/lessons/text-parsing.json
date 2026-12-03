@@ -1,0 +1,57 @@
+{
+  "id": "text-parsing",
+  "moduleId": "js-regex",
+  "order": 114,
+  "title": "Parsing Structured Text",
+  "xpReward": 30,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# From raw text to data\n\nA common job is turning text, such as CSV, config files or logs, into objects.\n\n```js\nconst csv = `name,age\nAda,36\nBo,29`;\n\nconst [header, ...rows] = csv.trim().split(\"\\n\");\nconst keys = header.split(\",\");\nconst people = rows.map((row) => {\n  const values = row.split(\",\");\n  return Object.fromEntries(keys.map((k, i) => [k, values[i]]));\n});\n```\n\nTips:\n\n- `trim()` first, and handle `\\r\\n` (Windows line endings) with `split(/\\r?\\n/)`.\n- Skip blank lines and `#` comments.\n- Convert types deliberately: `Number(...)`, or `=== \"true\"`.\n",
+  "taskDescription": "1. `parseCSV(text)` returns an array of objects, using the header row as keys. Values that look like numbers become numbers. Ignore blank lines, and handle `\\r\\n`.\n2. `parseINI(text)` parses this kind of config:\n   ```\n   # comment\n   [server]\n   port = 8080\n   host = localhost\n\n   [debug]\n   enabled = true\n   ```\n   into `{ server: { port: \"8080\", host: \"localhost\" }, debug: { enabled: \"true\" } }`. Keys before any section go under `\"global\"`.\n",
+  "checklist": [
+    "CSV header keys",
+    "Numbers converted",
+    "Handles \\r\\n and blanks",
+    "INI sections",
+    "INI comments and the global section"
+  ],
+  "starterCode": "function parseCSV(text) {\n\n}\n\nfunction parseINI(text) {\n\n}\n",
+  "hints": [
+    "CSV: `const [header, ...rows] = text.trim().split(/\\r?\\n/).filter((l) => l.trim());`",
+    "Number check: `v.trim() !== \"\" && !Number.isNaN(Number(v)) ? Number(v) : v`",
+    "INI: track `let section = \"global\"`; a line matching `/^\\[(.+)\\]$/` switches section."
+  ],
+  "solutionCode": "function parseCSV(text) {\n  const [header, ...rows] = text.trim().split(/\\r?\\n/).filter((l) => l.trim() !== \"\");\n  const keys = header.split(\",\").map((k) => k.trim());\n  return rows.map((row) => {\n    const values = row.split(\",\").map((v) => v.trim());\n    return Object.fromEntries(keys.map((k, i) => {\n      const v = values[i] ?? \"\";\n      return [k, v !== \"\" && !Number.isNaN(Number(v)) ? Number(v) : v];\n    }));\n  });\n}\n\nfunction parseINI(text) {\n  const out = {};\n  let section = \"global\";\n  for (const raw of text.split(/\\r?\\n/)) {\n    const line = raw.trim();\n    if (!line || line.startsWith(\"#\") || line.startsWith(\";\")) continue;\n    const header = line.match(/^\\[(.+)\\]$/);\n    if (header) {\n      section = header[1].trim();\n      continue;\n    }\n    const eqAt = line.indexOf(\"=\");\n    if (eqAt === -1) continue;\n    (out[section] ??= {})[line.slice(0, eqAt).trim()] = line.slice(eqAt + 1).trim();\n  }\n  return out;\n}\n",
+  "validation": {
+    "testCode": "test(\"parseCSV\", () => eq(parseCSV(\"name,age,city\\r\\nAda,36,London\\r\\n\\r\\nBo,29,\\n\"), [{ name: \"Ada\", age: 36, city: \"London\" }, { name: \"Bo\", age: 29, city: \"\" }]));\ntest(\"parseINI\", () => eq(parseINI(\"# top\\nname = app\\n[server]\\nport = 8080\\nhost=localhost\\n\\n[debug]\\nenabled = true\\n\"), { global: { name: \"app\" }, server: { port: \"8080\", host: \"localhost\" }, debug: { enabled: \"true\" } }));\n"
+  },
+  "review": [
+    {
+      "id": "text-parsing-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"a,b,,c\".split(\",\"));",
+      "options": [
+        "[ 'a', 'b', '', 'c' ]",
+        "[ 'a', 'b', 'c' ]",
+        "[ 'a,b,,c' ]",
+        "[ 'a', 'b', ',', 'c' ]"
+      ],
+      "answer": 0,
+      "explanation": "Two commas in a row produce an empty string.",
+      "checkOutput": true
+    },
+    {
+      "id": "text-parsing-2",
+      "prompt": "What does this print?",
+      "code": "console.log(\"x\\r\\ny\".split(/\\r?\\n/).length);",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "The regex treats \\r\\n as one line break.",
+      "checkOutput": true
+    }
+  ]
+}

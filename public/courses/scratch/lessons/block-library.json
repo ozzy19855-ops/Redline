@@ -1,0 +1,39 @@
+{
+  "id": "block-library",
+  "moduleId": "custom-blocks",
+  "order": 30,
+  "title": "Building a Block Library",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Blocks that use blocks\n\nCustom blocks can call other custom blocks. Build small pieces, then combine them:\n\n```\ndefine [square] inputs [size]\ndefine [triangle] inputs [size]\ndefine [house] inputs [size]\n  square (size)\n  move (size) steps\n  turn ↺ (30) degrees ... triangle (size)\n```\n\nEach piece can be tested on its own, then reused for bigger things, this is how big programs stay manageable.\n",
+  "taskDescription": "1. Define `square` (input `size`): repeat 4 { move size, turn ↻ 90 }\n2. Define `roof` (input `size`): turn ↺ 90, move size, turn ↻ 30, then repeat 2 { move size, turn ↻ 120 }, then turn ↻ 60\n3. Define `house` (input `size`): call `square size`, then call `roof size`\n\nWhen the flag is clicked: erase all, go to 0, 0, point in direction 90, pen down, `house 60`.\n",
+  "checklist": [
+    "square",
+    "roof",
+    "house uses both"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Make square first and test it on its own.",
+    "roof starts by turning ↺ 90 to climb the left wall.",
+    "house just calls square (size) and roof (size)."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"pen_clear\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}, \"next\": {\"block\": {\"type\": \"pen_pendown\", \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"house\"}, \"inputs\": {\"ARG0\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 60}}}, \"ARG1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"procedures_definition\", \"fields\": {\"NAME\": \"square\", \"PARAMS\": \"size\", \"WARP\": false}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 4}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"size\"}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}}}}}}}}, \"x\": 380, \"y\": 40}, {\"type\": \"procedures_definition\", \"fields\": {\"NAME\": \"roof\", \"PARAMS\": \"size\", \"WARP\": false}, \"next\": {\"block\": {\"type\": \"motion_turnleft\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}, \"next\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"size\"}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 30}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"size\"}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 120}}}}}}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 60}}}}}}}}}}}}}}, \"x\": 40, \"y\": 340}, {\"type\": \"procedures_definition\", \"fields\": {\"NAME\": \"house\", \"PARAMS\": \"size\", \"WARP\": false}, \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"square\"}, \"inputs\": {\"ARG0\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"size\"}}}, \"ARG1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}, \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"roof\"}, \"inputs\": {\"ARG0\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"size\"}}}, \"ARG1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}}}}}, \"x\": 380, \"y\": 340}]}}",
+  "validation": {
+    "testCode": "test(\"Three definitions\", () => assert(count(\"procedures_definition\") === 3, `Found ${count(\"procedures_definition\")} define blocks.`));\ntest(\"house calls the others\", () => assert(count(\"procedures_call\") >= 3, \"house should call square and roof.\"));\ntest(\"Draws the house\", () => assert(result.lines.length === 7, `Drew ${result.lines.length} lines; a square plus a roof is 7.`));\ntest(\"All sides 60\", () => assert(result.lines.every((l) => near(Math.hypot(l.x2 - l.x1, l.y2 - l.y1), 60, 1)), \"Every side should be 60.\"));\n"
+  },
+  "review": [
+    {
+      "id": "block-library-1",
+      "prompt": "Can a custom block call another custom block?",
+      "options": [
+        "No",
+        "Yes",
+        "Only once",
+        "Only with clones"
+      ],
+      "answer": 1,
+      "explanation": "Combining small blocks is how big projects stay simple."
+    }
+  ]
+}

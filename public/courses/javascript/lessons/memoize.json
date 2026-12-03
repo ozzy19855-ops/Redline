@@ -1,0 +1,52 @@
+{
+  "id": "memoize",
+  "moduleId": "js-functional",
+  "order": 132,
+  "title": "Memoisation & Caching",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Remembering results\n\nIf a function always gives the same output for the same input (a **pure** function), you can **cache** its results:\n\n```js\nfunction memoize(fn) {\n  const cache = new Map();\n  return (arg) => {\n    if (cache.has(arg)) return cache.get(arg);\n    const result = fn(arg);\n    cache.set(arg, result);\n    return result;\n  };\n}\n```\n\nThis can turn exponential algorithms into fast ones. Naive recursive Fibonacci calls itself billions of times for `fib(50)`, but the memoised version needs about 50 calls.\n\nFor several arguments, build a key such as `JSON.stringify(args)`.\n\nOnly memoise **pure** functions: caching something that reads the clock or random numbers gives stale answers.\n",
+  "taskDescription": "1. `memoize(fn)`: caches by **all** its arguments (use `JSON.stringify(args)` as the key). The returned function also has a `.cache` property, which is the `Map`.\n2. `fib(n)`: Fibonacci **memoised**, so `fib(90)` is instant. Define it as `const fib = memoize((n) => ...)` and have it call `fib` itself.\n3. `gridPaths(rows, cols)`: the number of routes from the top-left to the bottom-right of a grid, moving only right or down. Use recursion and memoisation: paths(r, c) = paths(r - 1, c) + paths(r, c - 1), and 1 when either is 1.\n",
+  "checklist": [
+    "memoize with .cache",
+    "Memoised fib",
+    "gridPaths"
+  ],
+  "starterCode": "function memoize(fn) {\n\n}\n\n// Make fib memoised, so fib(90) is instant\nconst fib = (n) => 0;\n\nconst gridPaths = (rows, cols) => 0;\n",
+  "hints": [
+    "`const cache = new Map(); const m = (...args) => { const key = JSON.stringify(args); ... }; m.cache = cache; return m;`",
+    "`const fib = memoize((n) => (n < 2 ? n : fib(n - 1) + fib(n - 2)));`"
+  ],
+  "solutionCode": "function memoize(fn) {\n  const cache = new Map();\n  const memo = (...args) => {\n    const key = JSON.stringify(args);\n    if (cache.has(key)) return cache.get(key);\n    const result = fn(...args);\n    cache.set(key, result);\n    return result;\n  };\n  memo.cache = cache;\n  return memo;\n}\n\nconst fib = memoize((n) => (n < 2 ? n : fib(n - 1) + fib(n - 2)));\n\nconst gridPaths = memoize((rows, cols) => (rows === 1 || cols === 1 ? 1 : gridPaths(rows - 1, cols) + gridPaths(rows, cols - 1)));\n",
+  "validation": {
+    "testCode": "test(\"memoize caches\", () => { let calls = 0; const slowSquare = memoize((n) => (calls++, n * n)); eq(slowSquare(9), 81); eq(slowSquare(9), 81); eq(calls, 1); assert(slowSquare.cache instanceof Map, \".cache should be the Map.\"); });\ntest(\"Multiple arguments\", () => { let calls = 0; const add = memoize((a, b) => (calls++, a + b)); add(1, 2); add(2, 1); add(1, 2); eq(calls, 2); });\ntest(\"fib is fast\", () => { eq(fib(10), 55); eq(fib(90), 2880067194370816000); });\ntest(\"gridPaths\", () => { eq(gridPaths(2, 2), 2); eq(gridPaths(3, 3), 6); eq(gridPaths(18, 18), 2333606220); });\n"
+  },
+  "review": [
+    {
+      "id": "memoize-1",
+      "prompt": "What does this print?",
+      "code": "let calls = 0;\nconst cache = {};\nfunction sq(n) {\n  if (n in cache) return cache[n];\n  calls++;\n  return (cache[n] = n * n);\n}\nsq(3); sq(3); sq(4);\nconsole.log(calls);",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "The second sq(3) comes from the cache.",
+      "checkOutput": true
+    },
+    {
+      "id": "memoize-2",
+      "prompt": "Which function is safe to memoise?",
+      "options": [
+        "One that returns Math.random()",
+        "One that reads the current time",
+        "A pure function of its arguments",
+        "One that changes a global variable"
+      ],
+      "answer": 2,
+      "explanation": "Only pure functions always give the same output for the same input."
+    }
+  ]
+}

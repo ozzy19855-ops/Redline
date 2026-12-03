@@ -1,0 +1,39 @@
+{
+  "id": "repeat-until",
+  "moduleId": "events-decisions",
+  "order": 16,
+  "title": "Repeat Until",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Loop until something happens\n\n`repeat until <>` keeps looping **until** its condition becomes true, then carries on below.\n\n`touching edge?` is a Boolean that's true when the sprite reaches the side of the stage.\n\n```\nrepeat until <touching edge?>\n  move (5) steps\nend\nsay [Edge!]\n```\n",
+  "taskDescription": "Start at x: 0, y: 0 facing right. Move 5 steps at a time **until** the robot touches the edge, then say `Edge!` for 1 second.\n",
+  "checklist": [
+    "Use repeat until",
+    "Use touching edge?",
+    "Say Edge! afterwards"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`repeat until` is in **Control**; `touching edge?` is in **Sensing**.",
+    "Put `move (5) steps` inside the loop.",
+    "Put the say block under the loop."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}, \"next\": {\"block\": {\"type\": \"control_repeat_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"sensing_touchingedge\"}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 5}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Edge!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Uses repeat until\", () => assert(uses(\"control_repeat_until\") && uses(\"sensing_touchingedge\"), \"Use repeat until with touching edge?\"));\ntest(\"Reaches the edge\", () => assert(result.sprite.x >= 205 && result.sprite.x <= 215, `The robot stopped at x: ${Math.round(result.sprite.x)}.`));\ntest(\"Says Edge!\", () => assert(same(result.said.at(-1), \"Edge!\"), \"Say Edge! after the loop.\"));\n"
+  },
+  "review": [
+    {
+      "id": "repeat-until-1",
+      "prompt": "When does 'repeat until <condition>' stop looping?",
+      "options": [
+        "When the condition is false",
+        "When the condition becomes true",
+        "After 10 times",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "It loops until the condition is true."
+    }
+  ]
+}

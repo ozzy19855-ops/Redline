@@ -1,0 +1,52 @@
+{
+  "id": "dunder-reflected",
+  "moduleId": "dunder-deep",
+  "order": 232,
+  "title": "Reflected & In-Place Operators",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# 3 * v and v += w\n\n`v * 3` calls `v.__mul__(3)`. But `3 * v` first tries `int.__mul__(3, v)`, which returns `NotImplemented`, so Python then tries the **reflected** method `v.__rmul__(3)`.\n\n```python\ndef __rmul__(self, n):\n    return self * n         # multiplication is the same either way\n```\n\n`sum()` starts from `0`, so `sum([m1, m2])` does `0 + m1`, which needs `__radd__`.\n\n**In-place** operators like `+=` call `__iadd__` if it exists (changing the object itself), otherwise fall back to `__add__` and rebind the name.\n",
+  "taskDescription": "Write `class Money(pence)`:\n\n1. `+` with Money; `__radd__` so that `0 + money` works (so `sum()` works)\n2. `*` with a whole number from either side (`__mul__` and `__rmul__`)\n3. `__iadd__` that changes `self.pence` in place and returns `self`\n4. `__str__` shows pounds like `£12.05`; `==` compares pence\n",
+  "checklist": [
+    "+ and sum()",
+    "* both sides",
+    "+= changes in place",
+    "str and =="
+  ],
+  "starterCode": "class Money:\n    def __init__(self, pence):\n        self.pence = pence\n",
+  "hints": [
+    "`def __radd__(self, other): if other == 0: return self`",
+    "`__iadd__`: `self.pence += other.pence; return self`",
+    "`f\"£{self.pence // 100}.{self.pence % 100:02d}\"`"
+  ],
+  "solutionCode": "class Money:\n    def __init__(self, pence):\n        self.pence = pence\n\n    def __add__(self, other):\n        if isinstance(other, Money):\n            return Money(self.pence + other.pence)\n        return NotImplemented\n\n    def __radd__(self, other):\n        if other == 0:\n            return Money(self.pence)\n        return self.__add__(other)\n\n    def __mul__(self, n):\n        if isinstance(n, int):\n            return Money(self.pence * n)\n        return NotImplemented\n\n    __rmul__ = __mul__\n\n    def __iadd__(self, other):\n        if not isinstance(other, Money):\n            return NotImplemented\n        self.pence += other.pence\n        return self\n\n    def __eq__(self, other):\n        return isinstance(other, Money) and self.pence == other.pence\n\n    def __str__(self):\n        return f\"£{self.pence // 100}.{self.pence % 100:02d}\"\n",
+  "validation": {
+    "testCode": "def test_add_sum():\n    \"\"\"+ and sum()\"\"\"\n    assert Money(150) + Money(55) == Money(205) and sum([Money(100), Money(250), Money(5)]) == Money(355)\n\ndef test_mul():\n    \"\"\"* both sides\"\"\"\n    assert Money(120) * 3 == Money(360) and 3 * Money(120) == Money(360)\n\ndef test_iadd():\n    \"\"\"+= changes in place\"\"\"\n    m = Money(100)\n    same = m\n    m += Money(50)\n    assert m == Money(150) and same is m and same.pence == 150\n\ndef test_str():\n    \"\"\"str and ==\"\"\"\n    assert str(Money(1205)) == \"£12.05\" and str(Money(7)) == \"£0.07\" and Money(1) != Money(2)\n"
+  },
+  "review": [
+    {
+      "id": "dunder-reflected-1",
+      "prompt": "Which method handles `3 * v` when v is your object?",
+      "options": [
+        "__mul__",
+        "__rmul__",
+        "__imul__",
+        "__times__"
+      ],
+      "answer": 1,
+      "explanation": "The reflected version."
+    },
+    {
+      "id": "dunder-reflected-2",
+      "prompt": "Why does sum() of objects need __radd__?",
+      "options": [
+        "It doesn't",
+        "sum starts with 0, so the first step is 0 + obj",
+        "sum calls radd only",
+        "For speed"
+      ],
+      "answer": 1,
+      "explanation": "0 + first item."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "fizzbuzz",
+  "moduleId": "js-loops",
+  "order": 35,
+  "title": "FizzBuzz",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# The classic interview puzzle\n\nCount from 1 to `n`. For multiples of 3 print `Fizz`; of 5, `Buzz`; of both, `FizzBuzz`; otherwise the number.\n\nThe trick is the **order of checks**. Test for \"both\" first, or check `% 15`, or build the word up piece by piece:\n\n```js\nlet word = \"\";\nif (i % 3 === 0) word += \"Fizz\";\nif (i % 5 === 0) word += \"Buzz\";\nconsole.log(word || i);\n```\n",
+  "taskDescription": "Read `n` with `prompt` and print FizzBuzz from 1 to `n`.\n\nThen print a final line counting how many times `FizzBuzz` appeared, like `FizzBuzz count: 1` for `n = 15`.\n",
+  "checklist": [
+    "Fizz",
+    "Buzz",
+    "FizzBuzz",
+    "Numbers",
+    "Count line"
+  ],
+  "starterCode": "const n = Number(prompt(\"Up to?\"));\n\nfor (let i = 1; i <= n; i++) {\n  if (i % 3 === 0) {\n    console.log(\"Fizz\");\n  } else if (i % 15 === 0) {\n    console.log(\"FizzBuzz\");\n  } else if (i % 5 === 0) {\n    console.log(\"Buzz\");\n  } else {\n    console.log(i);\n  }\n}\n",
+  "hints": [
+    "The starter checks `% 3` first, so 15 never reaches the FizzBuzz branch. Swap the order.",
+    "Keep a counter and add one each time you print FizzBuzz."
+  ],
+  "solutionCode": "const n = Number(prompt(\"Up to?\"));\n\nlet fizzBuzzes = 0;\nfor (let i = 1; i <= n; i++) {\n  if (i % 15 === 0) {\n    console.log(\"FizzBuzz\");\n    fizzBuzzes++;\n  } else if (i % 3 === 0) {\n    console.log(\"Fizz\");\n  } else if (i % 5 === 0) {\n    console.log(\"Buzz\");\n  } else {\n    console.log(i);\n  }\n}\nconsole.log(`FizzBuzz count: ${fizzBuzzes}`);\n",
+  "validation": {
+    "testCode": "test(\"1 to 15\", async () => {\n  const lines = (await run([\"15\"])).lines();\n  eq(lines.slice(0, 15), [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\", \"Fizz\", \"7\", \"8\", \"Fizz\", \"Buzz\", \"11\", \"Fizz\", \"13\", \"14\", \"FizzBuzz\"]);\n});\ntest(\"Counts FizzBuzz\", async () => assert((await run([\"45\"])).includes(\"FizzBuzz count: 3\"), \"45 has three FizzBuzzes.\"));\n",
+    "stdin": [
+      "15"
+    ]
+  },
+  "review": [
+    {
+      "id": "fizzbuzz-1",
+      "prompt": "What does this print?",
+      "code": "const i = 30;\nconsole.log(i % 3 === 0 && i % 5 === 0);",
+      "options": [
+        "true",
+        "false",
+        "0",
+        "FizzBuzz"
+      ],
+      "answer": 0,
+      "explanation": "30 divides by both 3 and 5.",
+      "checkOutput": true
+    },
+    {
+      "id": "fizzbuzz-2",
+      "prompt": "What does this print?",
+      "code": "const w = \"\";\nconsole.log(w || 7);",
+      "options": [
+        "7",
+        "\"\"",
+        "undefined",
+        "w"
+      ],
+      "answer": 0,
+      "explanation": "The empty string is falsy, so || falls back to 7.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "extending-interfaces",
+  "moduleId": "ts-interfaces",
+  "order": 23,
+  "title": "Extending Interfaces",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Building on other interfaces\n\n```ts\ninterface Animal {\n  name: string;\n}\ninterface Dog extends Animal {\n  breed: string;\n}\n\nconst d: Dog = { name: \"Rex\", breed: \"Collie\" };\n```\n\nAn interface can extend several others:\n\n```ts\ninterface Timestamped { createdAt: number }\ninterface Post extends Animal, Timestamped { body: string }\n```\n\nInterfaces with the same name **merge** their properties (useful for library extensions):\n\n```ts\ninterface Settings { volume: number }\ninterface Settings { theme: string }   // Settings now has both\n```\n",
+  "taskDescription": "1. `interface Entity { id: number }`\n2. `interface Named { name: string }`\n3. `interface Employee extends Entity, Named { salary: number; manager?: Employee }`\n4. `chain(e: Employee): string[]` returns names from `e` up through each manager, e.g. `[\"Sam\", \"Kim\", \"Boss\"]`\n",
+  "checklist": [
+    "Entity and Named",
+    "Employee extends both",
+    "chain"
+  ],
+  "starterCode": "// interfaces here\n",
+  "hints": [
+    "`let cur: Employee | undefined = e;` then loop while cur exists.",
+    "`cur = cur.manager;`"
+  ],
+  "solutionCode": "interface Entity {\n  id: number;\n}\ninterface Named {\n  name: string;\n}\ninterface Employee extends Entity, Named {\n  salary: number;\n  manager?: Employee;\n}\n\nfunction chain(e: Employee): string[] {\n  const names: string[] = [];\n  let cur: Employee | undefined = e;\n  while (cur) {\n    names.push(cur.name);\n    cur = cur.manager;\n  }\n  return names;\n}\n",
+  "validation": {
+    "testCode": "const boss = { id: 1, name: \"Boss\", salary: 9 };\nconst kim = { id: 2, name: \"Kim\", salary: 5, manager: boss };\ntest(\"chain\", () => { eq(chain({ id: 3, name: \"Sam\", salary: 1, manager: kim }), [\"Sam\", \"Kim\", \"Boss\"]); eq(chain(boss), [\"Boss\"]); });\ntest(\"extends\", () => assert(/interface\\s+Employee\\s+extends\\s+Entity\\s*,\\s*Named/.test(source), \"Employee should extend Entity and Named.\"));\nrejects(`const __e: Employee = { id: 1, salary: 2 };`, \"An Employee needs a name from Named\");\n"
+  },
+  "review": [
+    {
+      "id": "extending-interfaces-1",
+      "prompt": "How many interfaces can one interface extend?",
+      "options": [
+        "One",
+        "Two",
+        "As many as you like",
+        "None"
+      ],
+      "answer": 2,
+      "explanation": "List them separated by commas."
+    },
+    {
+      "id": "extending-interfaces-2",
+      "prompt": "What happens when you declare the same interface name twice?",
+      "options": [
+        "Error",
+        "The second replaces the first",
+        "They merge",
+        "The first wins"
+      ],
+      "answer": 2,
+      "explanation": "Declaration merging combines them."
+    }
+  ]
+}

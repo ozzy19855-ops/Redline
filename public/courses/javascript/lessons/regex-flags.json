@@ -1,0 +1,54 @@
+{
+  "id": "regex-flags",
+  "moduleId": "js-regex-deep",
+  "order": 118,
+  "title": "Flags: g, i, m, s, u, y",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Changing how a pattern behaves\n\n| Flag | Meaning |\n|---|---|\n| `g` | find all matches |\n| `i` | ignore case |\n| `m` | `^` and `$` match at each line |\n| `s` | `.` also matches newlines |\n| `u` | proper Unicode (emoji count as one character) |\n| `y` | sticky: match only at `lastIndex` |\n\n```js\n/^\\w+/gm   // the first word of every line\n/start.*end/s   // across lines\n```\n\nCareful: a regex with `g` remembers `lastIndex` between `test()` calls, which can make the same test alternate between `true` and `false`. Don't reuse a `g` regex with `test`.\n",
+  "taskDescription": "1. `firstWords(text)` returns the first word of every line (use `m`)\n2. `between(text, start, end)` returns the text between two markers even across lines (use `s` and a lazy match), or `null`\n3. `countEmoji(text)` counts characters in the range of common emoji using `/\\p{Extended_Pictographic}/gu`\n4. `isHex(colour)` checks `#rgb` or `#rrggbb` case-insensitively (use `i`)\n",
+  "checklist": [
+    "firstWords",
+    "between",
+    "countEmoji",
+    "isHex"
+  ],
+  "starterCode": "function firstWords(text) {\n\n}\n",
+  "hints": [
+    "`text.match(/^\\w+/gm) ?? []`",
+    "between: build `new RegExp(start + \"(.*?)\" + end, \"s\")` (the markers here are plain words)",
+    "`/^#([0-9a-f]{3}|[0-9a-f]{6})$/i`"
+  ],
+  "solutionCode": "function firstWords(text) {\n  return text.match(/^\\w+/gm) ?? [];\n}\n\nfunction between(text, start, end) {\n  const m = text.match(new RegExp(start + \"(.*?)\" + end, \"s\"));\n  return m ? m[1] : null;\n}\n\nfunction countEmoji(text) {\n  return (text.match(/\\p{Extended_Pictographic}/gu) ?? []).length;\n}\n\nfunction isHex(colour) {\n  return /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(colour);\n}\n",
+  "validation": {
+    "testCode": "test(\"firstWords\", () => eq(firstWords(\"hello world\\nsecond line\\n  third\"), [\"hello\", \"second\"]));\ntest(\"between\", () => { eq(between(\"x START a\\nb END y\", \"START\", \"END\"), \" a\\nb \"); eq(between(\"nothing\", \"A\", \"B\"), null); });\ntest(\"countEmoji\", () => eq(countEmoji(\"hi 😀 there 🎉🎉\"), 3));\ntest(\"isHex\", () => eq([\"#fff\", \"#A1B2C3\", \"#ff88\", \"fff\", \"#ggg\"].map(isHex), [true, true, false, false, false]));\n"
+  },
+  "review": [
+    {
+      "id": "regex-flags-1",
+      "prompt": "What does this print?",
+      "code": "const r = /a/g;\nconsole.log(r.test(\"a\"), r.test(\"a\"));",
+      "options": [
+        "true false",
+        "true true",
+        "false false",
+        "false true"
+      ],
+      "answer": 0,
+      "explanation": "lastIndex moved past the match.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-flags-2",
+      "prompt": "What does the m flag change?",
+      "options": [
+        "Case",
+        "^ and $ match at every line",
+        ". matches newlines",
+        "Unicode"
+      ],
+      "answer": 1,
+      "explanation": "Multiline anchors."
+    }
+  ]
+}

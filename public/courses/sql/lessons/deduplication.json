@@ -1,0 +1,52 @@
+{
+  "id": "deduplication",
+  "moduleId": "sql-analytics",
+  "order": 73,
+  "title": "Finding & Removing Duplicates",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Cleaning up duplicates\n\nFind them with `GROUP BY ... HAVING COUNT(*) > 1`:\n\n```sql\nSELECT LOWER(email) AS email, COUNT(*) FROM signups GROUP BY LOWER(email) HAVING COUNT(*) > 1;\n```\n\nKeep one copy per group with `ROW_NUMBER` and delete the rest:\n\n```sql\nDELETE FROM signups\nWHERE id IN (\n  SELECT id FROM (\n    SELECT id, ROW_NUMBER() OVER (PARTITION BY LOWER(email) ORDER BY created) AS rn\n    FROM signups\n  ) WHERE rn > 1\n);\n```\n\nThen add a unique index so it can't happen again.\n",
+  "taskDescription": "`signups(id, email, created)` has duplicates that differ only in case and surrounding spaces.\n\n1. A query listing each duplicated **normalised** email (`LOWER(TRIM(email))`) as `email` with `copies`, by email\n2. Delete duplicates, keeping the **earliest** signup for each normalised email\n3. Add a unique index `idx_signups_email` on `LOWER(TRIM(email))` (SQLite allows indexes on expressions)\n4. Finish with `SELECT id, email FROM signups ORDER BY id;`\n",
+  "checklist": [
+    "Find duplicates",
+    "Delete extras",
+    "Unique index",
+    "Final select"
+  ],
+  "starterCode": "-- Query 1\n",
+  "hints": [
+    "`GROUP BY LOWER(TRIM(email)) HAVING COUNT(*) > 1`",
+    "`CREATE UNIQUE INDEX idx_signups_email ON signups(LOWER(TRIM(email)));`"
+  ],
+  "solutionCode": "SELECT LOWER(TRIM(email)) AS email, COUNT(*) AS copies\nFROM signups\nGROUP BY LOWER(TRIM(email))\nHAVING COUNT(*) > 1\nORDER BY email;\nDELETE FROM signups\nWHERE id IN (\n  SELECT id FROM (\n    SELECT id, ROW_NUMBER() OVER (PARTITION BY LOWER(TRIM(email)) ORDER BY created, id) AS rn\n    FROM signups\n  )\n  WHERE rn > 1\n);\nCREATE UNIQUE INDEX idx_signups_email ON signups(LOWER(TRIM(email)));\nSELECT id, email FROM signups ORDER BY id;\n",
+  "validation": {
+    "testCode": "test(\"Duplicates found\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"email\",\"copies\"], \"Column names\"); eq(s.rows, [[\"ada@mail.test\",3],[\"bo@mail.test\",2]]); });\ntest(\"Kept rows\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"id\",\"email\"], \"Column names\"); eq(s.rows, [[2,\"bo@mail.test\"],[3,\"Ada@Mail.test\"],[4,\"cy@mail.test\"],[6,\"dee@mail.test\"]]); });\ntest(\"Index blocks new duplicates\", () => { let failed = false; try { query(\"INSERT INTO signups (email, created) VALUES (' ADA@MAIL.TEST', '2024-09-01')\"); } catch { failed = true; } assert(failed, \"A differently-cased copy should be rejected.\"); });\n",
+    "setup": "CREATE TABLE signups (id INTEGER PRIMARY KEY, email TEXT, created TEXT);\nINSERT INTO signups (email, created) VALUES\n ('ada@mail.test','2024-01-03'),('bo@mail.test','2024-01-04'),('Ada@Mail.test','2024-01-01'),\n ('cy@mail.test','2024-01-05'),(' bo@mail.test ','2024-01-09'),('dee@mail.test','2024-01-06'),\n ('ADA@MAIL.TEST','2024-02-01');\n"
+  },
+  "review": [
+    {
+      "id": "deduplication-1",
+      "prompt": "How do you keep exactly one row per group?",
+      "options": [
+        "DISTINCT",
+        "ROW_NUMBER() and delete rn > 1",
+        "GROUP BY",
+        "LIMIT 1"
+      ],
+      "answer": 1,
+      "explanation": "Number the rows in each group."
+    },
+    {
+      "id": "deduplication-2",
+      "prompt": "Why add a unique index afterwards?",
+      "options": [
+        "Speed only",
+        "To stop duplicates coming back",
+        "To sort",
+        "It's required by DELETE"
+      ],
+      "answer": 1,
+      "explanation": "Fix the cause, not just the symptom."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "for-range",
+  "moduleId": "loops",
+  "order": 29,
+  "title": "for Loops & range()",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Looping a set number of times\n\nA `for` loop runs once for each item in a sequence. `range()` makes a sequence of numbers:\n\n```python\nfor i in range(3):\n    print(i)        # 0, 1, 2\n```\n\n`range` takes up to three values: `range(start, stop, step)`. The stop value is **not included**:\n\n```python\nrange(1, 6)       # 1 2 3 4 5\nrange(0, 10, 2)   # 0 2 4 6 8\nrange(5, 0, -1)   # 5 4 3 2 1\n```\n\n`for` loops can also walk through a string, one character at a time:\n\n```python\nfor letter in \"hey\":\n    print(letter.upper())\n```\n",
+  "taskDescription": "Print the 7 times table from `7 x 1 = 7` up to `7 x 12 = 84` using a single `print()` inside a `for` loop.\n\n```\n7 x 1 = 7\n7 x 2 = 14\n...\n7 x 12 = 84\n```\n",
+  "checklist": [
+    "Use `for` with `range()`",
+    "Go from 1 to 12 inclusive",
+    "Only one `print()` call"
+  ],
+  "starterCode": "number = 7\n\n# Print the times table for number\n",
+  "hints": [
+    "`range(1, 13)` gives 1 to 12, the stop value isn't included.",
+    "Inside the loop, `i * number` is the answer.",
+    "`print(f\"{number} x {i} = {number * i}\")`"
+  ],
+  "solutionCode": "number = 7\n\nfor i in range(1, 13):\n    print(f\"{number} x {i} = {number * i}\")\n",
+  "validation": {
+    "expectedStdout": "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70\n7 x 11 = 77\n7 x 12 = 84\n",
+    "testCode": "def test_for_range():\n    \"\"\"Uses for and range()\"\"\"\n    assert \"for\" in CODE and \"range(\" in CODE, \"Use a for loop with range().\"\n\ndef test_one_print():\n    \"\"\"A single print() call\"\"\"\n    assert CODE.count(\"print(\") == 1, \"Use one print() inside the loop.\"\n"
+  },
+  "review": [
+    {
+      "id": "for-range-1",
+      "prompt": "What does this print?",
+      "code": "print(list(range(2, 11, 3)))",
+      "options": [
+        "[2, 5, 8]",
+        "[2, 5, 8, 11]",
+        "[3, 6, 9]",
+        "[2, 3, 4]"
+      ],
+      "answer": 0,
+      "explanation": "Start at 2, step 3, stop before 11.",
+      "checkOutput": true
+    },
+    {
+      "id": "for-range-2",
+      "prompt": "What does this print?",
+      "code": "for ch in \"abc\":\n    print(ch * 2, end=\" \")",
+      "options": [
+        "aa bb cc ",
+        "abcabc",
+        "a b c ",
+        "2a 2b 2c "
+      ],
+      "answer": 0,
+      "explanation": "Each character is repeated; end=\" \" keeps them on one line.",
+      "checkOutput": true
+    }
+  ]
+}

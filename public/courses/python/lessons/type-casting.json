@@ -1,0 +1,56 @@
+{
+  "id": "type-casting",
+  "moduleId": "types-strings",
+  "order": 6,
+  "title": "Type Casting & input()",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Converting between types\n\nConverting a value to another type is called **casting**:\n\n```python\nint(\"16\")      # 16\nfloat(\"4.5\")   # 4.5\nstr(99)        # \"99\"\nint(7.9)       # 7  (chops off the decimal part)\n```\n\n## Asking the user\n\n`input()` shows a prompt, waits for the user to type, and **always returns a string**:\n\n```python\nname = input(\"Name? \")\nage = int(input(\"Age? \"))   # cast the text to a number\nprint(\"In ten years you'll be\", age + 10)\n```\n\nForgetting to cast is a classic bug: `\"16\" + 1` raises a `TypeError`.\n\nWhen you run code that calls `input()`, the console will ask you to type an answer.\n",
+  "taskDescription": "Write a program that:\n\n1. Asks `What year were you born? ` using `input()`.\n2. Converts the answer to an `int` and stores it in `birth_year`.\n3. Prints `You turn X in 2026`, where X is `2026 - birth_year`.\n\nFor example, an input of `2010` prints `You turn 16 in 2026`.\n",
+  "checklist": [
+    "Read the year with `input()`",
+    "Convert it with `int()`",
+    "Print the age they turn in 2026"
+  ],
+  "starterCode": "# Ask for the birth year, convert it, and print the age\n",
+  "hints": [
+    "`birth_year = int(input(\"What year were you born? \"))`",
+    "The age is `2026 - birth_year`.",
+    "`print(\"You turn\", 2026 - birth_year, \"in 2026\")`"
+  ],
+  "solutionCode": "birth_year = int(input(\"What year were you born? \"))\nprint(\"You turn\", 2026 - birth_year, \"in 2026\")\n",
+  "validation": {
+    "stdin": [
+      "2010"
+    ],
+    "testCode": "def test_birth_year_is_int():\n    \"\"\"birth_year is converted to an int\"\"\"\n    assert type(birth_year) is int, \"Convert the input with int() before storing it.\"\n\ndef test_example():\n    \"\"\"2010 → You turn 16 in 2026\"\"\"\n    assert \"You turn 16 in 2026\" in OUTPUT, \"With 2010 typed in, print: You turn 16 in 2026\"\n\ndef test_other_year():\n    \"\"\"Works for any year\"\"\"\n    out = run_program([\"1999\"])\n    assert \"You turn 27 in 2026\" in out, \"Calculate the age from the input instead of hard-coding it.\"\n"
+  },
+  "review": [
+    {
+      "id": "type-casting-1",
+      "prompt": "What does this print?",
+      "code": "print(int(\"16\") + 1)",
+      "options": [
+        "17",
+        "161",
+        "16",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "int() converts the text to a number first.",
+      "checkOutput": true
+    },
+    {
+      "id": "type-casting-2",
+      "prompt": "What type does input() always return?",
+      "options": [
+        "int",
+        "str",
+        "float",
+        "It depends on what you type"
+      ],
+      "answer": 1,
+      "explanation": "input() always gives back a string, cast it if you need a number."
+    }
+  ]
+}

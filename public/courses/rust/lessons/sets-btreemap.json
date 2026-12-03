@@ -1,0 +1,55 @@
+{
+  "id": "sets-btreemap",
+  "moduleId": "rust-collections",
+  "order": 38,
+  "title": "HashSet & BTreeMap",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Unique values and sorted maps\n\n```rust\nuse std::collections::{BTreeMap, HashSet, BTreeSet};\n\nlet mut seen = HashSet::new();\nif !seen.insert(\"ada\") { /* already there */ }\nlet a: HashSet<i32> = [1, 2, 3].into_iter().collect();\nlet b: HashSet<i32> = [2, 3, 4].into_iter().collect();\na.intersection(&b);   // 2, 3\na.union(&b); a.difference(&b);\n\nlet mut scores = BTreeMap::new();   // keys kept sorted\nscores.insert(\"bo\", 3);\nscores.insert(\"ada\", 5);\n// iterates ada, then bo\n```\n\n`BTreeMap`/`BTreeSet` keep keys sorted; `HashMap`/`HashSet` are usually faster but unordered.\n",
+  "taskDescription": "1. `fn has_duplicate(v: &[i32]) -> bool` using a `HashSet`\n2. `fn common_friends(a: &[&str], b: &[&str]) -> Vec<String>`: names in both, sorted (use set intersection)\n3. `fn letter_frequency(s: &str) -> BTreeMap<char, usize>`: lower-cased letters only\n4. `fn first_repeat(words: &[&str]) -> Option<String>`: the first word that appears for the second time\n",
+  "checklist": [
+    "has_duplicate",
+    "common_friends",
+    "letter_frequency",
+    "first_repeat"
+  ],
+  "starterCode": "use std::collections::{BTreeMap, HashSet};\n\nfn has_duplicate(v: &[i32]) -> bool {\n    todo!()\n}\n\nfn common_friends(a: &[&str], b: &[&str]) -> Vec<String> {\n    todo!()\n}\n\nfn letter_frequency(s: &str) -> BTreeMap<char, usize> {\n    todo!()\n}\n\nfn first_repeat(words: &[&str]) -> Option<String> {\n    todo!()\n}\n",
+  "hints": [
+    "has_duplicate: `let mut seen = HashSet::new(); v.iter().any(|x| !seen.insert(x))`",
+    "common_friends: collect both into `BTreeSet<&str>`s, then `intersection` gives sorted results."
+  ],
+  "solutionCode": "use std::collections::{BTreeMap, BTreeSet, HashSet};\n\nfn has_duplicate(v: &[i32]) -> bool {\n    let mut seen = HashSet::new();\n    v.iter().any(|x| !seen.insert(x))\n}\n\nfn common_friends(a: &[&str], b: &[&str]) -> Vec<String> {\n    let left: BTreeSet<&str> = a.iter().copied().collect();\n    let right: BTreeSet<&str> = b.iter().copied().collect();\n    left.intersection(&right).map(|s| s.to_string()).collect()\n}\n\nfn letter_frequency(s: &str) -> BTreeMap<char, usize> {\n    let mut freq = BTreeMap::new();\n    for c in s.chars().filter(|c| c.is_alphabetic()).flat_map(|c| c.to_lowercase()) {\n        *freq.entry(c).or_insert(0) += 1;\n    }\n    freq\n}\n\nfn first_repeat(words: &[&str]) -> Option<String> {\n    let mut seen = HashSet::new();\n    words.iter().find(|w| !seen.insert(**w)).map(|w| w.to_string())\n}\n",
+  "validation": {
+    "testCode": "check!(\"has_duplicate\", { eq!(has_duplicate(&[1, 2, 3, 2]), true); eq!(has_duplicate(&[1, 2, 3]), false); });\ncheck!(\"common_friends\", { eq!(common_friends(&[\"Zed\", \"Ada\", \"Bo\"], &[\"Bo\", \"Cy\", \"Zed\"]), vec![\"Bo\", \"Zed\"]); });\ncheck!(\"letter_frequency\", { let f = letter_frequency(\"Hello, World\"); eq!(f[&'l'], 3); eq!(f.keys().next(), Some(&'d')); eq!(f.len(), 7); });\ncheck!(\"first_repeat\", { eq!(first_repeat(&[\"a\", \"b\", \"c\", \"b\", \"a\"]), Some(\"b\".to_string())); eq!(first_repeat(&[\"x\"]), None); });\n"
+  },
+  "review": [
+    {
+      "id": "sets-btreemap-1",
+      "prompt": "What does this print?",
+      "code": "use std::collections::BTreeMap;\nlet mut m = BTreeMap::new();\nm.insert(3, \"c\"); m.insert(1, \"a\"); m.insert(2, \"b\");\nlet v: Vec<_> = m.values().collect();\nprintln!(\"{:?}\", v);",
+      "options": [
+        "[\"a\", \"b\", \"c\"]",
+        "[\"c\", \"a\", \"b\"]",
+        "[1, 2, 3]",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "BTreeMap iterates in key order.",
+      "checkOutput": true
+    },
+    {
+      "id": "sets-btreemap-2",
+      "prompt": "What does this print?",
+      "code": "use std::collections::HashSet;\nlet mut s = HashSet::new();\nprintln!(\"{} {} {}\", s.insert(1), s.insert(1), s.len());",
+      "options": [
+        "true false 1",
+        "true true 2",
+        "false false 0",
+        "true true 1"
+      ],
+      "answer": 0,
+      "explanation": "insert returns false if the value was already present.",
+      "checkOutput": true
+    }
+  ]
+}

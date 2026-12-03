@@ -1,0 +1,51 @@
+{
+  "id": "transitions",
+  "moduleId": "css-advanced",
+  "order": 48,
+  "title": "Transitions",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Smooth changes\n\nA **transition** animates a property when it changes:\n\n```css\n.button {\n  background: crimson;\n  transition: background-color 200ms ease, transform 150ms ease-out;\n}\n.button:hover {\n  background: darkred;\n  transform: translateY(-2px);\n}\n```\n\n`transition: <property> <duration> <timing-function> <delay>`\n\n- Timing functions: `ease`, `linear`, `ease-in`, `ease-out`, `ease-in-out` and `cubic-bezier(...)`.\n- Animate cheap properties, `transform` and `opacity`, for smooth 60fps motion. Animating `width` or `top` makes the browser redo the layout.\n- Respect users who prefer less motion:\n\n```css\n@media (prefers-reduced-motion: reduce) {\n  * { transition: none !important; animation: none !important; }\n}\n```\n",
+  "taskDescription": "1. `.card` transitions `transform` over `300ms` with `ease-out`\n2. On hover, `.card` moves up with `transform: translateY(-6px)`\n3. `.fade` transitions `opacity` over `0.5s`, and is fully hidden (`opacity: 0`) when it also has the class `.hidden`\n4. Add a `prefers-reduced-motion: reduce` media query that sets `transition: none` on `.card` and `.fade`\n",
+  "checklist": [
+    "transform transition",
+    "Hover lift",
+    "Opacity fade",
+    "Reduced motion"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Transitions</title>\n  </head>\n  <body>\n    <div class=\"card\">Hover me</div>\n    <p class=\"fade\">Fades away</p>\n    <p class=\"fade hidden\">Already hidden</p>\n  </body>\n</html>\n",
+  "hints": [
+    "`.card { transition: transform 300ms ease-out; }` and `.card:hover { transform: translateY(-6px); }`",
+    "`@media (prefers-reduced-motion: reduce) { .card, .fade { transition: none; } }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Transitions</title>\n    <style>\n      .card {\n        transition: transform 300ms ease-out;\n      }\n\n      .card:hover {\n        transform: translateY(-6px);\n      }\n\n      .fade {\n        transition: opacity 0.5s;\n      }\n\n      .fade.hidden {\n        opacity: 0;\n      }\n\n      @media (prefers-reduced-motion: reduce) {\n        .card,\n        .fade {\n          transition: none;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"card\">Hover me</div>\n    <p class=\"fade\">Fades away</p>\n    <p class=\"fade hidden\">Already hidden</p>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Card transition\", () => { eq(css(\".card\", \"transition-property\"), \"transform\"); eq(css(\".card\", \"transition-duration\"), \"0.3s\"); eq(css(\".card\", \"transition-timing-function\"), \"ease-out\"); });\ntest(\"Hover\", () => assert(rules().some((r) => /\\.card:hover/.test(r.selector) && /translateY\\(-6px\\)/.test(r.style.transform)), \"Add .card:hover { transform: translateY(-6px); }.\"));\ntest(\"Fade\", () => { eq(css(\".fade\", \"transition-property\"), \"opacity\"); eq(css(\".fade\", \"transition-duration\"), \"0.5s\"); eq(css(\".fade.hidden\", \"opacity\"), \"0\"); eq(css(\".fade:not(.hidden)\", \"opacity\"), \"1\"); });\ntest(\"Reduced motion\", () => assert(rules().some((r) => /prefers-reduced-motion:\\s*reduce/.test(r.media ?? \"\") && /none/.test(r.style.transition ?? r.style.cssText)), \"Add the prefers-reduced-motion query.\"));\n"
+  },
+  "review": [
+    {
+      "id": "transitions-1",
+      "prompt": "Which properties are cheapest to animate?",
+      "options": [
+        "width and height",
+        "transform and opacity",
+        "top and left",
+        "margin"
+      ],
+      "answer": 1,
+      "explanation": "They don't trigger layout."
+    },
+    {
+      "id": "transitions-2",
+      "prompt": "Where does a transition go: the normal state or the :hover state?",
+      "options": [
+        "Only :hover",
+        "The normal state, so it animates both ways",
+        "Neither",
+        "A separate file"
+      ],
+      "answer": 1,
+      "explanation": "On the base rule it applies in both directions."
+    }
+  ]
+}

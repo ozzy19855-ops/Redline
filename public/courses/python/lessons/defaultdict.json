@@ -1,0 +1,59 @@
+{
+  "id": "defaultdict",
+  "moduleId": "data-structures",
+  "order": 127,
+  "title": "defaultdict: Grouping Without Fuss",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Dictionaries with automatic defaults\n\nGrouping with a plain dict means checking whether a key exists first:\n\n```python\ngroups = {}\nfor word in words:\n    if word[0] not in groups:\n        groups[word[0]] = []\n    groups[word[0]].append(word)\n```\n\nA `defaultdict` creates the missing value for you, using the **factory** you give it:\n\n```python\nfrom collections import defaultdict\n\ngroups = defaultdict(list)\nfor word in words:\n    groups[word[0]].append(word)\n\ntally = defaultdict(int)     # int() is 0\ntally[\"x\"] += 1\n```\n\nCommon factories: `list`, `int`, `set`, `dict`. Convert back with `dict(groups)` when you want a plain dictionary.\n",
+  "taskDescription": "1. `by_letter`: a `defaultdict(list)` grouping each animal by its first letter\n2. `letter_counts`: a `defaultdict(int)` counting how many animals start with each letter\n3. `owners`: a `defaultdict(set)` mapping each pet type in `pets` to the set of owners\n\nUse loops, no `if key in ...` checks.\n",
+  "checklist": [
+    "Group with defaultdict(list)",
+    "Count with defaultdict(int)",
+    "Collect owners with defaultdict(set)"
+  ],
+  "starterCode": "from collections import defaultdict\n\nanimals = [\"cat\", \"cow\", \"dog\", \"duck\", \"deer\", \"emu\"]\npets = [(\"ana\", \"cat\"), (\"ben\", \"dog\"), (\"cy\", \"cat\"), (\"ana\", \"dog\"), (\"cy\", \"cat\")]\n\n# Build by_letter, letter_counts and owners\n",
+  "hints": [
+    "`by_letter = defaultdict(list)` then `by_letter[a[0]].append(a)`.",
+    "`letter_counts[a[0]] += 1` works because missing keys start at 0.",
+    "`for owner, kind in pets: owners[kind].add(owner)`"
+  ],
+  "solutionCode": "from collections import defaultdict\n\nanimals = [\"cat\", \"cow\", \"dog\", \"duck\", \"deer\", \"emu\"]\npets = [(\"ana\", \"cat\"), (\"ben\", \"dog\"), (\"cy\", \"cat\"), (\"ana\", \"dog\"), (\"cy\", \"cat\")]\n\nby_letter = defaultdict(list)\nletter_counts = defaultdict(int)\nfor animal in animals:\n    by_letter[animal[0]].append(animal)\n    letter_counts[animal[0]] += 1\n\nowners = defaultdict(set)\nfor owner, kind in pets:\n    owners[kind].add(owner)\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "\\bnot\\s+in\\s+(by_letter|letter_counts|owners)",
+        "message": "Let defaultdict create missing keys instead of checking first."
+      }
+    ],
+    "testCode": "from collections import defaultdict as _dd\n\ndef test_by_letter():\n    \"\"\"by_letter groups animals\"\"\"\n    assert isinstance(by_letter, _dd) and by_letter.default_factory is list, \"Use defaultdict(list).\"\n    assert dict(by_letter) == {\"c\": [\"cat\", \"cow\"], \"d\": [\"dog\", \"duck\", \"deer\"], \"e\": [\"emu\"]}, f\"Got {dict(by_letter)!r}.\"\n\ndef test_letter_counts():\n    \"\"\"letter_counts counts animals\"\"\"\n    assert isinstance(letter_counts, _dd) and letter_counts.default_factory is int, \"Use defaultdict(int).\"\n    assert dict(letter_counts) == {\"c\": 2, \"d\": 3, \"e\": 1}, f\"Got {dict(letter_counts)!r}.\"\n\ndef test_owners():\n    \"\"\"owners collects unique owners\"\"\"\n    assert dict(owners) == {\"cat\": {\"ana\", \"cy\"}, \"dog\": {\"ben\", \"ana\"}}, f\"Got {dict(owners)!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "defaultdict-1",
+      "prompt": "What does this print?",
+      "code": "from collections import defaultdict\nd = defaultdict(int)\nd[\"x\"] += 2\nprint(d[\"x\"], d[\"y\"], len(d))",
+      "options": [
+        "2 0 2",
+        "2 0 1",
+        "2 KeyError",
+        "2 None 2"
+      ],
+      "answer": 0,
+      "explanation": "Reading d['y'] creates it with the default 0, so len is 2.",
+      "checkOutput": true
+    },
+    {
+      "id": "defaultdict-2",
+      "prompt": "Which factory groups items into lists?",
+      "options": [
+        "defaultdict(int)",
+        "defaultdict(list)",
+        "defaultdict(str)",
+        "defaultdict(None)"
+      ],
+      "answer": 1,
+      "explanation": "list() makes a new empty list for each missing key."
+    }
+  ]
+}

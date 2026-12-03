@@ -1,0 +1,55 @@
+{
+  "id": "let-const",
+  "moduleId": "js-foundations",
+  "order": 3,
+  "title": "Variables: let & const",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Variables\n\nA variable is a named box for a value.\n\n```js\nconst name = \"Ada\";   // const: can't be reassigned\nlet score = 0;        // let: can change later\n\nscore = score + 10;   // update a let\nscore += 5;           // shortcut for score = score + 5\nscore++;              // add 1\n\nconsole.log(name, \"has\", score, \"points\");   // Ada has 16 points\n```\n\n- Use **`const`** by default, and **`let`** only when the value will change.\n- You may see the old `var` keyword in older code. Avoid it in modern JavaScript.\n- Names use `camelCase`. They can't start with a digit or contain spaces or dashes.\n- Reassigning a `const` throws a `TypeError`.\n",
+  "taskDescription": "1. Create a `const` called `player` holding `\"Nova\"`.\n2. Create a `let` called `coins` starting at `0`.\n3. Add `25` to `coins`, then add `10` more.\n4. Print `Nova has 35 coins` using `player` and `coins`.\n",
+  "checklist": [
+    "const player",
+    "let coins",
+    "Update coins twice",
+    "Print the message"
+  ],
+  "starterCode": "// Create player and coins here\n",
+  "hints": [
+    "`const player = \"Nova\";`",
+    "`coins += 25;` changes the value stored in `coins`.",
+    "`console.log(player, \"has\", coins, \"coins\");`"
+  ],
+  "solutionCode": "const player = \"Nova\";\nlet coins = 0;\ncoins += 25;\ncoins += 10;\nconsole.log(player, \"has\", coins, \"coins\");\n",
+  "validation": {
+    "testCode": "test(\"player is a const\", () => assert(/const\\s+player\\s*=/.test(source), \"Declare player with const.\"));\ntest(\"coins is a let\", () => assert(/let\\s+coins\\s*=\\s*0/.test(source), \"Declare coins with let, starting at 0.\"));\ntest(\"coins really changes\", () => eq(coins, 35, \"coins\"));\n",
+    "expectedStdout": "Nova has 35 coins\n"
+  },
+  "review": [
+    {
+      "id": "let-const-1",
+      "prompt": "What does this print?",
+      "code": "let lives = 3;\nlives = lives - 1;\nlives++;\nconsole.log(lives);",
+      "options": [
+        "3",
+        "2",
+        "4",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "3 - 1 = 2, then ++ adds one: 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "let-const-2",
+      "prompt": "What happens if you reassign a const?",
+      "options": [
+        "It silently changes",
+        "It throws a TypeError",
+        "It becomes a let",
+        "Nothing happens"
+      ],
+      "answer": 1,
+      "explanation": "const bindings can't be reassigned. Doing so throws TypeError: Assignment to constant variable."
+    }
+  ]
+}

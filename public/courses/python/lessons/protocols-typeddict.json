@@ -1,0 +1,40 @@
+{
+  "id": "protocols-typeddict",
+  "moduleId": "modern",
+  "order": 186,
+  "title": "TypedDict & Protocol",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Describing shapes\n\nA `TypedDict` describes a dictionary with known keys, great for JSON data:\n\n```python\nfrom typing import TypedDict\n\nclass Movie(TypedDict):\n    title: str\n    year: int\n\nm: Movie = {\"title\": \"Up\", \"year\": 2009}\n```\n\nA `Protocol` describes what an object can **do**, not what class it is (\"duck typing\" a checker can verify):\n\n```python\nfrom typing import Protocol\n\nclass HasArea(Protocol):\n    def area(self) -> float: ...\n\ndef total_area(shapes: list[HasArea]) -> float:\n    return sum(s.area() for s in shapes)\n```\n\nAny class with an `area()` method fits, no inheritance needed. Add `@runtime_checkable` to allow `isinstance` checks.\n",
+  "taskDescription": "1. A `TypedDict` called `Book` with `title: str`, `author: str` and `pages: int`\n2. `longest_book(books: list[Book]) -> str`: the title of the book with the most pages\n3. A `@runtime_checkable` `Protocol` called `Speaker` with a method `speak(self) -> str`\n4. Two unrelated classes `Duck` and `Robot` whose `speak` returns `\"Quack\"` and `\"Beep\"`\n5. `chorus(things: list[Speaker]) -> str`: every `speak()` result joined with spaces\n",
+  "checklist": [
+    "TypedDict Book",
+    "longest_book",
+    "runtime_checkable Protocol",
+    "Duck and Robot fit the protocol"
+  ],
+  "starterCode": "from typing import Protocol, TypedDict, runtime_checkable\n\n\n# Define Book, longest_book, Speaker, Duck, Robot and chorus\n",
+  "hints": [
+    "`class Book(TypedDict):` then the three annotated fields.",
+    "`max(books, key=lambda b: b[\"pages\"])[\"title\"]`",
+    "`@runtime_checkable` above `class Speaker(Protocol):` with `def speak(self) -> str: ...`"
+  ],
+  "solutionCode": "from typing import Protocol, TypedDict, runtime_checkable\n\n\nclass Book(TypedDict):\n    title: str\n    author: str\n    pages: int\n\n\ndef longest_book(books: list[Book]) -> str:\n    return max(books, key=lambda b: b[\"pages\"])[\"title\"]\n\n\n@runtime_checkable\nclass Speaker(Protocol):\n    def speak(self) -> str: ...\n\n\nclass Duck:\n    def speak(self) -> str:\n        return \"Quack\"\n\n\nclass Robot:\n    def speak(self) -> str:\n        return \"Beep\"\n\n\ndef chorus(things: list[Speaker]) -> str:\n    return \" \".join(t.speak() for t in things)\n",
+  "validation": {
+    "testCode": "import typing\n\ndef test_book():\n    \"\"\"Book is a TypedDict\"\"\"\n    assert typing.is_typeddict(Book) and Book.__annotations__ == {\"title\": str, \"author\": str, \"pages\": int}, \"Define Book as a TypedDict with three fields.\"\n    books = [{\"title\": \"A\", \"author\": \"x\", \"pages\": 100}, {\"title\": \"B\", \"author\": \"y\", \"pages\": 300}]\n    assert longest_book(books) == \"B\"\n\ndef test_protocol():\n    \"\"\"Speaker protocol\"\"\"\n    assert isinstance(Duck(), Speaker) and isinstance(Robot(), Speaker), \"Mark Speaker @runtime_checkable; Duck and Robot need speak().\"\n    assert not isinstance(42, Speaker)\n    assert Speaker not in Duck.__mro__, \"Duck shouldn't inherit from Speaker — a protocol matches by shape.\"\n\ndef test_chorus():\n    \"\"\"chorus\"\"\"\n    assert chorus([Duck(), Robot(), Duck()]) == \"Quack Beep Quack\"\n"
+  },
+  "review": [
+    {
+      "id": "protocols-typeddict-1",
+      "prompt": "A class matches a Protocol when…",
+      "options": [
+        "It inherits from it",
+        "It has the methods the Protocol describes",
+        "It has the same name",
+        "It's a dataclass"
+      ],
+      "answer": 1,
+      "explanation": "Protocols are structural, shape, not inheritance."
+    }
+  ]
+}

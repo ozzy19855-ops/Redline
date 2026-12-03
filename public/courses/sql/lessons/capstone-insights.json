@@ -1,0 +1,53 @@
+{
+  "id": "capstone-insights",
+  "moduleId": "sql-capstone",
+  "order": 80,
+  "title": "Capstone 5: Insights",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# The librarian's dashboard\n\nFinish with an analytics query that uses everything: CTEs, joins, aggregates, window functions and formatting.\n\n**Tables**\n\n| table | columns |\n|---|---|\n| `authors` | id, name, born |\n| `books` | id, title, author_id, published, copies |\n| `members` | id, name, joined |\n| `loans` | id, book_id, member_id, borrowed, due, returned (NULL = still out) |\n",
+  "taskDescription": "One query, one row per **author** with at least one loan, ordered by `rank`, then author:\n\n- `rank`: `DENSE_RANK` by total loans, most first\n- `author`\n- `loans`: total loans of their books\n- `readers`: distinct members who borrowed their books\n- `top_book`: the title of their most-borrowed book (ties: alphabetically first)\n- `share`: their loans as a percentage of all loans, `printf('%.0f%%', ...)`\n",
+  "checklist": [
+    "rank",
+    "loans and readers",
+    "top_book",
+    "share"
+  ],
+  "starterCode": "WITH per_book AS (\n  -- loans per book\n)\nSELECT * FROM per_book;\n",
+  "hints": [
+    "per_book: `SELECT b.author_id, b.title, COUNT(*) AS n FROM loans l JOIN books b ON b.id = l.book_id GROUP BY b.id`",
+    "top_book: `ROW_NUMBER() OVER (PARTITION BY author_id ORDER BY n DESC, title)` and keep 1.",
+    "share: `100.0 * loans / SUM(loans) OVER ()`"
+  ],
+  "solutionCode": "WITH per_book AS (\n  SELECT b.author_id, b.title, COUNT(*) AS n\n  FROM loans l JOIN books b ON b.id = l.book_id\n  GROUP BY b.id\n),\ntop AS (\n  SELECT author_id, title FROM (\n    SELECT author_id, title, ROW_NUMBER() OVER (PARTITION BY author_id ORDER BY n DESC, title) AS rn FROM per_book\n  ) WHERE rn = 1\n),\nper_author AS (\n  SELECT b.author_id, COUNT(*) AS loans, COUNT(DISTINCT l.member_id) AS readers\n  FROM loans l JOIN books b ON b.id = l.book_id\n  GROUP BY b.author_id\n)\nSELECT DENSE_RANK() OVER (ORDER BY pa.loans DESC) AS rank,\n       a.name AS author,\n       pa.loans,\n       pa.readers,\n       t.title AS top_book,\n       printf('%.0f%%', 100.0 * pa.loans / SUM(pa.loans) OVER ()) AS share\nFROM per_author pa\nJOIN authors a ON a.id = pa.author_id\nJOIN top t ON t.author_id = pa.author_id\nORDER BY rank, author;\n",
+  "validation": {
+    "testCode": "test(\"Author insights\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"rank\",\"author\",\"loans\",\"readers\",\"top_book\",\"share\"], \"Column names\"); eq(s.rows, [[1,\"Terry Pratchett\",5,4,\"Guards! Guards!\",\"50%\"],[2,\"Ursula K. Le Guin\",2,2,\"A Wizard of Earthsea\",\"20%\"],[3,\"Iain M. Banks\",1,1,\"The Player of Games\",\"10%\"],[3,\"N. K. Jemisin\",1,1,\"The Fifth Season\",\"10%\"],[3,\"Octavia E. Butler\",1,1,\"Kindred\",\"10%\"]]); });\n",
+    "setup": "CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, born INTEGER);\nINSERT INTO authors VALUES (1,'Ursula K. Le Guin',1929),(2,'Terry Pratchett',1948),(3,'Octavia E. Butler',1947),(4,'Iain M. Banks',1954),(5,'N. K. Jemisin',1972);\n\nCREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author_id INTEGER NOT NULL REFERENCES authors(id),\n  published INTEGER,\n  copies INTEGER NOT NULL DEFAULT 1 CHECK (copies >= 0)\n);\nCREATE TABLE members (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  joined TEXT NOT NULL\n);\nCREATE TABLE loans (\n  id INTEGER PRIMARY KEY,\n  book_id INTEGER NOT NULL REFERENCES books(id),\n  member_id INTEGER NOT NULL REFERENCES members(id),\n  borrowed TEXT NOT NULL,\n  due TEXT NOT NULL,\n  returned TEXT,\n  CHECK (due > borrowed),\n  CHECK (returned IS NULL OR returned >= borrowed)\n);\n\nINSERT INTO books (id, title, author_id, published, copies) VALUES\n (1,'A Wizard of Earthsea',1,1968,2),(2,'The Left Hand of Darkness',1,1969,1),(3,'Guards! Guards!',2,1989,3),\n (4,'Small Gods',2,1992,1),(5,'Kindred',3,1979,2),(6,'Parable of the Sower',3,1993,1),\n (7,'The Player of Games',4,1988,1),(8,'The Fifth Season',5,2015,2);\nINSERT INTO members (id, name, joined) VALUES (1,'Ada','2023-09-01'),(2,'Bo','2023-11-15'),(3,'Cy','2024-01-10'),(4,'Dee','2024-02-20');\nINSERT INTO loans (id, book_id, member_id, borrowed, due, returned) VALUES\n (1,1,1,'2024-03-01','2024-03-15','2024-03-10'),\n (2,3,1,'2024-03-05','2024-03-19','2024-03-25'),\n (3,5,2,'2024-03-07','2024-03-21',NULL),\n (4,3,3,'2024-03-10','2024-03-24','2024-03-20'),\n (5,8,1,'2024-03-20','2024-04-03',NULL),\n (6,3,2,'2024-03-22','2024-04-05',NULL),\n (7,7,3,'2024-03-25','2024-04-08','2024-04-01'),\n (8,1,4,'2024-04-01','2024-04-15',NULL),\n (9,4,1,'2024-04-02','2024-04-16','2024-04-12'),\n (10,3,4,'2024-04-03','2024-04-17',NULL);\n"
+  },
+  "review": [
+    {
+      "id": "capstone-insights-1",
+      "prompt": "Which technique picks one 'top' row per group with a tie-breaker?",
+      "options": [
+        "MAX()",
+        "ROW_NUMBER() with ORDER BY n DESC, title",
+        "DISTINCT",
+        "GROUP_CONCAT"
+      ],
+      "answer": 1,
+      "explanation": "Order by the score, then the tie-breaker."
+    },
+    {
+      "id": "capstone-insights-2",
+      "prompt": "Why `COUNT(DISTINCT member_id)` for readers?",
+      "options": [
+        "Speed",
+        "A member who borrowed twice should count once",
+        "To skip NULLs",
+        "Required"
+      ],
+      "answer": 1,
+      "explanation": "Distinct people, not loans."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "instanceof-narrowing",
+  "moduleId": "ts-guards",
+  "order": 31,
+  "title": "instanceof",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Narrowing class instances\n\n`instanceof` checks a value's class and narrows to it:\n\n```ts\nfunction when(d: Date | string): string {\n  if (d instanceof Date) return d.toISOString();   // d: Date\n  return d;                                        // d: string\n}\n```\n\nIt's the right tool for errors, because `catch` gives you `unknown`:\n\n```ts\ntry {\n  JSON.parse(\"{bad\");\n} catch (err) {\n  if (err instanceof SyntaxError) console.log(\"Bad JSON\");\n  else throw err;\n}\n```\n",
+  "taskDescription": "1. `describeError(err: unknown): string` returns:\n   - `\"Type: msg\"` for a `TypeError`\n   - `\"Range: msg\"` for a `RangeError`\n   - `\"Error: msg\"` for any other `Error`\n   - `\"Unknown: value\"` (using `String(err)`) for anything else\n2. `toDate(x: Date | number | string): Date` returns dates as they are, and builds a `new Date(x)` otherwise\n",
+  "checklist": [
+    "TypeError",
+    "RangeError",
+    "Other errors",
+    "Non-errors",
+    "toDate"
+  ],
+  "starterCode": "function describeError(err: unknown): string {\n\n}\n\nfunction toDate(x: Date | number | string): Date {\n\n}\n",
+  "hints": [
+    "Check the specific error classes before the general `Error`.",
+    "`x instanceof Date ? x : new Date(x)`"
+  ],
+  "solutionCode": "function describeError(err: unknown): string {\n  if (err instanceof TypeError) return `Type: ${err.message}`;\n  if (err instanceof RangeError) return `Range: ${err.message}`;\n  if (err instanceof Error) return `Error: ${err.message}`;\n  return `Unknown: ${String(err)}`;\n}\n\nfunction toDate(x: Date | number | string): Date {\n  return x instanceof Date ? x : new Date(x);\n}\n",
+  "validation": {
+    "testCode": "test(\"errors\", () => eq([describeError(new TypeError(\"a\")), describeError(new RangeError(\"b\")), describeError(new Error(\"c\"))], [\"Type: a\", \"Range: b\", \"Error: c\"]));\ntest(\"non-errors\", () => eq([describeError(\"oops\"), describeError(42)], [\"Unknown: oops\", \"Unknown: 42\"]));\ntest(\"toDate\", () => { const d = new Date(0); assert(toDate(d) === d, \"Return the same Date\"); eq(toDate(0).getTime(), 0); eq(toDate(\"2024-01-02T00:00:00Z\").getUTCDate(), 2); });\n"
+  },
+  "review": [
+    {
+      "id": "instanceof-narrowing-1",
+      "prompt": "What type does `err` have in `catch (err)` with strict settings?",
+      "options": [
+        "Error",
+        "any",
+        "unknown",
+        "never"
+      ],
+      "answer": 2,
+      "explanation": "Anything can be thrown, so it's unknown."
+    },
+    {
+      "id": "instanceof-narrowing-2",
+      "prompt": "Why check `TypeError` before `Error`?",
+      "options": [
+        "It's faster",
+        "A TypeError is also an Error",
+        "Error doesn't work with instanceof",
+        "Order doesn't matter"
+      ],
+      "answer": 1,
+      "explanation": "Subclasses match the parent check too."
+    }
+  ]
+}

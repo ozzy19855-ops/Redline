@@ -1,0 +1,43 @@
+{
+  "id": "guessing-game",
+  "moduleId": "projects",
+  "order": 23,
+  "title": "Guessing Game",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Your first game\n\nA guessing game loops until the player gets it right, giving hints each time:\n\n```\nset [secret] to (7)\nask [Guess my number (1-10)] and wait\nrepeat until <(answer) = (secret)>\n  if <(answer) < (secret)> then\n    say [Higher!] for (1) seconds\n  else\n    say [Lower!] for (1) seconds\n  end\n  ask [Guess my number (1-10)] and wait\nend\nsay [You got it!]\n```\n\nOnce it works, try swapping `7` for `pick random (1) to (10)` so the number changes every game.\n",
+  "taskDescription": "Build the guessing game with a `secret` variable set to **7**:\n\n- Ask `Guess my number (1-10)`\n- Too low → say `Higher!` for 1 second\n- Too high → say `Lower!` for 1 second\n- Keep asking until it's right, then say `You got it!` for 2 seconds\n",
+  "checklist": [
+    "Set secret to 7",
+    "Loop until answer = secret",
+    "Higher! / Lower! hints",
+    "Say You got it!"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Set `secret` to 7 before the first ask.",
+    "Use `repeat until <(answer) = (secret)>`.",
+    "Inside: an if … else for the hint, then ask again."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-secret\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"7\"}}}}, \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Guess my number (1-10)\"}}}}, \"next\": {\"block\": {\"type\": \"control_repeat_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"sensing_answer\"}}, \"OPERAND2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-secret\"}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_if_else\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_lt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"sensing_answer\"}}, \"OPERAND2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-secret\"}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Higher!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"SUBSTACK2\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Lower!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}, \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Guess my number (1-10)\"}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"You got it!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"secret\", \"id\": \"var-secret\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "const game = run({ answers: [\"3\", \"9\", \"7\"] });\ntest(\"Gives hints\", () => assert(same(game.said.join(\",\"), \"Higher!,Lower!,You got it!\"), `For guesses 3, 9, 7 it said: ${game.said.join(\", \")}`));\ntest(\"Asks until correct\", () => assert(game.asked.length === 3, `It asked ${game.asked.length} times for 3 guesses.`));\ntest(\"First-time winner\", () => assert(same(run({ answers: [\"7\"] }).said.join(\",\"), \"You got it!\"), \"A correct first guess should go straight to You got it!\"));\ntest(\"Uses a secret variable\", () => assert(String(game.vars.secret) === \"7\", \"Set secret to 7.\"));\n",
+    "stdin": [
+      "7"
+    ]
+  },
+  "review": [
+    {
+      "id": "guessing-game-1",
+      "prompt": "Why ask again inside the loop?",
+      "options": [
+        "To slow it down",
+        "So the player can make another guess",
+        "It's required by repeat",
+        "To reset secret"
+      ],
+      "answer": 1,
+      "explanation": "Without a new ask, the answer never changes and the loop never ends."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "fixed-sticky",
+  "moduleId": "css-position",
+  "order": 37,
+  "title": "position: fixed & sticky",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Elements that stay put\n\n```css\n.back-to-top {\n  position: fixed;\n  bottom: 20px;\n  right: 20px;        /* always in the corner of the window */\n}\n\n.table-head {\n  position: sticky;\n  top: 0;             /* sticks to the top once you scroll to it */\n  background: white;\n}\n```\n\n- **Fixed** elements ignore scrolling. They're good for chat buttons and cookie bars, but don't overuse them on small screens.\n- **Sticky** elements need a threshold (`top: 0`), and only stick within their parent.\n",
+  "taskDescription": "1. `.chat` is fixed `24px` from the bottom and right of the window\n2. `.toolbar` sticks to the top (`top: 0`) of the scrolling `.list` while you scroll it\n3. `.cookie` is a fixed bar along the **bottom** of the window, the full width (`left: 0; right: 0; bottom: 0`)\n",
+  "checklist": [
+    "Fixed chat button",
+    "Sticky toolbar",
+    "Full-width fixed bar"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Fixed & sticky</title>\n  </head>\n  <body>\n    <div class=\"list\" style=\"height: 200px; overflow: auto; border: 1px solid #ccc\">\n      <div class=\"toolbar\" style=\"background: white\">Toolbar</div>\n      <p>1</p><p>2</p><p>3</p><p>4</p><p>5</p><p>6</p><p>7</p><p>8</p><p>9</p><p>10</p>\n    </div>\n    <button class=\"chat\">Chat</button>\n    <div class=\"cookie\">We use cookies.</div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.toolbar { position: sticky; top: 0; }`",
+    "`.cookie { position: fixed; left: 0; right: 0; bottom: 0; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Fixed & sticky</title>\n    <style>\n      .chat {\n        position: fixed;\n        bottom: 24px;\n        right: 24px;\n      }\n\n      .toolbar {\n        position: sticky;\n        top: 0;\n      }\n\n      .cookie {\n        position: fixed;\n        left: 0;\n        right: 0;\n        bottom: 0;\n        background: #111;\n        color: white;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"list\" style=\"height: 200px; overflow: auto; border: 1px solid #ccc\">\n      <div class=\"toolbar\" style=\"background: white\">Toolbar</div>\n      <p>1</p><p>2</p><p>3</p><p>4</p><p>5</p><p>6</p><p>7</p><p>8</p><p>9</p><p>10</p>\n    </div>\n    <button class=\"chat\">Chat</button>\n    <div class=\"cookie\">We use cookies.</div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Chat button\", () => { eq(css(\".chat\", \"position\"), \"fixed\"); const r = rect(\".chat\"); eq(Math.round(innerHeight - r.bottom), 24, \"From the bottom\"); eq(Math.round(document.documentElement.clientWidth - r.right), 24, \"From the right\"); });\ntest(\"Sticky toolbar\", async () => { const list = $(\".list\"); list.scrollTop = 150; await wait(50); assert(Math.abs(rect(\".toolbar\").top - list.getBoundingClientRect().top - 1) < 2, \"The toolbar should stay at the top while the list scrolls.\"); });\ntest(\"Cookie bar\", () => { eq(css(\".cookie\", \"position\"), \"fixed\"); const r = rect(\".cookie\"); eq(Math.round(r.width), document.documentElement.clientWidth, \"Full width\"); eq(Math.round(innerHeight - r.bottom), 0, \"At the bottom\"); });\n"
+  },
+  "review": [
+    {
+      "id": "fixed-sticky-1",
+      "prompt": "What does position: sticky need to work?",
+      "options": [
+        "A z-index",
+        "A threshold like top: 0",
+        "A fixed parent",
+        "JavaScript"
+      ],
+      "answer": 1,
+      "explanation": "Without top (or similar) it never sticks."
+    },
+    {
+      "id": "fixed-sticky-2",
+      "prompt": "Where is a fixed element positioned?",
+      "options": [
+        "Relative to its parent",
+        "Relative to the viewport (the window)",
+        "Relative to the body",
+        "Where it would normally be"
+      ],
+      "answer": 1,
+      "explanation": "Fixed ignores scrolling."
+    }
+  ]
+}

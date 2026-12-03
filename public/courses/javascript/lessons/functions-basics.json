@@ -1,0 +1,55 @@
+{
+  "id": "functions-basics",
+  "moduleId": "js-functions",
+  "order": 41,
+  "title": "Functions",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Reusable blocks of code\n\n```js\nfunction greet(name) {\n  return `Hello, ${name}!`;\n}\n\nconst message = greet(\"Ada\");   // \"Hello, Ada!\"\nconsole.log(greet(\"Linus\"));\n```\n\n- `name` is a **parameter**: a variable that gets its value when the function is **called**.\n- **`return`** sends a value back and ends the function straight away.\n- A function without `return` gives back `undefined`.\n- Function declarations are **hoisted**, so you can call them before the line where they're written.\n\nPrinting and returning are different things: `console.log` shows a value, while `return` hands it back so other code can use it.\n",
+  "taskDescription": "Write three functions:\n\n1. `square(n)` returns `n` squared\n2. `isEven(n)` returns `true` or `false`\n3. `describe(n)` returns a string like `\"4 squared is 16 (even)\"` or `\"3 squared is 9 (odd)\"`, **using the other two functions**\n\nReturn the values. Don't print them.\n",
+  "checklist": [
+    "square",
+    "isEven",
+    "describe uses both"
+  ],
+  "starterCode": "function square(n) {\n\n}\n\nfunction isEven(n) {\n\n}\n\nfunction describe(n) {\n\n}\n",
+  "hints": [
+    "`return n * n;`",
+    "`return n % 2 === 0;`",
+    "`` return `${n} squared is ${square(n)} (${isEven(n) ? \"even\" : \"odd\"})`; ``"
+  ],
+  "solutionCode": "function square(n) {\n  return n * n;\n}\n\nfunction isEven(n) {\n  return n % 2 === 0;\n}\n\nfunction describe(n) {\n  return `${n} squared is ${square(n)} (${isEven(n) ? \"even\" : \"odd\"})`;\n}\n",
+  "validation": {
+    "testCode": "test(\"square\", () => { eq(square(4), 16); eq(square(-3), 9); });\ntest(\"isEven\", () => { eq(isEven(10), true); eq(isEven(7), false); });\ntest(\"describe\", () => { eq(describe(4), \"4 squared is 16 (even)\"); eq(describe(3), \"3 squared is 9 (odd)\"); });\ntest(\"describe reuses the other functions\", () => {\n  const body = describe.toString();\n  assert(body.includes(\"square(\") && body.includes(\"isEven(\"), \"Call square() and isEven() inside describe.\");\n});\n"
+  },
+  "review": [
+    {
+      "id": "functions-basics-1",
+      "prompt": "What does this print?",
+      "code": "function f() {\n  console.log(\"in f\");\n}\nconsole.log(f());",
+      "options": [
+        "in f\nundefined",
+        "in f",
+        "undefined",
+        "f"
+      ],
+      "answer": 0,
+      "explanation": "f prints, then returns undefined, which is printed too.",
+      "checkOutput": true
+    },
+    {
+      "id": "functions-basics-2",
+      "prompt": "What does this print?",
+      "code": "function g(x) {\n  return x * 2;\n  console.log(\"never\");\n}\nconsole.log(g(5));",
+      "options": [
+        "10",
+        "never\n10",
+        "10\nnever",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "return ends the function: the log after it never runs.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "peekable-parsing",
+  "moduleId": "rust-iterators",
+  "order": 59,
+  "title": "Peekable Iterators & Parsing",
+  "xpReward": 40,
+  "estimatedMinutes": 25,
+  "theoryMarkdown": "# Looking ahead\n\n`peekable()` lets you look at the next item without consuming it, perfect for tokenisers and parsers:\n\n```rust\nlet mut chars = \"12+34\".chars().peekable();\nwhile let Some(&c) = chars.peek() {\n    if c.is_ascii_digit() {\n        let mut n = 0;\n        while let Some(d) = chars.peek().and_then(|c| c.to_digit(10)) {\n            n = n * 10 + d;\n            chars.next();\n        }\n        println!(\"number {n}\");\n    } else {\n        chars.next();\n        println!(\"symbol {c}\");\n    }\n}\n```\n\n`next_if(|c| ...)` consumes only when a condition holds.\n",
+  "taskDescription": "`#[derive(Debug, PartialEq)] enum Token { Num(i64), Op(char), LParen, RParen }`\n\n1. `fn tokenize(s: &str) -> Result<Vec<Token>, String>`: numbers, `+ - * /`, brackets, spaces ignored; anything else → `Err(\"unexpected 'x'\")`\n2. `fn eval(s: &str) -> Result<i64, String>`: evaluate `+ - * /` with normal precedence and brackets (recursive descent: expr → term (('+'|'-') term)*, term → factor (('*'|'/') factor)*, factor → number | '(' expr ')'). Division by zero → `Err(\"division by zero\")`.\n",
+  "checklist": [
+    "tokenize numbers and ops",
+    "tokenize errors",
+    "eval precedence",
+    "eval brackets and errors"
+  ],
+  "starterCode": "#[derive(Debug, PartialEq, Clone)]\nenum Token {\n    Num(i64),\n    Op(char),\n    LParen,\n    RParen,\n}\n\nfn tokenize(s: &str) -> Result<Vec<Token>, String> {\n    todo!()\n}\n\nfn eval(s: &str) -> Result<i64, String> {\n    todo!()\n}\n",
+  "hints": [
+    "Write `fn expr(tokens: &[Token], pos: &mut usize) -> Result<i64, String>` plus `term` and `factor` helpers that move `pos` forward.",
+    "tokenize: use `chars().peekable()` and `next_if(|c| c.is_ascii_digit())` to read whole numbers."
+  ],
+  "solutionCode": "#[derive(Debug, PartialEq, Clone)]\nenum Token {\n    Num(i64),\n    Op(char),\n    LParen,\n    RParen,\n}\n\nfn tokenize(s: &str) -> Result<Vec<Token>, String> {\n    let mut out = Vec::new();\n    let mut chars = s.chars().peekable();\n    while let Some(&c) = chars.peek() {\n        if c.is_whitespace() {\n            chars.next();\n        } else if c.is_ascii_digit() {\n            let mut n: i64 = 0;\n            while let Some(d) = chars.next_if(|c| c.is_ascii_digit()) {\n                n = n * 10 + d.to_digit(10).unwrap() as i64;\n            }\n            out.push(Token::Num(n));\n        } else {\n            chars.next();\n            out.push(match c {\n                '+' | '-' | '*' | '/' => Token::Op(c),\n                '(' => Token::LParen,\n                ')' => Token::RParen,\n                other => return Err(format!(\"unexpected '{}'\", other)),\n            });\n        }\n    }\n    Ok(out)\n}\n\nfn factor(t: &[Token], pos: &mut usize) -> Result<i64, String> {\n    match t.get(*pos) {\n        Some(Token::Num(n)) => {\n            *pos += 1;\n            Ok(*n)\n        }\n        Some(Token::LParen) => {\n            *pos += 1;\n            let v = expr(t, pos)?;\n            if t.get(*pos) != Some(&Token::RParen) {\n                return Err(\"missing )\".to_string());\n            }\n            *pos += 1;\n            Ok(v)\n        }\n        _ => Err(\"expected a number\".to_string()),\n    }\n}\n\nfn term(t: &[Token], pos: &mut usize) -> Result<i64, String> {\n    let mut v = factor(t, pos)?;\n    while let Some(Token::Op(op)) = t.get(*pos) {\n        if *op != '*' && *op != '/' {\n            break;\n        }\n        let op = *op;\n        *pos += 1;\n        let rhs = factor(t, pos)?;\n        if op == '*' {\n            v *= rhs;\n        } else {\n            if rhs == 0 {\n                return Err(\"division by zero\".to_string());\n            }\n            v /= rhs;\n        }\n    }\n    Ok(v)\n}\n\nfn expr(t: &[Token], pos: &mut usize) -> Result<i64, String> {\n    let mut v = term(t, pos)?;\n    while let Some(Token::Op(op)) = t.get(*pos) {\n        if *op != '+' && *op != '-' {\n            break;\n        }\n        let op = *op;\n        *pos += 1;\n        let rhs = term(t, pos)?;\n        v = if op == '+' { v + rhs } else { v - rhs };\n    }\n    Ok(v)\n}\n\nfn eval(s: &str) -> Result<i64, String> {\n    let tokens = tokenize(s)?;\n    let mut pos = 0;\n    let v = expr(&tokens, &mut pos)?;\n    if pos != tokens.len() {\n        return Err(\"unexpected input\".to_string());\n    }\n    Ok(v)\n}\n",
+  "validation": {
+    "testCode": "check!(\"tokenize\", { eq!(tokenize(\"12 + (3*4)\"), Ok(vec![Token::Num(12), Token::Op('+'), Token::LParen, Token::Num(3), Token::Op('*'), Token::Num(4), Token::RParen])); });\ncheck!(\"tokenize errors\", { eq!(tokenize(\"2 $ 3\"), Err(\"unexpected '$'\".to_string())); });\ncheck!(\"precedence\", { eq!(eval(\"2 + 3 * 4\"), Ok(14)); eq!(eval(\"10 - 4 - 3\"), Ok(3)); eq!(eval(\"20 / 4 * 2\"), Ok(10)); });\ncheck!(\"brackets\", { eq!(eval(\"(2 + 3) * 4\"), Ok(20)); eq!(eval(\"((7))\"), Ok(7)); eq!(eval(\"1 / (2 - 2)\"), Err(\"division by zero\".to_string())); expect!(eval(\"(1 + 2\").is_err(), \"Unclosed brackets are errors.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "peekable-parsing-1",
+      "prompt": "What does this print?",
+      "code": "let mut it = [1, 2, 3].iter().peekable();\nlet a = it.peek().copied();\nlet b = it.next();\nprintln!(\"{:?} {:?}\", a, b);",
+      "options": [
+        "Some(1) Some(1)",
+        "Some(1) Some(2)",
+        "None Some(1)",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "peek doesn't consume.",
+      "checkOutput": true
+    },
+    {
+      "id": "peekable-parsing-2",
+      "prompt": "In recursive descent, why does term handle * before expr handles +?",
+      "options": [
+        "Alphabetical order",
+        "Lower functions bind tighter, which gives * higher precedence",
+        "It's faster",
+        "It doesn't matter"
+      ],
+      "answer": 1,
+      "explanation": "The grammar encodes precedence."
+    }
+  ]
+}

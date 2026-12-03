@@ -1,0 +1,50 @@
+{
+  "id": "protocols-structural",
+  "moduleId": "typing-deep",
+  "order": 195,
+  "title": "Practice: Protocols in Action",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Duck typing, with types\n\nA `Protocol` describes what an object can **do**, not what class it is:\n\n```python\nfrom typing import Protocol\n\nclass Drawable(Protocol):\n    def draw(self) -> str: ...\n\ndef render(items: list[Drawable]) -> str:\n    return \"\\n\".join(item.draw() for item in items)\n```\n\nAny class with a matching `draw` method counts, without inheriting anything. Add `@runtime_checkable` to allow `isinstance(x, Drawable)` checks.\n",
+  "taskDescription": "1. A `@runtime_checkable` protocol `HasArea` with `def area(self) -> float: ...`\n2. Classes `Square(side)` and `Circle(radius)` (use `math.pi`), **not** inheriting from `HasArea`\n3. `total_area(shapes)` returns the summed area of everything that matches `HasArea`, skipping anything else, rounded to 2 places\n",
+  "checklist": [
+    "HasArea protocol",
+    "Shapes don't inherit",
+    "total_area skips non-shapes"
+  ],
+  "starterCode": "import math\nfrom typing import Protocol, runtime_checkable\n",
+  "hints": [
+    "`@runtime_checkable` above `class HasArea(Protocol):`",
+    "`sum(s.area() for s in shapes if isinstance(s, HasArea))`"
+  ],
+  "solutionCode": "import math\nfrom typing import Protocol, runtime_checkable\n\n@runtime_checkable\nclass HasArea(Protocol):\n    def area(self) -> float: ...\n\nclass Square:\n    def __init__(self, side: float) -> None:\n        self.side = side\n\n    def area(self) -> float:\n        return self.side ** 2\n\nclass Circle:\n    def __init__(self, radius: float) -> None:\n        self.radius = radius\n\n    def area(self) -> float:\n        return math.pi * self.radius ** 2\n\ndef total_area(shapes: list[object]) -> float:\n    return round(sum(s.area() for s in shapes if isinstance(s, HasArea)), 2)\n",
+  "validation": {
+    "testCode": "def test_shapes():\n    \"\"\"Shapes\"\"\"\n    assert Square(3).area() == 9 and round(Circle(1).area(), 4) == 3.1416\n    assert HasArea not in Square.__mro__ and HasArea not in Circle.__mro__, \"Don't inherit from the protocol.\"\n\ndef test_protocol():\n    \"\"\"isinstance with the protocol\"\"\"\n    assert isinstance(Square(1), HasArea) and not isinstance(\"text\", HasArea)\n\ndef test_total():\n    \"\"\"total_area\"\"\"\n    assert total_area([Square(2), Circle(1), \"nope\", 42]) == 7.14\n"
+  },
+  "review": [
+    {
+      "id": "protocols-structural-1",
+      "prompt": "How does a class satisfy a Protocol?",
+      "options": [
+        "By inheriting it",
+        "By having the right methods",
+        "By registering",
+        "By a decorator"
+      ],
+      "answer": 1,
+      "explanation": "Structural typing."
+    },
+    {
+      "id": "protocols-structural-2",
+      "prompt": "What does @runtime_checkable add?",
+      "options": [
+        "Speed",
+        "isinstance() support",
+        "Type conversion",
+        "Abstract methods"
+      ],
+      "answer": 1,
+      "explanation": "Runtime checks of the method names."
+    }
+  ]
+}

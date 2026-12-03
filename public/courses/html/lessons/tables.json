@@ -1,0 +1,50 @@
+{
+  "id": "tables",
+  "moduleId": "html-structure",
+  "order": 8,
+  "title": "Tables",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Tabular data\n\nUse tables for **data in rows and columns**, not for page layout.\n\n```html\n<table>\n  <caption>Club league</caption>\n  <thead>\n    <tr><th scope=\"col\">Team</th><th scope=\"col\">Points</th></tr>\n  </thead>\n  <tbody>\n    <tr><th scope=\"row\">Reds</th><td>21</td></tr>\n    <tr><th scope=\"row\">Blues</th><td>18</td></tr>\n  </tbody>\n  <tfoot>\n    <tr><td colspan=\"2\">Updated weekly</td></tr>\n  </tfoot>\n</table>\n```\n\n- `<tr>` is a row, `<th>` a header cell and `<td>` a data cell.\n- `<caption>` gives the table a title that screen readers announce.\n- `scope` tells assistive technology whether a header labels a column or a row.\n- `colspan` and `rowspan` merge cells.\n",
+  "taskDescription": "Build a timetable table:\n\n- `<caption>` → `Weekly timetable`\n- a `<thead>` row of headers: `Day`, `Morning`, `Afternoon` (each `scope=\"col\"`)\n- a `<tbody>` with rows for `Monday`, `Tuesday` and `Wednesday`. The day is a `<th scope=\"row\">`, and the other two cells are `<td>`s.\n- Wednesday afternoon is free. Make Wednesday's morning cell span both columns with `colspan=\"2\"` and the text `Trip`.\n",
+  "checklist": [
+    "caption",
+    "thead with column headers",
+    "Three body rows with row headers",
+    "colspan cell"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Timetable</title>\n  </head>\n  <body>\n    <h1>School</h1>\n  </body>\n</html>\n",
+  "hints": [
+    "`<tr><th scope=\"row\">Wednesday</th><td colspan=\"2\">Trip</td></tr>`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Timetable</title>\n  </head>\n  <body>\n    <h1>School</h1>\n    <table>\n      <caption>Weekly timetable</caption>\n      <thead>\n        <tr><th scope=\"col\">Day</th><th scope=\"col\">Morning</th><th scope=\"col\">Afternoon</th></tr>\n      </thead>\n      <tbody>\n        <tr><th scope=\"row\">Monday</th><td>Maths</td><td>Art</td></tr>\n        <tr><th scope=\"row\">Tuesday</th><td>Science</td><td>PE</td></tr>\n        <tr><th scope=\"row\">Wednesday</th><td colspan=\"2\">Trip</td></tr>\n      </tbody>\n    </table>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"caption\", () => assert(same(text(\"table caption\"), \"Weekly timetable\")));\ntest(\"Column headers\", () => { eq($$(\"thead th\").map((t) => t.textContent.trim()), [\"Day\", \"Morning\", \"Afternoon\"]); assert($$(\"thead th\").every((t) => t.getAttribute(\"scope\") === \"col\"), \"Give each column header scope=\\\"col\\\".\"); });\ntest(\"Row headers\", () => { eq($$(\"tbody th\").map((t) => t.textContent.trim()), [\"Monday\", \"Tuesday\", \"Wednesday\"]); assert($$(\"tbody th\").every((t) => t.getAttribute(\"scope\") === \"row\"), \"Give each day scope=\\\"row\\\".\"); });\ntest(\"Two data cells for normal days\", () => { const rows = $$(\"tbody tr\"); eq(rows.length, 3); eq(rows[0].querySelectorAll(\"td\").length, 2); });\ntest(\"colspan\", () => { const cell = $$(\"tbody tr\")[2]?.querySelector(\"td\"); assert(cell && cell.colSpan === 2 && same(cell.textContent, \"Trip\"), \"Wednesday needs one <td colspan=\\\"2\\\">Trip</td>.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "tables-1",
+      "prompt": "When should you use a table?",
+      "options": [
+        "For page layout",
+        "For data in rows and columns",
+        "For navigation",
+        "For images"
+      ],
+      "answer": 1,
+      "explanation": "Tables are for tabular data."
+    },
+    {
+      "id": "tables-2",
+      "prompt": "What does colspan=\"3\" do?",
+      "options": [
+        "Makes 3 rows",
+        "Makes the cell span 3 columns",
+        "Repeats the cell 3 times",
+        "Adds 3px spacing"
+      ],
+      "answer": 1,
+      "explanation": "colspan merges cells across columns."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "test-fixtures",
+  "moduleId": "testing-deep",
+  "order": 206,
+  "title": "setUp, tearDown & Fixtures",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Fresh state for every test\n\nTests shouldn't depend on each other. `setUp` runs **before each** test method, `tearDown` **after each**:\n\n```python\nclass CartTests(unittest.TestCase):\n    def setUp(self):\n        self.cart = Cart()\n        self.cart.add(\"pen\", 2)\n\n    def test_total(self):\n        self.assertEqual(self.cart.count(), 2)\n\n    def tearDown(self):\n        self.cart = None\n```\n\n`setUpClass` (a `@classmethod`) runs **once** for the whole class, for slow things like loading a big file. Each test still gets a fresh `self`.\n",
+  "taskDescription": "Write `class StackTests(unittest.TestCase)` for the provided `Stack`:\n\n1. `setUp` creates `self.stack` with `1`, `2`, `3` pushed\n2. at least four tests: `pop` returns 3, `peek` doesn't remove, `len` is 3, popping an empty stack raises `IndexError` (use `assertRaises`)\n3. `run_tests()` returns `(tests_run, problems)` like before\n\nThe checker also runs your tests against a broken Stack to make sure they catch bugs.\n",
+  "checklist": [
+    "setUp builds the stack",
+    "At least four tests",
+    "Tests pass on the real Stack",
+    "Tests catch a broken Stack"
+  ],
+  "starterCode": "import io\nimport unittest\n\nclass Stack:\n    def __init__(self):\n        self.items = []\n    def push(self, x):\n        self.items.append(x)\n    def pop(self):\n        return self.items.pop()\n    def peek(self):\n        return self.items[-1]\n    def __len__(self):\n        return len(self.items)\n\nclass StackTests(unittest.TestCase):\n    pass\n\ndef run_tests():\n    pass\n",
+  "hints": [
+    "`with self.assertRaises(IndexError): Stack().pop()`",
+    "`result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(unittest.defaultTestLoader.loadTestsFromTestCase(StackTests))`"
+  ],
+  "solutionCode": "import io\nimport unittest\n\nclass Stack:\n    def __init__(self):\n        self.items = []\n    def push(self, x):\n        self.items.append(x)\n    def pop(self):\n        return self.items.pop()\n    def peek(self):\n        return self.items[-1]\n    def __len__(self):\n        return len(self.items)\n\nclass StackTests(unittest.TestCase):\n    def setUp(self):\n        self.stack = Stack()\n        for n in (1, 2, 3):\n            self.stack.push(n)\n\n    def test_pop(self):\n        self.assertEqual(self.stack.pop(), 3)\n        self.assertEqual(len(self.stack), 2)\n\n    def test_peek(self):\n        self.assertEqual(self.stack.peek(), 3)\n        self.assertEqual(len(self.stack), 3)\n\n    def test_len(self):\n        self.assertEqual(len(self.stack), 3)\n\n    def test_empty_pop(self):\n        with self.assertRaises(IndexError):\n            Stack().pop()\n\ndef run_tests():\n    suite = unittest.defaultTestLoader.loadTestsFromTestCase(StackTests)\n    result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)\n    return result.testsRun, len(result.failures) + len(result.errors)\n",
+  "validation": {
+    "testCode": "import io as _io, unittest as _ut\n\ndef _run():\n    r = _ut.TextTestRunner(stream=_io.StringIO(), verbosity=0).run(_ut.defaultTestLoader.loadTestsFromTestCase(StackTests))\n    return r.testsRun, len(r.failures) + len(r.errors)\n\ndef test_setup():\n    \"\"\"setUp builds the stack\"\"\"\n    assert \"setUp\" in StackTests.__dict__\n\ndef test_count():\n    \"\"\"At least four tests and all pass\"\"\"\n    runs, bad = _run()\n    assert runs >= 4 and bad == 0, f\"{runs} tests, {bad} problems.\"\n    assert run_tests() == (runs, 0)\n\ndef test_catches_bugs():\n    \"\"\"Tests catch a broken Stack\"\"\"\n    real_peek = Stack.peek\n    Stack.peek = lambda self: self.items.pop()\n    try:\n        assert _run()[1] > 0, \"A peek that removes the item should fail a test.\"\n    finally:\n        Stack.peek = real_peek\n    real_pop = Stack.pop\n    Stack.pop = lambda self: self.items.pop() if self.items else None\n    try:\n        assert _run()[1] > 0, \"Popping an empty stack should be tested.\"\n    finally:\n        Stack.pop = real_pop\n"
+  },
+  "review": [
+    {
+      "id": "test-fixtures-1",
+      "prompt": "When does setUp run?",
+      "options": [
+        "Once per class",
+        "Before each test method",
+        "After all tests",
+        "Only on failure"
+      ],
+      "answer": 1,
+      "explanation": "Fresh state every test."
+    },
+    {
+      "id": "test-fixtures-2",
+      "prompt": "Why should tests be independent?",
+      "options": [
+        "Speed",
+        "So one test's leftovers can't make another pass or fail",
+        "unittest requires it",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "Order shouldn't matter."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "if-else-cpp",
+  "moduleId": "cpp-logic",
+  "order": 12,
+  "title": "if / else if / else",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Making decisions\n\n```cpp\nif (temp > 25) {\n    std::cout << \"Hot\\n\";\n} else if (temp > 15) {\n    std::cout << \"Warm\\n\";\n} else {\n    std::cout << \"Cold\\n\";\n}\n```\n\nThe first true condition wins. C++17 lets you declare a variable that only exists inside the `if`:\n\n```cpp\nif (auto at = s.find('@'); at != std::string::npos) {\n    // use at here\n}\n```\n",
+  "taskDescription": "1. `std::string grade(int score)`: 90+ `\"A\"`, 80+ `\"B\"`, 70+ `\"C\"`, 60+ `\"D\"`, else `\"F\"`; scores outside 0–100 give `\"Invalid\"`\n2. `std::string bmiCategory(double bmi)`: under 18.5 `\"Underweight\"`, under 25 `\"Healthy\"`, under 30 `\"Overweight\"`, otherwise `\"Obese\"`\n",
+  "checklist": [
+    "grade",
+    "Invalid scores",
+    "bmiCategory"
+  ],
+  "starterCode": "#include <string>\n\nstd::string grade(int score) {\n    return \"\";\n}\n\nstd::string bmiCategory(double bmi) {\n    return \"\";\n}\n",
+  "hints": [
+    "Check the invalid range first, then go from highest to lowest."
+  ],
+  "solutionCode": "#include <string>\n\nstd::string grade(int score) {\n    if (score < 0 || score > 100) return \"Invalid\";\n    if (score >= 90) return \"A\";\n    if (score >= 80) return \"B\";\n    if (score >= 70) return \"C\";\n    if (score >= 60) return \"D\";\n    return \"F\";\n}\n\nstd::string bmiCategory(double bmi) {\n    if (bmi < 18.5) return \"Underweight\";\n    else if (bmi < 25) return \"Healthy\";\n    else if (bmi < 30) return \"Overweight\";\n    else return \"Obese\";\n}\n",
+  "validation": {
+    "testCode": "TEST(\"grade\") { EQ(grade(95), \"A\"); EQ(grade(80), \"B\"); EQ(grade(79), \"C\"); EQ(grade(60), \"D\"); EQ(grade(3), \"F\"); }\nTEST(\"Invalid\") { EQ(grade(101), \"Invalid\"); EQ(grade(-5), \"Invalid\"); }\nTEST(\"bmiCategory\") { EQ(bmiCategory(17), \"Underweight\"); EQ(bmiCategory(18.5), \"Healthy\"); EQ(bmiCategory(29.9), \"Overweight\"); EQ(bmiCategory(31), \"Obese\"); }\n"
+  },
+  "review": [
+    {
+      "id": "if-else-cpp-1",
+      "prompt": "What does this print?",
+      "code": "int x = 15;\nif (x > 10) std::cout << \"A\";\nelse if (x > 5) std::cout << \"B\";\nelse std::cout << \"C\";",
+      "options": [
+        "A",
+        "AB",
+        "B",
+        "ABC"
+      ],
+      "answer": 0,
+      "explanation": "Only the first true branch runs.",
+      "checkOutput": true
+    },
+    {
+      "id": "if-else-cpp-2",
+      "prompt": "What's wrong with if (x = 5)?",
+      "options": [
+        "Nothing",
+        "It assigns 5 instead of comparing, so it's always true",
+        "It's a syntax error",
+        "It compares strings"
+      ],
+      "answer": 1,
+      "explanation": "Use == to compare. Compilers warn about this."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "class-decorators",
+  "moduleId": "decorators-deep",
+  "order": 124,
+  "title": "Class Decorators",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Decorating whole classes\n\nA decorator can take a **class** and return it (changed or not):\n\n```python\nREGISTRY = {}\n\ndef register(cls):\n    REGISTRY[cls.__name__.lower()] = cls\n    return cls\n\n@register\nclass Circle:\n    ...\n\nREGISTRY[\"circle\"]   # <class 'Circle'>\n```\n\n`@dataclass` is a class decorator! They're great for registering plugins or adding methods automatically.\n",
+  "taskDescription": "1. `register(cls)` adds the class to `REGISTRY` under its lower-case name and returns it\n2. `add_describe(cls)` adds a `describe(self)` method that returns `\"<ClassName> with a, b\"` listing the instance's attribute names in alphabetical order\n3. `create(name, *args)` builds an object from the registry by name, raising `KeyError` for unknown names\n",
+  "checklist": [
+    "register",
+    "add_describe",
+    "create"
+  ],
+  "starterCode": "REGISTRY = {}\n",
+  "hints": [
+    "`setattr(cls, \"describe\", describe)` where describe uses `sorted(vars(self))`",
+    "`return REGISTRY[name](*args)`"
+  ],
+  "solutionCode": "REGISTRY = {}\n\ndef register(cls):\n    REGISTRY[cls.__name__.lower()] = cls\n    return cls\n\ndef add_describe(cls):\n    def describe(self):\n        return f\"{type(self).__name__} with {', '.join(sorted(vars(self)))}\"\n    cls.describe = describe\n    return cls\n\ndef create(name, *args):\n    return REGISTRY[name](*args)\n",
+  "validation": {
+    "testCode": "def test_register():\n    \"\"\"register and create\"\"\"\n    @register\n    class Square:\n        def __init__(self, side):\n            self.side = side\n    assert REGISTRY[\"square\"] is Square and create(\"square\", 3).side == 3\n    try:\n        create(\"hexagon\")\n    except KeyError:\n        pass\n    else:\n        assert False\n\ndef test_describe():\n    \"\"\"add_describe\"\"\"\n    @add_describe\n    class Pet:\n        def __init__(self, name, age):\n            self.name, self.age = name, age\n    assert Pet(\"Rex\", 3).describe() == \"Pet with age, name\"\n"
+  },
+  "review": [
+    {
+      "id": "class-decorators-1",
+      "prompt": "What does a class decorator receive?",
+      "options": [
+        "An instance",
+        "The class itself",
+        "A method",
+        "A string"
+      ],
+      "answer": 1,
+      "explanation": "It gets the class and returns a class."
+    },
+    {
+      "id": "class-decorators-2",
+      "prompt": "Which is a class decorator from the standard library?",
+      "options": [
+        "@property",
+        "@dataclass",
+        "@staticmethod",
+        "@wraps"
+      ],
+      "answer": 1,
+      "explanation": "It adds __init__, __repr__ and more."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "expenses-budgets",
+  "moduleId": "project-expenses",
+  "order": 109,
+  "title": "Project: Expense Tracker 3, Budgets",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Rules on top of data\n\nBudgets are limits per category per month. Keep them separate from the ledger, and write functions that **compare** the two:\n\n```python\nbudgets = {\"food\": 200, \"fun\": 50}\n```\n\nGrouping by month uses the first 7 characters of the date: `\"2024-06-01\"[:7]` is `\"2024-06\"`.\n",
+  "taskDescription": "Keep your code, then add:\n\n1. `Ledger.monthly(category)` returns `{month: total}` for a category, months in order\n2. `over_budget(ledger, budgets, month)` returns `{category: amount_over}` for categories that went over their budget that month (rounded to 2 places), sorted by category\n3. `warnings(ledger, budgets, month)` returns lines like `\"food: £12.50 over\"`, or `[\"All within budget\"]`\n",
+  "checklist": [
+    "monthly",
+    "over_budget",
+    "warnings"
+  ],
+  "starterCode": "from dataclasses import dataclass\nfrom datetime import date\n\n@dataclass\nclass Expense:\n    day: str\n    amount: float\n    category: str\n    note: str = \"\"\n\n    def __post_init__(self):\n        if self.amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        date.fromisoformat(self.day)\n        self.category = self.category.strip().lower()\n\ndef parse_expense(line):\n    parts = [p.strip() for p in line.split(\",\")]\n    day, amount, category = parts[0], float(parts[1]), parts[2]\n    note = parts[3] if len(parts) > 3 else \"\"\n    return Expense(day, amount, category, note)\n\nclass Ledger:\n    def __init__(self):\n        self._expenses = []\n\n    def add(self, expense):\n        self._expenses.append(expense)\n\n    def add_line(self, line):\n        self.add(parse_expense(line))\n\n    def total(self, category=None):\n        return round(sum(e.amount for e in self._expenses if category is None or e.category == category), 2)\n\n    def by_category(self):\n        totals = {}\n        for e in self._expenses:\n            totals[e.category] = round(totals.get(e.category, 0) + e.amount, 2)\n        return dict(sorted(totals.items(), key=lambda kv: -kv[1]))\n\n    def between(self, start, end):\n        return sorted((e for e in self._expenses if start <= e.day <= end), key=lambda e: e.day)\n",
+  "hints": [
+    "monthly: `totals[e.day[:7]] = totals.get(e.day[:7], 0) + e.amount` then sort by month",
+    "over_budget: for each budgeted category, spent = `ledger.monthly(cat).get(month, 0)`"
+  ],
+  "solutionCode": "from dataclasses import dataclass\nfrom datetime import date\n\n@dataclass\nclass Expense:\n    day: str\n    amount: float\n    category: str\n    note: str = \"\"\n\n    def __post_init__(self):\n        if self.amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        date.fromisoformat(self.day)\n        self.category = self.category.strip().lower()\n\ndef parse_expense(line):\n    parts = [p.strip() for p in line.split(\",\")]\n    day, amount, category = parts[0], float(parts[1]), parts[2]\n    note = parts[3] if len(parts) > 3 else \"\"\n    return Expense(day, amount, category, note)\n\nclass Ledger:\n    def __init__(self):\n        self._expenses = []\n\n    def add(self, expense):\n        self._expenses.append(expense)\n\n    def add_line(self, line):\n        self.add(parse_expense(line))\n\n    def total(self, category=None):\n        return round(sum(e.amount for e in self._expenses if category is None or e.category == category), 2)\n\n    def by_category(self):\n        totals = {}\n        for e in self._expenses:\n            totals[e.category] = round(totals.get(e.category, 0) + e.amount, 2)\n        return dict(sorted(totals.items(), key=lambda kv: -kv[1]))\n\n    def between(self, start, end):\n        return sorted((e for e in self._expenses if start <= e.day <= end), key=lambda e: e.day)\n\n    def monthly(self, category):\n        totals = {}\n        for e in self._expenses:\n            if e.category == category:\n                totals[e.day[:7]] = round(totals.get(e.day[:7], 0) + e.amount, 2)\n        return dict(sorted(totals.items()))\n\ndef over_budget(ledger, budgets, month):\n    result = {}\n    for category in sorted(budgets):\n        spent = ledger.monthly(category).get(month, 0)\n        if spent > budgets[category]:\n            result[category] = round(spent - budgets[category], 2)\n    return result\n\ndef warnings(ledger, budgets, month):\n    over = over_budget(ledger, budgets, month)\n    if not over:\n        return [\"All within budget\"]\n    return [f\"{cat}: £{amount:.2f} over\" for cat, amount in over.items()]\n",
+  "validation": {
+    "testCode": "def _ledger():\n    l = Ledger()\n    for line in [\"2024-06-03, 150, food\", \"2024-06-20, 62.50, food\", \"2024-06-05, 60, fun\", \"2024-07-01, 20, food\", \"2024-05-30, 10, food\"]:\n        l.add_line(line)\n    return l\n\ndef test_monthly():\n    \"\"\"monthly\"\"\"\n    assert _ledger().monthly(\"food\") == {\"2024-05\": 10.0, \"2024-06\": 212.5, \"2024-07\": 20.0}\n\ndef test_over():\n    \"\"\"over_budget\"\"\"\n    budgets = {\"food\": 200, \"fun\": 50, \"travel\": 100}\n    assert over_budget(_ledger(), budgets, \"2024-06\") == {\"food\": 12.5, \"fun\": 10.0}\n    assert over_budget(_ledger(), budgets, \"2024-07\") == {}\n\ndef test_warnings():\n    \"\"\"warnings\"\"\"\n    budgets = {\"food\": 200, \"fun\": 50}\n    assert warnings(_ledger(), budgets, \"2024-06\") == [\"food: £12.50 over\", \"fun: £10.00 over\"]\n    assert warnings(_ledger(), budgets, \"2024-07\") == [\"All within budget\"]\n"
+  },
+  "review": [
+    {
+      "id": "expenses-budgets-1",
+      "prompt": "What does this print?",
+      "code": "print('2024-06-15'[:7])",
+      "options": [
+        "2024-06",
+        "2024-06-",
+        "2024",
+        "06-15"
+      ],
+      "answer": 0,
+      "explanation": "The first 7 characters.",
+      "checkOutput": true
+    },
+    {
+      "id": "expenses-budgets-2",
+      "prompt": "Why keep budgets separate from the ledger?",
+      "options": [
+        "Speed",
+        "Different data with different rules, easier to change",
+        "Python requires it",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "Separate concerns."
+    }
+  ]
+}

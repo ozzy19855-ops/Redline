@@ -1,0 +1,51 @@
+{
+  "id": "generic-constraints",
+  "moduleId": "ts-generics",
+  "order": 42,
+  "title": "Generic Constraints",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# extends: limiting T\n\nSometimes `T` needs certain features. `extends` sets a minimum:\n\n```ts\nfunction longest<T extends { length: number }>(a: T, b: T): T {\n  return b.length > a.length ? b : a;\n}\n\nlongest(\"hi\", \"hello\");     // string\nlongest([1], [1, 2]);       // number[]\nlongest(1, 2);              // error: number doesn't have length\n```\n\nA common constraint is `keyof`, which you'll see in detail soon:\n\n```ts\nfunction get<T, K extends keyof T>(obj: T, key: K): T[K] {\n  return obj[key];\n}\nget({ a: 1, b: \"x\" }, \"b\");   // string\nget({ a: 1 }, \"z\");           // error\n```\n",
+  "taskDescription": "1. `maxBy<T>(items: T[], score: (item: T) => number): T | undefined` returns the item with the highest score\n2. `byId<T extends { id: number }>(items: T[], id: number): T | undefined`\n3. `pluck<T, K extends keyof T>(items: T[], key: K): T[K][]` returns that property from each item\n",
+  "checklist": [
+    "maxBy",
+    "byId with constraint",
+    "pluck with keyof"
+  ],
+  "starterCode": "function maxBy<T>(items: T[], score: (item: T) => number): T | undefined {\n\n}\n\nfunction byId<T extends { id: number }>(items: T[], id: number): T | undefined {\n\n}\n\nfunction pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {\n\n}\n",
+  "hints": [
+    "Loop and remember the best item and its score.",
+    "`items.find((i) => i.id === id)`",
+    "`items.map((i) => i[key])`"
+  ],
+  "solutionCode": "function maxBy<T>(items: T[], score: (item: T) => number): T | undefined {\n  let best: T | undefined;\n  let bestScore = -Infinity;\n  for (const item of items) {\n    const s = score(item);\n    if (s > bestScore) {\n      best = item;\n      bestScore = s;\n    }\n  }\n  return best;\n}\n\nfunction byId<T extends { id: number }>(items: T[], id: number): T | undefined {\n  return items.find((i) => i.id === id);\n}\n\nfunction pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {\n  return items.map((i) => i[key]);\n}\n",
+  "validation": {
+    "testCode": "const people = [{ id: 1, name: \"Ada\", age: 36 }, { id: 2, name: \"Bo\", age: 51 }];\ntest(\"maxBy\", () => { eq(maxBy(people, (p) => p.age)?.name, \"Bo\"); eq(maxBy([], () => 1), undefined); eq(maxBy([\"a\", \"abc\", \"ab\"], (s) => s.length), \"abc\"); });\ntest(\"byId\", () => { eq(byId(people, 1)?.name, \"Ada\"); eq(byId(people, 7), undefined); });\ntest(\"pluck\", () => eq([pluck(people, \"name\"), pluck(people, \"age\")], [[\"Ada\", \"Bo\"], [36, 51]]));\nrejects(`byId([{ name: \"x\" }], 1);`, \"byId needs items with an id\");\nrejects(`pluck([{ a: 1 }], \"b\");`, \"pluck only accepts real keys\");\naccepts(`const __n: string[] = pluck([{ a: \"x\" }], \"a\");`, \"pluck returns the property's type\");\n"
+  },
+  "review": [
+    {
+      "id": "generic-constraints-1",
+      "prompt": "What does `T extends { length: number }` mean?",
+      "options": [
+        "T is a subclass",
+        "T must have a numeric length",
+        "T is an array",
+        "T is a number"
+      ],
+      "answer": 1,
+      "explanation": "It's a constraint on T."
+    },
+    {
+      "id": "generic-constraints-2",
+      "prompt": "In `get<T, K extends keyof T>(o: T, k: K): T[K]`, what is `T[K]`?",
+      "options": [
+        "An array",
+        "The type of property K in T",
+        "A tuple",
+        "keyof T"
+      ],
+      "answer": 1,
+      "explanation": "An indexed access type."
+    }
+  ]
+}

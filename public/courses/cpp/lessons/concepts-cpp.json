@@ -1,0 +1,53 @@
+{
+  "id": "concepts-cpp",
+  "moduleId": "cpp-templates",
+  "order": 63,
+  "title": "Concepts",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Saying what a template needs\n\nPlain templates accept any type and fail with long errors deep inside. **Concepts** (C++20) state the requirements up front:\n\n```cpp\n#include <concepts>\ntemplate <std::integral T>\nT gcd(T a, T b) { return b == 0 ? a : gcd(b, a % b); }\n\ntemplate <typename T>\nconcept Shape = requires(const T& s) {\n    { s.area() } -> std::convertible_to<double>;\n};\n\ndouble total(const Shape auto& a, const Shape auto& b) { return a.area() + b.area(); }\n```\n\nCalling `gcd(1.5, 2.5)` now gives a short error: `double` doesn't satisfy `std::integral`.\n\nStandard concepts include `std::integral`, `std::floating_point`, `std::totally_ordered` and `std::invocable`.\n",
+  "taskDescription": "1. `template <std::integral T> bool isPowerOfTwo(T n)` (n > 0 and `(n & (n - 1)) == 0`)\n2. A concept `Named` requiring `t.name()` convertible to `std::string`\n3. `std::string greetAll(const std::vector<T>& items)` for any `Named` T → `\"Hello Ada, Hello Bo\"`\n4. `template <typename T> requires std::totally_ordered<T> T clampTo(T x, T lo, T hi)`\n",
+  "checklist": [
+    "isPowerOfTwo constrained",
+    "Named concept",
+    "greetAll",
+    "clampTo"
+  ],
+  "starterCode": "#include <concepts>\n#include <string>\n#include <vector>\n",
+  "hints": [
+    "`template <typename T> concept Named = requires(const T& t) { { t.name() } -> std::convertible_to<std::string>; };`",
+    "`template <Named T> std::string greetAll(const std::vector<T>& items) { ... }`"
+  ],
+  "solutionCode": "#include <concepts>\n#include <string>\n#include <vector>\n\ntemplate <std::integral T>\nbool isPowerOfTwo(T n) {\n    return n > 0 && (n & (n - 1)) == 0;\n}\n\ntemplate <typename T>\nconcept Named = requires(const T& t) {\n    { t.name() } -> std::convertible_to<std::string>;\n};\n\ntemplate <Named T>\nstd::string greetAll(const std::vector<T>& items) {\n    std::string out;\n    for (const auto& item : items) {\n        if (!out.empty()) out += \", \";\n        out += \"Hello \" + std::string(item.name());\n    }\n    return out;\n}\n\ntemplate <typename T>\n    requires std::totally_ordered<T>\nT clampTo(T x, T lo, T hi) {\n    return x < lo ? lo : (hi < x ? hi : x);\n}\n",
+  "validation": {
+    "testCode": "struct Person { std::string n; std::string name() const { return n; } };\nstruct Rock {};\ntemplate <class T> concept AcceptsPow2 = requires(T t) { isPowerOfTwo(t); };\nTEST(\"isPowerOfTwo\") { EQ(isPowerOfTwo(64), true); EQ(isPowerOfTwo(48), false); EQ(isPowerOfTwo(0), false); EXPECT(!AcceptsPow2<double>, \"Constrain it with std::integral so doubles are rejected.\"); }\nTEST(\"Named\") { EXPECT(Named<Person>, \"Person has name().\"); EXPECT(!Named<Rock>, \"Rock has no name().\"); }\nTEST(\"greetAll\") { EQ(greetAll(std::vector<Person>{{\"Ada\"}, {\"Bo\"}}), \"Hello Ada, Hello Bo\"); }\nTEST(\"clampTo\") { EQ(clampTo(15, 0, 10), 10); EQ(clampTo(std::string(\"m\"), std::string(\"a\"), std::string(\"k\")), \"k\"); }\n"
+  },
+  "review": [
+    {
+      "id": "concepts-cpp-1",
+      "prompt": "What's the main benefit of concepts?",
+      "options": [
+        "Faster code",
+        "Clear requirements and short error messages",
+        "Runtime checks",
+        "Smaller programs"
+      ],
+      "answer": 1,
+      "explanation": "Errors point at the unmet requirement."
+    },
+    {
+      "id": "concepts-cpp-2",
+      "prompt": "What does this print?",
+      "code": "std::cout << std::integral<int> << std::integral<double> << std::floating_point<float>;",
+      "options": [
+        "101",
+        "110",
+        "011",
+        "111"
+      ],
+      "answer": 0,
+      "explanation": "Concepts are compile-time booleans.",
+      "checkOutput": true
+    }
+  ]
+}

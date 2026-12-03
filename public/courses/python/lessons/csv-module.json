@@ -1,0 +1,50 @@
+{
+  "id": "csv-module",
+  "moduleId": "files-deep",
+  "order": 98,
+  "title": "CSV Files",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Spreadsheet data\n\nCSV (\"comma-separated values\") is the simplest table format. Splitting on commas breaks as soon as a field contains a comma, so use the `csv` module:\n\n```python\nimport csv\n\nwith open(\"people.csv\", newline=\"\") as f:\n    for row in csv.DictReader(f):     # each row is a dict keyed by the header\n        print(row[\"name\"], row[\"age\"])\n\nwith open(\"out.csv\", \"w\", newline=\"\") as f:\n    writer = csv.DictWriter(f, fieldnames=[\"name\", \"age\"])\n    writer.writeheader()\n    writer.writerow({\"name\": \"Ada\", \"age\": 36})\n```\n\nEverything read from a CSV is a **string**: convert numbers yourself.\n",
+  "taskDescription": "1. `average_by(path, group_col, value_col)` reads a CSV and returns a dict of group → average of the value column (rounded to 1 place)\n2. `write_report(path, rows)` writes a list of dicts with columns `name` and `total`, including a header row\n",
+  "checklist": [
+    "Reads with DictReader",
+    "Averages per group",
+    "write_report"
+  ],
+  "starterCode": "import csv\n",
+  "hints": [
+    "Collect `totals.setdefault(row[group_col], []).append(float(row[value_col]))`",
+    "`csv.DictWriter(f, fieldnames=[\"name\", \"total\"])`"
+  ],
+  "solutionCode": "import csv\n\ndef average_by(path, group_col, value_col):\n    groups = {}\n    with open(path, newline=\"\") as f:\n        for row in csv.DictReader(f):\n            groups.setdefault(row[group_col], []).append(float(row[value_col]))\n    return {g: round(sum(v) / len(v), 1) for g, v in groups.items()}\n\ndef write_report(path, rows):\n    with open(path, \"w\", newline=\"\") as f:\n        writer = csv.DictWriter(f, fieldnames=[\"name\", \"total\"])\n        writer.writeheader()\n        writer.writerows(rows)\n",
+  "validation": {
+    "testCode": "def test_average_by():\n    \"\"\"average_by\"\"\"\n    with open(\"scores.csv\", \"w\") as f:\n        f.write('house,name,score\\nRed,\"Smith, Ada\",80\\nBlue,Bo,70\\nRed,Cy,95\\n')\n    assert average_by(\"scores.csv\", \"house\", \"score\") == {\"Red\": 87.5, \"Blue\": 70.0}\n\ndef test_write_report():\n    \"\"\"write_report\"\"\"\n    write_report(\"r.csv\", [{\"name\": \"Ada\", \"total\": 3}, {\"name\": \"Bo, Jr\", \"total\": 5}])\n    with open(\"r.csv\") as f:\n        text = f.read().replace(\"\\r\\n\", \"\\n\")\n    assert text == 'name,total\\nAda,3\\n\"Bo, Jr\",5\\n'\n"
+  },
+  "review": [
+    {
+      "id": "csv-module-1",
+      "prompt": "Why not just split CSV lines on commas?",
+      "options": [
+        "It's slow",
+        "Fields can contain commas inside quotes",
+        "split can't take commas",
+        "CSV uses tabs"
+      ],
+      "answer": 1,
+      "explanation": "Quoted fields break naive splitting."
+    },
+    {
+      "id": "csv-module-2",
+      "prompt": "What type are values read by csv.DictReader?",
+      "options": [
+        "Numbers where possible",
+        "Always strings",
+        "Bytes",
+        "Lists"
+      ],
+      "answer": 1,
+      "explanation": "Convert them yourself."
+    }
+  ]
+}

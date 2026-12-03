@@ -1,0 +1,53 @@
+{
+  "id": "cleaning-data",
+  "moduleId": "data-processing",
+  "order": 133,
+  "title": "Cleaning Messy Data",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Real data is messy\n\nData from forms and spreadsheets has extra spaces, odd capitals, blanks and typos. Clean it **before** using it:\n\n```python\nraw = [\"  Ada \", \"BO\", \"\", \"ada\", None]\nclean = [s.strip().title() for s in raw if s and s.strip()]\n```\n\nA good cleaning function:\n\n- trims and normalises case\n- turns blanks into `None` (or drops them)\n- converts types safely (`\"12\"` → `12`, `\"n/a\"` → `None`)\n- never crashes on one bad value\n",
+  "taskDescription": "Rows are dicts of strings from a form, like `{\"name\": \" ada LOVELACE \", \"age\": \" 36 \", \"email\": \"ADA@X.IO \"}`.\n\n1. `clean_row(row)` returns a new dict: name in title case, age as an int (or `None` if blank or not a number), email lower-cased (or `None` if it has no `@`)\n2. `clean_all(rows)` cleans every row and drops rows with no name, then removes duplicates by email (keeping the first)\n",
+  "checklist": [
+    "name cleaned",
+    "age converted safely",
+    "email checked",
+    "clean_all filters and dedupes"
+  ],
+  "starterCode": "def clean_row(row):\n    pass\n\ndef clean_all(rows):\n    pass\n",
+  "hints": [
+    "`age = row.get(\"age\", \"\").strip()` then `int(age) if age.isdigit() else None`",
+    "Keep a `seen` set of emails; rows with email `None` are never duplicates."
+  ],
+  "solutionCode": "def clean_row(row):\n    name = (row.get(\"name\") or \"\").strip().title()\n    age = (row.get(\"age\") or \"\").strip()\n    email = (row.get(\"email\") or \"\").strip().lower()\n    return {\n        \"name\": name,\n        \"age\": int(age) if age.isdigit() else None,\n        \"email\": email if \"@\" in email else None,\n    }\n\ndef clean_all(rows):\n    result = []\n    seen = set()\n    for row in rows:\n        c = clean_row(row)\n        if not c[\"name\"]:\n            continue\n        if c[\"email\"] is not None:\n            if c[\"email\"] in seen:\n                continue\n            seen.add(c[\"email\"])\n        result.append(c)\n    return result\n",
+  "validation": {
+    "testCode": "def test_clean_row():\n    \"\"\"clean_row\"\"\"\n    assert clean_row({\"name\": \" ada LOVELACE \", \"age\": \" 36 \", \"email\": \"ADA@X.IO \"}) == {\"name\": \"Ada Lovelace\", \"age\": 36, \"email\": \"ada@x.io\"}\n    assert clean_row({\"name\": \"bo\", \"age\": \"n/a\", \"email\": \"nope\"}) == {\"name\": \"Bo\", \"age\": None, \"email\": None}\n    assert clean_row({}) == {\"name\": \"\", \"age\": None, \"email\": None}\n\ndef test_clean_all():\n    \"\"\"clean_all\"\"\"\n    rows = [{\"name\": \"Ada\", \"email\": \"a@x.io\"}, {\"name\": \"  \", \"email\": \"z@x.io\"}, {\"name\": \"ADA L\", \"email\": \" A@X.IO\"}, {\"name\": \"Cy\"}, {\"name\": \"Dee\"}]\n    assert [r[\"name\"] for r in clean_all(rows)] == [\"Ada\", \"Cy\", \"Dee\"]\n"
+  },
+  "review": [
+    {
+      "id": "cleaning-data-1",
+      "prompt": "Why turn bad values into None instead of crashing?",
+      "options": [
+        "Speed",
+        "One bad row shouldn't stop the whole job, and None is easy to check",
+        "None is required",
+        "It's shorter"
+      ],
+      "answer": 1,
+      "explanation": "Handle messy data gracefully."
+    },
+    {
+      "id": "cleaning-data-2",
+      "prompt": "What does this print?",
+      "code": "print(\" 7 \".strip().isdigit())",
+      "options": [
+        "True",
+        "False",
+        "7",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Strip first, then check.",
+      "checkOutput": true
+    }
+  ]
+}

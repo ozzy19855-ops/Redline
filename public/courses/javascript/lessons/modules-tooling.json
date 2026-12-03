@@ -1,0 +1,55 @@
+{
+  "id": "modules-tooling",
+  "moduleId": "js-advanced",
+  "order": 145,
+  "title": "Modules, Strict Mode & Modern Syntax",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# How real projects are organised\n\nReal projects split code into **ES modules**, one file per job:\n\n```js\n// math.js\nexport const PI = 3.14159;\nexport function area(r) { return PI * r * r; }\nexport default class Calculator { /* ... */ }\n\n// main.js\nimport Calculator, { area, PI as pi } from \"./math.js\";\nimport * as math from \"./math.js\";\n```\n\nModules have their own scope, run in **strict mode** automatically, and load only once.\n\nA few more modern features worth knowing:\n\n```js\nobj.count ??= 0;          // assign only if null or undefined\nobj.total ||= 10;         // assign if falsy\nlabel: for (...) { ... break label; }   // break out of nested loops\nconst { a = 1, ...others } = obj;\n[1, [2, [3]]].flat(Infinity);\nObject.groupBy(people, (p) => p.team);  // newer engines only\n123_456_789;              // numeric separators for readability\n```\n\nLessons in Redline run as one file, so we'll simulate modules with objects. That's the same idea modules used before `import` existed.\n",
+  "taskDescription": "Simulate a module system:\n\n1. `defineModule(name, factory)`: stores a factory function\n2. `requireModule(name)`: runs the module's factory **once**, passing it a `require` function so modules can depend on each other, and caches the exports object that the factory returns. Unknown names throw `Error(\"Module not found: <name>\")`.\n3. Define three modules:\n   - `\"config\"` exports `{ currency: \"£\" }`\n   - `\"format\"` requires `config` and exports `money(n)`, which gives `\"£4.50\"`\n   - `\"cart\"` requires `format` and exports `total(items)`, which returns the formatted sum of `items` like `[{ price: 2 }, { price: 2.5 }]`\n",
+  "checklist": [
+    "defineModule / requireModule",
+    "Factories run once",
+    "Dependencies via require",
+    "The three modules"
+  ],
+  "starterCode": "const registry = new Map();\nconst cache = new Map();\n\nfunction defineModule(name, factory) {\n\n}\n\nfunction requireModule(name) {\n\n}\n\n// define \"config\", \"format\" and \"cart\" here\n",
+  "hints": [
+    "`if (cache.has(name)) return cache.get(name); const factory = registry.get(name); if (!factory) throw ...; const exports = factory(requireModule); cache.set(name, exports); return exports;`",
+    "`defineModule(\"format\", (require) => { const { currency } = require(\"config\"); return { money: (n) => currency + n.toFixed(2) }; });`"
+  ],
+  "solutionCode": "const registry = new Map();\nconst cache = new Map();\n\nfunction defineModule(name, factory) {\n  registry.set(name, factory);\n}\n\nfunction requireModule(name) {\n  if (cache.has(name)) return cache.get(name);\n  const factory = registry.get(name);\n  if (!factory) throw new Error(`Module not found: ${name}`);\n  const exports = factory(requireModule);\n  cache.set(name, exports);\n  return exports;\n}\n\ndefineModule(\"config\", () => ({ currency: \"£\" }));\n\ndefineModule(\"format\", (require) => {\n  const { currency } = require(\"config\");\n  return { money: (n) => `${currency}${n.toFixed(2)}` };\n});\n\ndefineModule(\"cart\", (require) => {\n  const { money } = require(\"format\");\n  return { total: (items) => money(items.reduce((sum, item) => sum + item.price, 0)) };\n});\n",
+  "validation": {
+    "testCode": "test(\"cart works\", () => eq(requireModule(\"cart\").total([{ price: 2 }, { price: 2.5 }]), \"£4.50\"));\ntest(\"Modules are cached\", () => { let runs = 0; defineModule(\"counter\", () => ({ n: ++runs })); requireModule(\"counter\"); requireModule(\"counter\"); eq(runs, 1); eq(requireModule(\"format\"), requireModule(\"format\")); });\ntest(\"Unknown module\", async () => { const e = await throwsError(() => requireModule(\"nope\")); eq(e?.message, \"Module not found: nope\"); });\ntest(\"format depends on config\", () => eq(requireModule(\"format\").money(3), \"£3.00\"));\n"
+  },
+  "review": [
+    {
+      "id": "modules-tooling-1",
+      "prompt": "What does this print?",
+      "code": "const o = { a: 0, b: null };\no.a ??= 5;\no.b ??= 5;\no.a ||= 7;\nconsole.log(o.a, o.b);",
+      "options": [
+        "7 5",
+        "0 5",
+        "5 5",
+        "7 null"
+      ],
+      "answer": 0,
+      "explanation": "??= skips a (0 isn't nullish) but sets b; ||= replaces the falsy 0.",
+      "checkOutput": true
+    },
+    {
+      "id": "modules-tooling-2",
+      "prompt": "What does this print?",
+      "code": "outer: for (let i = 0; i < 3; i++) {\n  for (let j = 0; j < 3; j++) {\n    if (j === 1) continue outer;\n    if (i === 2) break outer;\n    console.log(i, j);\n  }\n}",
+      "options": [
+        "0 0\n1 0",
+        "0 0\n0 2\n1 0\n1 2",
+        "0 0",
+        "0 0\n1 0\n2 0"
+      ],
+      "answer": 0,
+      "explanation": "continue outer skips to the next i; break outer stops everything at i = 2.",
+      "checkOutput": true
+    }
+  ]
+}

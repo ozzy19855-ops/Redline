@@ -1,0 +1,39 @@
+{
+  "id": "text-inputs",
+  "moduleId": "custom-blocks",
+  "order": 27,
+  "title": "Text Inputs",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Inputs can hold words too\n\nInputs aren't just for numbers, they can carry any text:\n\n```\ndefine [greet] inputs [name, times]\nrepeat (times)\n  say (join [Hi ] (name)) for (0.5) seconds\nend\n```\n\n`greet [Ana] (3)` says \"Hi Ana\" three times. One definition, endless greetings.\n",
+  "taskDescription": "Define `greet` with inputs `name, times` that says `Hi <name>` for 0.5 seconds, `times` times.\n\nWhen the flag is clicked, call `greet` with `Ana` and `3`, then with `Bo` and `1`.\n",
+  "checklist": [
+    "Inputs name, times",
+    "Join Hi with the name",
+    "Two calls"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Inputs box: `name, times`.",
+    "`join [Hi ] (name)`: note the space after Hi.",
+    "Call slots: first `Ana`, then `3`."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"greet\"}, \"inputs\": {\"ARG0\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Ana\"}}}, \"ARG1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 3}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}, \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"greet\"}, \"inputs\": {\"ARG0\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Bo\"}}}, \"ARG1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"procedures_definition\", \"fields\": {\"NAME\": \"greet\", \"PARAMS\": \"name, times\", \"WARP\": false}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"times\"}}}, \"SUBSTACK\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Hi \"}}}, \"STRING2\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"name\"}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0.5}}}}}}}}}, \"x\": 380, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Greets Ana three times\", () => assert(result.said.filter((s) => same(s, \"Hi Ana\")).length === 3, `The robot said: ${result.said.join(\", \")}`));\ntest(\"Then greets Bo\", () => assert(same(result.said.at(-1), \"Hi Bo\") && result.said.length === 4, `The robot said: ${result.said.join(\", \")}`));\ntest(\"One definition, two calls\", () => assert(count(\"procedures_definition\") === 1 && count(\"procedures_call\") === 2, \"Define greet once and call it twice.\"));\n"
+  },
+  "review": [
+    {
+      "id": "text-inputs-1",
+      "prompt": "Can a custom block input hold text?",
+      "options": [
+        "No, numbers only",
+        "Yes, any value",
+        "Only true/false",
+        "Only one letter"
+      ],
+      "answer": 1,
+      "explanation": "Inputs carry whatever you put in the slot."
+    }
+  ]
+}

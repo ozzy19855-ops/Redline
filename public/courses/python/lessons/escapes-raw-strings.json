@@ -1,0 +1,52 @@
+{
+  "id": "escapes-raw-strings",
+  "moduleId": "strings-deep",
+  "order": 14,
+  "title": "Escapes, Raw & Multiline Strings",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Special characters\n\nA backslash starts an **escape sequence**:\n\n| Write | Means |\n|---|---|\n| `\\n` | new line |\n| `\\t` | tab |\n| `\\\\` | one backslash |\n| `\\'` `\\\"` | a quote inside a string |\n\n**Raw strings** (`r\"...\"`) turn escapes off. They're great for Windows paths and regex:\n\n```python\nprint(\"C:\\\\Users\\\\ada\")   # C:\\Users\\ada\nprint(r\"C:\\Users\\ada\")    # same, easier to read\n```\n\n**Triple quotes** let a string span several lines:\n\n```python\npoem = \"\"\"Roses are red,\nViolets are blue.\"\"\"\n```\n",
+  "taskDescription": "Print exactly these three lines (the gap in line 2 is a **tab**):\n\n```\nShe said \"hi\" to me\nName:\tAda\nPath: C:\\new\\temp\n```\n\nUse `\\t` for the tab and a **raw string** for the path.\n",
+  "checklist": [
+    "Quote inside",
+    "Tab",
+    "Raw string path"
+  ],
+  "starterCode": "# Print the three lines\n",
+  "hints": [
+    "Use single quotes outside to put double quotes inside: `'She said \"hi\" to me'`",
+    "`print(r\"Path: C:\\new\\temp\")`"
+  ],
+  "solutionCode": "print('She said \"hi\" to me')\nprint(\"Name:\\tAda\")\nprint(r\"Path: C:\\new\\temp\")\n",
+  "validation": {
+    "testCode": "def test_lines():\n    \"\"\"Exact output\"\"\"\n    assert OUTPUT == 'She said \"hi\" to me\\nName:\\tAda\\nPath: C:\\\\new\\\\temp\\n', \"Check each line, including the tab and the backslashes.\"\n\ndef test_raw():\n    \"\"\"Uses a raw string\"\"\"\n    assert 'r\"' in SOURCE or \"r'\" in SOURCE, \"Use a raw string for the path.\"\n"
+  },
+  "review": [
+    {
+      "id": "escapes-raw-strings-1",
+      "prompt": "What does this print?",
+      "code": "print(len(\"a\\nb\"))",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "\\n is one character.",
+      "checkOutput": true
+    },
+    {
+      "id": "escapes-raw-strings-2",
+      "prompt": "What does r\"\\n\" contain?",
+      "options": [
+        "A new line",
+        "A backslash and an n",
+        "Nothing",
+        "An error"
+      ],
+      "answer": 1,
+      "explanation": "Raw strings keep backslashes as they are."
+    }
+  ]
+}

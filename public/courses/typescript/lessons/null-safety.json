@@ -1,0 +1,52 @@
+{
+  "id": "null-safety",
+  "moduleId": "ts-guards",
+  "order": 35,
+  "title": "Null Safety",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Living with null and undefined\n\nTools for values that might be missing:\n\n```ts\nuser?.address?.city          // optional chaining: undefined if anything is missing\nuser.nickname ?? \"friend\"    // nullish coalescing: fallback only for null/undefined\nsettings.volume ||= 5        // set if falsy\nsettings.name ??= \"Guest\"    // set if null/undefined\nuser!.name                   // non-null assertion: \"trust me, it's there\"\n```\n\n`??` vs `||`: `0 || 10` is `10`, but `0 ?? 10` is `0`. Use `??` when `0` or `\"\"` are valid values.\n\nAvoid `!` unless you really know better than the checker. If you're wrong, it crashes at runtime.\n",
+  "taskDescription": "```ts\ntype Team = { name: string; captain?: { name: string; number?: number } | null };\n```\n\n1. `captainName(t: Team): string` returns the captain's name or `\"No captain\"`\n2. `shirt(t: Team): number` returns the captain's number, or `0` if there isn't one. Don't use `||` (0 is a real number!)\n3. `withDefaults(t: Partial<Team>): Team` fills a missing name with `\"Unnamed\"` using `??=`\n",
+  "checklist": [
+    "captainName",
+    "shirt uses ??",
+    "withDefaults uses ??="
+  ],
+  "starterCode": "type Team = { name: string; captain?: { name: string; number?: number } | null };\n\nfunction captainName(t: Team): string {\n\n}\n\nfunction shirt(t: Team): number {\n\n}\n\nfunction withDefaults(t: Partial<Team>): Team {\n\n}\n",
+  "hints": [
+    "`t.captain?.name ?? \"No captain\"`",
+    "`const copy = { ...t }; copy.name ??= \"Unnamed\";` then return it (cast as Team)."
+  ],
+  "solutionCode": "type Team = { name: string; captain?: { name: string; number?: number } | null };\n\nfunction captainName(t: Team): string {\n  return t.captain?.name ?? \"No captain\";\n}\n\nfunction shirt(t: Team): number {\n  return t.captain?.number ?? 0;\n}\n\nfunction withDefaults(t: Partial<Team>): Team {\n  const copy = { ...t };\n  copy.name ??= \"Unnamed\";\n  return copy as Team;\n}\n",
+  "validation": {
+    "testCode": "test(\"captainName\", () => eq([captainName({ name: \"A\", captain: { name: \"Zo\" } }), captainName({ name: \"B\" }), captainName({ name: \"C\", captain: null })], [\"Zo\", \"No captain\", \"No captain\"]));\ntest(\"shirt\", () => { eq([shirt({ name: \"A\", captain: { name: \"Zo\", number: 0 } }), shirt({ name: \"A\", captain: { name: \"Zo\", number: 9 } }), shirt({ name: \"B\" })], [0, 9, 0]); assert(!/\\|\\|/.test(source), \"Use ?? instead of ||.\"); });\ntest(\"withDefaults\", () => { eq(withDefaults({}), { name: \"Unnamed\" }); eq(withDefaults({ name: \"\" }).name, \"\"); assert(source.includes(\"??=\"), \"Use ??=\"); });\n"
+  },
+  "review": [
+    {
+      "id": "null-safety-1",
+      "prompt": "What does this print?",
+      "code": "function pick(n: number | null) {\n  return [n || 10, n ?? 10];\n}\nconsole.log(...pick(0));",
+      "options": [
+        "10 0",
+        "0 10",
+        "10 10",
+        "0 0"
+      ],
+      "answer": 0,
+      "explanation": "|| falls back on any falsy value, ?? only on null/undefined.",
+      "checkOutput": true
+    },
+    {
+      "id": "null-safety-2",
+      "prompt": "What is the risk of `x!.name`?",
+      "options": [
+        "None",
+        "It crashes at runtime if x is actually null",
+        "It's slower",
+        "It makes x any"
+      ],
+      "answer": 1,
+      "explanation": "! silences the checker without checking."
+    }
+  ]
+}

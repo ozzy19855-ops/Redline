@@ -1,0 +1,54 @@
+{
+  "id": "loop-patterns",
+  "moduleId": "js-loops-deep",
+  "order": 38,
+  "title": "Classic Loop Patterns",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Patterns you'll use forever\n\n**Accumulate**: start with a value and build it up.\n\n```js\nlet total = 0;\nfor (const n of nums) total += n;\n```\n\n**Track the best**: keep the best so far and update it.\n\n```js\nlet best = nums[0];\nfor (const n of nums) if (n > best) best = n;\n```\n\n**Count matches**, **build a new list**, **stop at the first match**: all are a loop, a variable, and an `if`. Array methods do these too, but writing the loops yourself shows what those methods really do.\n",
+  "taskDescription": "Using plain `for` or `for...of` loops (no array methods like `map`, `filter`, `reduce`, `sort`, `Math.max`):\n\n1. `longestWord(words)` returns the longest word (the first if tied)\n2. `runningTotals(nums)` returns `[1, 3, 6]` for `[1, 2, 3]`\n3. `secondLargest(nums)` returns the second largest distinct value, or `null`\n4. `chunk(items, size)` splits into arrays of `size` (the last may be shorter)\n",
+  "checklist": [
+    "longestWord",
+    "runningTotals",
+    "secondLargest",
+    "chunk",
+    "Loops only"
+  ],
+  "starterCode": "function longestWord(words) {\n\n}\n",
+  "hints": [
+    "secondLargest: track `first` and `second` starting at `-Infinity`; when you see a new biggest, move first down to second",
+    "chunk: `for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));`"
+  ],
+  "solutionCode": "function longestWord(words) {\n  let best = \"\";\n  for (const w of words) if (w.length > best.length) best = w;\n  return best;\n}\n\nfunction runningTotals(nums) {\n  const out = [];\n  let total = 0;\n  for (const n of nums) {\n    total += n;\n    out.push(total);\n  }\n  return out;\n}\n\nfunction secondLargest(nums) {\n  let first = -Infinity, second = -Infinity;\n  for (const n of nums) {\n    if (n > first) {\n      second = first;\n      first = n;\n    } else if (n < first && n > second) {\n      second = n;\n    }\n  }\n  return second === -Infinity ? null : second;\n}\n\nfunction chunk(items, size) {\n  const out = [];\n  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));\n  return out;\n}\n",
+  "validation": {
+    "testCode": "test(\"longestWord\", () => { eq(longestWord([\"hi\", \"hello\", \"howdy\"]), \"hello\"); eq(longestWord([]), \"\"); });\ntest(\"runningTotals\", () => eq(runningTotals([1, 2, 3, -1]), [1, 3, 6, 5]));\ntest(\"secondLargest\", () => { eq(secondLargest([4, 9, 9, 2]), 4); eq(secondLargest([5, 5]), null); eq(secondLargest([-3, -1]), -3); });\ntest(\"chunk\", () => eq(chunk([1, 2, 3, 4, 5], 2), [[1, 2], [3, 4], [5]]));\ntest(\"Loops only\", () => assert(!/\\.(map|filter|reduce|sort)\\(|Math\\.max/.test(source), \"Write the loops yourself here.\"));\n"
+  },
+  "review": [
+    {
+      "id": "loop-patterns-1",
+      "prompt": "What starting value suits 'track the biggest' when numbers can be negative?",
+      "options": [
+        "0",
+        "-Infinity or the first item",
+        "null",
+        "1"
+      ],
+      "answer": 1,
+      "explanation": "0 would beat all negatives."
+    },
+    {
+      "id": "loop-patterns-2",
+      "prompt": "What does this print?",
+      "code": "let s = '';\nfor (let i = 3; i > 0; i--) s += i;\nconsole.log(s);",
+      "options": [
+        "321",
+        "123",
+        "6",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "Counts down, joining as text.",
+      "checkOutput": true
+    }
+  ]
+}

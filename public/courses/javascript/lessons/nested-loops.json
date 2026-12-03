@@ -1,0 +1,58 @@
+{
+  "id": "nested-loops",
+  "moduleId": "js-loops",
+  "order": 34,
+  "title": "Nested Loops & Patterns",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Loops inside loops\n\nThe inner loop runs completely for **each** round of the outer loop:\n\n```js\nfor (let row = 1; row <= 3; row++) {\n  let line = \"\";\n  for (let col = 1; col <= 3; col++) {\n    line += `${row * col}\\t`;\n  }\n  console.log(line);\n}\n```\n\nStrings have handy tricks for patterns: `\"*\".repeat(4)` is `\"****\"`.\n",
+  "taskDescription": "Read a height `h` with `prompt` and print a centred pyramid. For `3`:\n\n```\n  *\n ***\n*****\n```\n\nRow `r` (starting at 1) has `h - r` spaces, then `2 * r - 1` stars. Don't leave spaces at the end of a line.\n",
+  "checklist": [
+    "Loop over rows",
+    "Leading spaces",
+    "Odd number of stars"
+  ],
+  "starterCode": "const h = Number(prompt(\"Height?\"));\n",
+  "hints": [
+    "`\" \".repeat(h - r) + \"*\".repeat(2 * r - 1)`"
+  ],
+  "solutionCode": "const h = Number(prompt(\"Height?\"));\n\nfor (let r = 1; r <= h; r++) {\n  console.log(\" \".repeat(h - r) + \"*\".repeat(2 * r - 1));\n}\n",
+  "validation": {
+    "testCode": "test(\"Height 4\", async () => {\n  const out = String(await run([\"4\"]));\n  eq(out, \"   *\\n  ***\\n *****\\n*******\\n\");\n});\n",
+    "expectedStdout": "  *\n ***\n*****\n",
+    "stdin": [
+      "3"
+    ],
+    "strictOutput": true
+  },
+  "review": [
+    {
+      "id": "nested-loops-1",
+      "prompt": "What does this print?",
+      "code": "for (let i = 1; i <= 2; i++) {\n  for (let j = 1; j <= 2; j++) console.log(i, j);\n}",
+      "options": [
+        "1 1\n1 2\n2 1\n2 2",
+        "1 1\n2 2",
+        "1 2\n2 1",
+        "1 1\n2 1\n1 2\n2 2"
+      ],
+      "answer": 0,
+      "explanation": "The inner loop runs fully for each i.",
+      "checkOutput": true
+    },
+    {
+      "id": "nested-loops-2",
+      "prompt": "What does this print?",
+      "code": "console.log(\"ab\".repeat(3));",
+      "options": [
+        "ababab",
+        "ab ab ab",
+        "aabbb",
+        "ab3"
+      ],
+      "answer": 0,
+      "explanation": "repeat joins copies together.",
+      "checkOutput": true
+    }
+  ]
+}

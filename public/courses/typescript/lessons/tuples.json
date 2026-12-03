@@ -1,0 +1,53 @@
+{
+  "id": "tuples",
+  "moduleId": "ts-arrays",
+  "order": 12,
+  "title": "Tuples",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Fixed-length arrays\n\nA **tuple** has a fixed number of items, each with its own type:\n\n```ts\nconst point: [number, number] = [3, 4];\nconst entry: [string, number] = [\"Ada\", 36];\n\nconst [name, age] = entry;   // name: string, age: number\nentry[2];                     // error: Tuple type has no element at index '2'\n```\n\nLabels make them self-documenting, and `?` marks an optional slot:\n\n```ts\ntype Range = [start: number, end: number];\ntype Move = [x: number, y: number, label?: string];\n```\n\nTuples are great for returning two things from a function.\n",
+  "taskDescription": "1. `minMax(nums: number[]): [number, number]` returns `[smallest, largest]`\n2. `splitName(full: string): [first: string, last: string]` splits at the first space\n3. `swap(pair: [string, number]): [number, string]` swaps the two items\n",
+  "checklist": [
+    "minMax",
+    "splitName",
+    "swap"
+  ],
+  "starterCode": "function minMax(nums: number[]): [number, number] {\n\n}\n\nfunction splitName(full: string): [first: string, last: string] {\n\n}\n\nfunction swap(pair: [string, number]): [number, string] {\n\n}\n",
+  "hints": [
+    "`[Math.min(...nums), Math.max(...nums)]`",
+    "`const i = full.indexOf(\" \");` then slice either side.",
+    "`const [a, b] = pair; return [b, a];`"
+  ],
+  "solutionCode": "function minMax(nums: number[]): [number, number] {\n  return [Math.min(...nums), Math.max(...nums)];\n}\n\nfunction splitName(full: string): [first: string, last: string] {\n  const i = full.indexOf(\" \");\n  return [full.slice(0, i), full.slice(i + 1)];\n}\n\nfunction swap(pair: [string, number]): [number, string] {\n  const [a, b] = pair;\n  return [b, a];\n}\n",
+  "validation": {
+    "testCode": "test(\"minMax\", () => eq(minMax([4, -1, 9, 2]), [-1, 9]));\ntest(\"splitName\", () => eq(splitName(\"Grace Brewster Hopper\"), [\"Grace\", \"Brewster Hopper\"]));\ntest(\"swap\", () => eq(swap([\"a\", 1]), [1, \"a\"]));\nrejects(`const __p: [number, number] = minMax([1]); __p[2];`, \"minMax's tuple has only two slots\");\nrejects(`swap([1, \"a\"]);`, \"swap expects [string, number]\");\n"
+  },
+  "review": [
+    {
+      "id": "tuples-1",
+      "prompt": "What is `[string, number]`?",
+      "options": [
+        "An array of strings or numbers",
+        "A tuple: a string then a number",
+        "An object",
+        "A union"
+      ],
+      "answer": 1,
+      "explanation": "Tuples fix the length and the type of each position."
+    },
+    {
+      "id": "tuples-2",
+      "prompt": "What does this print?",
+      "code": "const t: [string, number] = [\"x\", 2];\nconst [a, b] = t;\nconsole.log(a.repeat(b));",
+      "options": [
+        "xx",
+        "x2",
+        "2x",
+        "ERR"
+      ],
+      "answer": 0,
+      "explanation": "\"x\".repeat(2)",
+      "checkOutput": true
+    }
+  ]
+}

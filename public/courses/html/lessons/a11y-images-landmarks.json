@@ -1,0 +1,51 @@
+{
+  "id": "a11y-images-landmarks",
+  "moduleId": "accessibility",
+  "order": 66,
+  "title": "Alt Text & Landmarks",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Accessibility starts with HTML\n\nAbout 1 in 5 people has a disability. **Accessibility** (a11y) makes sure everyone can use your site, including people using screen readers, keyboards, magnifiers or voice control.\n\nThe basics:\n\n- **Every meaningful image has `alt` text.** Decorative images get `alt=\"\"`.\n- **Landmarks** (`header`, `nav`, `main`, `aside`, `footer`) let screen-reader users jump around the page.\n- `<html lang=\"en\">` sets the language, so the voice pronounces words correctly.\n- A **skip link** lets keyboard users jump past the navigation:\n\n```html\n<a class=\"skip\" href=\"#main\">Skip to content</a>\n...\n<main id=\"main\">...</main>\n```\n\n```css\n.skip { position: absolute; left: -9999px; }\n.skip:focus { left: 8px; top: 8px; }      /* only visible when focused */\n```\n",
+  "taskDescription": "Fix this page:\n\n1. Add `lang=\"en\"` to `<html>`. (The page currently has none.)\n2. Give the chart image meaningful alt text, and the decorative divider `alt=\"\"`\n3. Replace the `div`s with a `header`, a `nav`, a `main` with `id=\"main\"`, and a `footer`\n4. Add a skip link as the **first** element in the body, pointing to `#main`. It should be off-screen until it's focused.\n",
+  "checklist": [
+    "lang attribute",
+    "Alt text",
+    "Landmarks",
+    "Skip link"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html>\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Sales report</title>\n  </head>\n  <body>\n    <div class=\"top\"><h1>Sales report</h1></div>\n    <div class=\"links\"><a href=\"#\">Home</a> <a href=\"#\">Reports</a></div>\n    <div class=\"content\">\n      <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E\" class=\"chart\">\n      <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='1'/%3E\" class=\"divider\">\n      <p>Sales grew strongly this year.</p>\n    </div>\n    <div class=\"bottom\">© 2026</div>\n  </body>\n</html>\n",
+  "hints": [
+    "`<a class=\"skip\" href=\"#main\">Skip to content</a>`",
+    "`.skip { position: absolute; left: -9999px; } .skip:focus { left: 8px; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Sales report</title>\n    <style>\n      .skip {\n        position: absolute;\n        left: -9999px;\n      }\n\n      .skip:focus {\n        left: 8px;\n        top: 8px;\n      }\n    </style>\n  </head>\n  <body>\n    <a class=\"skip\" href=\"#main\">Skip to content</a>\n    <header><h1>Sales report</h1></header>\n    <nav><a href=\"#\">Home</a> <a href=\"#\">Reports</a></nav>\n    <main id=\"main\">\n      <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E\" class=\"chart\" alt=\"Bar chart showing sales doubling from 2025 to 2026\">\n      <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='1'/%3E\" class=\"divider\" alt=\"\">\n      <p>Sales grew strongly this year.</p>\n    </main>\n    <footer>© 2026</footer>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"lang\", () => eq(document.documentElement.lang, \"en\"));\ntest(\"Alt text\", () => { assert((attr(\".chart\", \"alt\") ?? \"\").trim().length >= 10, \"Describe the chart.\"); eq(attr(\".divider\", \"alt\"), \"\", \"Decorative divider\"); });\ntest(\"Landmarks\", () => { for (const tag of [\"header\", \"nav\", \"main\", \"footer\"]) assert(has(tag), `Add a <${tag}>.`); eq($(\"main\").id, \"main\"); assert(has(\"header h1\"), \"Keep the h1 in the header.\"); });\ntest(\"Skip link\", () => { const s = document.body.firstElementChild; assert(s?.tagName === \"A\" && s.getAttribute(\"href\") === \"#main\", \"Make the skip link the first element in the body.\"); assert(rect(s).right < 0, \"Hide it off-screen until focused.\"); s.focus(); assert(rect(s).left >= 0, \"Show it when it has focus.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "a11y-images-landmarks-1",
+      "prompt": "What alt text should a decorative flourish have?",
+      "options": [
+        "\"decoration\"",
+        "alt=\"\"",
+        "No alt attribute",
+        "The file name"
+      ],
+      "answer": 1,
+      "explanation": "An empty alt tells screen readers to skip it."
+    },
+    {
+      "id": "a11y-images-landmarks-2",
+      "prompt": "What is a skip link for?",
+      "options": [
+        "SEO",
+        "Letting keyboard users jump straight past the navigation to the content",
+        "Skipping ads",
+        "Animations"
+      ],
+      "answer": 1,
+      "explanation": "It saves tabbing through every nav link."
+    }
+  ]
+}

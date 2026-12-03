@@ -1,0 +1,39 @@
+{
+  "id": "boolean-inputs",
+  "moduleId": "custom-blocks",
+  "order": 28,
+  "title": "True/False Inputs",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Passing conditions in\n\nAn input can also carry **true or false**. Drop a pointy condition into the call's slot, then test the input with `if`:\n\n```\ndefine [hop] inputs [height, loud]\nchange y by (height)\nif <(loud) = [true]> then\n  say [Boing!] for (1) seconds\nend\n```\n\nAny condition works in the call: `hop (30) <(1) = (1)>` passes true; `hop (20) <(1) = (2)>` passes false.\n",
+  "taskDescription": "Define `hop` with inputs `height, loud`: change y by `height`, then if `loud` is true, say `Boing!` for 1 second.\n\nWhen the flag is clicked: go to x: 0 y: 0, then `hop 30 <1 = 1>`, then `hop 20 <1 = 2>`.\n",
+  "checklist": [
+    "Inputs height, loud",
+    "if loud = true",
+    "Two hops"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Check the input with `<(loud) = [true]>`.",
+    "In the calls, drop `<(1) = (1)>` and `<(1) = (2)>` into the second slot.",
+    "30 + 20 = 50."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"hop\"}, \"inputs\": {\"ARG0\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 30}}}, \"ARG1\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}, \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"hop\"}, \"inputs\": {\"ARG0\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 20}}}, \"ARG1\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"procedures_definition\", \"fields\": {\"NAME\": \"hop\", \"PARAMS\": \"height, loud\", \"WARP\": false}, \"next\": {\"block\": {\"type\": \"motion_changeyby\", \"inputs\": {\"DY\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"height\"}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"loud\"}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"true\"}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Boing!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}, \"x\": 380, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Hops to y: 50\", () => assert(near(result.sprite.y, 50), `y is ${result.sprite.y}, should be 50.`));\ntest(\"Boing only when loud\", () => assert(result.said.filter((s) => same(s, \"Boing!\")).length === 1, `The robot said: ${result.said.join(\", \") || \"nothing\"}`));\ntest(\"Uses the inputs\", () => assert(count(\"argument_reporter\") >= 2 && uses(\"control_if\"), \"Use both inputs inside hop.\"));\n"
+  },
+  "review": [
+    {
+      "id": "boolean-inputs-1",
+      "prompt": "What does <(1) = (2)> pass into a custom block input?",
+      "options": [
+        "1",
+        "2",
+        "false",
+        "true"
+      ],
+      "answer": 2,
+      "explanation": "1 isn't equal to 2, so the condition is false."
+    }
+  ]
+}

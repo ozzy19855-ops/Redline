@@ -1,0 +1,55 @@
+{
+  "id": "mutable-references",
+  "moduleId": "rust-ownership",
+  "order": 19,
+  "title": "Mutable References",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Changing through a reference\n\n`&mut` lets a function change a value it doesn't own:\n\n```rust\nfn add_exclamation(s: &mut String) { s.push('!'); }\n\nlet mut msg = String::from(\"hi\");\nadd_exclamation(&mut msg);\n```\n\nThe **borrowing rules**, checked at compile time:\n\n- any number of `&` (shared) references, **or**\n- exactly one `&mut` (exclusive) reference,\n\nbut never both at once. This rule makes data races impossible and stops you changing a vector while something else is reading it.\n",
+  "taskDescription": "1. `fn double_all(values: &mut Vec<i32>)` doubles each element in place\n2. `fn add_item(list: &mut Vec<String>, item: &str)` adds the item only if it isn't already there\n3. `fn swap_ends(values: &mut [i32])` swaps the first and last elements (do nothing if fewer than 2)\n4. `fn trim_in_place(s: &mut String)` removes trailing spaces\n",
+  "checklist": [
+    "double_all",
+    "add_item",
+    "swap_ends",
+    "trim_in_place"
+  ],
+  "starterCode": "fn double_all(values: &mut Vec<i32>) {\n    todo!()\n}\n\nfn add_item(list: &mut Vec<String>, item: &str) {\n    todo!()\n}\n\nfn swap_ends(values: &mut [i32]) {\n    todo!()\n}\n\nfn trim_in_place(s: &mut String) {\n    todo!()\n}\n",
+  "hints": [
+    "double_all: `for v in values.iter_mut() { *v *= 2; }`",
+    "add_item: `if !list.iter().any(|x| x == item) { list.push(item.to_string()); }`",
+    "swap_ends: `let last = values.len() - 1; values.swap(0, last);`",
+    "trim_in_place: `while s.ends_with(' ') { s.pop(); }`"
+  ],
+  "solutionCode": "fn double_all(values: &mut Vec<i32>) {\n    for v in values.iter_mut() {\n        *v *= 2;\n    }\n}\n\nfn add_item(list: &mut Vec<String>, item: &str) {\n    if !list.iter().any(|x| x == item) {\n        list.push(item.to_string());\n    }\n}\n\nfn swap_ends(values: &mut [i32]) {\n    if values.len() >= 2 {\n        let last = values.len() - 1;\n        values.swap(0, last);\n    }\n}\n\nfn trim_in_place(s: &mut String) {\n    while s.ends_with(' ') {\n        s.pop();\n    }\n}\n",
+  "validation": {
+    "testCode": "check!(\"double_all\", { let mut v = vec![1, -2, 3]; double_all(&mut v); eq!(v, vec![2, -4, 6]); });\ncheck!(\"add_item\", { let mut l = vec![\"tea\".to_string()]; add_item(&mut l, \"jam\"); add_item(&mut l, \"tea\"); eq!(l, vec![\"tea\", \"jam\"]); });\ncheck!(\"swap_ends\", { let mut a = [1, 2, 3, 4]; swap_ends(&mut a); eq!(a, [4, 2, 3, 1]); let mut b = [9]; swap_ends(&mut b); eq!(b, [9]); });\ncheck!(\"trim_in_place\", { let mut s = String::from(\"hello   \"); trim_in_place(&mut s); eq!(s, \"hello\"); });\n"
+  },
+  "review": [
+    {
+      "id": "mutable-references-1",
+      "prompt": "How many &mut references to a value can exist at once?",
+      "options": [
+        "Any number",
+        "Exactly one (and no & references at the same time)",
+        "Two",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "Exclusive access prevents data races."
+    },
+    {
+      "id": "mutable-references-2",
+      "prompt": "What does this print?",
+      "code": "let mut x = 1;\n{\n    let r = &mut x;\n    *r += 10;\n}\nprintln!(\"{x}\");",
+      "options": [
+        "11",
+        "1",
+        "10",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The mutable borrow ends with the block; x is 11.",
+      "checkOutput": true
+    }
+  ]
+}

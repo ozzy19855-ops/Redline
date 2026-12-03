@@ -1,0 +1,51 @@
+{
+  "id": "trait-bounds",
+  "moduleId": "rust-traits",
+  "order": 48,
+  "title": "Generics with Trait Bounds",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions for any suitable type\n\nTrait bounds say what a generic type must be able to do:\n\n```rust\nfn largest<T: PartialOrd + Copy>(items: &[T]) -> T {\n    let mut best = items[0];\n    for &x in items { if x > best { best = x; } }\n    best\n}\n\nfn print_all<T>(items: &[T]) where T: std::fmt::Display {\n    for x in items { println!(\"{x}\"); }\n}\n```\n\n`impl Trait` in a parameter is shorthand for a simple bound. The compiler generates a fast, specialised copy for each type you use.\n",
+  "taskDescription": "1. `fn largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T>`\n2. `fn count_equal<T: PartialEq>(items: &[T], target: &T) -> usize`\n3. `fn join_display<T: std::fmt::Display>(items: &[T], sep: &str) -> String` (`[1, 2, 3]`, `\"-\"` → `\"1-2-3\"`)\n4. `fn summarise<T>(items: &[T]) -> String where T: std::fmt::Debug + PartialOrd`: `\"3 items, max 9\"` using Debug formatting for the max (`\"0 items\"` if empty)\n",
+  "checklist": [
+    "largest",
+    "count_equal",
+    "join_display",
+    "summarise with where"
+  ],
+  "starterCode": "fn largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T> {\n    todo!()\n}\n",
+  "hints": [
+    "join_display: `items.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(sep)`",
+    "summarise: find the max by reference with a loop: `let mut best = &items[0]; for x in items { if x > best { best = x; } }`"
+  ],
+  "solutionCode": "use std::fmt::{Debug, Display};\n\nfn largest<T: PartialOrd + Copy>(items: &[T]) -> Option<T> {\n    let mut best = *items.first()?;\n    for &x in items {\n        if x > best {\n            best = x;\n        }\n    }\n    Some(best)\n}\n\nfn count_equal<T: PartialEq>(items: &[T], target: &T) -> usize {\n    items.iter().filter(|x| *x == target).count()\n}\n\nfn join_display<T: Display>(items: &[T], sep: &str) -> String {\n    items.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(sep)\n}\n\nfn summarise<T>(items: &[T]) -> String\nwhere\n    T: Debug + PartialOrd,\n{\n    if items.is_empty() {\n        return \"0 items\".to_string();\n    }\n    let mut best = &items[0];\n    for x in items {\n        if x > best {\n            best = x;\n        }\n    }\n    format!(\"{} items, max {:?}\", items.len(), best)\n}\n",
+  "validation": {
+    "testCode": "check!(\"largest\", { eq!(largest(&[3, 9, 2]), Some(9)); eq!(largest(&[1.5, -2.0]), Some(1.5)); eq!(largest::<i32>(&[]), None); });\ncheck!(\"count_equal\", { eq!(count_equal(&[\"a\", \"b\", \"a\"], &\"a\"), 2); });\ncheck!(\"join_display\", { eq!(join_display(&[1, 2, 3], \"-\"), \"1-2-3\"); eq!(join_display(&[\"x\", \"y\"], \", \"), \"x, y\"); });\ncheck!(\"summarise\", { eq!(summarise(&[3, 9, 2]), \"3 items, max 9\"); eq!(summarise(&[\"b\", \"a\"]), \"2 items, max \\\"b\\\"\"); eq!(summarise::<u8>(&[]), \"0 items\"); expect!(has!(\"where\"), \"Use a where clause.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "trait-bounds-1",
+      "prompt": "What does `T: PartialOrd + Copy` mean?",
+      "options": [
+        "T must be both comparable and copyable",
+        "T is one of two types",
+        "T is optional",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explanation": "Bounds combine with +."
+    },
+    {
+      "id": "trait-bounds-2",
+      "prompt": "How fast are generic functions in Rust?",
+      "options": [
+        "Slower than normal functions",
+        "As fast: the compiler makes a specialised copy per type",
+        "They're interpreted",
+        "Only fast for integers"
+      ],
+      "answer": 1,
+      "explanation": "Monomorphisation."
+    }
+  ]
+}

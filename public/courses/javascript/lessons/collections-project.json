@@ -1,0 +1,54 @@
+{
+  "id": "collections-project",
+  "moduleId": "js-collections",
+  "order": 100,
+  "title": "Project: Event Tracker",
+  "xpReward": 40,
+  "estimatedMinutes": 25,
+  "theoryMarkdown": "# Putting collections together\n\nReal programs mix data structures, each chosen for the job:\n\n- **Map**: look up records by id, quickly\n- **Set**: track membership, with no duplicates\n- **Arrays**: ordered lists you can sort and filter\n- **Generators**: produce results lazily\n\n```js\nclass Registry {\n  #byId = new Map();\n  #tags = new Map();    // tag → Set of ids\n\n  add(item) {\n    this.#byId.set(item.id, item);\n    for (const tag of item.tags) {\n      if (!this.#tags.has(tag)) this.#tags.set(tag, new Set());\n      this.#tags.get(tag).add(item.id);\n    }\n  }\n}\n```\n\nAn **index** (`tag → ids`) makes \"find everything tagged X\" instant, instead of searching every item.\n",
+  "taskDescription": "Build `class EventTracker` for a meetup app:\n\n- `addEvent({ id, title, day, capacity })`: `day` is a number. Throw `Error(\"Duplicate id\")` if the id already exists.\n- `register(eventId, person)`: returns `\"registered\"`, `\"waitlisted\"` when the event is full, `\"already\"` if the person is already registered **or** waitlisted, or throws `Error(\"No such event\")`\n- `cancel(eventId, person)`: removes the person. If they had a place, the **first** person on the waitlist moves up. Returns `true` if anything changed.\n- `attendees(eventId)`: an array in registration order\n- `*eventsFor(person)`: a **generator** yielding the titles of events the person is registered for (not waitlisted), sorted by day\n",
+  "checklist": [
+    "addEvent with duplicate check",
+    "register with waitlist",
+    "cancel promotes the waitlist",
+    "attendees",
+    "eventsFor generator"
+  ],
+  "starterCode": "class EventTracker {\n\n}\n",
+  "hints": [
+    "Store each event as `{ ...event, people: new Set(), waitlist: [] }` in a Map. Sets keep insertion order.",
+    "cancel: `if (ev.people.delete(person)) { const next = ev.waitlist.shift(); if (next) ev.people.add(next); return true; }`, then also check the waitlist."
+  ],
+  "solutionCode": "class EventTracker {\n  #events = new Map();\n\n  addEvent({ id, title, day, capacity }) {\n    if (this.#events.has(id)) throw new Error(\"Duplicate id\");\n    this.#events.set(id, { id, title, day, capacity, people: new Set(), waitlist: [] });\n  }\n\n  #get(id) {\n    const ev = this.#events.get(id);\n    if (!ev) throw new Error(\"No such event\");\n    return ev;\n  }\n\n  register(eventId, person) {\n    const ev = this.#get(eventId);\n    if (ev.people.has(person) || ev.waitlist.includes(person)) return \"already\";\n    if (ev.people.size < ev.capacity) {\n      ev.people.add(person);\n      return \"registered\";\n    }\n    ev.waitlist.push(person);\n    return \"waitlisted\";\n  }\n\n  cancel(eventId, person) {\n    const ev = this.#get(eventId);\n    if (ev.people.delete(person)) {\n      const next = ev.waitlist.shift();\n      if (next !== undefined) ev.people.add(next);\n      return true;\n    }\n    const i = ev.waitlist.indexOf(person);\n    if (i === -1) return false;\n    ev.waitlist.splice(i, 1);\n    return true;\n  }\n\n  attendees(eventId) {\n    return [...this.#get(eventId).people];\n  }\n\n  *eventsFor(person) {\n    const mine = [...this.#events.values()].filter((ev) => ev.people.has(person)).sort((a, b) => a.day - b.day);\n    for (const ev of mine) yield ev.title;\n  }\n}\n",
+  "validation": {
+    "testCode": "const make = () => { const t = new EventTracker(); t.addEvent({ id: \"js\", title: \"JS Night\", day: 5, capacity: 2 }); t.addEvent({ id: \"py\", title: \"Py Lunch\", day: 2, capacity: 5 }); return t; };\ntest(\"Duplicate ids\", () => { const t = make(); let e = null; try { t.addEvent({ id: \"js\", title: \"x\", day: 1, capacity: 1 }); } catch (x) { e = x; } eq(e?.message, \"Duplicate id\"); });\ntest(\"register\", () => { const t = make(); eq(t.register(\"js\", \"ada\"), \"registered\"); eq(t.register(\"js\", \"bo\"), \"registered\"); eq(t.register(\"js\", \"cy\"), \"waitlisted\"); eq(t.register(\"js\", \"cy\"), \"already\"); eq(t.register(\"js\", \"ada\"), \"already\"); let e = null; try { t.register(\"nope\", \"x\"); } catch (x) { e = x; } eq(e?.message, \"No such event\"); });\ntest(\"cancel promotes the waitlist\", () => { const t = make(); [\"ada\", \"bo\", \"cy\", \"di\"].forEach((p) => t.register(\"js\", p)); eq(t.cancel(\"js\", \"ada\"), true); eq(t.attendees(\"js\"), [\"bo\", \"cy\"]); eq(t.cancel(\"js\", \"di\"), true); eq(t.cancel(\"js\", \"zed\"), false); t.cancel(\"js\", \"bo\"); eq(t.attendees(\"js\"), [\"cy\"]); });\ntest(\"eventsFor\", () => { const t = make(); t.register(\"js\", \"ada\"); t.register(\"py\", \"ada\"); const g = t.eventsFor(\"ada\"); assert(typeof g.next === \"function\", \"eventsFor should be a generator.\"); eq([...g], [\"Py Lunch\", \"JS Night\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "collections-project-1",
+      "prompt": "What does this print?",
+      "code": "const s = new Set([\"b\", \"a\"]);\ns.add(\"b\");\ns.delete(\"x\");\nconsole.log([...s]);",
+      "options": [
+        "[ 'b', 'a' ]",
+        "[ 'a', 'b' ]",
+        "[ 'b', 'a', 'b' ]",
+        "[ 'a' ]"
+      ],
+      "answer": 0,
+      "explanation": "Sets keep insertion order and ignore duplicates.",
+      "checkOutput": true
+    },
+    {
+      "id": "collections-project-2",
+      "prompt": "Which structure gives the fastest \"is this id present?\" check?",
+      "options": [
+        "Array with includes",
+        "Set or Map",
+        "A string",
+        "A for loop"
+      ],
+      "answer": 1,
+      "explanation": "Set.has and Map.has don't need to search every item."
+    }
+  ]
+}

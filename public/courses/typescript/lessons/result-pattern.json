@@ -1,0 +1,51 @@
+{
+  "id": "result-pattern",
+  "moduleId": "ts-async",
+  "order": 64,
+  "title": "The Result Pattern",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Errors as values\n\nInstead of throwing, functions can return success or failure as data:\n\n```ts\ntype Ok<T> = { ok: true; value: T };\ntype Err<E> = { ok: false; error: E };\ntype Result<T, E = string> = Ok<T> | Err<E>;\n\nconst ok = <T>(value: T): Ok<T> => ({ ok: true, value });\nconst err = <E>(error: E): Err<E> => ({ ok: false, error });\n```\n\nCallers **must** check `ok` before touching `value`, so failures can't be forgotten.\n\nYou can chain results without nested ifs:\n\n```ts\nfunction andThen<T, U, E>(r: Result<T, E>, fn: (v: T) => Result<U, E>): Result<U, E> {\n  return r.ok ? fn(r.value) : r;\n}\n```\n",
+  "taskDescription": "Using `Result<T, E = string>`, `ok` and `err` as above:\n\n1. `parseAge(text: string): Result<number>`: errors `\"Not a number\"` or `\"Out of range\"` (0–150)\n2. `andThen` as above\n3. `canVote(text: string): Result<boolean>` parses the age, then checks it's at least 18 (fails with `\"Too young\"`)\n",
+  "checklist": [
+    "Result, ok, err",
+    "parseAge",
+    "andThen",
+    "canVote"
+  ],
+  "starterCode": "type Ok<T> = { ok: true; value: T };\ntype Err<E> = { ok: false; error: E };\ntype Result<T, E = string> = Ok<T> | Err<E>;\n\nconst ok = <T,>(value: T): Ok<T> => ({ ok: true, value });\nconst err = <E,>(error: E): Err<E> => ({ ok: false, error });\n",
+  "hints": [
+    "parseAge: `Number.isInteger(n)` handles both NaN and decimals.",
+    "canVote: `andThen(parseAge(text), (age) => age >= 18 ? ok(true) : err(\"Too young\"))`"
+  ],
+  "solutionCode": "type Ok<T> = { ok: true; value: T };\ntype Err<E> = { ok: false; error: E };\ntype Result<T, E = string> = Ok<T> | Err<E>;\n\nconst ok = <T,>(value: T): Ok<T> => ({ ok: true, value });\nconst err = <E,>(error: E): Err<E> => ({ ok: false, error });\n\nfunction parseAge(text: string): Result<number> {\n  const n = Number(text);\n  if (text.trim() === \"\" || !Number.isInteger(n)) return err(\"Not a number\");\n  if (n < 0 || n > 150) return err(\"Out of range\");\n  return ok(n);\n}\n\nfunction andThen<T, U, E>(r: Result<T, E>, fn: (v: T) => Result<U, E>): Result<U, E> {\n  return r.ok ? fn(r.value) : r;\n}\n\nfunction canVote(text: string): Result<boolean> {\n  return andThen(parseAge(text), (age) => (age >= 18 ? ok(true) : err(\"Too young\")));\n}\n",
+  "validation": {
+    "testCode": "test(\"parseAge\", () => eq([parseAge(\"30\"), parseAge(\"x\"), parseAge(\"200\")], [{ ok: true, value: 30 }, { ok: false, error: \"Not a number\" }, { ok: false, error: \"Out of range\" }]));\ntest(\"canVote\", () => eq([canVote(\"18\"), canVote(\"12\"), canVote(\"abc\")], [{ ok: true, value: true }, { ok: false, error: \"Too young\" }, { ok: false, error: \"Not a number\" }]));\ntest(\"andThen\", () => eq(andThen(ok(2), (n) => ok(n * 10)), { ok: true, value: 20 }));\nrejects(`parseAge(\"1\").value;`, \"value can only be read after checking ok\");\n"
+  },
+  "review": [
+    {
+      "id": "result-pattern-1",
+      "prompt": "Why does `r.value` fail to type-check before checking `r.ok`?",
+      "options": [
+        "value is private",
+        "The Err member has no value",
+        "It's async",
+        "Results are readonly"
+      ],
+      "answer": 1,
+      "explanation": "Narrowing on ok proves it's an Ok."
+    },
+    {
+      "id": "result-pattern-2",
+      "prompt": "What does `andThen` do with a failure?",
+      "options": [
+        "Throws it",
+        "Passes it through unchanged",
+        "Calls fn anyway",
+        "Returns null"
+      ],
+      "answer": 1,
+      "explanation": "Only successes continue."
+    }
+  ]
+}

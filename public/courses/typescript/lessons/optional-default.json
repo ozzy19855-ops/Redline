@@ -1,0 +1,51 @@
+{
+  "id": "optional-default",
+  "moduleId": "ts-functions",
+  "order": 7,
+  "title": "Optional & Default Parameters",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Making parameters optional\n\nAdd `?` to make a parameter optional. Inside the function it may be `undefined`:\n\n```ts\nfunction greet(name: string, title?: string): string {\n  return title ? `Hello, ${title} ${name}` : `Hello, ${name}`;\n}\ngreet(\"Ada\");          // ok\ngreet(\"Ada\", \"Dr\");    // ok\n```\n\nOr give it a **default**. The type is inferred from the default:\n\n```ts\nfunction power(base: number, exp = 2): number {\n  return base ** exp;\n}\n```\n\nOptional parameters must come after the required ones.\n",
+  "taskDescription": "1. `formatPrice(amount: number, currency = \"£\"): string` returns e.g. `\"£4.50\"` (two decimals)\n2. `tag(name: string, cls?: string): string` returns `<name>` or, when `cls` is given, `<name class=\"cls\">`\n",
+  "checklist": [
+    "formatPrice with default",
+    "tag with optional class"
+  ],
+  "starterCode": "function formatPrice(amount: number, currency = \"£\"): string {\n\n}\n\nfunction tag(name: string, cls?: string): string {\n\n}\n",
+  "hints": [
+    "`currency + amount.toFixed(2)`",
+    "`cls ? `<${name} class=\"${cls}\">` : `<${name}>``"
+  ],
+  "solutionCode": "function formatPrice(amount: number, currency = \"£\"): string {\n  return currency + amount.toFixed(2);\n}\n\nfunction tag(name: string, cls?: string): string {\n  return cls ? `<${name} class=\"${cls}\">` : `<${name}>`;\n}\n",
+  "validation": {
+    "testCode": "test(\"formatPrice\", () => eq([formatPrice(4.5), formatPrice(10, \"$\")], [\"£4.50\", \"$10.00\"]));\ntest(\"tag\", () => eq([tag(\"div\"), tag(\"p\", \"intro\")], [\"<div>\", '<p class=\"intro\">']));\naccepts(`tag(\"span\");`, \"cls is optional\");\nrejects(`formatPrice(1, 5);`, \"currency is inferred as a string\");\n"
+  },
+  "review": [
+    {
+      "id": "optional-default-1",
+      "prompt": "In `function f(a: string, b?: number)`, what is the type of b inside f?",
+      "options": [
+        "number",
+        "number | undefined",
+        "any",
+        "unknown"
+      ],
+      "answer": 1,
+      "explanation": "An optional parameter may be undefined."
+    },
+    {
+      "id": "optional-default-2",
+      "prompt": "What does this print?",
+      "code": "function p(base: number, exp = 2) { return base ** exp; }\nconsole.log(p(3) + p(2, 3));",
+      "options": [
+        "17",
+        "15",
+        "13",
+        "ERR"
+      ],
+      "answer": 0,
+      "explanation": "9 + 8 = 17",
+      "checkOutput": true
+    }
+  ]
+}

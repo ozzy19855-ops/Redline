@@ -1,0 +1,40 @@
+{
+  "id": "generator-pipelines",
+  "moduleId": "functional",
+  "order": 144,
+  "title": "Generator Pipelines",
+  "xpReward": 40,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Data flowing through stages\n\nChain small generator functions together and data flows through them **one item at a time**:\n\n```python\ndef read(lines):\n    for line in lines:\n        yield line.strip()\n\ndef non_empty(items):\n    for item in items:\n        if item:\n            yield item\n\ndef to_ints(items):\n    for item in items:\n        yield int(item)\n\ntotal = sum(to_ints(non_empty(read(raw_lines))))\n```\n\nEach stage does one job, nothing is stored in between, and the pipeline works just as well on a billion lines as on ten. `yield from other()` hands over every value from another generator.\n",
+  "taskDescription": "`log_lines` holds lines like `\"200 /home 35ms\"` (status, path, time). Write these generators:\n\n1. `parse(lines)`: yields `(status, path, ms)` tuples with `status` and `ms` as ints, skipping blank lines\n2. `errors(records)`: yields only records with a status of 400 or more\n3. `slow(records, limit)`: yields only records slower than `limit` ms\n\nThen set:\n- `error_paths`: list of paths from `errors(parse(log_lines))`\n- `slow_total`: total ms of records slower than 100ms\n",
+  "checklist": [
+    "`parse` yields tuples",
+    "`errors` filters",
+    "`slow` filters",
+    "Pipeline results"
+  ],
+  "starterCode": "log_lines = [\n    \"200 /home 35ms\",\n    \"\",\n    \"404 /missing 12ms\",\n    \"200 /search 240ms\",\n    \"500 /pay 980ms\",\n    \"   \",\n    \"301 /old 5ms\",\n]\n\n\ndef parse(lines):\n    pass\n\n\ndef errors(records):\n    pass\n\n\ndef slow(records, limit):\n    pass\n",
+  "hints": [
+    "In `parse`: `line = line.strip()`, `if not line: continue`, then split into three parts.",
+    "`int(ms.removesuffix(\"ms\"))` turns `\"35ms\"` into 35.",
+    "`slow_total = sum(r[2] for r in slow(parse(log_lines), 100))`"
+  ],
+  "solutionCode": "log_lines = [\n    \"200 /home 35ms\",\n    \"\",\n    \"404 /missing 12ms\",\n    \"200 /search 240ms\",\n    \"500 /pay 980ms\",\n    \"   \",\n    \"301 /old 5ms\",\n]\n\n\ndef parse(lines):\n    for line in lines:\n        line = line.strip()\n        if not line:\n            continue\n        status, path, ms = line.split()\n        yield int(status), path, int(ms.removesuffix(\"ms\"))\n\n\ndef errors(records):\n    for record in records:\n        if record[0] >= 400:\n            yield record\n\n\ndef slow(records, limit):\n    for record in records:\n        if record[2] > limit:\n            yield record\n\n\nerror_paths = [path for _, path, _ in errors(parse(log_lines))]\nslow_total = sum(record[2] for record in slow(parse(log_lines), 100))\n",
+  "validation": {
+    "testCode": "import inspect\n\ndef test_generators():\n    \"\"\"All three are generators\"\"\"\n    for fn in (parse, errors, slow):\n        assert inspect.isgeneratorfunction(fn), f\"{fn.__name__} should use yield.\"\n\ndef test_parse():\n    \"\"\"parse\"\"\"\n    assert list(parse(log_lines))[0] == (200, \"/home\", 35) and len(list(parse(log_lines))) == 5\n\ndef test_results():\n    \"\"\"Pipeline results\"\"\"\n    assert error_paths == [\"/missing\", \"/pay\"], f\"Got {error_paths!r}.\"\n    assert slow_total == 1220, f\"slow_total should be 1220, got {slow_total!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "generator-pipelines-1",
+      "prompt": "What's the main advantage of a generator pipeline?",
+      "options": [
+        "It sorts data",
+        "Items flow one at a time, so memory stays small",
+        "It runs in parallel",
+        "It avoids functions"
+      ],
+      "answer": 1,
+      "explanation": "Nothing is stored between stages."
+    }
+  ]
+}

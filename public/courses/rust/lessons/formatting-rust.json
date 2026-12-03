@@ -1,0 +1,53 @@
+{
+  "id": "formatting-rust",
+  "moduleId": "rust-foundations",
+  "order": 5,
+  "title": "Formatting Output",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Making output neat\n\n`println!` and `format!` use `{}` placeholders:\n\n```rust\nlet name = \"Ada\";\nlet score = 92.456;\nprintln!(\"{name} scored {score:.1}\");     // inline names: Ada scored 92.5\nprintln!(\"[{:>6}]\", \"hi\");                // [    hi]\nprintln!(\"[{:<6}]\", \"hi\");                // [hi    ]\nprintln!(\"[{:^6}]\", \"hi\");                // [  hi  ]\nprintln!(\"{:03}\", 7);                     // 007\nprintln!(\"{:?}\", vec![1, 2]);             // [1, 2]  (Debug format)\nlet s = format!(\"{}-{}\", 1, 2);           // a String: \"1-2\"\n```\n\n`{}` uses the **Display** trait (for people); `{:?}` uses **Debug** (for programmers).\n",
+  "taskDescription": "1. `fn money(amount: f64) -> String` → `\"£12.50\"`\n2. `fn receipt_line(item: &str, qty: u32, price: f64) -> String`: item left-aligned in 10, quantity right-aligned in 4, then the price as money right-aligned in 9 (format the money string first, then pad it)\n3. `fn progress_bar(percent: u32) -> String`: 10 slots, `#` for each full 10%, `-` for the rest, in brackets, then the percent: `progress_bar(40)` → `\"[####------] 40%\"`\n",
+  "checklist": [
+    "money",
+    "receipt_line",
+    "progress_bar"
+  ],
+  "starterCode": "fn money(amount: f64) -> String {\n    todo!()\n}\n\nfn receipt_line(item: &str, qty: u32, price: f64) -> String {\n    todo!()\n}\n\nfn progress_bar(percent: u32) -> String {\n    todo!()\n}\n",
+  "hints": [
+    "`format!(\"£{:.2}\", amount)`",
+    "`format!(\"{:<10}{:>4}{:>9}\", item, qty, money(price))`",
+    "`\"#\".repeat(n)`"
+  ],
+  "solutionCode": "fn money(amount: f64) -> String {\n    format!(\"£{:.2}\", amount)\n}\n\nfn receipt_line(item: &str, qty: u32, price: f64) -> String {\n    format!(\"{:<10}{:>4}{:>9}\", item, qty, money(price))\n}\n\nfn progress_bar(percent: u32) -> String {\n    let full = (percent / 10) as usize;\n    format!(\"[{}{}] {}%\", \"#\".repeat(full), \"-\".repeat(10 - full), percent)\n}\n",
+  "validation": {
+    "testCode": "check!(\"money\", { eq!(money(12.5), \"£12.50\"); eq!(money(0.333), \"£0.33\"); });\ncheck!(\"receipt_line\", { eq!(receipt_line(\"Apple\", 3, 0.5), format!(\"{:<10}{:>4}{:>9}\", \"Apple\", 3, \"£0.50\")); });\ncheck!(\"progress_bar\", { eq!(progress_bar(40), \"[####------] 40%\"); eq!(progress_bar(100), \"[##########] 100%\"); eq!(progress_bar(5), \"[----------] 5%\"); });\n"
+  },
+  "review": [
+    {
+      "id": "formatting-rust-1",
+      "prompt": "What does this print?",
+      "code": "let n = 5;\nprintln!(\"{n:>3}|{:<3}|{:.2}\", 7, 1.0 / 3.0);",
+      "options": [
+        "  5|7  |0.33",
+        "5|7|0.33",
+        "  5|  7|0.33",
+        "5  |7  |0.3"
+      ],
+      "answer": 0,
+      "explanation": ">3 right-aligns, <3 left-aligns, .2 rounds.",
+      "checkOutput": true
+    },
+    {
+      "id": "formatting-rust-2",
+      "prompt": "What's the difference between {} and {:?}?",
+      "options": [
+        "None",
+        "{} uses Display (for users), {:?} uses Debug (for programmers)",
+        "{:?} is faster",
+        "{} only prints numbers"
+      ],
+      "answer": 1,
+      "explanation": "Debug is available for most types via #[derive(Debug)]."
+    }
+  ]
+}

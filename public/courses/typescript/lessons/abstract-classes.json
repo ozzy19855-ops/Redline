@@ -1,0 +1,51 @@
+{
+  "id": "abstract-classes",
+  "moduleId": "ts-classes",
+  "order": 40,
+  "title": "Abstract Classes",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Partial blueprints\n\nAn `abstract` class can't be created directly. It provides shared code and leaves some methods for subclasses:\n\n```ts\nabstract class Shape {\n  abstract area(): number;            // no body: subclasses must write it\n\n  describe(): string {                // shared by every shape\n    return `${this.constructor.name} with area ${this.area().toFixed(1)}`;\n  }\n}\n\nclass Circle extends Shape {\n  constructor(private r: number) { super(); }\n  override area() { return Math.PI * this.r ** 2; }\n}\n\nnew Shape();         // error: Cannot create an instance of an abstract class\nnew Circle(1).describe();\n```\n\n`override` marks a method that replaces a parent's. Redline turns on `noImplicitOverride`, so it's required.\n",
+  "taskDescription": "1. `abstract class Employee` with `constructor(public name: string)`, `abstract pay(): number` and `payslip(): string` returning `\"name: £pay\"` (2 decimals)\n2. `class Salaried extends Employee` with an annual salary: `pay()` is salary / 12\n3. `class Hourly extends Employee` with rate and hours: `pay()` is rate × hours, with hours over 160 paid at 1.5×\n",
+  "checklist": [
+    "Employee",
+    "Salaried",
+    "Hourly with overtime",
+    "override used"
+  ],
+  "starterCode": "abstract class Employee {\n\n}\n",
+  "hints": [
+    "`class Salaried extends Employee { constructor(name: string, private salary: number) { super(name); } ... }`",
+    "Overtime: `Math.min(h, 160) * r + Math.max(h - 160, 0) * r * 1.5`"
+  ],
+  "solutionCode": "abstract class Employee {\n  constructor(public name: string) {}\n\n  abstract pay(): number;\n\n  payslip(): string {\n    return `${this.name}: £${this.pay().toFixed(2)}`;\n  }\n}\n\nclass Salaried extends Employee {\n  constructor(name: string, private salary: number) {\n    super(name);\n  }\n  override pay(): number {\n    return this.salary / 12;\n  }\n}\n\nclass Hourly extends Employee {\n  constructor(name: string, private rate: number, private hours: number) {\n    super(name);\n  }\n  override pay(): number {\n    const { rate, hours } = this;\n    return Math.min(hours, 160) * rate + Math.max(hours - 160, 0) * rate * 1.5;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"Salaried\", () => eq(new Salaried(\"Ada\", 30000).payslip(), \"Ada: £2500.00\"));\ntest(\"Hourly\", () => { eq(new Hourly(\"Bo\", 10, 100).payslip(), \"Bo: £1000.00\"); eq(new Hourly(\"Cy\", 10, 170).pay(), 1750); });\ntest(\"override\", () => assert((source.match(/override\\s+pay/g) ?? []).length === 2, \"Mark pay with override in both subclasses.\"));\nrejects(`new Employee(\"x\");`, \"Employee is abstract\");\n"
+  },
+  "review": [
+    {
+      "id": "abstract-classes-1",
+      "prompt": "Can you `new` an abstract class?",
+      "options": [
+        "Yes",
+        "No",
+        "Only with arguments",
+        "Only in tests"
+      ],
+      "answer": 1,
+      "explanation": "Only concrete subclasses can be created."
+    },
+    {
+      "id": "abstract-classes-2",
+      "prompt": "What does `abstract area(): number;` require?",
+      "options": [
+        "Nothing",
+        "Every concrete subclass must implement area",
+        "area must return 0",
+        "area is private"
+      ],
+      "answer": 1,
+      "explanation": "Subclasses fill it in."
+    }
+  ]
+}

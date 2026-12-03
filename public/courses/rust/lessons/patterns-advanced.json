@@ -1,0 +1,55 @@
+{
+  "id": "patterns-advanced",
+  "moduleId": "rust-enums",
+  "order": 33,
+  "title": "Advanced Patterns",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# More ways to match\n\n```rust\nmatch value {\n    1 | 2 => {}                       // or\n    3..=9 => {}                       // range\n    n @ 10..=99 => println!(\"{n}\"),   // bind the matched value\n    _ => {}\n}\n\nmatch &numbers[..] {\n    [] => \"empty\",\n    [only] => \"one\",\n    [first, .., last] => \"many\",      // slice patterns\n}\n\nif let Some(x) = maybe { }            // match a single pattern\nlet Some(x) = maybe else { return; }; // let-else: bail out otherwise\nwhile let Some(top) = stack.pop() { }\n```\n",
+  "taskDescription": "1. `fn describe(values: &[i32]) -> String` using slice patterns: `\"empty\"`, `\"one: 5\"`, `\"two: 1 and 2\"`, or `\"many: 1 .. 9\"` (first and last)\n2. `fn bucket(n: u32) -> String` using `@` bindings: `\"small 5\"` (0–9), `\"medium 42\"` (10–99), `\"large 500\"` (100+)\n3. `fn sum_until_negative(values: &[i32]) -> i32` using `while let` on an iterator\n4. `fn parse_command(s: &str) -> String`: uses `let ... else` to split `\"move 10\"` into a word and a number, returning `\"moving 10\"`, or `\"invalid\"` if it doesn't parse\n",
+  "checklist": [
+    "describe with slice patterns",
+    "bucket with @",
+    "while let",
+    "let else"
+  ],
+  "starterCode": "fn describe(values: &[i32]) -> String {\n    todo!()\n}\n\nfn bucket(n: u32) -> String {\n    todo!()\n}\n\nfn sum_until_negative(values: &[i32]) -> i32 {\n    todo!()\n}\n\nfn parse_command(s: &str) -> String {\n    todo!()\n}\n",
+  "hints": [
+    "while let: `let mut it = values.iter(); while let Some(&v) = it.next() { if v < 0 { break; } total += v; }`",
+    "let else: `let Some((word, num)) = s.split_once(' ') else { return \"invalid\".to_string(); };`"
+  ],
+  "solutionCode": "fn describe(values: &[i32]) -> String {\n    match values {\n        [] => \"empty\".to_string(),\n        [only] => format!(\"one: {}\", only),\n        [a, b] => format!(\"two: {} and {}\", a, b),\n        [first, .., last] => format!(\"many: {} .. {}\", first, last),\n    }\n}\n\nfn bucket(n: u32) -> String {\n    match n {\n        x @ 0..=9 => format!(\"small {}\", x),\n        x @ 10..=99 => format!(\"medium {}\", x),\n        x => format!(\"large {}\", x),\n    }\n}\n\nfn sum_until_negative(values: &[i32]) -> i32 {\n    let mut total = 0;\n    let mut it = values.iter();\n    while let Some(&v) = it.next() {\n        if v < 0 {\n            break;\n        }\n        total += v;\n    }\n    total\n}\n\nfn parse_command(s: &str) -> String {\n    let Some((word, num)) = s.split_once(' ') else {\n        return \"invalid\".to_string();\n    };\n    let Ok(n) = num.parse::<i32>() else {\n        return \"invalid\".to_string();\n    };\n    if word != \"move\" {\n        return \"invalid\".to_string();\n    }\n    format!(\"moving {}\", n)\n}\n",
+  "validation": {
+    "testCode": "check!(\"describe\", { eq!(describe(&[]), \"empty\"); eq!(describe(&[5]), \"one: 5\"); eq!(describe(&[1, 2]), \"two: 1 and 2\"); eq!(describe(&[1, 4, 9]), \"many: 1 .. 9\"); });\ncheck!(\"bucket\", { eq!(bucket(5), \"small 5\"); eq!(bucket(42), \"medium 42\"); eq!(bucket(500), \"large 500\"); expect!(has!(\"@\"), \"Use @ bindings.\"); });\ncheck!(\"while let\", { eq!(sum_until_negative(&[3, 4, -1, 10]), 7); expect!(has!(\"while let\"), \"Use while let.\"); });\ncheck!(\"let else\", { eq!(parse_command(\"move 10\"), \"moving 10\"); eq!(parse_command(\"move ten\"), \"invalid\"); eq!(parse_command(\"jump\"), \"invalid\"); expect!(has!(\"else {\"), \"Use let ... else.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "patterns-advanced-1",
+      "prompt": "What does this print?",
+      "code": "let v = [1, 2, 3, 4];\nif let [first, .., last] = v { println!(\"{first}{last}\"); }",
+      "options": [
+        "14",
+        "12",
+        "1234",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": ".. skips the middle.",
+      "checkOutput": true
+    },
+    {
+      "id": "patterns-advanced-2",
+      "prompt": "What does this print?",
+      "code": "let mut stack = vec![1, 2, 3];\nwhile let Some(x) = stack.pop() { print!(\"{x}\"); }",
+      "options": [
+        "321",
+        "123",
+        "3",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "pop takes from the end until None.",
+      "checkOutput": true
+    }
+  ]
+}

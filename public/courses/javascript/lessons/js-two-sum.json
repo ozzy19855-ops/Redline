@@ -1,0 +1,51 @@
+{
+  "id": "js-two-sum",
+  "moduleId": "js-interview",
+  "order": 151,
+  "title": "Hash Lookups: Two Sum",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Trading memory for speed\n\n\"Find two numbers that add up to a target.\" Checking every pair is O(n²). Instead, walk once and remember what you've seen:\n\n```js\nconst seen = new Map();\nfor (const [i, n] of nums.entries()) {\n  if (seen.has(target - n)) return [seen.get(target - n), i];\n  seen.set(n, i);\n}\n```\n\nA `Map` or `Set` lookup is instant, so the whole thing is one pass.\n",
+  "taskDescription": "1. `twoSum(nums, target)` returns `[i, j]` (i < j) or `null` in one pass\n2. `containsNearbyDuplicate(nums, k)` returns `true` if a value repeats within `k` positions\n3. `firstUnique(text)` returns the first character that appears once, or `null`\n",
+  "checklist": [
+    "twoSum",
+    "twoSum is fast",
+    "containsNearbyDuplicate",
+    "firstUnique"
+  ],
+  "starterCode": "function twoSum(nums, target) {\n  for (let i = 0; i < nums.length; i++) {\n    for (let j = i + 1; j < nums.length; j++) {\n      if (nums[i] + nums[j] === target) return [i, j];\n    }\n  }\n  return null;\n}\n",
+  "hints": [
+    "containsNearbyDuplicate: store each value's last index in a Map",
+    "firstUnique: count characters in a Map first, then find the first with count 1"
+  ],
+  "solutionCode": "function twoSum(nums, target) {\n  const seen = new Map();\n  for (const [i, n] of nums.entries()) {\n    if (seen.has(target - n)) return [seen.get(target - n), i];\n    seen.set(n, i);\n  }\n  return null;\n}\n\nfunction containsNearbyDuplicate(nums, k) {\n  const last = new Map();\n  for (const [i, n] of nums.entries()) {\n    if (last.has(n) && i - last.get(n) <= k) return true;\n    last.set(n, i);\n  }\n  return false;\n}\n\nfunction firstUnique(text) {\n  const counts = new Map();\n  for (const ch of text) counts.set(ch, (counts.get(ch) ?? 0) + 1);\n  for (const ch of text) if (counts.get(ch) === 1) return ch;\n  return null;\n}\n",
+  "validation": {
+    "testCode": "test(\"twoSum\", () => { eq(twoSum([2, 7, 11, 15], 9), [0, 1]); eq(twoSum([3, 2, 4], 6), [1, 2]); eq(twoSum([1, 2], 7), null); });\ntest(\"twoSum is fast\", () => {\n  const big = Array.from({ length: 30000 }, (_, i) => i);\n  const t = Date.now();\n  eq(twoSum(big, 59997), [29998, 29999]);\n  assert(Date.now() - t < 1000, \"Use a Map instead of checking every pair.\");\n});\ntest(\"containsNearbyDuplicate\", () => { assert(containsNearbyDuplicate([1, 2, 3, 1], 3)); assert(!containsNearbyDuplicate([1, 2, 3, 1], 2)); });\ntest(\"firstUnique\", () => { eq(firstUnique(\"swiss\"), \"w\"); eq(firstUnique(\"aabb\"), null); });\n"
+  },
+  "review": [
+    {
+      "id": "js-two-sum-1",
+      "prompt": "Why is the Map version of twoSum fast?",
+      "options": [
+        "Maps sort data",
+        "Checking for the partner is instant",
+        "It skips numbers",
+        "It uses less memory"
+      ],
+      "answer": 1,
+      "explanation": "One pass, O(1) lookups."
+    },
+    {
+      "id": "js-two-sum-2",
+      "prompt": "How many pair checks does the nested loop do for 10,000 numbers?",
+      "options": [
+        "About 10,000",
+        "About 50 million",
+        "About 100",
+        "About 20,000"
+      ],
+      "answer": 1,
+      "explanation": "n squared over 2."
+    }
+  ]
+}

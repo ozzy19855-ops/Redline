@@ -1,0 +1,49 @@
+{
+  "id": "keyof-operator",
+  "moduleId": "ts-type-ops",
+  "order": 46,
+  "title": "keyof",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# keyof: the keys as a type\n\n```ts\ntype User = { id: number; name: string; email: string };\ntype UserKey = keyof User;   // \"id\" | \"name\" | \"email\"\n\nfunction sortBy(users: User[], key: keyof User): User[] {\n  return [...users].sort((a, b) => String(a[key]).localeCompare(String(b[key])));\n}\nsortBy(list, \"name\");    // ok\nsortBy(list, \"age\");     // error\n```\n\nCombine with generics for fully typed property access:\n\n```ts\nfunction prop<T, K extends keyof T>(obj: T, key: K): T[K] { return obj[key]; }\n```\n",
+  "taskDescription": "```ts\ntype Settings = { volume: number; muted: boolean; theme: string };\n```\n\n1. `update<K extends keyof Settings>(s: Settings, key: K, value: Settings[K]): Settings` returns a copy with one setting changed\n2. `changedKeys(a: Settings, b: Settings): (keyof Settings)[]` lists keys whose values differ, in the order volume, muted, theme\n",
+  "checklist": [
+    "update is typed per key",
+    "changedKeys"
+  ],
+  "starterCode": "type Settings = { volume: number; muted: boolean; theme: string };\n",
+  "hints": [
+    "`{ ...s, [key]: value }`",
+    "Loop over `[\"volume\", \"muted\", \"theme\"] as const`"
+  ],
+  "solutionCode": "type Settings = { volume: number; muted: boolean; theme: string };\n\nfunction update<K extends keyof Settings>(s: Settings, key: K, value: Settings[K]): Settings {\n  return { ...s, [key]: value };\n}\n\nfunction changedKeys(a: Settings, b: Settings): (keyof Settings)[] {\n  const keys = [\"volume\", \"muted\", \"theme\"] as const;\n  return keys.filter((k) => a[k] !== b[k]);\n}\n",
+  "validation": {
+    "testCode": "const base = { volume: 5, muted: false, theme: \"dark\" };\ntest(\"update\", () => { eq(update(base, \"volume\", 9), { volume: 9, muted: false, theme: \"dark\" }); eq(base.volume, 5); });\ntest(\"changedKeys\", () => eq(changedKeys(base, { volume: 1, muted: false, theme: \"light\" }), [\"volume\", \"theme\"]));\nrejects(`update({ volume: 1, muted: true, theme: \"\" }, \"volume\", \"loud\");`, \"volume must be a number\");\nrejects(`update({ volume: 1, muted: true, theme: \"\" }, \"colour\", \"red\");`, \"colour isn't a setting\");\n"
+  },
+  "review": [
+    {
+      "id": "keyof-operator-1",
+      "prompt": "What is `keyof { a: 1; b: 2 }`?",
+      "options": [
+        "\"a\" | \"b\"",
+        "1 | 2",
+        "string",
+        "[a, b]"
+      ],
+      "answer": 0,
+      "explanation": "The union of the property names."
+    },
+    {
+      "id": "keyof-operator-2",
+      "prompt": "What is `Settings[\"muted\"]`?",
+      "options": [
+        "boolean",
+        "\"muted\"",
+        "Settings",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "An indexed access type: the type of that property."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "views",
+  "moduleId": "sql-design",
+  "order": 49,
+  "title": "Views",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Saved queries\n\nA **view** is a named query you can select from like a table:\n\n```sql\nCREATE VIEW order_totals AS\nSELECT o.id, c.name AS customer, SUM(i.qty * i.unit_price) AS total\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nJOIN order_items i ON i.order_id = o.id\nGROUP BY o.id;\n\nSELECT * FROM order_totals WHERE total > 100;\n```\n\nViews store **no data**. They re-run the query each time, so they're always up to date. They hide complicated joins and give other people a simple, stable interface.\n\nDrop with `DROP VIEW IF EXISTS order_totals;`.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `students` | id, name, year, house |\n| `teachers` | id, name, subject |\n| `courses` | id, title, teacher_id, credits |\n| `enrollments` | student_id, course_id, grade |\n",
+  "taskDescription": "1. Create a view `report_card` with columns `student`, `course`, `teacher` (NULL if none) and `grade`, one row per enrolment\n2. Create a view `course_summary` built **on top of** `report_card`, with `course`, `students` (count) and `average` (average grade, rounded to 1 place)\n3. Finish with `SELECT * FROM course_summary ORDER BY average DESC;`\n",
+  "checklist": [
+    "report_card",
+    "course_summary uses report_card",
+    "Final select"
+  ],
+  "starterCode": "-- CREATE VIEW report_card AS ...\n",
+  "hints": [
+    "report_card joins enrollments, students, courses and LEFT JOINs teachers.",
+    "`CREATE VIEW course_summary AS SELECT course, COUNT(*) AS students, ROUND(AVG(grade), 1) AS average FROM report_card GROUP BY course;`"
+  ],
+  "solutionCode": "CREATE VIEW report_card AS\nSELECT s.name AS student, c.title AS course, t.name AS teacher, e.grade\nFROM enrollments e\nJOIN students s ON s.id = e.student_id\nJOIN courses c ON c.id = e.course_id\nLEFT JOIN teachers t ON t.id = c.teacher_id;\nCREATE VIEW course_summary AS\nSELECT course, COUNT(*) AS students, ROUND(AVG(grade), 1) AS average\nFROM report_card\nGROUP BY course;\nSELECT * FROM course_summary ORDER BY average DESC;\n",
+  "validation": {
+    "testCode": "test(\"Course summary\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"course\",\"students\",\"average\"], \"Column names\"); eq(s.rows, [[\"Programming\",4,92.7],[\"Statistics\",3,83.3],[\"Databases\",4,81.8],[\"Mechanics\",3,72],[\"Algebra\",4,63.5],[\"Poetry\",2,61.5]]); });\ntest(\"report_card\", () => { eq(query(\"SELECT COUNT(*) FROM report_card\"), [[20]]); eq(query(\"SELECT student, course, teacher, grade FROM report_card WHERE student = 'Ella' ORDER BY course\"), [[\"Ella\",\"Databases\",\"Mr Okafor\",87],[\"Ella\",\"Programming\",\"Mr Okafor\",99],[\"Ella\",\"Statistics\",\"Ms Patel\",76]]); });\ntest(\"Views stay up to date\", () => { query(\"UPDATE enrollments SET grade = 100 WHERE student_id = 4 AND course_id = 1\"); assert(query(\"SELECT average FROM course_summary WHERE course = 'Algebra'\")[0][0] > 66, \"course_summary should reflect new grades.\"); });\ntest(\"View on a view\", () => assert(/FROM\\s+report_card/i.test(source), \"Build course_summary from report_card.\"));\n",
+    "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+  },
+  "review": [
+    {
+      "id": "views-1",
+      "prompt": "Does a view store a copy of the data?",
+      "options": [
+        "Yes",
+        "No, it re-runs its query",
+        "Only the first time",
+        "Only with INDEX"
+      ],
+      "answer": 1,
+      "explanation": "Views are saved queries."
+    },
+    {
+      "id": "views-2",
+      "prompt": "Can a view be built from another view?",
+      "options": [
+        "No",
+        "Yes",
+        "Only in SQLite",
+        "Only with UNION"
+      ],
+      "answer": 1,
+      "explanation": "Views compose."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "threads-basics",
+  "moduleId": "rust-concurrency",
+  "order": 66,
+  "title": "Threads",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Doing things in parallel\n\n```rust\nuse std::thread;\n\nlet handle = thread::spawn(|| {\n    (1..=1000).sum::<u64>()\n});\nlet total = handle.join().unwrap();   // wait for it and get its result\n```\n\nA spawned thread may outlive the function that created it, so its closure must own everything it uses, use a `move` closure:\n\n```rust\nlet data = vec![1, 2, 3];\nlet h = thread::spawn(move || data.iter().sum::<i32>());\n```\n\nRust's ownership rules prevent **data races** at compile time: you simply can't share mutable data between threads unsafely.\n",
+  "taskDescription": "1. `fn parallel_sum(v: Vec<u64>, parts: usize) -> u64`: split the vector into `parts` chunks, sum each chunk in its own thread, then add the results (use `chunks`, `to_vec`, `move` and `join`)\n2. `fn squares_in_threads(n: u64) -> Vec<u64>`: spawn one thread per number 1..=n that returns its square; join them **in order**\n",
+  "checklist": [
+    "parallel_sum",
+    "Uses threads",
+    "squares_in_threads"
+  ],
+  "starterCode": "use std::thread;\n\nfn parallel_sum(v: Vec<u64>, parts: usize) -> u64 {\n    todo!()\n}\n\nfn squares_in_threads(n: u64) -> Vec<u64> {\n    todo!()\n}\n",
+  "hints": [
+    "parallel_sum: `let size = (v.len() + parts - 1) / parts.max(1); let handles: Vec<_> = v.chunks(size.max(1)).map(|c| { let c = c.to_vec(); thread::spawn(move || c.iter().sum::<u64>()) }).collect(); handles.into_iter().map(|h| h.join().unwrap()).sum()`"
+  ],
+  "solutionCode": "use std::thread;\n\nfn parallel_sum(v: Vec<u64>, parts: usize) -> u64 {\n    let size = ((v.len() + parts - 1) / parts.max(1)).max(1);\n    let handles: Vec<_> = v\n        .chunks(size)\n        .map(|c| {\n            let chunk = c.to_vec();\n            thread::spawn(move || chunk.iter().sum::<u64>())\n        })\n        .collect();\n    handles.into_iter().map(|h| h.join().unwrap()).sum()\n}\n\nfn squares_in_threads(n: u64) -> Vec<u64> {\n    let handles: Vec<_> = (1..=n).map(|i| thread::spawn(move || i * i)).collect();\n    handles.into_iter().map(|h| h.join().unwrap()).collect()\n}\n",
+  "validation": {
+    "testCode": "check!(\"parallel_sum\", { eq!(parallel_sum((1..=10_000).collect(), 4), 50_005_000); eq!(parallel_sum(vec![5], 3), 5); eq!(parallel_sum(vec![], 2), 0); });\ncheck!(\"Uses threads\", { expect!(has!(\"thread::spawn\") && has!(\"join\"), \"Spawn threads and join them.\"); });\ncheck!(\"squares_in_threads\", { eq!(squares_in_threads(5), vec![1, 4, 9, 16, 25]); });\n"
+  },
+  "review": [
+    {
+      "id": "threads-basics-1",
+      "prompt": "Why do thread closures usually need `move`?",
+      "options": [
+        "Speed",
+        "The thread may outlive the current function, so it must own its data",
+        "Threads can't read variables",
+        "It's a style rule"
+      ],
+      "answer": 1,
+      "explanation": "Borrowing local data across threads isn't allowed."
+    },
+    {
+      "id": "threads-basics-2",
+      "prompt": "What does handle.join() return?",
+      "options": [
+        "Nothing",
+        "A Result containing the thread's return value (Err if it panicked)",
+        "The thread id",
+        "A bool"
+      ],
+      "answer": 1,
+      "explanation": "join waits and gives back the result."
+    }
+  ]
+}

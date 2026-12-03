@@ -1,0 +1,52 @@
+{
+  "id": "images",
+  "moduleId": "html-foundations",
+  "order": 5,
+  "title": "Images",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Pictures on the page\n\n```html\n<img src=\"cat.jpg\" alt=\"A ginger cat asleep on a keyboard\" width=\"400\" height=\"300\">\n```\n\n- `src`: where the image file is\n- **`alt`**: a text description for screen readers, and for when the image can't load. Describe what matters about the image. Purely decorative images get an empty `alt=\"\"`.\n- `width` / `height`: let the browser reserve the space before the image loads, so the page doesn't jump around\n\nWrap an image in `<figure>` with a `<figcaption>` for a visible caption:\n\n```html\n<figure>\n  <img src=\"chart.png\" alt=\"Bar chart: sales doubled in 2026\">\n  <figcaption>Sales, 2025–2026</figcaption>\n</figure>\n```\n\nImages can also be embedded straight into the page as **data URLs** or inline SVG. That's what we'll use here, because Redline works offline.\n",
+  "taskDescription": "The starter has an SVG data URL in a comment. Use it to add:\n\n1. a `<figure>` containing an `<img>` with that `src`, a meaningful `alt`, `width=\"200\"` and `height=\"200\"`\n2. a `<figcaption>` saying `Our logo`\n3. a second, **decorative** image (the same src, `width=\"40\"`) with an empty `alt`\n",
+  "checklist": [
+    "Figure with image",
+    "Meaningful alt",
+    "Width and height",
+    "Caption",
+    "Decorative image with alt=\"\""
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Gallery</title>\n  </head>\n  <body>\n    <h1>Gallery</h1>\n    <!-- src to use:\n    data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4' fill='crimson'/%3E%3C/svg%3E\n    -->\n  </body>\n</html>\n",
+  "hints": [
+    "`<figure><img src=\"...\" alt=\"A red circle logo\" width=\"200\" height=\"200\"><figcaption>Our logo</figcaption></figure>`",
+    "Decorative: `<img src=\"...\" alt=\"\" width=\"40\">`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Gallery</title>\n  </head>\n  <body>\n    <h1>Gallery</h1>\n    <figure>\n      <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4' fill='crimson'/%3E%3C/svg%3E\" alt=\"A red circle logo\" width=\"200\" height=\"200\">\n      <figcaption>Our logo</figcaption>\n    </figure>\n    <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Ccircle cx='5' cy='5' r='4' fill='crimson'/%3E%3C/svg%3E\" alt=\"\" width=\"40\">\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Figure with an image\", () => assert(has(\"figure img\"), \"Put an <img> inside a <figure>.\"));\ntest(\"Meaningful alt\", () => assert((attr(\"figure img\", \"alt\") ?? \"\").trim().length >= 5, \"Describe the image in its alt text.\"));\ntest(\"Size attributes\", () => { eq(attr(\"figure img\", \"width\"), \"200\"); eq(attr(\"figure img\", \"height\"), \"200\"); });\ntest(\"Caption\", () => assert(same(text(\"figcaption\"), \"Our logo\"), \"Add <figcaption>Our logo</figcaption>.\"));\ntest(\"Decorative image\", () => { const deco = $$(\"img\").find((i) => !i.closest(\"figure\")); assert(deco, \"Add a second image outside the figure.\"); eq(deco.getAttribute(\"alt\"), \"\", \"Its alt\"); });\ntest(\"Images load\", async () => { await wait(50); for (const img of $$(\"img\")) assert(img.complete && img.naturalWidth > 0, \"Use the data URL from the comment as the src.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "images-1",
+      "prompt": "What should alt be for a purely decorative image?",
+      "options": [
+        "The file name",
+        "\"image\"",
+        "An empty string: alt=\"\"",
+        "Leave alt out entirely"
+      ],
+      "answer": 2,
+      "explanation": "alt=\"\" tells screen readers to skip it."
+    },
+    {
+      "id": "images-2",
+      "prompt": "Why set width and height on images?",
+      "options": [
+        "To make them load faster",
+        "So the browser reserves space and the layout doesn't jump",
+        "It's required",
+        "To crop them"
+      ],
+      "answer": 1,
+      "explanation": "It prevents layout shift."
+    }
+  ]
+}

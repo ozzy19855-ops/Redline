@@ -1,0 +1,272 @@
+{
+  "title": "Rust Final Exam",
+  "timeLimitSeconds": 600,
+  "questionsPerAttempt": 5,
+  "passPercent": 80,
+  "pool": [
+    {
+      "id": "fizzbuzz-rs",
+      "topic": "basics",
+      "type": "practical",
+      "title": "FizzBuzz",
+      "prompt": "Write `fn fizzbuzz(n: u32) -> Vec<String>` returning the values from 1 to n: `\"Fizz\"`, `\"Buzz\"`, `\"FizzBuzz\"` or the number.\n",
+      "starterCode": "fn fizzbuzz(n: u32) -> Vec<String> {\n    todo!()\n}\n",
+      "solutionCode": "fn fizzbuzz(n: u32) -> Vec<String> {\n    (1..=n)\n        .map(|i| match (i % 3, i % 5) {\n            (0, 0) => \"FizzBuzz\".to_string(),\n            (0, _) => \"Fizz\".to_string(),\n            (_, 0) => \"Buzz\".to_string(),\n            _ => i.to_string(),\n        })\n        .collect()\n}\n",
+      "validation": {
+        "testCode": "check!(\"fizzbuzz(15)\", { eq!(fizzbuzz(15), vec![\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\", \"Fizz\", \"7\", \"8\", \"Fizz\", \"Buzz\", \"11\", \"Fizz\", \"13\", \"14\", \"FizzBuzz\"]); });\ncheck!(\"fizzbuzz(0)\", { eq!(fizzbuzz(0), Vec::<String>::new()); });\n"
+      }
+    },
+    {
+      "id": "debug-move",
+      "topic": "ownership",
+      "type": "debug",
+      "title": "Fix: Use After Move",
+      "prompt": "This code doesn't compile: `names` is moved into `count_long` and then used again. Fix `count_long` so it **borrows** (`&[String]`) and the rest compiles. Don't use `clone`.\n",
+      "starterCode": "fn count_long(names: Vec<String>) -> usize {\n    names.iter().filter(|n| n.len() > 3).count()\n}\n\nfn summary(names: Vec<String>) -> String {\n    let long = count_long(names);\n    format!(\"{} names, {} long\", names.len(), long)\n}\n",
+      "solutionCode": "fn count_long(names: &[String]) -> usize {\n    names.iter().filter(|n| n.len() > 3).count()\n}\n\nfn summary(names: Vec<String>) -> String {\n    let long = count_long(&names);\n    format!(\"{} names, {} long\", names.len(), long)\n}\n",
+      "validation": {
+        "testCode": "check!(\"summary\", { eq!(summary(vec![\"Ada\".into(), \"Grace\".into(), \"Linus\".into()]), \"3 names, 2 long\"); });\ncheck!(\"No clone\", { expect!(!has!(\".clone()\"), \"Borrow instead of cloning.\"); });\n"
+      }
+    },
+    {
+      "id": "debug-borrow-mut",
+      "topic": "ownership",
+      "type": "debug",
+      "title": "Fix: Borrowing Conflict",
+      "prompt": "`add_bonus` should add 10 to every score below the current maximum. It doesn't compile because it holds a reference into `scores` while changing it. Fix it (hint: copy the max out first).\n",
+      "starterCode": "fn add_bonus(scores: &mut Vec<i32>) {\n    let max = scores.iter().max().unwrap();\n    for s in scores.iter_mut() {\n        if *s < *max {\n            *s += 10;\n        }\n    }\n}\n",
+      "solutionCode": "fn add_bonus(scores: &mut Vec<i32>) {\n    let max = *scores.iter().max().unwrap();\n    for s in scores.iter_mut() {\n        if *s < max {\n            *s += 10;\n        }\n    }\n}\n",
+      "validation": {
+        "testCode": "check!(\"add_bonus\", { let mut v = vec![50, 90, 70]; add_bonus(&mut v); eq!(v, vec![60, 90, 80]); });\n"
+      }
+    },
+    {
+      "id": "string-compress-rs",
+      "topic": "strings",
+      "type": "practical",
+      "title": "Run-Length Encoding",
+      "prompt": "Write `fn compress(s: &str) -> String`: `\"aaabccdddd\"` → `\"a3b1c2d4\"` (works on characters, including non-ASCII).\n",
+      "starterCode": "fn compress(s: &str) -> String {\n    todo!()\n}\n",
+      "solutionCode": "fn compress(s: &str) -> String {\n    let mut out = String::new();\n    let mut chars = s.chars().peekable();\n    while let Some(c) = chars.next() {\n        let mut n = 1;\n        while chars.next_if_eq(&c).is_some() {\n            n += 1;\n        }\n        out.push(c);\n        out.push_str(&n.to_string());\n    }\n    out\n}\n",
+      "validation": {
+        "testCode": "check!(\"compress\", { eq!(compress(\"aaabccdddd\"), \"a3b1c2d4\"); eq!(compress(\"ééa\"), \"é2a1\"); eq!(compress(\"\"), \"\"); });\n"
+      }
+    },
+    {
+      "id": "anagram-rs",
+      "topic": "strings",
+      "type": "practical",
+      "title": "Anagrams",
+      "prompt": "Write `fn is_anagram(a: &str, b: &str) -> bool`, ignoring case and spaces.\n",
+      "starterCode": "fn is_anagram(a: &str, b: &str) -> bool {\n    todo!()\n}\n",
+      "solutionCode": "fn key(s: &str) -> Vec<char> {\n    let mut v: Vec<char> = s.chars().filter(|c| !c.is_whitespace()).flat_map(|c| c.to_lowercase()).collect();\n    v.sort();\n    v\n}\n\nfn is_anagram(a: &str, b: &str) -> bool {\n    key(a) == key(b)\n}\n",
+      "validation": {
+        "testCode": "check!(\"Anagrams\", { eq!(is_anagram(\"Dormitory\", \"Dirty room\"), true); eq!(is_anagram(\"listen\", \"Silent\"), true); });\ncheck!(\"Not anagrams\", { eq!(is_anagram(\"hello\", \"world\"), false); eq!(is_anagram(\"aab\", \"abb\"), false); });\n"
+      }
+    },
+    {
+      "id": "struct-rect",
+      "topic": "structs",
+      "type": "practical",
+      "title": "Rectangle Methods",
+      "prompt": "Write `#[derive(Debug, Clone, Copy, PartialEq)] struct Rect { x: i32, y: i32, w: i32, h: i32 }` with `fn area(&self) -> i32`, `fn contains(&self, px: i32, py: i32) -> bool` (edges count) and `fn intersect(&self, other: &Rect) -> Option<Rect>` (`None` if they don't overlap with positive area).\n",
+      "starterCode": "#[derive(Debug, Clone, Copy, PartialEq)]\nstruct Rect {\n    x: i32,\n    y: i32,\n    w: i32,\n    h: i32,\n}\n",
+      "solutionCode": "#[derive(Debug, Clone, Copy, PartialEq)]\nstruct Rect {\n    x: i32,\n    y: i32,\n    w: i32,\n    h: i32,\n}\n\nimpl Rect {\n    fn area(&self) -> i32 {\n        self.w * self.h\n    }\n\n    fn contains(&self, px: i32, py: i32) -> bool {\n        px >= self.x && px <= self.x + self.w && py >= self.y && py <= self.y + self.h\n    }\n\n    fn intersect(&self, o: &Rect) -> Option<Rect> {\n        let x1 = self.x.max(o.x);\n        let y1 = self.y.max(o.y);\n        let x2 = (self.x + self.w).min(o.x + o.w);\n        let y2 = (self.y + self.h).min(o.y + o.h);\n        if x2 > x1 && y2 > y1 { Some(Rect { x: x1, y: y1, w: x2 - x1, h: y2 - y1 }) } else { None }\n    }\n}\n",
+      "validation": {
+        "testCode": "check!(\"area / contains\", { let r = Rect { x: 0, y: 0, w: 4, h: 3 }; eq!(r.area(), 12); eq!(r.contains(4, 3), true); eq!(r.contains(5, 1), false); });\ncheck!(\"intersect\", { let a = Rect { x: 0, y: 0, w: 4, h: 4 }; let b = Rect { x: 2, y: 1, w: 5, h: 2 }; eq!(a.intersect(&b), Some(Rect { x: 2, y: 1, w: 2, h: 2 })); eq!(a.intersect(&Rect { x: 4, y: 0, w: 1, h: 1 }), None); });\n"
+      }
+    },
+    {
+      "id": "enum-commands",
+      "topic": "enums",
+      "type": "practical",
+      "title": "Robot Commands",
+      "prompt": "`enum Cmd { Forward(i32), Turn(char), Teleport { x: i32, y: i32 } }`. A robot starts at (0, 0) facing north. `Turn('L')`/`Turn('R')` rotate 90°. Write `fn run(cmds: &[Cmd]) -> (i32, i32)` returning the final position (north is +y, east is +x).\n",
+      "starterCode": "enum Cmd {\n    Forward(i32),\n    Turn(char),\n    Teleport { x: i32, y: i32 },\n}\n\nfn run(cmds: &[Cmd]) -> (i32, i32) {\n    todo!()\n}\n",
+      "solutionCode": "enum Cmd {\n    Forward(i32),\n    Turn(char),\n    Teleport { x: i32, y: i32 },\n}\n\nfn run(cmds: &[Cmd]) -> (i32, i32) {\n    let (mut x, mut y) = (0, 0);\n    let (mut dx, mut dy) = (0, 1);\n    for c in cmds {\n        match c {\n            Cmd::Forward(n) => {\n                x += dx * n;\n                y += dy * n;\n            }\n            Cmd::Turn('L') => (dx, dy) = (-dy, dx),\n            Cmd::Turn('R') => (dx, dy) = (dy, -dx),\n            Cmd::Turn(_) => {}\n            Cmd::Teleport { x: nx, y: ny } => {\n                x = *nx;\n                y = *ny;\n            }\n        }\n    }\n    (x, y)\n}\n",
+      "validation": {
+        "testCode": "check!(\"run\", { eq!(run(&[Cmd::Forward(3), Cmd::Turn('R'), Cmd::Forward(2)]), (2, 3)); eq!(run(&[Cmd::Turn('L'), Cmd::Forward(5), Cmd::Teleport { x: 1, y: 1 }, Cmd::Turn('L'), Cmd::Forward(1)]), (1, 0)); eq!(run(&[]), (0, 0)); });\n"
+      }
+    },
+    {
+      "id": "option-chain",
+      "topic": "enums",
+      "type": "practical",
+      "title": "Config Lookup",
+      "prompt": "Write `fn port(config: &str) -> Option<u16>`: find a line `port = N` (spaces optional) and parse N. Use `Option` combinators or `?`, return `None` if missing or invalid.\n",
+      "starterCode": "fn port(config: &str) -> Option<u16> {\n    todo!()\n}\n",
+      "solutionCode": "fn port(config: &str) -> Option<u16> {\n    let line = config.lines().find(|l| l.split_once('=').map_or(false, |(k, _)| k.trim() == \"port\"))?;\n    line.split_once('=')?.1.trim().parse().ok()\n}\n",
+      "validation": {
+        "testCode": "check!(\"port\", { eq!(port(\"host = x\\nport=8080\\n\"), Some(8080)); eq!(port(\"port = 99999\"), None); eq!(port(\"host = y\"), None); eq!(port(\"export = 1\\nport = 22\"), Some(22)); });\n"
+      }
+    },
+    {
+      "id": "hashmap-group",
+      "topic": "collections",
+      "type": "practical",
+      "title": "Group by Team",
+      "prompt": "Write `fn by_team(players: &[(&str, &str)]) -> BTreeMap<String, Vec<String>>` grouping `(name, team)` pairs into team → names (input order within each team).\n",
+      "starterCode": "use std::collections::BTreeMap;\n\nfn by_team(players: &[(&str, &str)]) -> BTreeMap<String, Vec<String>> {\n    todo!()\n}\n",
+      "solutionCode": "use std::collections::BTreeMap;\n\nfn by_team(players: &[(&str, &str)]) -> BTreeMap<String, Vec<String>> {\n    let mut m: BTreeMap<String, Vec<String>> = BTreeMap::new();\n    for (name, team) in players {\n        m.entry(team.to_string()).or_default().push(name.to_string());\n    }\n    m\n}\n",
+      "validation": {
+        "testCode": "check!(\"by_team\", { let m = by_team(&[(\"Ada\", \"Red\"), (\"Bo\", \"Blue\"), (\"Cy\", \"Red\")]); eq!(m[\"Red\"], vec![\"Ada\", \"Cy\"]); eq!(m[\"Blue\"], vec![\"Bo\"]); eq!(m.len(), 2); });\n"
+      }
+    },
+    {
+      "id": "top-words-rs",
+      "topic": "collections",
+      "type": "practical",
+      "title": "Top Words",
+      "prompt": "Write `fn top_words(text: &str, n: usize) -> Vec<(String, usize)>`: the n most common lower-cased words (letters only; split on anything that isn't a letter), most common first, ties alphabetically.\n",
+      "starterCode": "fn top_words(text: &str, n: usize) -> Vec<(String, usize)> {\n    todo!()\n}\n",
+      "solutionCode": "use std::collections::HashMap;\n\nfn top_words(text: &str, n: usize) -> Vec<(String, usize)> {\n    let mut counts: HashMap<String, usize> = HashMap::new();\n    for w in text.split(|c: char| !c.is_alphabetic()).filter(|w| !w.is_empty()) {\n        *counts.entry(w.to_lowercase()).or_insert(0) += 1;\n    }\n    let mut v: Vec<(String, usize)> = counts.into_iter().collect();\n    v.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(&b.0)));\n    v.truncate(n);\n    v\n}\n",
+      "validation": {
+        "testCode": "check!(\"top_words\", { eq!(top_words(\"The cat and the hat. THE end, and fin.\", 3), vec![(\"the\".to_string(), 3), (\"and\".to_string(), 2), (\"cat\".to_string(), 1)]); eq!(top_words(\"\", 2), Vec::<(String, usize)>::new()); });\n"
+      }
+    },
+    {
+      "id": "result-parse",
+      "topic": "errors",
+      "type": "practical",
+      "title": "Parse Scores",
+      "prompt": "Write `fn parse_scores(s: &str) -> Result<Vec<u8>, String>` for comma-separated scores 0–100. Errors: `\"bad score: x\"` for non-numbers, `\"out of range: 150\"` for values over 100. Stop at the first error.\n",
+      "starterCode": "fn parse_scores(s: &str) -> Result<Vec<u8>, String> {\n    todo!()\n}\n",
+      "solutionCode": "fn parse_scores(s: &str) -> Result<Vec<u8>, String> {\n    s.split(',')\n        .map(|t| {\n            let t = t.trim();\n            let n: u32 = t.parse().map_err(|_| format!(\"bad score: {}\", t))?;\n            if n > 100 {\n                return Err(format!(\"out of range: {}\", n));\n            }\n            Ok(n as u8)\n        })\n        .collect()\n}\n",
+      "validation": {
+        "testCode": "check!(\"ok\", { eq!(parse_scores(\"90, 85,100\"), Ok(vec![90, 85, 100])); });\ncheck!(\"errors\", { eq!(parse_scores(\"90,x,150\"), Err(\"bad score: x\".to_string())); eq!(parse_scores(\"150,x\"), Err(\"out of range: 150\".to_string())); });\n"
+      }
+    },
+    {
+      "id": "debug-unwrap",
+      "topic": "errors",
+      "type": "debug",
+      "title": "Fix: Panicking Average",
+      "prompt": "`average` panics on empty input and on bad numbers because of `unwrap()`. Make it return `Option<f64>`: `None` if the text is empty or any item isn't a number.\n",
+      "starterCode": "fn average(s: &str) -> Option<f64> {\n    let nums: Vec<f64> = s.split(',').map(|t| t.trim().parse().unwrap()).collect();\n    Some(nums.iter().sum::<f64>() / nums.len() as f64)\n}\n",
+      "solutionCode": "fn average(s: &str) -> Option<f64> {\n    if s.trim().is_empty() {\n        return None;\n    }\n    let nums: Vec<f64> = s.split(',').map(|t| t.trim().parse().ok()).collect::<Option<Vec<f64>>>()?;\n    Some(nums.iter().sum::<f64>() / nums.len() as f64)\n}\n",
+      "validation": {
+        "testCode": "check!(\"average\", { eq!(average(\"1, 2, 3\"), Some(2.0)); eq!(average(\"\"), None); eq!(average(\"1,x\"), None); });\ncheck!(\"No unwrap\", { expect!(!has!(\".unwrap()\"), \"Avoid unwrap here.\"); });\n"
+      }
+    },
+    {
+      "id": "trait-shapes-rs",
+      "topic": "traits",
+      "type": "practical",
+      "title": "Trait Objects",
+      "prompt": "Write `trait Shape { fn area(&self) -> f64; fn name(&self) -> String; }`, structs `Square(f64)` and `Circle(f64)` implementing it, and `fn largest(shapes: &[Box<dyn Shape>]) -> Option<String>` returning the name of the largest.\n",
+      "starterCode": "trait Shape {\n    fn area(&self) -> f64;\n    fn name(&self) -> String;\n}\n",
+      "solutionCode": "trait Shape {\n    fn area(&self) -> f64;\n    fn name(&self) -> String;\n}\n\nstruct Square(f64);\nstruct Circle(f64);\n\nimpl Shape for Square {\n    fn area(&self) -> f64 {\n        self.0 * self.0\n    }\n    fn name(&self) -> String {\n        \"square\".to_string()\n    }\n}\n\nimpl Shape for Circle {\n    fn area(&self) -> f64 {\n        std::f64::consts::PI * self.0 * self.0\n    }\n    fn name(&self) -> String {\n        \"circle\".to_string()\n    }\n}\n\nfn largest(shapes: &[Box<dyn Shape>]) -> Option<String> {\n    shapes.iter().max_by(|a, b| a.area().total_cmp(&b.area())).map(|s| s.name())\n}\n",
+      "validation": {
+        "testCode": "check!(\"largest\", { let v: Vec<Box<dyn Shape>> = vec![Box::new(Square(2.0)), Box::new(Circle(1.2)), Box::new(Square(1.0))]; eq!(largest(&v), Some(\"circle\".to_string())); eq!(largest(&[]), None); });\n"
+      }
+    },
+    {
+      "id": "display-impl",
+      "topic": "traits",
+      "type": "practical",
+      "title": "Display for Time",
+      "prompt": "Write `struct Time { h: u8, m: u8 }` implementing `Display` as `\"09:05\"` and `FromStr` (with `type Err = String;`) accepting `\"H:MM\"` or `\"HH:MM\"` with hours 0–23 and minutes 0–59.\n",
+      "starterCode": "use std::fmt;\nuse std::str::FromStr;\n\nstruct Time {\n    h: u8,\n    m: u8,\n}\n",
+      "solutionCode": "use std::fmt;\nuse std::str::FromStr;\n\nstruct Time {\n    h: u8,\n    m: u8,\n}\n\nimpl fmt::Display for Time {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        write!(f, \"{:02}:{:02}\", self.h, self.m)\n    }\n}\n\nimpl FromStr for Time {\n    type Err = String;\n    fn from_str(s: &str) -> Result<Self, Self::Err> {\n        let (h, m) = s.split_once(':').ok_or(\"missing colon\")?;\n        if m.len() != 2 || h.is_empty() || h.len() > 2 {\n            return Err(\"bad format\".to_string());\n        }\n        let h: u8 = h.parse().map_err(|_| \"bad hour\".to_string())?;\n        let m: u8 = m.parse().map_err(|_| \"bad minute\".to_string())?;\n        if h > 23 || m > 59 {\n            return Err(\"out of range\".to_string());\n        }\n        Ok(Time { h, m })\n    }\n}\n",
+      "validation": {
+        "testCode": "check!(\"Display\", { eq!(Time { h: 9, m: 5 }.to_string(), \"09:05\"); });\ncheck!(\"FromStr\", { eq!(\"7:30\".parse::<Time>().map(|t| t.to_string()), Ok(\"07:30\".to_string())); expect!(\"24:00\".parse::<Time>().is_err(), \"24:00 is invalid\"); expect!(\"12:5\".parse::<Time>().is_err(), \"12:5 is invalid\"); expect!(\"noon\".parse::<Time>().is_err(), \"noon is invalid\"); });\n"
+      }
+    },
+    {
+      "id": "generic-max-by",
+      "topic": "generics",
+      "type": "practical",
+      "title": "Generic max_by_key",
+      "prompt": "Write `fn best<T, K: PartialOrd>(items: &[T], key: impl Fn(&T) -> K) -> Option<&T>` returning the item with the largest key (the first one on ties).\n",
+      "starterCode": "fn best<T, K: PartialOrd>(items: &[T], key: impl Fn(&T) -> K) -> Option<&T> {\n    todo!()\n}\n",
+      "solutionCode": "fn best<T, K: PartialOrd>(items: &[T], key: impl Fn(&T) -> K) -> Option<&T> {\n    let mut iter = items.iter();\n    let mut top = iter.next()?;\n    let mut top_key = key(top);\n    for item in iter {\n        let k = key(item);\n        if k > top_key {\n            top = item;\n            top_key = k;\n        }\n    }\n    Some(top)\n}\n",
+      "validation": {
+        "testCode": "check!(\"words\", { let w = [\"hi\", \"hello\", \"howdy\"]; eq!(best(&w, |s| s.len()), Some(&\"hello\")); });\ncheck!(\"floats\", { let v: [f64; 3] = [1.5, -3.0, 2.5]; eq!(best(&v, |x| x.abs()), Some(&-3.0)); let e: [i32; 0] = []; eq!(best(&e, |x| *x), None); });\n"
+      }
+    },
+    {
+      "id": "lifetime-longest",
+      "topic": "generics",
+      "type": "debug",
+      "title": "Fix: Missing Lifetime",
+      "prompt": "`longest_line` doesn't compile because Rust can't tell whether the result borrows from `a` or `b`. Add the lifetime annotations.\n",
+      "starterCode": "fn longest_line(a: &str, b: &str) -> &str {\n    let la = a.lines().max_by_key(|l| l.len()).unwrap_or(\"\");\n    let lb = b.lines().max_by_key(|l| l.len()).unwrap_or(\"\");\n    if lb.len() > la.len() { lb } else { la }\n}\n",
+      "solutionCode": "fn longest_line<'a>(a: &'a str, b: &'a str) -> &'a str {\n    let la = a.lines().max_by_key(|l| l.len()).unwrap_or(\"\");\n    let lb = b.lines().max_by_key(|l| l.len()).unwrap_or(\"\");\n    if lb.len() > la.len() { lb } else { la }\n}\n",
+      "validation": {
+        "testCode": "check!(\"longest_line\", { eq!(longest_line(\"ab\\nabcd\", \"abc\"), \"abcd\"); eq!(longest_line(\"x\", \"hello\\nhi\"), \"hello\"); });\n"
+      }
+    },
+    {
+      "id": "iter-pipeline-rs",
+      "topic": "iterators",
+      "type": "practical",
+      "title": "Iterator Pipeline",
+      "prompt": "Write `fn honour_roll(scores: &[(&str, u32)], min: u32) -> Vec<String>` using iterator adapters (no `for`): names with score ≥ min, highest score first, ties by name, as `\"Ada (95)\"`.\n",
+      "starterCode": "fn honour_roll(scores: &[(&str, u32)], min: u32) -> Vec<String> {\n    todo!()\n}\n",
+      "solutionCode": "fn honour_roll(scores: &[(&str, u32)], min: u32) -> Vec<String> {\n    let mut kept: Vec<&(&str, u32)> = scores.iter().filter(|(_, s)| *s >= min).collect();\n    kept.sort_by(|a, b| b.1.cmp(&a.1).then(a.0.cmp(b.0)));\n    kept.into_iter().map(|(n, s)| format!(\"{} ({})\", n, s)).collect()\n}\n",
+      "validation": {
+        "testCode": "check!(\"honour_roll\", { eq!(honour_roll(&[(\"Cy\", 70), (\"Ada\", 95), (\"Bo\", 95), (\"Di\", 40)], 60), vec![\"Ada (95)\", \"Bo (95)\", \"Cy (70)\"]); expect!(!has!(\"for \"), \"Use iterator adapters.\"); });\n"
+      }
+    },
+    {
+      "id": "custom-iterator",
+      "topic": "iterators",
+      "type": "practical",
+      "title": "Custom Iterator",
+      "prompt": "Write `struct Collatz(u64)` implementing `Iterator<Item = u64>` that yields the Collatz sequence starting at its value and ending with 1 (e.g. 6 → 6, 3, 10, 5, 16, 8, 4, 2, 1).\n",
+      "starterCode": "struct Collatz(u64);\n",
+      "solutionCode": "struct Collatz(u64);\n\nimpl Iterator for Collatz {\n    type Item = u64;\n    fn next(&mut self) -> Option<u64> {\n        if self.0 == 0 {\n            return None;\n        }\n        let current = self.0;\n        self.0 = if current == 1 { 0 } else if current % 2 == 0 { current / 2 } else { 3 * current + 1 };\n        Some(current)\n    }\n}\n",
+      "validation": {
+        "testCode": "check!(\"Collatz\", { eq!(Collatz(6).collect::<Vec<_>>(), vec![6, 3, 10, 5, 16, 8, 4, 2, 1]); eq!(Collatz(1).collect::<Vec<_>>(), vec![1]); eq!(Collatz(27).count(), 112); });\n"
+      }
+    },
+    {
+      "id": "rc-refcell-rs",
+      "topic": "smart-pointers",
+      "type": "practical",
+      "title": "Shared Counter",
+      "prompt": "Write `fn make_shared() -> (Rc<RefCell<Vec<String>>>, Rc<RefCell<Vec<String>>>)` returning two handles to the **same** list, and `fn log(handle: &Rc<RefCell<Vec<String>>>, msg: &str)` that appends to it.\n",
+      "starterCode": "use std::cell::RefCell;\nuse std::rc::Rc;\n",
+      "solutionCode": "use std::cell::RefCell;\nuse std::rc::Rc;\n\nfn make_shared() -> (Rc<RefCell<Vec<String>>>, Rc<RefCell<Vec<String>>>) {\n    let list = Rc::new(RefCell::new(Vec::new()));\n    (Rc::clone(&list), list)\n}\n\nfn log(handle: &Rc<RefCell<Vec<String>>>, msg: &str) {\n    handle.borrow_mut().push(msg.to_string());\n}\n",
+      "validation": {
+        "testCode": "check!(\"shared\", { let (a, b) = make_shared(); log(&a, \"one\"); log(&b, \"two\"); eq!(a.borrow().clone(), vec![\"one\", \"two\"]); eq!(Rc::strong_count(&a), 2); });\n"
+      }
+    },
+    {
+      "id": "threads-sum-rs",
+      "topic": "concurrency",
+      "type": "practical",
+      "title": "Parallel Word Count",
+      "prompt": "Write `fn total_words(texts: Vec<String>) -> usize` that counts the words of each text in its own thread and adds up the results.\n",
+      "starterCode": "use std::thread;\n\nfn total_words(texts: Vec<String>) -> usize {\n    todo!()\n}\n",
+      "solutionCode": "use std::thread;\n\nfn total_words(texts: Vec<String>) -> usize {\n    let handles: Vec<_> = texts.into_iter().map(|t| thread::spawn(move || t.split_whitespace().count())).collect();\n    handles.into_iter().map(|h| h.join().unwrap()).sum()\n}\n",
+      "validation": {
+        "testCode": "check!(\"total_words\", { eq!(total_words(vec![\"a b c\".into(), \"\".into(), \"hello world\".into()]), 5); expect!(has!(\"spawn\"), \"Use threads.\"); });\n"
+      }
+    },
+    {
+      "id": "bfs-grid-rs",
+      "topic": "algorithms",
+      "type": "practical",
+      "title": "Flood Fill",
+      "prompt": "Write `fn region_size(grid: &[&str], r: usize, c: usize) -> usize`: how many cells are connected (up, down, left, right) to `(r, c)` with the same character, including it.\n",
+      "starterCode": "fn region_size(grid: &[&str], r: usize, c: usize) -> usize {\n    todo!()\n}\n",
+      "solutionCode": "fn region_size(grid: &[&str], r: usize, c: usize) -> usize {\n    let cells: Vec<Vec<u8>> = grid.iter().map(|row| row.bytes().collect()).collect();\n    let target = cells[r][c];\n    let mut seen = vec![vec![false; cells[0].len()]; cells.len()];\n    let mut stack = vec![(r, c)];\n    let mut count = 0;\n    while let Some((y, x)) = stack.pop() {\n        if seen[y][x] || cells[y][x] != target {\n            continue;\n        }\n        seen[y][x] = true;\n        count += 1;\n        if y > 0 { stack.push((y - 1, x)); }\n        if x > 0 { stack.push((y, x - 1)); }\n        if y + 1 < cells.len() { stack.push((y + 1, x)); }\n        if x + 1 < cells[y].len() { stack.push((y, x + 1)); }\n    }\n    count\n}\n",
+      "validation": {
+        "testCode": "check!(\"region_size\", { let g = [\"aab\", \"abb\", \"ccb\"]; eq!(region_size(&g, 0, 0), 3); eq!(region_size(&g, 0, 2), 4); eq!(region_size(&g, 2, 0), 2); });\n"
+      }
+    },
+    {
+      "id": "coin-change-rs",
+      "topic": "algorithms",
+      "type": "practical",
+      "title": "Coin Change",
+      "prompt": "Write `fn min_coins(coins: &[usize], amount: usize) -> Option<usize>`: the fewest coins making the amount, or `None`. It must be fast for amounts up to 10,000.\n",
+      "starterCode": "fn min_coins(coins: &[usize], amount: usize) -> Option<usize> {\n    todo!()\n}\n",
+      "solutionCode": "fn min_coins(coins: &[usize], amount: usize) -> Option<usize> {\n    let mut best = vec![usize::MAX; amount + 1];\n    best[0] = 0;\n    for a in 1..=amount {\n        for &c in coins {\n            if c <= a && best[a - c] != usize::MAX {\n                best[a] = best[a].min(best[a - c] + 1);\n            }\n        }\n    }\n    if best[amount] == usize::MAX { None } else { Some(best[amount]) }\n}\n",
+      "validation": {
+        "testCode": "check!(\"min_coins\", { eq!(min_coins(&[1, 5, 10, 25], 63), Some(6)); eq!(min_coins(&[2], 3), None); eq!(min_coins(&[4, 7], 0), Some(0)); });\ncheck!(\"Fast\", { eq!(min_coins(&[3, 7, 11], 10000), Some(912)); });\n"
+      }
+    }
+  ]
+}

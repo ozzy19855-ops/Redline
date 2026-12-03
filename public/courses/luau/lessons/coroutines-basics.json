@@ -1,0 +1,52 @@
+{
+  "id": "coroutines-basics",
+  "moduleId": "luau-coroutines",
+  "order": 56,
+  "title": "Coroutines",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions that can pause\n\nA **coroutine** is a function that can pause with `coroutine.yield` and carry on later with `coroutine.resume`:\n\n```lua\nlocal co = coroutine.create(function(a)\n  print(\"start\", a)\n  local b = coroutine.yield(a * 2)    -- pause, handing a * 2 back\n  print(\"resumed with\", b)\n  return \"done\"\nend)\n\nprint(coroutine.resume(co, 5))        --> start 5, then: true 10\nprint(coroutine.resume(co, \"hi\"))     --> resumed with hi, then: true done\nprint(coroutine.status(co))           --> dead\n```\n\nStates: `suspended`, `running`, `normal` and `dead`. Resuming a dead coroutine returns `false, \"cannot resume dead coroutine\"`.\n\nRoblox's `task.spawn` and `task.wait` are built on coroutines.\n",
+  "taskDescription": "1. `makeTicker(names)` returns a coroutine that yields each name in turn, then finishes by returning `\"end\"`\n2. `runAll(co)` resumes a coroutine until it's dead, and returns a table of every value it yielded or returned (not including the `true` flags)\n3. `conversation()` returns a coroutine that yields `\"What's your name?\"`. When it's resumed with a name, it returns `\"Nice to meet you, <name>!\"`.\n",
+  "checklist": [
+    "Ticker yields",
+    "runAll collects",
+    "Values passed back in"
+  ],
+  "starterCode": "local function makeTicker(names)\n\nend\n\nlocal function runAll(co)\n\nend\n\nlocal function conversation()\n\nend\n",
+  "hints": [
+    "`coroutine.create(function() for _, n in names do coroutine.yield(n) end return \"end\" end)`",
+    "runAll: `while coroutine.status(co) ~= \"dead\" do local ok, v = coroutine.resume(co) table.insert(out, v) end`"
+  ],
+  "solutionCode": "local function makeTicker(names)\n  return coroutine.create(function()\n    for _, n in names do coroutine.yield(n) end\n    return \"end\"\n  end)\nend\n\nlocal function runAll(co)\n  local out = {}\n  while coroutine.status(co) ~= \"dead\" do\n    local ok, value = coroutine.resume(co)\n    if not ok then error(value, 0) end\n    table.insert(out, value)\n  end\n  return out\nend\n\nlocal function conversation()\n  return coroutine.create(function()\n    local name = coroutine.yield(\"What's your name?\")\n    return `Nice to meet you, {name}!`\n  end)\nend\n",
+  "validation": {
+    "testCode": "test(\"Ticker\", function() eq(runAll(makeTicker({\"a\", \"b\"})), {\"a\", \"b\", \"end\"}) end)\ntest(\"Conversation\", function() local co = conversation(); eq({coroutine.resume(co)}, {true, \"What's your name?\"}); eq({coroutine.resume(co, \"Ada\")}, {true, \"Nice to meet you, Ada!\"}); eq(coroutine.status(co), \"dead\") end)\n"
+  },
+  "review": [
+    {
+      "id": "coroutines-basics-1",
+      "prompt": "What does this print?",
+      "code": "local co = coroutine.create(function() coroutine.yield(1) return 2 end)\nlocal _, a = coroutine.resume(co)\nlocal _, b = coroutine.resume(co)\nprint(a, b, coroutine.status(co))",
+      "options": [
+        "1\t2\tdead",
+        "1\t2\tsuspended",
+        "true\ttrue\tdead",
+        "1\tnil\tdead"
+      ],
+      "answer": 0,
+      "explanation": "The first resume yields 1, the second returns 2, and then it's dead.",
+      "checkOutput": true
+    },
+    {
+      "id": "coroutines-basics-2",
+      "prompt": "What does coroutine.yield do?",
+      "options": [
+        "Ends the program",
+        "Pauses the coroutine and hands values back to whoever resumed it",
+        "Restarts it",
+        "Throws an error"
+      ],
+      "answer": 1,
+      "explanation": "It pauses until the next resume."
+    }
+  ]
+}

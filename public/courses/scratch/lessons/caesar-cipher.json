@@ -1,0 +1,43 @@
+{
+  "id": "caesar-cipher",
+  "moduleId": "text-codes",
+  "order": 57,
+  "title": "Secret Codes: Caesar Cipher",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Shifting letters\n\nJulius Caesar hid messages by shifting every letter 3 places: a→d, b→e … x→a, y→b, z→c.\n\nPut the alphabet in a list, then for each letter of the message:\n\n```\nif <[alphabet] contains (ch)?> then\n  set [pos] to (item # of (ch) in [alphabet])\n  set [secret] to (join (secret) (item (((pos) + (2)) mod (26)) + (1) of [alphabet]))\nelse\n  set [secret] to (join (secret) (ch))      // spaces and punctuation stay the same\nend\n```\n\nWhy `((pos + 2) mod 26) + 1`? Positions run 1–26. Adding 3 and wrapping past 26 is the same as \"subtract 1, add 3, wrap with mod, add 1 back\".\n",
+  "taskDescription": "1. Fill a list `alphabet` with the 26 letters (loop over the text `abcdefghijklmnopqrstuvwxyz` with `letter (i) of`).\n2. Ask `Message?`, build `secret` by shifting each letter 3 places (keep other characters), and say `secret` for 2 seconds.\n\nVariables: `i`, `ch`, `pos`, `secret`.\n",
+  "checklist": [
+    "Fill the alphabet list",
+    "Shift letters by 3",
+    "Keep spaces",
+    "Say the secret"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Fill the list before asking.",
+    "`item # of (ch) in [alphabet]` finds the position.",
+    "Use an if-else so spaces are copied unchanged."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_deletealloflist\", \"fields\": {\"LIST\": {\"id\": \"list-alphabet\"}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 26}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-alphabet\"}}, \"inputs\": {\"ITEM\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"STRING\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"abcdefghijklmnopqrstuvwxyz\"}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}, \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Message?\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-secret\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"operator_length\", \"inputs\": {\"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-ch\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}, \"next\": {\"block\": {\"type\": \"control_if_else\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"data_listcontainsitem\", \"fields\": {\"LIST\": {\"id\": \"list-alphabet\"}}, \"inputs\": {\"ITEM\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-ch\"}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-pos\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"data_itemnumoflist\", \"fields\": {\"LIST\": {\"id\": \"list-alphabet\"}}, \"inputs\": {\"ITEM\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-ch\"}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-secret\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-secret\"}}}}, \"STRING2\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-alphabet\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"operator_add\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"operator_mod\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"operator_add\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-pos\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 26}}}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}}}}}}, \"SUBSTACK2\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-secret\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-secret\"}}}}, \"STRING2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-ch\"}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-secret\"}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"i\", \"id\": \"var-i\", \"type\": \"\"}, {\"name\": \"ch\", \"id\": \"var-ch\", \"type\": \"\"}, {\"name\": \"pos\", \"id\": \"var-pos\", \"type\": \"\"}, {\"name\": \"secret\", \"id\": \"var-secret\", \"type\": \"\"}, {\"name\": \"alphabet\", \"id\": \"list-alphabet\", \"type\": \"list\"}]}",
+  "validation": {
+    "testCode": "const hello = run({ answers: [\"hello world\"] });\ntest(\"Fills the alphabet\", () => assert(hello.lists.alphabet.length === 26 && hello.lists.alphabet[25] === \"z\", `alphabet has ${hello.lists.alphabet.length} items.`));\ntest(\"Shifts letters\", () => assert(hello.said.includes(\"khoor zruog\"), `Said: ${hello.said.join(\", \")}`));\ntest(\"Wraps around\", () => assert(run({ answers: [\"xyz\"] }).said.includes(\"abc\"), \"x, y, z should wrap round to a, b, c.\"));\ntest(\"Keeps punctuation\", () => assert(String(run({ answers: [\"hi!\"] }).vars.secret) === \"kl!\", \"Characters that aren't letters stay the same.\"));\n",
+    "stdin": [
+      "hello world"
+    ]
+  },
+  "review": [
+    {
+      "id": "caesar-cipher-1",
+      "prompt": "With a shift of 3, what does z become?",
+      "options": [
+        "c",
+        "w",
+        "a",
+        "z"
+      ],
+      "answer": 0,
+      "explanation": "z wraps round: a, b, c."
+    }
+  ]
+}

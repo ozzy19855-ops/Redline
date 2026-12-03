@@ -1,0 +1,53 @@
+{
+  "id": "iterator-protocol",
+  "moduleId": "internals",
+  "order": 229,
+  "title": "The Iterator Protocol",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# How for loops really work\n\n`for x in thing` calls `iter(thing)` to get an **iterator**, then calls `next()` on it until `StopIteration` is raised:\n\n```python\nclass Countdown:\n    def __init__(self, start): self.current = start\n    def __iter__(self): return self          # an iterator returns itself\n    def __next__(self):\n        if self.current <= 0:\n            raise StopIteration\n        self.current -= 1\n        return self.current + 1\n```\n\nAn **iterable** (like a list) can make fresh iterators again and again; an **iterator** is used up after one pass. Make a class iterable many times by having `__iter__` return a new iterator, the easiest way is to write `__iter__` as a generator with `yield`.\n",
+  "taskDescription": "1. `class Countdown`: an **iterator** from `start` down to 1 (`__iter__` returns self, `__next__` raises `StopIteration`)\n2. `class DateRange`: an **iterable** over the days from `start` to `end` inclusive (`date` objects), usable in several loops (write `__iter__` as a generator); also give it `__len__`\n3. `def take(iterable, n)` returning the first n items as a list, using `iter()` and `next()` directly (stop early if it runs out)\n",
+  "checklist": [
+    "Countdown iterator",
+    "Countdown is used up",
+    "DateRange reusable",
+    "take"
+  ],
+  "starterCode": "from datetime import date, timedelta\n",
+  "hints": [
+    "DateRange: `def __iter__(self): day = self.start; while day <= self.end: yield day; day += timedelta(days=1)`",
+    "take: `it = iter(iterable)` then a loop with `try: out.append(next(it)) except StopIteration: break`"
+  ],
+  "solutionCode": "from datetime import date, timedelta\n\n\nclass Countdown:\n    def __init__(self, start):\n        self.current = start\n\n    def __iter__(self):\n        return self\n\n    def __next__(self):\n        if self.current <= 0:\n            raise StopIteration\n        self.current -= 1\n        return self.current + 1\n\n\nclass DateRange:\n    def __init__(self, start, end):\n        self.start, self.end = start, end\n\n    def __iter__(self):\n        day = self.start\n        while day <= self.end:\n            yield day\n            day += timedelta(days=1)\n\n    def __len__(self):\n        return max(0, (self.end - self.start).days + 1)\n\n\ndef take(iterable, n):\n    it = iter(iterable)\n    out = []\n    for _ in range(n):\n        try:\n            out.append(next(it))\n        except StopIteration:\n            break\n    return out\n",
+  "validation": {
+    "testCode": "from datetime import date as _d\n\ndef test_countdown():\n    \"\"\"Countdown iterator\"\"\"\n    assert list(Countdown(3)) == [3, 2, 1]\n    c = Countdown(2)\n    assert iter(c) is c and next(c) == 2\n\ndef test_used_up():\n    \"\"\"Countdown is used up\"\"\"\n    c = Countdown(2)\n    list(c)\n    assert list(c) == [], \"An iterator is used up after one pass.\"\n\ndef test_daterange():\n    \"\"\"DateRange reusable\"\"\"\n    r = DateRange(_d(2026, 12, 30), _d(2027, 1, 2))\n    assert len(r) == 4 and list(r)[-1] == _d(2027, 1, 2)\n    assert len(list(r)) == 4, \"DateRange should work in more than one loop.\"\n\ndef test_take():\n    \"\"\"take\"\"\"\n    assert take(Countdown(10), 3) == [10, 9, 8]\n    assert take([1, 2], 5) == [1, 2]\n"
+  },
+  "review": [
+    {
+      "id": "iterator-protocol-1",
+      "prompt": "What does this print?",
+      "code": "it = iter([1, 2])\nprint(next(it), next(it), next(it, \"done\"))",
+      "options": [
+        "1 2 done",
+        "1 2 None",
+        "1 1 2",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "next's second argument is returned instead of raising StopIteration.",
+      "checkOutput": true
+    },
+    {
+      "id": "iterator-protocol-2",
+      "prompt": "What's the difference between an iterable and an iterator?",
+      "options": [
+        "None",
+        "An iterable can make fresh iterators; an iterator is used up after one pass",
+        "Iterators are lists",
+        "Iterables are faster"
+      ],
+      "answer": 1,
+      "explanation": "Lists are iterables; iter(list) gives an iterator."
+    }
+  ]
+}

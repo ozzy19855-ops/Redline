@@ -1,0 +1,62 @@
+{
+  "id": "looping-arrays",
+  "moduleId": "js-arrays",
+  "order": 53,
+  "title": "Looping Through Arrays",
+  "xpReward": 20,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Visiting every item\n\n```js\nconst scores = [72, 95, 88];\n\nfor (const score of scores) {          // values\n  console.log(score);\n}\n\nfor (let i = 0; i < scores.length; i++) {   // indexes\n  console.log(i, scores[i]);\n}\n\nfor (const [i, score] of scores.entries()) {   // both\n  console.log(`#${i + 1}: ${score}`);\n}\n```\n\nUse `for...of` when you only need the values. `for...in` loops over **keys**, and is meant for objects, not arrays.\n",
+  "taskDescription": "Write `stats(scores)`, which returns an object:\n\n```js\n{ count: 4, total: 300, average: 75, highest: 98, lowest: 42, passed: 3 }\n```\n\n- `passed` counts scores of 50 or more\n- `average` is rounded to 1 decimal place\n- for an empty array, return all zeros\n\nUse loops. Don't use `Math.max` or `Math.min`.\n",
+  "checklist": [
+    "count & total",
+    "average (1 dp)",
+    "highest & lowest with a loop",
+    "passed count",
+    "Empty array"
+  ],
+  "starterCode": "function stats(scores) {\n\n}\n",
+  "hints": [
+    "Start `highest` and `lowest` at `scores[0]`, then compare each score.",
+    "`Math.round(x * 10) / 10` for 1 decimal place."
+  ],
+  "solutionCode": "function stats(scores) {\n  if (scores.length === 0) return { count: 0, total: 0, average: 0, highest: 0, lowest: 0, passed: 0 };\n  let total = 0;\n  let highest = scores[0];\n  let lowest = scores[0];\n  let passed = 0;\n  for (const s of scores) {\n    total += s;\n    if (s > highest) highest = s;\n    if (s < lowest) lowest = s;\n    if (s >= 50) passed++;\n  }\n  const average = Math.round((total / scores.length) * 10) / 10;\n  return { count: scores.length, total, average, highest, lowest, passed };\n}\n",
+  "validation": {
+    "testCode": "test(\"Example\", () => eq(stats([75, 98, 42, 85]), { count: 4, total: 300, average: 75, highest: 98, lowest: 42, passed: 3 }));\ntest(\"Rounding and failures\", () => eq(stats([10, 20, 41]), { count: 3, total: 71, average: 23.7, highest: 41, lowest: 10, passed: 0 }));\ntest(\"Empty\", () => eq(stats([]), { count: 0, total: 0, average: 0, highest: 0, lowest: 0, passed: 0 }));\n",
+    "forbiddenPatterns": [
+      {
+        "pattern": "Math\\.(max|min)",
+        "message": "Find the highest and lowest with a loop."
+      }
+    ]
+  },
+  "review": [
+    {
+      "id": "looping-arrays-1",
+      "prompt": "What does this print?",
+      "code": "for (const [i, v] of [\"a\", \"b\"].entries()) console.log(i, v);",
+      "options": [
+        "0 a\n1 b",
+        "1 a\n2 b",
+        "a 0\nb 1",
+        "0\n1"
+      ],
+      "answer": 0,
+      "explanation": "entries() gives [index, value] pairs.",
+      "checkOutput": true
+    },
+    {
+      "id": "looping-arrays-2",
+      "prompt": "What does this print?",
+      "code": "let t = 0;\nfor (const n of [3, 4, 5]) t += n;\nconsole.log(t);",
+      "options": [
+        "12",
+        "345",
+        "5",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "The loop adds every value.",
+      "checkOutput": true
+    }
+  ]
+}

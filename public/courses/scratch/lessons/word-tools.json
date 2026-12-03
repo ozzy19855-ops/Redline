@@ -1,0 +1,42 @@
+{
+  "id": "word-tools",
+  "moduleId": "lists",
+  "order": 48,
+  "title": "Letters & Lists",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Taking text apart\n\nCombine text blocks with lists to work letter by letter:\n\n```\nset [i] to (1)\nrepeat (length of (answer))\n  add (letter (i) of (answer)) to [letters]\n  change [i] by (1)\nend\n```\n\nTo reverse, walk backwards from the end, joining as you go:\n\n```\nset [reversed] to []\nset [i] to (length of [letters])\nrepeat (length of [letters])\n  set [reversed] to (join (reversed) (item (i) of [letters]))\n  change [i] by (-1)\nend\n```\n",
+  "taskDescription": "Make a list `letters` and variables `i` and `reversed`. Ask `Type a word`. Fill `letters` with each letter of the answer, then build `reversed` by walking the list backwards, and say `reversed` for 2 seconds.\n",
+  "checklist": [
+    "Split into letters",
+    "Walk backwards",
+    "Say the reversed word"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`letter (i) of (answer)` and `length of (answer)` are green Operators.",
+    "Clear the letters list first.",
+    "Walk backwards with change i by -1."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_deletealloflist\", \"fields\": {\"LIST\": {\"id\": \"list-letters\"}}, \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Type a word\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"operator_length\", \"inputs\": {\"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-letters\"}}, \"inputs\": {\"ITEM\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-reversed\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-letters\"}}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-letters\"}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-reversed\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-reversed\"}}}}, \"STRING2\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-letters\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -1}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-reversed\"}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"i\", \"id\": \"var-i\", \"type\": \"\"}, {\"name\": \"reversed\", \"id\": \"var-reversed\", \"type\": \"\"}, {\"name\": \"letters\", \"id\": \"list-letters\", \"type\": \"list\"}]}",
+  "validation": {
+    "testCode": "const hello = run({ answers: [\"hello\"] });\ntest(\"Splits into letters\", () => assert(JSON.stringify(hello.lists.letters) === JSON.stringify([\"h\", \"e\", \"l\", \"l\", \"o\"]), `letters is ${JSON.stringify(hello.lists.letters)}`));\ntest(\"Reverses hello\", () => assert(hello.said.includes(\"olleh\"), `Said: ${hello.said.join(\", \")}`));\ntest(\"Works for any word\", () => assert(run({ answers: [\"Scratch\"] }).said.includes(\"hctarcS\"), \"Use the answer, not a fixed word.\"));\n",
+    "stdin": [
+      "hello"
+    ]
+  },
+  "review": [
+    {
+      "id": "word-tools-1",
+      "prompt": "What does letter (1) of [cat] report?",
+      "options": [
+        "t",
+        "c",
+        "a",
+        "cat"
+      ],
+      "answer": 1,
+      "explanation": "Letter 1 is the first character."
+    }
+  ]
+}

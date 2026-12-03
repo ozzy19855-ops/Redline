@@ -1,0 +1,55 @@
+{
+  "id": "combinators-result",
+  "moduleId": "rust-errors",
+  "order": 45,
+  "title": "Result Combinators",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Chaining fallible steps\n\nLike `Option`, `Result` has methods for transforming without `match`:\n\n| Method | Use |\n|---|---|\n| `map` | transform the Ok value |\n| `map_err` | transform the error |\n| `and_then` | the next step can also fail |\n| `unwrap_or` / `unwrap_or_else` | a fallback value |\n| `ok()` | Result → Option |\n| `ok_or(e)` | Option → Result |\n\nCollecting an iterator of `Result`s into `Result<Vec<_>, _>` stops at the first error:\n\n```rust\nlet nums: Result<Vec<i32>, _> = \"1 2 x\".split(' ').map(|s| s.parse::<i32>()).collect();   // Err\n```\n",
+  "taskDescription": "1. `fn parse_all(s: &str) -> Result<Vec<i32>, String>`: parse comma-separated numbers, collecting into a `Result`; the error is `\"bad number: x\"`\n2. `fn average(s: &str) -> Result<f64, String>`: `parse_all` then average with `and_then` (`\"no numbers\"` if empty)\n3. `fn safe_average(s: &str) -> f64`: `average` or `0.0` on any error\n4. `fn first_positive(s: &str) -> Result<i32, String>`: the first positive number, using `ok_or` (`\"no positive numbers\"`)\n",
+  "checklist": [
+    "parse_all collects into Result",
+    "average with and_then",
+    "safe_average",
+    "first_positive with ok_or"
+  ],
+  "starterCode": "fn parse_all(s: &str) -> Result<Vec<i32>, String> {\n    todo!()\n}\n\nfn average(s: &str) -> Result<f64, String> {\n    todo!()\n}\n\nfn safe_average(s: &str) -> f64 {\n    todo!()\n}\n\nfn first_positive(s: &str) -> Result<i32, String> {\n    todo!()\n}\n",
+  "hints": [
+    "parse_all: `s.split(',').map(|t| t.trim().parse::<i32>().map_err(|_| format!(\"bad number: {}\", t.trim()))).collect()`",
+    "average: `parse_all(s).and_then(|v| if v.is_empty() { Err(...) } else { Ok(...) })`"
+  ],
+  "solutionCode": "fn parse_all(s: &str) -> Result<Vec<i32>, String> {\n    if s.trim().is_empty() {\n        return Ok(Vec::new());\n    }\n    s.split(',')\n        .map(|t| t.trim().parse::<i32>().map_err(|_| format!(\"bad number: {}\", t.trim())))\n        .collect()\n}\n\nfn average(s: &str) -> Result<f64, String> {\n    parse_all(s).and_then(|v| {\n        if v.is_empty() {\n            Err(\"no numbers\".to_string())\n        } else {\n            Ok(v.iter().sum::<i32>() as f64 / v.len() as f64)\n        }\n    })\n}\n\nfn safe_average(s: &str) -> f64 {\n    average(s).unwrap_or(0.0)\n}\n\nfn first_positive(s: &str) -> Result<i32, String> {\n    parse_all(s)?.into_iter().find(|&n| n > 0).ok_or(\"no positive numbers\".to_string())\n}\n",
+  "validation": {
+    "testCode": "check!(\"parse_all\", { eq!(parse_all(\"1, 2,3\"), Ok(vec![1, 2, 3])); eq!(parse_all(\"1,x,3\"), Err(\"bad number: x\".to_string())); });\ncheck!(\"average\", { eq!(average(\"1,2,3,4\"), Ok(2.5)); eq!(average(\"\"), Err(\"no numbers\".to_string())); expect!(has!(\"and_then\"), \"Use and_then.\"); });\ncheck!(\"safe_average\", { eq!(safe_average(\"2,4\"), 3.0); eq!(safe_average(\"oops\"), 0.0); });\ncheck!(\"first_positive\", { eq!(first_positive(\"-1,0,7,9\"), Ok(7)); eq!(first_positive(\"-1,-2\"), Err(\"no positive numbers\".to_string())); });\n"
+  },
+  "review": [
+    {
+      "id": "combinators-result-1",
+      "prompt": "What does this print?",
+      "code": "let v: Result<Vec<i32>, _> = [\"1\", \"2\"].iter().map(|s| s.parse::<i32>()).collect();\nprintln!(\"{:?}\", v);",
+      "options": [
+        "Ok([1, 2])",
+        "[Ok(1), Ok(2)]",
+        "[1, 2]",
+        "Err"
+      ],
+      "answer": 0,
+      "explanation": "All parsed, so the collected Result is Ok.",
+      "checkOutput": true
+    },
+    {
+      "id": "combinators-result-2",
+      "prompt": "What does this print?",
+      "code": "let r: Result<i32, String> = Ok(4);\nprintln!(\"{:?} {:?}\", r.clone().map(|x| x + 1), r.ok());",
+      "options": [
+        "Ok(5) Some(4)",
+        "5 4",
+        "Ok(4) Some(4)",
+        "Ok(5) Ok(4)"
+      ],
+      "answer": 0,
+      "explanation": "map transforms Ok; ok() converts to Option.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "state-machines",
+  "moduleId": "ts-patterns",
+  "order": 70,
+  "title": "Typed State Machines",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Making illegal states impossible\n\nModel each state with a discriminated union so impossible combinations can't exist:\n\n```ts\ntype Fetch =\n  | { status: \"idle\" }\n  | { status: \"loading\"; startedAt: number }\n  | { status: \"success\"; data: string[] }\n  | { status: \"error\"; message: string };\n```\n\nThere's no way to have `data` while `loading`, or an `error` without a message.\n\nTransitions are a function from (state, event) to the next state:\n\n```ts\ntype FetchEvent = { type: \"start\"; at: number } | { type: \"done\"; data: string[] } | { type: \"fail\"; message: string };\nfunction next(s: Fetch, e: FetchEvent): Fetch { ... }\n```\n",
+  "taskDescription": "Using the `Fetch` state above and the `FetchEvent` union:\n\n- `start`: allowed from idle, success or error → loading\n- `done` / `fail`: only allowed from loading → success / error\n- anything else: return the state unchanged\n\nAlso write `view(s: Fetch): string` returning `\"Ready\"`, `\"Loading…\"`, `\"3 items\"` or `\"Error: msg\"`.\n",
+  "checklist": [
+    "Types",
+    "next transitions",
+    "Ignored events",
+    "view"
+  ],
+  "starterCode": "type Fetch =\n  | { status: \"idle\" }\n  | { status: \"loading\"; startedAt: number }\n  | { status: \"success\"; data: string[] }\n  | { status: \"error\"; message: string };\n\ntype FetchEvent =\n  | { type: \"start\"; at: number }\n  | { type: \"done\"; data: string[] }\n  | { type: \"fail\"; message: string };\n",
+  "hints": [
+    "`if (e.type === \"start\") return s.status === \"loading\" ? s : { status: \"loading\", startedAt: e.at };`",
+    "Then `if (s.status !== \"loading\") return s;`"
+  ],
+  "solutionCode": "type Fetch =\n  | { status: \"idle\" }\n  | { status: \"loading\"; startedAt: number }\n  | { status: \"success\"; data: string[] }\n  | { status: \"error\"; message: string };\n\ntype FetchEvent =\n  | { type: \"start\"; at: number }\n  | { type: \"done\"; data: string[] }\n  | { type: \"fail\"; message: string };\n\nfunction next(s: Fetch, e: FetchEvent): Fetch {\n  if (e.type === \"start\") return s.status === \"loading\" ? s : { status: \"loading\", startedAt: e.at };\n  if (s.status !== \"loading\") return s;\n  return e.type === \"done\" ? { status: \"success\", data: e.data } : { status: \"error\", message: e.message };\n}\n\nfunction view(s: Fetch): string {\n  switch (s.status) {\n    case \"idle\": return \"Ready\";\n    case \"loading\": return \"Loading…\";\n    case \"success\": return `${s.data.length} items`;\n    case \"error\": return `Error: ${s.message}`;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"happy path\", () => { let s = { status: \"idle\" }; s = next(s, { type: \"start\", at: 5 }); eq(s, { status: \"loading\", startedAt: 5 }); s = next(s, { type: \"done\", data: [\"a\"] }); eq(view(s), \"1 items\"); });\ntest(\"error path\", () => eq(view(next({ status: \"loading\", startedAt: 0 }, { type: \"fail\", message: \"x\" })), \"Error: x\"));\ntest(\"ignored\", () => { const idle = { status: \"idle\" }; eq(next(idle, { type: \"done\", data: [] }), idle); const l = { status: \"loading\", startedAt: 1 }; eq(next(l, { type: \"start\", at: 9 }), l); });\ntest(\"view\", () => eq([view({ status: \"idle\" }), view({ status: \"loading\", startedAt: 0 })], [\"Ready\", \"Loading…\"]));\nrejects(`const __s: Fetch = { status: \"success\" };`, \"success needs data\");\n"
+  },
+  "review": [
+    {
+      "id": "state-machines-1",
+      "prompt": "What's the benefit of a union of states over one object with optional fields?",
+      "options": [
+        "Smaller code",
+        "Impossible combinations can't be represented",
+        "Faster",
+        "No benefit"
+      ],
+      "answer": 1,
+      "explanation": "Make illegal states unrepresentable."
+    },
+    {
+      "id": "state-machines-2",
+      "prompt": "What should a machine do with an event that isn't valid in the current state?",
+      "options": [
+        "Crash",
+        "Usually ignore it and keep the state",
+        "Reset",
+        "Return null"
+      ],
+      "answer": 1,
+      "explanation": "That keeps the machine predictable."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "variables",
+  "moduleId": "foundations",
+  "order": 3,
+  "title": "Variables & Naming Rules",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Storing values\n\nA **variable** is a name that points to a value. You create one with `=`:\n\n```python\nplayer = \"Mira\"\nlives = 3\nprint(player, \"has\", lives, \"lives\")\n```\n\nYou can change what a variable holds at any time:\n\n```python\nlives = lives - 1\n```\n\n## Naming rules\n\n- Names may contain letters, digits and underscores `_`\n- They **cannot start with a digit**: `2nd_place` is invalid\n- No spaces or dashes: `my-score` means \"my minus score\"\n- Names are case-sensitive: `score` and `Score` are different\n\nBy convention Python uses **snake_case**: lowercase words joined by underscores, like `high_score`.\n",
+  "taskDescription": "The starter code crashes because two variable names break the rules.\n\n1. Rename `2nd_place` to `second_place`.\n2. Rename `my-score` to `my_score`.\n3. Create a variable `favourite_language` that holds the string `\"Python\"`.\n",
+  "checklist": [
+    "`second_place` exists",
+    "`my_score` exists",
+    "`favourite_language` is `\"Python\"`"
+  ],
+  "starterCode": "2nd_place = \"Jules\"\nmy-score = 1200\n\nprint(2nd_place, \"came second\")\nprint(\"My score:\", my-score)\n",
+  "hints": [
+    "Change every place the bad names appear, including inside the `print()` calls.",
+    "`second_place = \"Jules\"` and `my_score = 1200`.",
+    "Add `favourite_language = \"Python\"` on its own line."
+  ],
+  "solutionCode": "second_place = \"Jules\"\nmy_score = 1200\nfavourite_language = \"Python\"\n\nprint(second_place, \"came second\")\nprint(\"My score:\", my_score)\n",
+  "validation": {
+    "testCode": "def test_second_place():\n    \"\"\"second_place holds Jules\"\"\"\n    assert second_place == \"Jules\", \"second_place should still be \\\"Jules\\\".\"\n\ndef test_my_score():\n    \"\"\"my_score holds 1200\"\"\"\n    assert my_score == 1200, \"my_score should still be 1200.\"\n\ndef test_favourite_language():\n    \"\"\"favourite_language is Python\"\"\"\n    assert favourite_language == \"Python\", \"Set favourite_language to the string \\\"Python\\\".\"\n\ndef test_output():\n    \"\"\"Both lines still print\"\"\"\n    assert \"Jules came second\" in OUTPUT and \"My score: 1200\" in OUTPUT, \"Keep both print() lines working.\"\n"
+  },
+  "review": [
+    {
+      "id": "variables-1",
+      "prompt": "What does this print?",
+      "code": "lives = 3\nlives = lives - 1\nprint(lives)",
+      "options": [
+        "3",
+        "2",
+        "lives - 1",
+        "-1"
+      ],
+      "answer": 1,
+      "explanation": "The right side is worked out first using the old value, then stored.",
+      "checkOutput": true
+    },
+    {
+      "id": "variables-2",
+      "prompt": "Which is a valid variable name?",
+      "options": [
+        "2nd_place",
+        "my-score",
+        "high_score",
+        "class"
+      ],
+      "answer": 2,
+      "explanation": "Names can't start with a digit, contain dashes, or be keywords like class."
+    }
+  ]
+}

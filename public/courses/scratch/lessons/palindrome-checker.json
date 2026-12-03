@@ -1,0 +1,42 @@
+{
+  "id": "palindrome-checker",
+  "moduleId": "text-codes",
+  "order": 56,
+  "title": "Palindrome Checker",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Reading backwards\n\nA **palindrome** reads the same both ways: *level*, *racecar*, *noon*.\n\nBuild the reversed word by walking from the **last** letter to the first:\n\n```\nset [reversed] to []\nset [i] to (length of (answer))\nrepeat (length of (answer))\n  set [reversed] to (join (reversed) (letter (i) of (answer)))\n  change [i] by (-1)\nend\n```\n\nThen compare with `=`, which ignores capitals:\n\n```\nif <(reversed) = (answer)> then ... else ... end\n```\n",
+  "taskDescription": "Ask `Type a word`. Build `reversed`, then say `Palindrome!` or `Not a palindrome` for 2 seconds.\n",
+  "checklist": [
+    "Build the reversed word",
+    "Compare with =",
+    "Say the result"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Start i at the length of the answer.",
+    "change i by -1 walks backwards.",
+    "Use an if-else with `(reversed) = (answer)`."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Type a word\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-reversed\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_length\", \"inputs\": {\"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"operator_length\", \"inputs\": {\"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-reversed\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-reversed\"}}}}, \"STRING2\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -1}}}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if_else\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-reversed\"}}}}, \"OPERAND2\": {\"block\": {\"type\": \"sensing_answer\"}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Palindrome!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}, \"SUBSTACK2\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Not a palindrome\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"reversed\", \"id\": \"var-reversed\", \"type\": \"\"}, {\"name\": \"i\", \"id\": \"var-i\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "const yes = run({ answers: [\"Racecar\"] });\nconst no = run({ answers: [\"hello\"] });\ntest(\"Builds reversed\", () => assert(String(no.vars.reversed) === \"olleh\", `reversed is ${no.vars.reversed}`));\ntest(\"Spots a palindrome\", () => assert(yes.said.includes(\"Palindrome!\"), `Said: ${yes.said.join(\", \")}`));\ntest(\"Rejects other words\", () => assert(no.said.includes(\"Not a palindrome\") && !no.said.includes(\"Palindrome!\"), `Said: ${no.said.join(\", \")}`));\n",
+    "stdin": [
+      "Racecar"
+    ]
+  },
+  "review": [
+    {
+      "id": "palindrome-checker-1",
+      "prompt": "Which word is a palindrome?",
+      "options": [
+        "rocket",
+        "level",
+        "planet",
+        "button"
+      ],
+      "answer": 1,
+      "explanation": "level backwards is level."
+    }
+  ]
+}

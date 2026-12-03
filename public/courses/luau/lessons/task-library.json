@@ -1,0 +1,52 @@
+{
+  "id": "task-library",
+  "moduleId": "luau-coroutines",
+  "order": 58,
+  "title": "task.wait, task.spawn & task.delay",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Roblox's task scheduler\n\n```lua\ntask.wait(2)                         -- pause this thread for 2 seconds\ntask.spawn(function()                -- start something running alongside\n  for i = 3, 1, -1 do\n    print(i)\n    task.wait(1)\n  end\nend)\ntask.delay(5, function() print(\"5 seconds later\") end)\nlocal thread = task.delay(10, explode)\ntask.cancel(thread)                  -- changed your mind\n```\n\n- `task.wait` returns how long it actually waited.\n- Code after `task.spawn(...)` carries on straight away; the spawned function runs \"at the same time\".\n- **Never** use `wait()` or `spawn()` in new code. The `task` versions replaced them.\n\n> In Redline, time is **simulated**: a 10-second `task.wait` finishes instantly, but everything still happens in the right order. `time()` gives the current simulated time.\n",
+  "taskDescription": "1. `countdown(n, onTick)` calls `onTick(i)` for `i = n` down to `1`, one second apart (the first call happens immediately), and then returns the total time it took (`time()` difference). Use `task.wait(1)`.\n2. Print (with the simulated times):\n   - `task.spawn` a function that prints `A` straight away and then `C` after 2 seconds\n   - straight after spawning, the main code prints `B`, waits 3 seconds and prints `D`\n\nThe output should be `A`, `B`, `C`, `D`.\n",
+  "checklist": [
+    "countdown with task.wait",
+    "Spawned thread",
+    "Correct order"
+  ],
+  "starterCode": "local function countdown(n, onTick)\n\nend\n",
+  "hints": [
+    "`local start = time() for i = n, 1, -1 do onTick(i) if i > 1 then task.wait(1) end end return time() - start`"
+  ],
+  "solutionCode": "local function countdown(n, onTick)\n  local start = time()\n  for i = n, 1, -1 do\n    onTick(i)\n    if i > 1 then task.wait(1) end\n  end\n  return time() - start\nend\n\ntask.spawn(function()\n  print(\"A\")\n  task.wait(2)\n  print(\"C\")\nend)\nprint(\"B\")\ntask.wait(3)\nprint(\"D\")\n",
+  "validation": {
+    "testCode": "test(\"countdown\", function() local ticks = {}; local took = countdown(3, function(i) table.insert(ticks, `{i}@{time()}`) end); eq(took, 2); eq(#ticks, 3); eq(ticks[1]:split(\"@\")[1], \"3\") end)\ntest(\"Uses task\", function() expect(string.find(SOURCE, \"task.spawn\", 1, true) and string.find(SOURCE, \"task.wait\", 1, true), \"Use task.spawn and task.wait.\") end)\n",
+    "expectedStdout": "A\nB\nC\nD\n"
+  },
+  "review": [
+    {
+      "id": "task-library-1",
+      "prompt": "What does this print?",
+      "code": "task.spawn(function() print(\"x\") task.wait(1) print(\"y\") end)\nprint(\"z\")",
+      "options": [
+        "x\nz\ny",
+        "z\nx\ny",
+        "x\ny\nz",
+        "z\ny\nx"
+      ],
+      "answer": 0,
+      "explanation": "spawn runs until its first wait, then the main code continues.",
+      "checkOutput": true
+    },
+    {
+      "id": "task-library-2",
+      "prompt": "Which should you use in new Roblox code?",
+      "options": [
+        "wait()",
+        "task.wait()",
+        "delay()",
+        "spawn()"
+      ],
+      "answer": 1,
+      "explanation": "The task library replaced the old globals."
+    }
+  ]
+}

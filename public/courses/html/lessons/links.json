@@ -1,0 +1,50 @@
+{
+  "id": "links",
+  "moduleId": "html-foundations",
+  "order": 4,
+  "title": "Links",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Connecting pages\n\nThe **anchor** element `<a>` makes a link. Its `href` attribute says where it goes:\n\n```html\n<a href=\"https://developer.mozilla.org\">MDN Web Docs</a>     <!-- absolute URL -->\n<a href=\"about.html\">About us</a>                            <!-- relative: same folder -->\n<a href=\"#contact\">Jump to contact</a>                       <!-- a part of this page -->\n<a href=\"mailto:hi@example.com\">Email us</a>\n<a href=\"https://example.com\" target=\"_blank\" rel=\"noopener\">Opens in a new tab</a>\n\n<h2 id=\"contact\">Contact</h2>\n```\n\n- **Attributes** go inside the opening tag as `name=\"value\"`.\n- `id` gives an element a unique name, so `#contact` can link to it.\n- Link text should make sense on its own. Say \"Read the setup guide\", not \"click here\".\n",
+  "taskDescription": "1. A navigation paragraph with three links: `Home` → `index.html`, `Projects` → `#projects`, `Email me` → `mailto:nova@example.com`\n2. An `<h2>` with `id=\"projects\"` that says `Projects`\n3. A link to `https://developer.mozilla.org` with the text `MDN Web Docs` that opens in a **new tab** (with `rel=\"noopener\"`)\n",
+  "checklist": [
+    "Three nav links",
+    "Section with id",
+    "External link in a new tab"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Links</title>\n  </head>\n  <body>\n    <h1>Nova's Site</h1>\n    <!-- links here -->\n  </body>\n</html>\n",
+  "hints": [
+    "`<a href=\"#projects\">Projects</a>` links to `<h2 id=\"projects\">`.",
+    "New tab: `target=\"_blank\" rel=\"noopener\"`."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Links</title>\n  </head>\n  <body>\n    <h1>Nova's Site</h1>\n    <p>\n      <a href=\"index.html\">Home</a>\n      <a href=\"#projects\">Projects</a>\n      <a href=\"mailto:nova@example.com\">Email me</a>\n    </p>\n    <h2 id=\"projects\">Projects</h2>\n    <p>Learn more at <a href=\"https://developer.mozilla.org\" target=\"_blank\" rel=\"noopener\">MDN Web Docs</a>.</p>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const link = (label) => $$(\"a\").find((a) => same(a.textContent, label));\ntest(\"Home link\", () => eq(link(\"Home\")?.getAttribute(\"href\"), \"index.html\"));\ntest(\"Projects link\", () => eq(link(\"Projects\")?.getAttribute(\"href\"), \"#projects\"));\ntest(\"Email link\", () => eq(link(\"Email me\")?.getAttribute(\"href\"), \"mailto:nova@example.com\"));\ntest(\"Projects section\", () => { const h = $(\"#projects\"); assert(h && h.tagName === \"H2\" && same(h.textContent, \"Projects\"), \"Add <h2 id=\\\"projects\\\">Projects</h2>.\"); });\ntest(\"MDN opens in a new tab\", () => { const a = link(\"MDN Web Docs\"); assert(a, \"Add the MDN link.\"); eq(a.getAttribute(\"href\"), \"https://developer.mozilla.org\"); eq(a.getAttribute(\"target\"), \"_blank\"); assert((a.getAttribute(\"rel\") ?? \"\").includes(\"noopener\"), \"Add rel=\\\"noopener\\\".\"); });\n"
+  },
+  "review": [
+    {
+      "id": "links-1",
+      "prompt": "What does href=\"#faq\" link to?",
+      "options": [
+        "A file called faq",
+        "The element with id=\"faq\" on this page",
+        "A website called faq",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "# links to an id on the same page."
+    },
+    {
+      "id": "links-2",
+      "prompt": "Which is the best link text?",
+      "options": [
+        "Click here",
+        "Here",
+        "Read the installation guide",
+        "Link"
+      ],
+      "answer": 2,
+      "explanation": "Descriptive link text makes sense on its own."
+    }
+  ]
+}

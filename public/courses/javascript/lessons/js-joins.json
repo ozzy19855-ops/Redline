@@ -1,0 +1,51 @@
+{
+  "id": "js-joins",
+  "moduleId": "js-data",
+  "order": 138,
+  "title": "Joining Datasets",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Matching records from two lists\n\nBuild a **lookup Map** from one side, then walk the other. Each match is a fast `get` instead of a search:\n\n```js\nconst byId = new Map(customers.map((c) => [c.id, c]));\nconst joined = orders.map((o) => ({ ...o, customer: byId.get(o.customerId)?.name ?? \"unknown\" }));\n```\n\nThat's exactly what a database JOIN does. Decide what to do with unmatched records: drop them (inner join) or keep them with blanks (left join).\n",
+  "taskDescription": "1. `innerJoin(orders, customers)` returns `{ orderId, name, amount }` for orders whose customer exists\n2. `leftJoin(orders, customers)` keeps every order, using `\"unknown\"` for missing names\n3. `withoutOrders(orders, customers)` returns the names of customers who never ordered\n4. `spendPerCustomer(orders, customers)` returns `{ name: total }` for every customer (0 if none)\n",
+  "checklist": [
+    "innerJoin",
+    "leftJoin",
+    "withoutOrders",
+    "spendPerCustomer"
+  ],
+  "starterCode": "function innerJoin(orders, customers) {\n\n}\n",
+  "hints": [
+    "`const byId = new Map(customers.map((c) => [c.id, c.name]));`",
+    "withoutOrders: `const ordered = new Set(orders.map((o) => o.customerId));`"
+  ],
+  "solutionCode": "function innerJoin(orders, customers) {\n  const byId = new Map(customers.map((c) => [c.id, c.name]));\n  return orders.filter((o) => byId.has(o.customerId)).map((o) => ({ orderId: o.id, name: byId.get(o.customerId), amount: o.amount }));\n}\n\nfunction leftJoin(orders, customers) {\n  const byId = new Map(customers.map((c) => [c.id, c.name]));\n  return orders.map((o) => ({ orderId: o.id, name: byId.get(o.customerId) ?? \"unknown\", amount: o.amount }));\n}\n\nfunction withoutOrders(orders, customers) {\n  const ordered = new Set(orders.map((o) => o.customerId));\n  return customers.filter((c) => !ordered.has(c.id)).map((c) => c.name);\n}\n\nfunction spendPerCustomer(orders, customers) {\n  const totals = Object.fromEntries(customers.map((c) => [c.name, 0]));\n  for (const row of innerJoin(orders, customers)) totals[row.name] += row.amount;\n  return totals;\n}\n",
+  "validation": {
+    "testCode": "const CUSTOMERS = [{ id: 1, name: \"Ada\" }, { id: 2, name: \"Bo\" }, { id: 3, name: \"Cy\" }];\nconst ORDERS = [{ id: 10, customerId: 1, amount: 5 }, { id: 11, customerId: 9, amount: 7 }, { id: 12, customerId: 1, amount: 2 }, { id: 13, customerId: 2, amount: 4 }];\ntest(\"innerJoin\", () => eq(innerJoin(ORDERS, CUSTOMERS).map((r) => r.orderId), [10, 12, 13]));\ntest(\"leftJoin\", () => eq(leftJoin(ORDERS, CUSTOMERS).map((r) => r.name), [\"Ada\", \"unknown\", \"Ada\", \"Bo\"]));\ntest(\"withoutOrders\", () => eq(withoutOrders(ORDERS, CUSTOMERS), [\"Cy\"]));\ntest(\"spendPerCustomer\", () => eq(spendPerCustomer(ORDERS, CUSTOMERS), { Ada: 7, Bo: 4, Cy: 0 }));\n"
+  },
+  "review": [
+    {
+      "id": "js-joins-1",
+      "prompt": "Why build a Map before joining?",
+      "options": [
+        "Sorting",
+        "Each lookup is instant instead of searching a list",
+        "Maps are required",
+        "To remove duplicates"
+      ],
+      "answer": 1,
+      "explanation": "O(1) lookups."
+    },
+    {
+      "id": "js-joins-2",
+      "prompt": "What does a left join keep?",
+      "options": [
+        "Only matches",
+        "Every row from the left side",
+        "Every row from both",
+        "Only unmatched rows"
+      ],
+      "answer": 1,
+      "explanation": "Unmatched get blanks."
+    }
+  ]
+}

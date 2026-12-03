@@ -1,0 +1,50 @@
+{
+  "id": "order-by",
+  "moduleId": "sql-basics",
+  "order": 5,
+  "title": "ORDER BY",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Sorting results\n\nWithout `ORDER BY`, the database may return rows in **any** order. Always sort when order matters:\n\n```sql\nSELECT name, price FROM products ORDER BY price;        -- cheapest first\nSELECT name, price FROM products ORDER BY price DESC;   -- most expensive first\nSELECT name, city FROM customers ORDER BY city, name;   -- by city, then name within each city\n```\n\n- `ASC` (ascending) is the default; `DESC` is descending.\n- You can sort by a column alias or a calculation.\n- In SQLite, `NULL` sorts **first** in ascending order.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `customers` | id, name, email, city, joined |\n| `products` | id, name, category, price, stock |\n| `orders` | id, customer_id, ordered, status |\n| `order_items` | order_id, product_id, qty, unit_price |\n",
+  "taskDescription": "Write **two** queries:\n\n1. `name` and `price` of products, most expensive first\n2. `name` and `joined` of customers, newest first\n",
+  "checklist": [
+    "Products by price",
+    "Customers by join date"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`ORDER BY price DESC`",
+    "Dates stored as `YYYY-MM-DD` text sort correctly."
+  ],
+  "solutionCode": "SELECT name, price FROM products ORDER BY price DESC;\nSELECT name, joined FROM customers ORDER BY joined DESC;\n",
+  "validation": {
+    "testCode": "test(\"Products by price\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"name\",\"price\"], \"Column names\"); eq(s.rows, [[\"4K Monitor\",329],[\"Mechanical Keyboard\",89.99],[\"Webcam\",64],[\"Code Editor Pro\",59],[\"Hoodie\",42],[\"USB-C Hub\",39.99],[\"Cloud Backup (1 yr)\",35],[\"Desk Lamp\",27.25],[\"Wireless Mouse\",24.5],[\"Mouse Mat\",9.99],[\"Notebook\",6.75],[\"Sticker Pack\",4.5]]); });\ntest(\"Newest customers first\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"name\",\"joined\"], \"Column names\"); eq(s.rows, [[\"Dennis Ritchie\",\"2024-02-19\"],[\"Katherine Johnson\",\"2024-01-08\"],[\"Tim Berners-Lee\",\"2023-09-12\"],[\"Margaret Hamilton\",\"2023-06-30\"],[\"Alan Turing\",\"2023-05-09\"],[\"Grace Hopper\",\"2023-03-22\"],[\"Linus Torvalds\",\"2023-02-03\"],[\"Ada Lovelace\",\"2023-01-14\"]]); });\n",
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+  },
+  "review": [
+    {
+      "id": "order-by-1",
+      "prompt": "What is the default sort direction?",
+      "options": [
+        "DESC",
+        "ASC",
+        "Random",
+        "Insertion order"
+      ],
+      "answer": 1,
+      "explanation": "ASC unless you write DESC."
+    },
+    {
+      "id": "order-by-2",
+      "prompt": "Without ORDER BY, what order do rows come back in?",
+      "options": [
+        "Insertion order, always",
+        "Alphabetical",
+        "Not guaranteed",
+        "By id"
+      ],
+      "answer": 2,
+      "explanation": "Never rely on it."
+    }
+  ]
+}

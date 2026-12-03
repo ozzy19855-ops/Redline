@@ -1,0 +1,51 @@
+{
+  "id": "vectors-luau",
+  "moduleId": "luau-game-math",
+  "order": 66,
+  "title": "Vectors",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Positions and directions\n\nRoblox has a built-in `Vector3` type. Here we'll build our own `Vec` to understand how it works:\n\n- **Position**: where something is\n- **Direction**: which way it points (a unit vector, with length 1)\n- `a - b` is the vector from `b` to `a`, and its **magnitude** is the distance\n- The **dot product** tells you how aligned two directions are: 1 means the same way, 0 means perpendicular and -1 means opposite\n\n```lua\nlocal toEnemy = enemyPos - playerPos\nlocal distance = toEnemy.Magnitude          -- (Roblox)\nlocal direction = toEnemy.Unit\nlocal facing = lookVector:Dot(direction)     -- > 0.7 means roughly in front\n```\n",
+  "taskDescription": "Build `Vec.new(x, y, z)` with:\n\n- `+`, `-`, and `*` by a number\n- `:magnitude()`, `:unit()` and `:dot(other)`\n- `tostring` → `\"(1, 2, 3)\"`\n- `Vec.distance(a, b)`\n- `isInFront(playerPos, lookDir, targetPos)` returns `true` if the target is within ~45° of `lookDir` (dot of the unit vectors > 0.7)\n",
+  "checklist": [
+    "Arithmetic",
+    "magnitude & unit",
+    "dot",
+    "isInFront"
+  ],
+  "starterCode": "local Vec = {}\nVec.__index = Vec\n\nfunction Vec.new(x, y, z)\n  return setmetatable({ x = x, y = y, z = z }, Vec)\nend\n",
+  "hints": [
+    "`function Vec:dot(o) return self.x * o.x + self.y * o.y + self.z * o.z end`",
+    "isInFront: `return lookDir:unit():dot((targetPos - playerPos):unit()) > 0.7`"
+  ],
+  "solutionCode": "local Vec = {}\nVec.__index = Vec\n\nfunction Vec.new(x, y, z)\n  return setmetatable({ x = x, y = y, z = z }, Vec)\nend\n\nVec.__add = function(a, b) return Vec.new(a.x + b.x, a.y + b.y, a.z + b.z) end\nVec.__sub = function(a, b) return Vec.new(a.x - b.x, a.y - b.y, a.z - b.z) end\nVec.__mul = function(v, n) return Vec.new(v.x * n, v.y * n, v.z * n) end\nVec.__tostring = function(v) return `({v.x}, {v.y}, {v.z})` end\n\nfunction Vec:magnitude()\n  return math.sqrt(self.x ^ 2 + self.y ^ 2 + self.z ^ 2)\nend\n\nfunction Vec:unit()\n  local m = self:magnitude()\n  return Vec.new(self.x / m, self.y / m, self.z / m)\nend\n\nfunction Vec:dot(o)\n  return self.x * o.x + self.y * o.y + self.z * o.z\nend\n\nfunction Vec.distance(a, b)\n  return (a - b):magnitude()\nend\n\nlocal function isInFront(playerPos, lookDir, targetPos)\n  return lookDir:unit():dot((targetPos - playerPos):unit()) > 0.7\nend\n",
+  "validation": {
+    "testCode": "local V = Vec.new\ntest(\"Arithmetic\", function() eq(tostring(V(1, 2, 3) + V(1, 1, 1)), \"(2, 3, 4)\"); eq(tostring(V(5, 5, 5) - V(1, 2, 3)), \"(4, 3, 2)\"); eq(tostring(V(1, 2, 3) * 2), \"(2, 4, 6)\") end)\ntest(\"magnitude & unit\", function() eq(V(2, 3, 6):magnitude(), 7); near(V(0, 3, 4):unit().z, 0.8); eq(Vec.distance(V(0, 0, 0), V(0, 3, 4)), 5) end)\ntest(\"dot\", function() eq(V(1, 0, 0):dot(V(0, 1, 0)), 0); eq(V(1, 2, 3):dot(V(4, 5, 6)), 32) end)\ntest(\"isInFront\", function() local look = V(0, 0, -1); eq(isInFront(V(0, 0, 0), look, V(0, 0, -10)), true); eq(isInFront(V(0, 0, 0), look, V(10, 0, -1)), false); eq(isInFront(V(0, 0, 0), look, V(0, 0, 10)), false) end)\n"
+  },
+  "review": [
+    {
+      "id": "vectors-luau-1",
+      "prompt": "What does a dot product of 0 between two unit vectors mean?",
+      "options": [
+        "Same direction",
+        "Perpendicular",
+        "Opposite",
+        "Zero length"
+      ],
+      "answer": 1,
+      "explanation": "Unit vectors at 90° have a dot of 0."
+    },
+    {
+      "id": "vectors-luau-2",
+      "prompt": "How do you find the distance between positions a and b?",
+      "options": [
+        "a + b",
+        "(a - b).Magnitude",
+        "a * b",
+        "a:Dot(b)"
+      ],
+      "answer": 1,
+      "explanation": "The length of the difference."
+    }
+  ]
+}

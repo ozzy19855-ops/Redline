@@ -1,0 +1,57 @@
+{
+  "id": "static-private",
+  "moduleId": "js-classes",
+  "order": 88,
+  "title": "Static & Private Members",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Class-level and hidden members\n\n**Static** members belong to the class itself, not to its instances:\n\n```js\nclass Temperature {\n  static fromFahrenheit(f) {             // a \"factory\" method\n    return new Temperature((f - 32) * 5 / 9);\n  }\n  static ABSOLUTE_ZERO = -273.15;\n  constructor(c) { this.c = c; }\n}\nTemperature.fromFahrenheit(212);         // called on the class\n```\n\n**Private** fields start with `#`. Only code inside the class can touch them:\n\n```js\nclass Wallet {\n  #balance = 0;                          // private field\n  static #count = 0;                     // private static\n\n  constructor() { Wallet.#count++; }\n  add(n) { this.#balance += n; }\n  get balance() { return this.#balance; }\n  #log(msg) { /* private method */ }\n  static get count() { return Wallet.#count; }\n}\n\nconst w = new Wallet();\nw.balance;      // 0\n// w.#balance   SyntaxError: it really is private\n```\n",
+  "taskDescription": "Create `class User`:\n\n- `static #nextId = 1`: each new user gets `id` 1, 2, 3, …\n- `#password` is private, set in `constructor(name, password)`\n- `checkPassword(attempt)` returns `true` or `false`\n- `changePassword(old, next)`: if `old` is wrong, throw `Error(\"Wrong password\")`. If `next` is shorter than 8 characters, throw `Error(\"Too short\")`.\n- `static count`: a getter for how many users have been created\n- `static fromJSON(json)` makes a user from `'{\"name\":\"Ada\",\"password\":\"...\"}'`\n\nPrinting a user, or `JSON.stringify` of one, must **not** reveal the password.\n",
+  "checklist": [
+    "Auto-increment ids",
+    "Private password",
+    "changePassword rules",
+    "static count",
+    "fromJSON factory"
+  ],
+  "starterCode": "class User {\n\n}\n",
+  "hints": [
+    "`static #nextId = 1;` and in the constructor `this.id = User.#nextId++;`",
+    "`static get count() { return User.#nextId - 1; }`",
+    "`static fromJSON(json) { const { name, password } = JSON.parse(json); return new User(name, password); }`"
+  ],
+  "solutionCode": "class User {\n  static #nextId = 1;\n  #password;\n\n  constructor(name, password) {\n    this.id = User.#nextId++;\n    this.name = name;\n    this.#password = password;\n  }\n\n  checkPassword(attempt) {\n    return attempt === this.#password;\n  }\n\n  changePassword(old, next) {\n    if (!this.checkPassword(old)) throw new Error(\"Wrong password\");\n    if (next.length < 8) throw new Error(\"Too short\");\n    this.#password = next;\n  }\n\n  static get count() {\n    return User.#nextId - 1;\n  }\n\n  static fromJSON(json) {\n    const { name, password } = JSON.parse(json);\n    return new User(name, password);\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"ids and count\", () => { const before = User.count; const a = new User(\"a\", \"pw\"); const b = new User(\"b\", \"pw\"); eq(b.id, a.id + 1); eq(User.count, before + 2); });\ntest(\"Password is private\", () => { const u = new User(\"Ada\", \"hunter22\"); eq(u.checkPassword(\"hunter22\"), true); eq(u.checkPassword(\"nope\"), false); assert(!JSON.stringify(u).includes(\"hunter22\"), \"JSON must not contain the password.\"); assert(!Object.values(u).includes(\"hunter22\"), \"Use a #private field.\"); });\ntest(\"changePassword\", () => {\n  const u = new User(\"Ada\", \"oldpassword\");\n  let e = null; try { u.changePassword(\"bad\", \"newpassword\"); } catch (x) { e = x; } eq(e?.message, \"Wrong password\");\n  e = null; try { u.changePassword(\"oldpassword\", \"short\"); } catch (x) { e = x; } eq(e?.message, \"Too short\");\n  u.changePassword(\"oldpassword\", \"longenough\"); eq(u.checkPassword(\"longenough\"), true);\n});\ntest(\"fromJSON\", () => { const u = User.fromJSON('{\"name\":\"Bo\",\"password\":\"pw\"}'); assert(u instanceof User); eq(u.name, \"Bo\"); eq(u.checkPassword(\"pw\"), true); });\n"
+  },
+  "review": [
+    {
+      "id": "static-private-1",
+      "prompt": "What does this print?",
+      "code": "class A {\n  static n = 0;\n  constructor() {\n    A.n++;\n  }\n}\nnew A();\nnew A();\nconsole.log(A.n, new A().n);",
+      "options": [
+        "3 undefined",
+        "2 undefined",
+        "3 3",
+        "2 0"
+      ],
+      "answer": 1,
+      "explanation": "A.n is read (2) before the third new A() runs, and instances don't have their own n.",
+      "checkOutput": true
+    },
+    {
+      "id": "static-private-2",
+      "prompt": "What does this print?",
+      "code": "class S {\n  #secret = 42;\n  reveal() {\n    return this.#secret;\n  }\n}\nconst s = new S();\nconsole.log(s.reveal(), Object.keys(s).length);",
+      "options": [
+        "42 0",
+        "42 1",
+        "undefined 0",
+        "42 undefined"
+      ],
+      "answer": 0,
+      "explanation": "Private fields aren't normal keys, but class methods can read them.",
+      "checkOutput": true
+    }
+  ]
+}

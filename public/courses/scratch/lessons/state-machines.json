@@ -1,0 +1,39 @@
+{
+  "id": "state-machines",
+  "moduleId": "physics",
+  "order": 53,
+  "title": "State Machines",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Behaviour in stages\n\nA **state machine** keeps a variable saying what mode something is in, and only does what that mode allows:\n\n```\nforever\n  if <(state) = [waiting]> then … end\n  if <(state) = [moving]> then … end\n  if <(state) = [celebrating]> then … end\nend\n```\n\nEach state decides when to switch to the next. Game characters, menus and traffic lights all work this way, it keeps complicated behaviour organised.\n",
+  "taskDescription": "Make `state`. On the flag: go to x: −200, y: 0; set state to `waiting`; reset the timer. Then repeat until state is `done`:\n\n- **waiting** → when the timer passes 1, set state to `moving`\n- **moving** → change x by 5; when x is above 150, set state to `celebrating`\n- **celebrating** → switch to the `waving` costume, say `Yay!` for 1 second, set state to `done`\n",
+  "checklist": [
+    "state variable",
+    "Three states",
+    "Switch between them"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Use separate ifs, one per state.",
+    "`timer` and `reset timer` are in Sensing.",
+    "Each state sets the next one."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -200}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"standing\"}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-state\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"waiting\"}}}}, \"next\": {\"block\": {\"type\": \"sensing_resettimer\", \"next\": {\"block\": {\"type\": \"control_repeat_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-state\"}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"done\"}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-state\"}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"waiting\"}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"sensing_timer\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-state\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"moving\"}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-state\"}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"moving\"}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_changexby\", \"inputs\": {\"DX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 5}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"motion_xposition\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 150}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-state\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"celebrating\"}}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-state\"}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"celebrating\"}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"waving\"}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Yay!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-state\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"done\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"state\", \"id\": \"var-state\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"Ends in done\", () => assert(same(result.vars.state, \"done\"), `state is ${result.vars.state}.`));\ntest(\"Moved past 150\", () => assert(result.sprite.x > 150, `x is ${Math.round(result.sprite.x)}.`));\ntest(\"Celebrates\", () => assert(result.said.includes(\"Yay!\") && result.sprite.costume === 1, \"Switch to waving and say Yay!\"));\ntest(\"Waited first\", () => assert(result.time > 3, \"Stay in waiting until the timer passes 1.\"));\n"
+  },
+  "review": [
+    {
+      "id": "state-machines-1",
+      "prompt": "What is the 'state' in a state machine?",
+      "options": [
+        "The stage",
+        "A variable saying which mode it's in",
+        "A list",
+        "A custom block"
+      ],
+      "answer": 1,
+      "explanation": "The state decides which behaviour runs."
+    }
+  ]
+}

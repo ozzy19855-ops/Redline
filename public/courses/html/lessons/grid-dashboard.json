@@ -1,0 +1,50 @@
+{
+  "id": "grid-dashboard",
+  "moduleId": "css-grid",
+  "order": 35,
+  "title": "Project: Dashboard Layout",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# A real-world grid\n\nDashboards mix everything you've learnt:\n\n```css\n.dashboard {\n  display: grid;\n  grid-template-columns: 220px 1fr;\n  grid-template-rows: 64px 1fr;\n  grid-template-areas: \"side top\" \"side content\";\n  height: 100vh;\n}\n.content {\n  grid-area: content;\n  display: grid;                                   /* grids can be nested */\n  grid-template-columns: repeat(4, 1fr);\n  gap: 16px;\n  padding: 16px;\n  overflow: auto;\n}\n.stat-big { grid-column: span 2; }\n```\n",
+  "taskDescription": "`.dashboard` is `1000px` × `600px`:\n\n1. Areas: the sidebar (`aside`) runs the full height in a `200px` column. The top bar (`header`) is `60px` tall. `.content` fills the rest.\n2. `.content` is itself a grid with **4 equal columns**, a `16px` gap and `16px` padding\n3. `.chart` spans **all 4** columns, and `.wide` spans **2**\n",
+  "checklist": [
+    "Outer areas",
+    "Nested content grid",
+    "Spanning cards"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Dashboard</title>\n  </head>\n  <body>\n    <div class=\"dashboard\" style=\"width: 1000px; height: 600px\">\n      <aside>Sidebar</aside>\n      <header>Top bar</header>\n      <section class=\"content\">\n        <div class=\"card\">Users</div><div class=\"card\">Sales</div><div class=\"card wide\">Revenue</div>\n        <div class=\"card chart\">Chart</div>\n      </section>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "Outer: `grid-template-areas: \"side top\" \"side content\";`",
+    "`.chart { grid-column: 1 / -1; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Dashboard</title>\n    <style>\n      .dashboard {\n        display: grid;\n        grid-template-columns: 200px 1fr;\n        grid-template-rows: 60px 1fr;\n        grid-template-areas:\n          \"side top\"\n          \"side content\";\n      }\n\n      .dashboard aside { grid-area: side; }\n      .dashboard header { grid-area: top; }\n\n      .content {\n        grid-area: content;\n        display: grid;\n        grid-template-columns: repeat(4, 1fr);\n        gap: 16px;\n        padding: 16px;\n        box-sizing: border-box;\n      }\n\n      .wide { grid-column: span 2; }\n      .chart { grid-column: 1 / -1; }\n    </style>\n  </head>\n  <body>\n    <div class=\"dashboard\" style=\"width: 1000px; height: 600px\">\n      <aside>Sidebar</aside>\n      <header>Top bar</header>\n      <section class=\"content\">\n        <div class=\"card\">Users</div><div class=\"card\">Sales</div><div class=\"card wide\">Revenue</div>\n        <div class=\"card chart\">Chart</div>\n      </section>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const box = (sel) => { const p = rect(\".dashboard\"), r = rect(sel); return [r.left - p.left, r.top - p.top, r.width, r.height].map(Math.round); };\ntest(\"Sidebar\", () => eq(box(\".dashboard aside\"), [0, 0, 200, 600]));\ntest(\"Top bar\", () => eq(box(\".dashboard header\"), [200, 0, 800, 60]));\ntest(\"Content\", () => eq(box(\".content\"), [200, 60, 800, 540]));\ntest(\"Nested grid\", () => { eq(css(\".content\", \"grid-template-columns\").split(\" \").length, 4); const [a, b] = $$(\".card\").map((c) => c.getBoundingClientRect()); eq(Math.round(b.left - a.right), 16, \"gap\"); eq(Math.round(a.left - rect(\".content\").left), 16, \"padding\"); });\ntest(\"Spans\", () => { const unit = rect(\".card\").width; assert(Math.abs(rect(\".wide\").width - (2 * unit + 16)) < 1, \".wide should span 2 columns.\"); assert(Math.abs(rect(\".chart\").width - (4 * unit + 48)) < 1, \".chart should span all 4.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "grid-dashboard-1",
+      "prompt": "Can a grid item also be a grid container?",
+      "options": [
+        "No",
+        "Yes: grids can be nested",
+        "Only with flexbox",
+        "Only in tables"
+      ],
+      "answer": 1,
+      "explanation": "Any element can be a grid container."
+    },
+    {
+      "id": "grid-dashboard-2",
+      "prompt": "What does grid-column: span 2 do in a 4-column grid?",
+      "options": [
+        "Moves it to column 2",
+        "Makes it 2 columns wide",
+        "Adds 2px",
+        "Starts a new row"
+      ],
+      "answer": 1,
+      "explanation": "span sets the width in tracks."
+    }
+  ]
+}

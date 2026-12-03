@@ -1,0 +1,55 @@
+{
+  "id": "scope-closures",
+  "moduleId": "js-functions",
+  "order": 44,
+  "title": "Scope & Closures",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Where variables live\n\n`let` and `const` are **block-scoped**: they exist only inside the `{ }` they're declared in.\n\n```js\nconst outside = 1;\nif (true) {\n  const inside = 2;\n  console.log(outside, inside);   // 1 2\n}\n// console.log(inside);           // ReferenceError\n```\n\nA **closure** is a function that remembers the variables from where it was created, even after that outer function has finished:\n\n```js\nfunction makeCounter() {\n  let count = 0;\n  return () => {\n    count++;\n    return count;\n  };\n}\n\nconst next = makeCounter();\nnext();   // 1\nnext();   // 2   it remembers count!\nconst other = makeCounter();\nother();  // 1   each counter has its own count\n```\n\nClosures let you keep data **private**: nothing outside can touch `count` directly.\n",
+  "taskDescription": "1. `makeCounter(start = 0)` returns an object with three functions:\n   - `increment()` adds 1 and returns the new value\n   - `decrement()` takes 1 off and returns the new value\n   - `reset()` goes back to `start` and returns it\n2. `makeMultiplier(factor)` returns a function that multiplies its argument by `factor`\n\nKeep the count private, in a closure, not as a property of the returned object.\n",
+  "checklist": [
+    "increment / decrement",
+    "reset to start",
+    "Separate counters are independent",
+    "makeMultiplier"
+  ],
+  "starterCode": "function makeCounter(start = 0) {\n\n}\n\nfunction makeMultiplier(factor) {\n\n}\n",
+  "hints": [
+    "Inside makeCounter: `let count = start;` then `return { increment: () => ++count, ... };`",
+    "`return (n) => n * factor;`"
+  ],
+  "solutionCode": "function makeCounter(start = 0) {\n  let count = start;\n  return {\n    increment: () => ++count,\n    decrement: () => --count,\n    reset: () => (count = start),\n  };\n}\n\nfunction makeMultiplier(factor) {\n  return (n) => n * factor;\n}\n",
+  "validation": {
+    "testCode": "test(\"Counts up and down\", () => { const c = makeCounter(); eq(c.increment(), 1); eq(c.increment(), 2); eq(c.decrement(), 1); });\ntest(\"reset\", () => { const c = makeCounter(10); c.increment(); c.increment(); eq(c.reset(), 10); eq(c.increment(), 11); });\ntest(\"Counters are independent\", () => { const a = makeCounter(), b = makeCounter(); a.increment(); a.increment(); eq(b.increment(), 1); });\ntest(\"Count is private\", () => { const c = makeCounter(); eq(Object.keys(c).sort(), [\"decrement\", \"increment\", \"reset\"], \"Only the three functions should be visible\"); });\ntest(\"makeMultiplier\", () => { const triple = makeMultiplier(3); eq(triple(5), 15); eq(makeMultiplier(0.5)(8), 4); });\n"
+  },
+  "review": [
+    {
+      "id": "scope-closures-1",
+      "prompt": "What does this print?",
+      "code": "function outer() {\n  let n = 0;\n  return () => ++n;\n}\nconst a = outer();\na();\nconsole.log(a(), outer()());",
+      "options": [
+        "2 1",
+        "1 1",
+        "2 2",
+        "1 2"
+      ],
+      "answer": 0,
+      "explanation": "a keeps its own n (now 2); a new outer() call starts again at 1.",
+      "checkOutput": true
+    },
+    {
+      "id": "scope-closures-2",
+      "prompt": "What does this print?",
+      "code": "let x = 1;\n{\n  let x = 2;\n}\nconsole.log(x);",
+      "options": [
+        "1",
+        "2",
+        "undefined",
+        "ReferenceError"
+      ],
+      "answer": 0,
+      "explanation": "The inner x only exists inside its block.",
+      "checkOutput": true
+    }
+  ]
+}

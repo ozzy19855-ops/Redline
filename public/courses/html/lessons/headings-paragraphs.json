@@ -1,0 +1,51 @@
+{
+  "id": "headings-paragraphs",
+  "moduleId": "html-foundations",
+  "order": 2,
+  "title": "Headings & Paragraphs",
+  "xpReward": 10,
+  "estimatedMinutes": 6,
+  "theoryMarkdown": "# Headings make structure\n\nHTML has six heading levels, from `<h1>` (most important) to `<h6>`:\n\n```html\n<h1>Recipes</h1>\n<h2>Breakfast</h2>\n<h3>Pancakes</h3>\n<p>Mix flour, eggs and milk.</p>\n<h3>Porridge</h3>\n<h2>Dinner</h2>\n```\n\n- Use **one `<h1>`** per page: the page's main topic.\n- Use the levels in order, like the outline of a document. Don't pick a level just because of its size (CSS controls size).\n- Screen readers let people jump between headings, so a good outline really matters.\n\nBrowsers ignore extra spaces and line breaks in your HTML: several spaces show as one.\n",
+  "taskDescription": "Build this outline for a games review page:\n\n- `<h1>` **Game Reviews**\n- `<h2>` **Puzzle Games**, then an `<h3>` **Tetris** followed by a paragraph about it\n- `<h2>` **Racing Games**, then an `<h3>` **Mario Kart** followed by a paragraph about it\n",
+  "checklist": [
+    "One h1",
+    "Two h2 sections",
+    "Two h3 games",
+    "A paragraph under each game"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Game Reviews</title>\n  </head>\n  <body>\n    <!-- Build the outline here -->\n  </body>\n</html>\n",
+  "hints": [
+    "Write the headings in order, top to bottom.",
+    "Each `<h3>` should be followed by a `<p>`."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Game Reviews</title>\n  </head>\n  <body>\n    <h1>Game Reviews</h1>\n    <h2>Puzzle Games</h2>\n    <h3>Tetris</h3>\n    <p>Falling blocks, endless fun.</p>\n    <h2>Racing Games</h2>\n    <h3>Mario Kart</h3>\n    <p>Chaotic karts and banana skins.</p>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Exactly one h1\", () => { eq($$(\"h1\").length, 1, \"Number of h1\"); assert(same(text(\"h1\"), \"Game Reviews\")); });\ntest(\"Two h2s\", () => eq($$(\"h2\").map((h) => h.textContent.trim()), [\"Puzzle Games\", \"Racing Games\"]));\ntest(\"Two h3s\", () => eq($$(\"h3\").map((h) => h.textContent.trim()), [\"Tetris\", \"Mario Kart\"]));\ntest(\"Paragraph after each game\", () => { for (const h of $$(\"h3\")) assert(h.nextElementSibling?.tagName === \"P\", `Add a <p> right after \"${h.textContent}\".`); });\ntest(\"Correct order\", () => { const order = $$(\"h1, h2, h3\").map((h) => h.tagName).join(\" \"); eq(order, \"H1 H2 H3 H2 H3\"); });\n"
+  },
+  "review": [
+    {
+      "id": "headings-paragraphs-1",
+      "prompt": "How many <h1> elements should a page normally have?",
+      "options": [
+        "None",
+        "One",
+        "One per section",
+        "As many as you like"
+      ],
+      "answer": 1,
+      "explanation": "One h1 for the page's main topic."
+    },
+    {
+      "id": "headings-paragraphs-2",
+      "prompt": "Why shouldn't you choose a heading level just for its size?",
+      "options": [
+        "It's slower",
+        "Headings describe the document outline; CSS controls size",
+        "Browsers ignore it",
+        "Only h1 has a size"
+      ],
+      "answer": 1,
+      "explanation": "Levels are about structure."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "dom-events",
+  "moduleId": "dom-basics",
+  "order": 59,
+  "title": "Events",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Reacting to the user\n\n```js\nconst button = document.querySelector(\"#like\");\nlet likes = 0;\n\nbutton.addEventListener(\"click\", (event) => {\n  likes++;\n  button.textContent = `♥ ${likes}`;\n  console.log(event.type, event.target);   // \"click\", the element clicked\n});\n```\n\nCommon events: `click`, `dblclick`, `input`, `change`, `submit`, `keydown`, `focus` / `blur`, `mouseenter` / `mouseleave` and `DOMContentLoaded`.\n\n- `event.target` is the element the event started on.\n- `event.preventDefault()` stops the browser's default action, such as following a link or submitting a form.\n- `{ once: true }` makes a listener run only once.\n- `removeEventListener` needs the same function reference you added.\n",
+  "taskDescription": "1. Clicking `#inc` adds 1 to the counter in `#value`, and clicking `#dec` subtracts 1. The counter can't go below 0.\n2. Clicking `#reset` sets it back to 0\n3. When the value reaches **10**, `#value` gets the class `max` and `#inc` is **disabled**\n4. Clicking the `#help` link does **not** navigate (`preventDefault`) and shows `#tip` (remove its `hidden` attribute)\n",
+  "checklist": [
+    "Increment / decrement",
+    "Never below 0",
+    "Reset",
+    "Max at 10",
+    "preventDefault on the link"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Events</title>\n  </head>\n  <body>\n    <p>Value: <span id=\"value\">0</span></p>\n    <button id=\"dec\">−</button>\n    <button id=\"inc\">+</button>\n    <button id=\"reset\">Reset</button>\n    <a id=\"help\" href=\"#more-help\">Help</a>\n    <p id=\"tip\" hidden>Click + to count up.</p>\n    <script>\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "Keep `let count = 0;` and a `render()` function that updates the text, the class and the disabled state.",
+    "`help.addEventListener(\"click\", (e) => { e.preventDefault(); tip.hidden = false; });`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Events</title>\n  </head>\n  <body>\n    <p>Value: <span id=\"value\">0</span></p>\n    <button id=\"dec\">−</button>\n    <button id=\"inc\">+</button>\n    <button id=\"reset\">Reset</button>\n    <a id=\"help\" href=\"#more-help\">Help</a>\n    <p id=\"tip\" hidden>Click + to count up.</p>\n    <script>\n      const value = document.querySelector(\"#value\");\n      const inc = document.querySelector(\"#inc\");\n      let count = 0;\n\n      function render() {\n        value.textContent = count;\n        value.classList.toggle(\"max\", count >= 10);\n        inc.disabled = count >= 10;\n      }\n\n      inc.addEventListener(\"click\", () => {\n        count = Math.min(10, count + 1);\n        render();\n      });\n      document.querySelector(\"#dec\").addEventListener(\"click\", () => {\n        count = Math.max(0, count - 1);\n        render();\n      });\n      document.querySelector(\"#reset\").addEventListener(\"click\", () => {\n        count = 0;\n        render();\n      });\n      document.querySelector(\"#help\").addEventListener(\"click\", (event) => {\n        event.preventDefault();\n        document.querySelector(\"#tip\").hidden = false;\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Counting\", () => { click(\"#inc\"); click(\"#inc\"); click(\"#inc\"); click(\"#dec\"); eq(text(\"#value\"), \"2\"); });\ntest(\"Never below 0\", () => { click(\"#reset\"); click(\"#dec\"); eq(text(\"#value\"), \"0\"); });\ntest(\"Max\", () => { click(\"#reset\"); for (let i = 0; i < 12; i++) click(\"#inc\"); eq(text(\"#value\"), \"10\"); assert($(\"#value\").classList.contains(\"max\"), \"Add the max class at 10.\"); eq($(\"#inc\").disabled, true, \"#inc disabled\"); click(\"#dec\"); eq($(\"#inc\").disabled, false, \"#inc enabled again\"); });\ntest(\"Help link\", () => { const e = new MouseEvent(\"click\", { bubbles: true, cancelable: true }); $(\"#help\").dispatchEvent(e); eq(e.defaultPrevented, true, \"preventDefault called\"); eq($(\"#tip\").hidden, false, \"#tip hidden\"); });\n"
+  },
+  "review": [
+    {
+      "id": "dom-events-1",
+      "prompt": "What does event.preventDefault() do on a link click?",
+      "options": [
+        "Stops other listeners",
+        "Stops the browser following the link",
+        "Removes the link",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "It cancels the default action."
+    },
+    {
+      "id": "dom-events-2",
+      "prompt": "What is event.target?",
+      "options": [
+        "The listener function",
+        "The element where the event started",
+        "The document",
+        "The parent element"
+      ],
+      "answer": 1,
+      "explanation": "target is the element that was actually clicked."
+    }
+  ]
+}

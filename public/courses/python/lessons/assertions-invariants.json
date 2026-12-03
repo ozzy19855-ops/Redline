@@ -1,0 +1,53 @@
+{
+  "id": "assertions-invariants",
+  "moduleId": "testing",
+  "order": 201,
+  "title": "Assertions & Invariants",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Catching bugs early\n\nAn `assert` checks something that must always be true. If it isn't, Python raises `AssertionError` straight away, pointing at the bug:\n\n```python\ndef average(scores):\n    assert scores, \"average() needs at least one score\"\n    return sum(scores) / len(scores)\n```\n\nUse assertions for **programmer mistakes**, situations that should be impossible. For bad **user input**, raise a proper exception like `ValueError` instead, because assertions can be switched off with `python -O`.\n\nAn **invariant** is a rule a class always keeps, such as \"a bank balance is never negative\". Check it after every change.\n",
+  "taskDescription": "Write `class Account` with the invariant **balance ≥ 0**:\n\n1. `__init__(self, owner, balance=0)`: raise `ValueError(\"balance can't be negative\")` for a negative start\n2. `deposit(amount)`: `ValueError(\"amount must be positive\")` unless amount > 0\n3. `withdraw(amount)`: the same check, plus `ValueError(\"insufficient funds\")` if it would go negative\n4. `_check()`: a private method that **asserts** the invariant; call it at the end of every method that changes the balance\n",
+  "checklist": [
+    "Validates the starting balance",
+    "deposit validates",
+    "withdraw validates",
+    "_check asserts the invariant"
+  ],
+  "starterCode": "class Account:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n",
+  "hints": [
+    "`def _check(self): assert self.balance >= 0, \"balance went negative\"`",
+    "Raise `ValueError` for bad input *before* changing anything."
+  ],
+  "solutionCode": "class Account:\n    def __init__(self, owner, balance=0):\n        if balance < 0:\n            raise ValueError(\"balance can't be negative\")\n        self.owner = owner\n        self.balance = balance\n        self._check()\n\n    def _check(self):\n        assert self.balance >= 0, \"balance went negative\"\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self.balance += amount\n        self._check()\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        if amount > self.balance:\n            raise ValueError(\"insufficient funds\")\n        self.balance -= amount\n        self._check()\n",
+  "validation": {
+    "testCode": "def _raises(fn, message):\n    try:\n        fn()\n    except ValueError as e:\n        return str(e) == message\n    return False\n\ndef test_init():\n    \"\"\"Validates the starting balance\"\"\"\n    assert Account(\"Ada\", 10).balance == 10\n    assert _raises(lambda: Account(\"Bo\", -5), \"balance can't be negative\")\n\ndef test_deposit():\n    \"\"\"deposit\"\"\"\n    a = Account(\"Ada\")\n    a.deposit(25)\n    assert a.balance == 25\n    assert _raises(lambda: a.deposit(0), \"amount must be positive\")\n\ndef test_withdraw():\n    \"\"\"withdraw\"\"\"\n    a = Account(\"Ada\", 50)\n    a.withdraw(20)\n    assert a.balance == 30\n    assert _raises(lambda: a.withdraw(100), \"insufficient funds\") and a.balance == 30\n    assert _raises(lambda: a.withdraw(-1), \"amount must be positive\")\n\ndef test_check():\n    \"\"\"_check asserts the invariant\"\"\"\n    a = Account(\"Ada\", 5)\n    a.balance = -1\n    try:\n        a._check()\n    except AssertionError:\n        return\n    assert False, \"_check should raise AssertionError when the balance is negative.\"\n"
+  },
+  "review": [
+    {
+      "id": "assertions-invariants-1",
+      "prompt": "When should you use assert rather than raising ValueError?",
+      "options": [
+        "For bad user input",
+        "For conditions that would mean a bug in the program",
+        "Always",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "Assertions can be turned off with -O, so don't use them to validate input."
+    },
+    {
+      "id": "assertions-invariants-2",
+      "prompt": "What does this print?",
+      "code": "try:\n    assert 2 + 2 == 5, \"maths broke\"\nexcept AssertionError as e:\n    print(e)",
+      "options": [
+        "maths broke",
+        "AssertionError",
+        "False",
+        "2 + 2 == 5"
+      ],
+      "answer": 0,
+      "explanation": "The message after the comma becomes the error message.",
+      "checkOutput": true
+    }
+  ]
+}

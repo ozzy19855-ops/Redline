@@ -1,0 +1,39 @@
+{
+  "id": "async-gather",
+  "moduleId": "modern",
+  "order": 190,
+  "title": "Running Tasks Concurrently",
+  "xpReward": 40,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Doing several things at once\n\nAwaiting one after another adds the waits together. `asyncio.gather` runs coroutines **concurrently** and waits for all of them:\n\n```python\nresults = await asyncio.gather(fetch(\"a\", 1), fetch(\"b\", 2), fetch(\"c\", 1))\n# takes about 2 seconds, not 4 — results keep the original order\n```\n\nA **TaskGroup** starts tasks and waits for them all when the block ends:\n\n```python\nasync with asyncio.TaskGroup() as tg:\n    t1 = tg.create_task(fetch(\"a\", 1))\n    t2 = tg.create_task(fetch(\"b\", 2))\nprint(t1.result(), t2.result())\n```\n\n`asyncio.wait_for(coro, timeout)` gives up with a `TimeoutError` if something takes too long.\n",
+  "taskDescription": "Using the provided `fetch`:\n\n1. `async def all_at_once(jobs)`: `jobs` is a list of `(name, delay)` pairs. Run them all with `gather` and return `(results, elapsed)`\n2. `async def with_group()`: use a `TaskGroup` to run `fetch(\"x\", 2)` and `fetch(\"y\", 3)`, returning a list of both results\n3. `async def safe_fetch(name, delay, limit)`: return `fetch(name, delay)`'s result, or `\"timeout\"` if it takes longer than `limit` seconds\n",
+  "checklist": [
+    "gather",
+    "TaskGroup",
+    "wait_for with a timeout"
+  ],
+  "starterCode": "import asyncio\n\n\nasync def fetch(name, delay):\n    await asyncio.sleep(delay)\n    return f\"{name} done\"\n\n\nasync def all_at_once(jobs):\n    pass\n\n\nasync def with_group():\n    pass\n\n\nasync def safe_fetch(name, delay, limit):\n    pass\n",
+  "hints": [
+    "`await asyncio.gather(*(fetch(n, d) for n, d in jobs))`",
+    "Inside `async with asyncio.TaskGroup() as tg:` create both tasks, then return their `.result()` after the block.",
+    "`try: return await asyncio.wait_for(fetch(name, delay), limit)` / `except TimeoutError: return \"timeout\"`"
+  ],
+  "solutionCode": "import asyncio\n\n\nasync def fetch(name, delay):\n    await asyncio.sleep(delay)\n    return f\"{name} done\"\n\n\nasync def all_at_once(jobs):\n    loop = asyncio.get_running_loop()\n    start = loop.time()\n    results = await asyncio.gather(*(fetch(name, delay) for name, delay in jobs))\n    return list(results), loop.time() - start\n\n\nasync def with_group():\n    async with asyncio.TaskGroup() as tg:\n        x = tg.create_task(fetch(\"x\", 2))\n        y = tg.create_task(fetch(\"y\", 3))\n    return [x.result(), y.result()]\n\n\nasync def safe_fetch(name, delay, limit):\n    try:\n        return await asyncio.wait_for(fetch(name, delay), limit)\n    except TimeoutError:\n        return \"timeout\"\n",
+  "validation": {
+    "testCode": "import asyncio as _a\n\ndef test_gather():\n    \"\"\"all_at_once runs concurrently\"\"\"\n    results, elapsed = _a.run(all_at_once([(\"a\", 1), (\"b\", 3), (\"c\", 2)]))\n    assert results == [\"a done\", \"b done\", \"c done\"], f\"Got {results!r}.\"\n    assert abs(elapsed - 3) < 0.01, f\"Concurrent jobs should take 3 seconds (the longest), took {elapsed}.\"\n    assert \"gather(\" in CODE\n\ndef test_group():\n    \"\"\"with_group\"\"\"\n    assert _a.run(with_group()) == [\"x done\", \"y done\"]\n    assert \"TaskGroup\" in CODE, \"Use asyncio.TaskGroup.\"\n\ndef test_timeout():\n    \"\"\"safe_fetch\"\"\"\n    assert _a.run(safe_fetch(\"q\", 1, 5)) == \"q done\"\n    assert _a.run(safe_fetch(\"q\", 10, 2)) == \"timeout\"\n"
+  },
+  "review": [
+    {
+      "id": "async-gather-1",
+      "prompt": "Three tasks sleep 1, 2 and 3 seconds under gather. Total time?",
+      "options": [
+        "About 6 seconds",
+        "About 3 seconds",
+        "About 1 second",
+        "About 2 seconds"
+      ],
+      "answer": 1,
+      "explanation": "Concurrent waits overlap; the longest one decides."
+    }
+  ]
+}

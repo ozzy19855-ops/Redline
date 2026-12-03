@@ -1,0 +1,55 @@
+{
+  "id": "list-slicing-copying",
+  "moduleId": "lists-deep",
+  "order": 42,
+  "title": "Slices & Copies",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Slices and copies\n\nSlicing works on lists just like strings, and always makes a **new** list:\n\n```python\nnums = [0, 1, 2, 3, 4, 5]\nnums[1:4]     # [1, 2, 3]\nnums[::2]     # [0, 2, 4]\nnums[::-1]    # [5, 4, 3, 2, 1, 0]\nnums[-2:]     # [4, 5]\n```\n\n**Assigning** two names to one list doesn't copy it:\n\n```python\na = [1, 2]\nb = a        # same list!\nb.append(3)  # a is now [1, 2, 3] too\nc = a[:]     # a real copy (also a.copy() or list(a))\n```\n\nYou can also assign to a slice to replace part of a list: `nums[1:3] = [\"x\"]`.\n",
+  "taskDescription": "1. `rotate(items, k)` returns a **new** list moved left by `k` places: `rotate([1, 2, 3, 4], 1)` is `[2, 3, 4, 1]` (k can be bigger than the length)\n2. `chunks(items, size)` splits a list into pieces of `size` (the last piece may be shorter)\n3. `safe_append(items, x)` returns a copy of the list with `x` added, **without** changing the original\n",
+  "checklist": [
+    "rotate",
+    "chunks",
+    "safe_append doesn't change the original"
+  ],
+  "starterCode": "def rotate(items, k):\n    pass\n\ndef chunks(items, size):\n    pass\n\ndef safe_append(items, x):\n    pass\n",
+  "hints": [
+    "`k %= len(items)` then `items[k:] + items[:k]`",
+    "`[items[i:i + size] for i in range(0, len(items), size)]`",
+    "`return items + [x]`"
+  ],
+  "solutionCode": "def rotate(items, k):\n    if not items:\n        return []\n    k %= len(items)\n    return items[k:] + items[:k]\n\ndef chunks(items, size):\n    return [items[i:i + size] for i in range(0, len(items), size)]\n\ndef safe_append(items, x):\n    return items + [x]\n",
+  "validation": {
+    "testCode": "def test_rotate():\n    \"\"\"rotate\"\"\"\n    a = [1, 2, 3, 4]\n    assert rotate(a, 1) == [2, 3, 4, 1] and rotate(a, 6) == [3, 4, 1, 2] and rotate([], 3) == []\n    assert a == [1, 2, 3, 4], \"Don't change the input.\"\n\ndef test_chunks():\n    \"\"\"chunks\"\"\"\n    assert chunks([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]] and chunks([], 3) == []\n\ndef test_safe_append():\n    \"\"\"safe_append\"\"\"\n    a = [1]\n    b = safe_append(a, 2)\n    assert b == [1, 2] and a == [1] and b is not a\n"
+  },
+  "review": [
+    {
+      "id": "list-slicing-copying-1",
+      "prompt": "What does this print?",
+      "code": "a = [1, 2]\nb = a\nb.append(3)\nprint(a)",
+      "options": [
+        "[1, 2]",
+        "[1, 2, 3]",
+        "[3]",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "a and b are the same list.",
+      "checkOutput": true
+    },
+    {
+      "id": "list-slicing-copying-2",
+      "prompt": "What does this print?",
+      "code": "print([1, 2, 3, 4][::-2])",
+      "options": [
+        "[4, 2]",
+        "[1, 3]",
+        "[3, 1]",
+        "[2, 4]"
+      ],
+      "answer": 0,
+      "explanation": "Backwards, every second item.",
+      "checkOutput": true
+    }
+  ]
+}

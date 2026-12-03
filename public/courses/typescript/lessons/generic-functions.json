@@ -1,0 +1,51 @@
+{
+  "id": "generic-functions",
+  "moduleId": "ts-generics",
+  "order": 41,
+  "title": "Generic Functions",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Type parameters\n\nSome functions work with **any** type but should keep track of *which* one:\n\n```ts\nfunction first<T>(items: T[]): T | undefined {\n  return items[0];\n}\n\nconst n = first([1, 2, 3]);        // number | undefined\nconst s = first([\"a\", \"b\"]);       // string | undefined\n```\n\n`<T>` is a **type parameter**: a placeholder filled in at each call. TypeScript usually infers it, but you can pass it yourself: `first<string>([])`.\n\nCompare with `any`: `function first(items: any[]): any` loses the type completely.\n",
+  "taskDescription": "1. `last<T>(items: T[]): T | undefined`\n2. `repeat<T>(value: T, times: number): T[]`\n3. `pair<A, B>(a: A, b: B): [A, B]`\n4. `swapPair<A, B>(p: [A, B]): [B, A]`\n",
+  "checklist": [
+    "last",
+    "repeat",
+    "pair",
+    "swapPair"
+  ],
+  "starterCode": "function last<T>(items: T[]): T | undefined {\n\n}\n",
+  "hints": [
+    "`items[items.length - 1]` or `items.at(-1)`",
+    "`Array.from({ length: times }, () => value)`"
+  ],
+  "solutionCode": "function last<T>(items: T[]): T | undefined {\n  return items[items.length - 1];\n}\n\nfunction repeat<T>(value: T, times: number): T[] {\n  return Array.from({ length: times }, () => value);\n}\n\nfunction pair<A, B>(a: A, b: B): [A, B] {\n  return [a, b];\n}\n\nfunction swapPair<A, B>(p: [A, B]): [B, A] {\n  return [p[1], p[0]];\n}\n",
+  "validation": {
+    "testCode": "test(\"last\", () => eq([last([1, 2, 3]), last([])], [3, undefined]));\ntest(\"repeat\", () => eq([repeat(\"x\", 3), repeat(0, 0)], [[\"x\", \"x\", \"x\"], []]));\ntest(\"pair and swapPair\", () => { eq(pair(1, \"a\"), [1, \"a\"]); eq(swapPair([1, \"a\"]), [\"a\", 1]); });\naccepts(`const __s: string = repeat(\"a\", 2)[0];`, \"repeat keeps the type: string in, string[] out\");\nrejects(`const __n: number = repeat(\"a\", 2)[0];`, \"repeat(\\\"a\\\") gives strings, not numbers\");\naccepts(`const __p: [boolean, string] = swapPair([\"x\", true]);`, \"swapPair flips the tuple types\");\n"
+  },
+  "review": [
+    {
+      "id": "generic-functions-1",
+      "prompt": "What is `T` in `function id<T>(x: T): T`?",
+      "options": [
+        "A runtime value",
+        "A type parameter",
+        "The type 'T'",
+        "any"
+      ],
+      "answer": 1,
+      "explanation": "A placeholder type, filled in per call."
+    },
+    {
+      "id": "generic-functions-2",
+      "prompt": "Why is a generic better than `any` here?",
+      "options": [
+        "It's faster",
+        "The output type matches the input type",
+        "It allows more values",
+        "No difference"
+      ],
+      "answer": 1,
+      "explanation": "Generics keep type information."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "box-sizing",
+  "moduleId": "css-box",
+  "order": 22,
+  "title": "box-sizing",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Width that means width\n\nBy default (`content-box`), `width` only covers the content, and padding and border are **added** on top:\n\n```css\n.a { width: 200px; padding: 20px; border: 5px solid; }   /* really 250px wide */\n```\n\n`border-box` makes `width` include the padding and border. It's much easier to reason about:\n\n```css\n*, *::before, *::after {\n  box-sizing: border-box;\n}\n.a { width: 200px; padding: 20px; border: 5px solid; }   /* really 200px */\n```\n\nAlmost every modern site starts with this reset. It's especially useful when you mix units: `width: 50%; padding: 1rem;` stays exactly half the width.\n",
+  "taskDescription": "1. Apply `box-sizing: border-box` to **everything**, including `::before` and `::after`\n2. Make the two `.col` boxes each `width: 50%` with `padding: 24px` and `border: 2px solid #999`, and `float: left`. They should fit side by side **exactly**.\n3. Give the `.full` input `width: 100%` and `padding: 12px`, without it overflowing its container\n",
+  "checklist": [
+    "Universal border-box",
+    "Two columns fit exactly",
+    "Full-width input"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>box-sizing</title>\n  </head>\n  <body>\n    <div class=\"row\">\n      <div class=\"col\">Left</div>\n      <div class=\"col\">Right</div>\n    </div>\n    <div style=\"clear: both; width: 320px; padding-top: 16px\">\n      <input class=\"full\" placeholder=\"Full width\">\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`*, *::before, *::after { box-sizing: border-box; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>box-sizing</title>\n    <style>\n      *,\n      *::before,\n      *::after {\n        box-sizing: border-box;\n      }\n\n      .col {\n        float: left;\n        width: 50%;\n        padding: 24px;\n        border: 2px solid #999;\n      }\n\n      .full {\n        width: 100%;\n        padding: 12px;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"row\">\n      <div class=\"col\">Left</div>\n      <div class=\"col\">Right</div>\n    </div>\n    <div style=\"clear: both; width: 320px; padding-top: 16px\">\n      <input class=\"full\" placeholder=\"Full width\">\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Everything is border-box\", () => { eq(css(\"body\", \"box-sizing\"), \"border-box\"); eq(css(\"h1, p, div\", \"box-sizing\"), \"border-box\"); eq(css(\".col\", \"box-sizing\", \"::before\"), \"border-box\", \"::before\"); });\ntest(\"Columns fit side by side\", () => { const [a, b] = $$(\".col\").map((c) => c.getBoundingClientRect()); assert(Math.abs(a.top - b.top) < 1, \"The columns should sit side by side.\"); assert(Math.abs(a.width + b.width - rect(\".row\").width) < 1, \"Together they should be exactly the row's width.\"); eq(css(\".col\", \"padding-left\"), \"24px\"); });\ntest(\"Input fits\", () => eq(Math.round(rect(\".full\").width), 320, \"Input width\"));\n"
+  },
+  "review": [
+    {
+      "id": "box-sizing-1",
+      "prompt": "With box-sizing: border-box, width: 200px; padding: 20px gives a box…",
+      "options": [
+        "240px wide",
+        "200px wide",
+        "160px wide",
+        "220px wide"
+      ],
+      "answer": 1,
+      "explanation": "border-box includes the padding in the width."
+    },
+    {
+      "id": "box-sizing-2",
+      "prompt": "What is the default box-sizing?",
+      "options": [
+        "border-box",
+        "content-box",
+        "padding-box",
+        "auto"
+      ],
+      "answer": 1,
+      "explanation": "Browsers default to content-box."
+    }
+  ]
+}

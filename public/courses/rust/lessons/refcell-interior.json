@@ -1,0 +1,52 @@
+{
+  "id": "refcell-interior",
+  "moduleId": "rust-smart-pointers",
+  "order": 63,
+  "title": "RefCell & Interior Mutability",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Mutating through shared references\n\n`RefCell<T>` moves the borrow rules from compile time to **run time**: you can mutate data even through a shared reference, but borrowing it mutably twice at once panics.\n\n```rust\nuse std::cell::RefCell;\n\nlet log = RefCell::new(Vec::new());\nlog.borrow_mut().push(\"started\");   // mutable borrow\nprintln!(\"{}\", log.borrow().len()); // shared borrow\n```\n\n`Cell<T>` is a simpler version for `Copy` values: `get()` and `set()`. These are useful for caches, counters and observers inside otherwise immutable structures.\n",
+  "taskDescription": "1. `struct Logger { lines: RefCell<Vec<String>> }` with `fn log(&self, msg: &str)` (note: `&self`, not `&mut self`) and `fn dump(&self) -> String` (lines joined by `\"\\n\"`)\n2. `struct Fib { cache: RefCell<HashMap<u64, u64>>, calls: Cell<u32> }` with `fn get(&self, n: u64) -> u64` that memoises through `&self` and counts **real** computations in `calls`\n",
+  "checklist": [
+    "Logger::log through &self",
+    "Logger::dump",
+    "Fib memoises through &self",
+    "calls counts computations"
+  ],
+  "starterCode": "use std::cell::{Cell, RefCell};\nuse std::collections::HashMap;\n\nstruct Logger {\n    lines: RefCell<Vec<String>>,\n}\n\nstruct Fib {\n    cache: RefCell<HashMap<u64, u64>>,\n    calls: Cell<u32>,\n}\n",
+  "hints": [
+    "In Fib::get, check the cache with `if let Some(&v) = self.cache.borrow().get(&n) { return v; }`, then compute recursively (no borrow held), and finally `self.cache.borrow_mut().insert(n, v)`."
+  ],
+  "solutionCode": "use std::cell::{Cell, RefCell};\nuse std::collections::HashMap;\n\nstruct Logger {\n    lines: RefCell<Vec<String>>,\n}\n\nimpl Logger {\n    fn log(&self, msg: &str) {\n        self.lines.borrow_mut().push(msg.to_string());\n    }\n\n    fn dump(&self) -> String {\n        self.lines.borrow().join(\"\\n\")\n    }\n}\n\nstruct Fib {\n    cache: RefCell<HashMap<u64, u64>>,\n    calls: Cell<u32>,\n}\n\nimpl Fib {\n    fn get(&self, n: u64) -> u64 {\n        if let Some(&v) = self.cache.borrow().get(&n) {\n            return v;\n        }\n        self.calls.set(self.calls.get() + 1);\n        let v = if n < 2 { n } else { self.get(n - 1) + self.get(n - 2) };\n        self.cache.borrow_mut().insert(n, v);\n        v\n    }\n}\n",
+  "validation": {
+    "testCode": "check!(\"Logger\", { let l = Logger { lines: RefCell::new(vec![]) }; let r = &l; r.log(\"a\"); r.log(\"b\"); eq!(l.dump(), \"a\\nb\"); });\ncheck!(\"Fib\", { let f = Fib { cache: RefCell::new(HashMap::new()), calls: Cell::new(0) }; eq!(f.get(50), 12586269025); eq!(f.calls.get(), 51); f.get(50); eq!(f.calls.get(), 51); });\n"
+  },
+  "review": [
+    {
+      "id": "refcell-interior-1",
+      "prompt": "When are RefCell's borrow rules checked?",
+      "options": [
+        "At compile time",
+        "At run time: breaking them panics",
+        "Never",
+        "Only in release builds"
+      ],
+      "answer": 1,
+      "explanation": "Interior mutability trades compile-time checks for run-time ones."
+    },
+    {
+      "id": "refcell-interior-2",
+      "prompt": "What does this print?",
+      "code": "use std::cell::Cell;\nlet c = Cell::new(1);\nlet r = &c;\nr.set(r.get() + 10);\nprintln!(\"{}\", c.get());",
+      "options": [
+        "11",
+        "1",
+        "10",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Cell allows mutation through a shared reference.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "ui-state",
+  "moduleId": "dom-interactive",
+  "order": 64,
+  "title": "State & Rendering",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Keep one source of truth\n\nInstead of poking at the DOM all over the place, keep your data in **state**, and write one **render** function that rebuilds the UI from it:\n\n```js\nconst state = { items: [], filter: \"all\" };\n\nfunction render() {\n  const visible = state.items.filter((i) => state.filter === \"all\" || i.done === (state.filter === \"done\"));\n  list.replaceChildren(...visible.map(itemElement));\n  count.textContent = `${state.items.filter((i) => !i.done).length} left`;\n}\n\nfunction addItem(text) {\n  state.items.push({ id: Date.now(), text, done: false });\n  render();                // every change ends in a render\n}\n```\n\nThis is the core idea behind React, Vue and Svelte: **UI = render(state)**. Event handlers change the state, never the DOM directly.\n\n`data-*` attributes connect elements back to the state: `<li data-id=\"17\">`.\n",
+  "taskDescription": "Build a todo list with a `state` object and a `render()` function:\n\n- submitting `#new` (an input inside the form) adds a todo, but ignores blank text\n- each todo is an `li` with `data-id`, containing a checkbox (`.toggle`) and the text in a `span`\n- ticking a checkbox toggles that todo's `done`. Done items get the class `done`.\n- the filter buttons (`data-filter=\"all\" | \"active\" | \"done\"`) choose which todos are shown\n- `#left` shows `<n> left` (the number of todos not done)\n",
+  "checklist": [
+    "Add todos",
+    "Toggle done",
+    "Filters",
+    "Items left"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Todos</title>\n  </head>\n  <body>\n    <form id=\"add\"><input id=\"new\" name=\"text\"><button>Add</button></form>\n    <ul id=\"todos\"></ul>\n    <p id=\"left\">0 left</p>\n    <div id=\"filters\">\n      <button data-filter=\"all\">All</button>\n      <button data-filter=\"active\">Active</button>\n      <button data-filter=\"done\">Done</button>\n    </div>\n    <script>\n      const state = { todos: [], filter: \"all\", nextId: 1 };\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "Use event delegation on `#todos` for the checkboxes: `const id = Number(event.target.closest(\"li\").dataset.id);`",
+    "render(): filter `state.todos`, build each li, then `list.replaceChildren(...items)`."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Todos</title>\n  </head>\n  <body>\n    <form id=\"add\"><input id=\"new\" name=\"text\"><button>Add</button></form>\n    <ul id=\"todos\"></ul>\n    <p id=\"left\">0 left</p>\n    <div id=\"filters\">\n      <button data-filter=\"all\">All</button>\n      <button data-filter=\"active\">Active</button>\n      <button data-filter=\"done\">Done</button>\n    </div>\n    <script>\n      const state = { todos: [], filter: \"all\", nextId: 1 };\n      const list = document.querySelector(\"#todos\");\n\n      function render() {\n        const visible = state.todos.filter((t) => state.filter === \"all\" || (state.filter === \"done\" ? t.done : !t.done));\n        list.replaceChildren(\n          ...visible.map((todo) => {\n            const li = document.createElement(\"li\");\n            li.dataset.id = todo.id;\n            li.classList.toggle(\"done\", todo.done);\n            const box = document.createElement(\"input\");\n            box.type = \"checkbox\";\n            box.className = \"toggle\";\n            box.checked = todo.done;\n            const span = document.createElement(\"span\");\n            span.textContent = todo.text;\n            li.append(box, span);\n            return li;\n          }),\n        );\n        document.querySelector(\"#left\").textContent = `${state.todos.filter((t) => !t.done).length} left`;\n      }\n\n      document.querySelector(\"#add\").addEventListener(\"submit\", (event) => {\n        event.preventDefault();\n        const input = document.querySelector(\"#new\");\n        const text = input.value.trim();\n        if (!text) return;\n        state.todos.push({ id: state.nextId++, text, done: false });\n        input.value = \"\";\n        render();\n      });\n\n      list.addEventListener(\"change\", (event) => {\n        if (!event.target.matches(\".toggle\")) return;\n        const todo = state.todos.find((t) => t.id === Number(event.target.closest(\"li\").dataset.id));\n        todo.done = event.target.checked;\n        render();\n      });\n\n      document.querySelector(\"#filters\").addEventListener(\"click\", (event) => {\n        const button = event.target.closest(\"[data-filter]\");\n        if (!button) return;\n        state.filter = button.dataset.filter;\n        render();\n      });\n\n      render();\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const add = (t) => { type(\"#new\", t); submit(\"#add\"); };\nconst shown = () => $$(\"#todos li\").map((li) => li.querySelector(\"span\")?.textContent);\ntest(\"Add\", () => { add(\"Milk\"); add(\"   \"); add(\"Bread\"); eq(shown(), [\"Milk\", \"Bread\"]); eq(text(\"#left\"), \"2 left\"); assert($$(\"#todos li\").every((li) => li.dataset.id), \"Give each li a data-id.\"); });\ntest(\"Toggle\", () => { const box = $$(\"#todos .toggle\")[0]; box.click(); eq(text(\"#left\"), \"1 left\"); assert($$(\"#todos li\")[0].classList.contains(\"done\"), \"Done items get the done class.\"); });\ntest(\"Filters\", () => { click(\"[data-filter=done]\"); eq(shown(), [\"Milk\"]); click(\"[data-filter=active]\"); eq(shown(), [\"Bread\"]); click(\"[data-filter=all]\"); eq(shown(), [\"Milk\", \"Bread\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "ui-state-1",
+      "prompt": "In the render-from-state pattern, what should event handlers do?",
+      "options": [
+        "Edit the DOM directly",
+        "Update the state, then call render()",
+        "Reload the page",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "UI = render(state)."
+    },
+    {
+      "id": "ui-state-2",
+      "prompt": "What does element.dataset.id read?",
+      "options": [
+        "The id attribute",
+        "The data-id attribute",
+        "An element called data",
+        "The element's index"
+      ],
+      "answer": 1,
+      "explanation": "dataset maps data-* attributes."
+    }
+  ]
+}

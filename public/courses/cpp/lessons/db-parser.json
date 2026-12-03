@@ -1,0 +1,50 @@
+{
+  "id": "db-parser",
+  "moduleId": "cpp-capstone",
+  "order": 77,
+  "title": "Capstone 2: Command Parser",
+  "xpReward": 40,
+  "estimatedMinutes": 25,
+  "theoryMarkdown": "# Text in, commands out\n\nThe shell accepts commands like:\n\n```\nINSERT Ada London 36\nGET 1\nDELETE 1\nFIND London\nLIST\nCOUNT\nSTATS\n```\n\nThe parser turns a line into a `Command` (or a clear error message) using `std::expected`. Command names are case-insensitive. Keeping parsing separate from executing makes both easy to test.\n",
+  "taskDescription": "Add (your `Record`/`Table` code is already included):\n\n- `enum class CmdType { Insert, Get, Delete, List, Find, Count, Stats };`\n- `struct Command { CmdType type; std::vector<std::string> args; };`\n- `std::optional<int> toInt(const std::string&)` (whole string, `std::from_chars`)\n- `std::expected<Command, std::string> parse(const std::string& line)` with these errors:\n  - blank line → `\"empty command\"`\n  - `INSERT` needs exactly 3 args → `\"usage: INSERT name city age\"`; a non-numeric age → `\"age must be a number\"`\n  - `GET`/`DELETE` need one numeric id → `\"usage: GET id\"` / `\"usage: DELETE id\"`\n  - `FIND` needs one arg → `\"usage: FIND city\"`\n  - `LIST`/`COUNT`/`STATS` take none → `\"usage: LIST\"` etc.\n  - anything else → `\"unknown command: <word as typed>\"`\n",
+  "checklist": [
+    "Parses every command",
+    "Case-insensitive names",
+    "Argument errors",
+    "Unknown commands"
+  ],
+  "starterCode": "#include <algorithm>\n#include <cctype>\n#include <charconv>\n#include <expected>\n#include <iostream>\n#include <map>\n#include <optional>\n#include <set>\n#include <sstream>\n#include <string>\n#include <unordered_map>\n#include <vector>\n\nstruct Record {\n    int id;\n    std::string name;\n    std::string city;\n    int age;\n};\n\nclass Table {\npublic:\n    int insert(const std::string& name, const std::string& city, int age) {\n        int id = nextId++;\n        rows.push_back({id, name, city, age});\n        cityIndex[city].insert(id);\n        return id;\n    }\n\n    const Record* find(int id) const {\n        auto it = std::find_if(rows.begin(), rows.end(), [id](const Record& r) { return r.id == id; });\n        return it == rows.end() ? nullptr : &*it;\n    }\n\n    bool remove(int id) {\n        auto it = std::find_if(rows.begin(), rows.end(), [id](const Record& r) { return r.id == id; });\n        if (it == rows.end()) return false;\n        auto& ids = cityIndex[it->city];\n        ids.erase(id);\n        if (ids.empty()) cityIndex.erase(it->city);\n        rows.erase(it);\n        return true;\n    }\n\n    std::size_t size() const { return rows.size(); }\n    const std::vector<Record>& all() const { return rows; }\nprivate:\n    std::vector<Record> rows;\n    std::unordered_map<std::string, std::set<int>> cityIndex;\n    int nextId = 1;\n};\n",
+  "hints": [
+    "Split the line into words with `std::istringstream`, upper-case the first word, and check `args.size()` for each command."
+  ],
+  "solutionCode": "#include <algorithm>\n#include <cctype>\n#include <charconv>\n#include <expected>\n#include <iostream>\n#include <map>\n#include <optional>\n#include <set>\n#include <sstream>\n#include <string>\n#include <unordered_map>\n#include <vector>\n\nstruct Record {\n    int id;\n    std::string name;\n    std::string city;\n    int age;\n};\n\nclass Table {\npublic:\n    int insert(const std::string& name, const std::string& city, int age) {\n        int id = nextId++;\n        rows.push_back({id, name, city, age});\n        cityIndex[city].insert(id);\n        return id;\n    }\n\n    const Record* find(int id) const {\n        auto it = std::find_if(rows.begin(), rows.end(), [id](const Record& r) { return r.id == id; });\n        return it == rows.end() ? nullptr : &*it;\n    }\n\n    bool remove(int id) {\n        auto it = std::find_if(rows.begin(), rows.end(), [id](const Record& r) { return r.id == id; });\n        if (it == rows.end()) return false;\n        auto& ids = cityIndex[it->city];\n        ids.erase(id);\n        if (ids.empty()) cityIndex.erase(it->city);\n        rows.erase(it);\n        return true;\n    }\n\n    std::size_t size() const { return rows.size(); }\n    const std::vector<Record>& all() const { return rows; }\nprivate:\n    std::vector<Record> rows;\n    std::unordered_map<std::string, std::set<int>> cityIndex;\n    int nextId = 1;\n};\nenum class CmdType { Insert, Get, Delete, List, Find, Count, Stats };\n\nstruct Command {\n    CmdType type;\n    std::vector<std::string> args;\n};\n\nstd::optional<int> toInt(const std::string& s) {\n    int value = 0;\n    auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);\n    if (s.empty() || ec != std::errc() || ptr != s.data() + s.size()) return std::nullopt;\n    return value;\n}\n\nstd::expected<Command, std::string> parse(const std::string& line) {\n    std::istringstream in(line);\n    std::string word;\n    std::vector<std::string> parts;\n    while (in >> word) parts.push_back(word);\n    if (parts.empty()) return std::unexpected(\"empty command\");\n    std::string cmd = parts[0];\n    for (char& c : cmd) c = std::toupper(static_cast<unsigned char>(c));\n    std::vector<std::string> args(parts.begin() + 1, parts.end());\n    auto need = [&](std::size_t n) { return args.size() == n; };\n\n    if (cmd == \"INSERT\") {\n        if (!need(3)) return std::unexpected(\"usage: INSERT name city age\");\n        if (!toInt(args[2])) return std::unexpected(\"age must be a number\");\n        return Command{CmdType::Insert, args};\n    }\n    if (cmd == \"GET\" || cmd == \"DELETE\") {\n        if (!need(1) || !toInt(args[0])) return std::unexpected(\"usage: \" + cmd + \" id\");\n        return Command{cmd == \"GET\" ? CmdType::Get : CmdType::Delete, args};\n    }\n    if (cmd == \"FIND\") {\n        if (!need(1)) return std::unexpected(\"usage: FIND city\");\n        return Command{CmdType::Find, args};\n    }\n    if (cmd == \"LIST\" || cmd == \"COUNT\" || cmd == \"STATS\") {\n        if (!need(0)) return std::unexpected(\"usage: \" + cmd);\n        return Command{cmd == \"LIST\" ? CmdType::List : cmd == \"COUNT\" ? CmdType::Count : CmdType::Stats, {}};\n    }\n    return std::unexpected(\"unknown command: \" + parts[0]);\n}\n",
+  "validation": {
+    "testCode": "TEST(\"Parses\") { auto c = parse(\"INSERT Ada London 36\"); EXPECT(c && c->type == CmdType::Insert && c->args.size() == 3, \"INSERT with 3 args.\"); auto g = parse(\"GET 4\"); EXPECT(g && g->type == CmdType::Get && g->args[0] == \"4\", \"GET 4.\"); EXPECT(parse(\"STATS\") && parse(\"STATS\")->type == CmdType::Stats, \"STATS.\"); }\nTEST(\"Case-insensitive\") { auto c = parse(\"find Paris\"); EXPECT(c && c->type == CmdType::Find, \"find works in lower case.\"); }\nTEST(\"Argument errors\") { EQ(parse(\"INSERT Ada London\").error(), \"usage: INSERT name city age\"); EQ(parse(\"INSERT Ada London old\").error(), \"age must be a number\"); EQ(parse(\"GET x\").error(), \"usage: GET id\"); EQ(parse(\"delete\").error(), \"usage: DELETE id\"); EQ(parse(\"LIST all\").error(), \"usage: LIST\"); EQ(parse(\"   \").error(), \"empty command\"); }\nTEST(\"Unknown\") { EQ(parse(\"Dance now\").error(), \"unknown command: Dance\"); }\n"
+  },
+  "review": [
+    {
+      "id": "db-parser-1",
+      "prompt": "Why return std::expected from the parser?",
+      "options": [
+        "It's faster",
+        "Callers get either a command or a message explaining what was wrong",
+        "It avoids strings",
+        "It's required by switch"
+      ],
+      "answer": 1,
+      "explanation": "Errors become values the shell can print."
+    },
+    {
+      "id": "db-parser-2",
+      "prompt": "Why keep parsing separate from executing?",
+      "options": [
+        "Fewer files",
+        "Each part can be tested on its own",
+        "It's faster",
+        "C++ requires it"
+      ],
+      "answer": 1,
+      "explanation": "Small, focused functions are easy to test."
+    }
+  ]
+}

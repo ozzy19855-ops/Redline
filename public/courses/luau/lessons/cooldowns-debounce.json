@@ -1,0 +1,49 @@
+{
+  "id": "cooldowns-debounce",
+  "moduleId": "luau-coroutines",
+  "order": 59,
+  "title": "Cooldowns & Debounce",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Stopping spam\n\nPlayers will click buttons and trigger `Touched` events far more often than you expect. A **debounce** ignores repeats while something is busy:\n\n```lua\nlocal busy = false\npart.Touched:Connect(function(hit)\n  if busy then return end\n  busy = true\n  giveCoin(hit)\n  task.wait(1)          -- 1-second cooldown\n  busy = false\nend)\n```\n\nFor per-player cooldowns, use a table keyed by player: `lastUsed[player] = time()`.\n\n**Always** enforce cooldowns on the **server** in Roblox, because exploiters can fire RemoteEvents as fast as they like.\n",
+  "taskDescription": "1. `makeDebounce(seconds, fn)` returns a function. Calling it runs `fn(...)` (inside `task.spawn`) unless it's still busy from the previous call, waits `seconds`, then allows another call. It returns `true` if `fn` ran, or `false` if the call was ignored.\n2. `makeCooldowns(seconds)` returns `use(player)`, which returns `true` if that player hasn't used it within `seconds` (per player), using `time()`\n",
+  "checklist": [
+    "Debounce ignores spam",
+    "Debounce resets after the cooldown",
+    "Per-player cooldowns"
+  ],
+  "starterCode": "local function makeDebounce(seconds, fn)\n\nend\n\nlocal function makeCooldowns(seconds)\n\nend\n",
+  "hints": [
+    "Debounce: `local busy = false return function(...) if busy then return false end busy = true local args = table.pack(...) task.spawn(function() fn(table.unpack(args, 1, args.n)) task.wait(seconds) busy = false end) return true end`"
+  ],
+  "solutionCode": "local function makeDebounce(seconds, fn)\n  local busy = false\n  return function(...)\n    if busy then return false end\n    busy = true\n    local args = table.pack(...)\n    task.spawn(function()\n      fn(table.unpack(args, 1, args.n))\n      task.wait(seconds)\n      busy = false\n    end)\n    return true\n  end\nend\n\nlocal function makeCooldowns(seconds)\n  local last = {}\n  return function(player)\n    local now = time()\n    if last[player] and now - last[player] < seconds then return false end\n    last[player] = now\n    return true\n  end\nend\n",
+  "validation": {
+    "testCode": "test(\"Debounce\", function()\n  local hits = {}\n  local touch = makeDebounce(1, function(who) table.insert(hits, who) end)\n  eq(touch(\"a\"), true); eq(touch(\"b\"), false)\n  task.wait(0.5); eq(touch(\"c\"), false)\n  task.wait(0.6); eq(touch(\"d\"), true)\n  eq(hits, {\"a\", \"d\"})\nend)\ntest(\"Cooldowns\", function()\n  local use = makeCooldowns(5)\n  eq(use(\"ada\"), true); eq(use(\"ada\"), false); eq(use(\"bo\"), true)\n  task.wait(5); eq(use(\"ada\"), true)\nend)\n"
+  },
+  "review": [
+    {
+      "id": "cooldowns-debounce-1",
+      "prompt": "Why must cooldowns be enforced on the server?",
+      "options": [
+        "The server is faster",
+        "Exploiters can fire RemoteEvents as often as they like from the client",
+        "Clients can't use task.wait",
+        "It's tidier"
+      ],
+      "answer": 1,
+      "explanation": "Never trust the client."
+    },
+    {
+      "id": "cooldowns-debounce-2",
+      "prompt": "What does a debounce do?",
+      "options": [
+        "Speeds up events",
+        "Ignores repeat triggers while it's busy or cooling down",
+        "Saves data",
+        "Plays a sound"
+      ],
+      "answer": 1,
+      "explanation": "It stops spam."
+    }
+  ]
+}

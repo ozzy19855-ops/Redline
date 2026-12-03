@@ -1,0 +1,53 @@
+{
+  "id": "anagrams-grouping",
+  "moduleId": "interview",
+  "order": 252,
+  "title": "Anagrams & Canonical Keys",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Same letters, different order\n\nTwo words are anagrams if they use the same letters. A neat trick: give each word a **canonical key** that's the same for all its anagrams, like its letters sorted:\n\n```python\n\"\".join(sorted(\"listen\"))   # 'eilnst'\n\"\".join(sorted(\"silent\"))   # 'eilnst'\n```\n\nGroup by that key with a `defaultdict(list)`. The same idea (pick a key that's equal for things you consider \"the same\") solves lots of grouping problems.\n",
+  "taskDescription": "1. `is_anagram(a, b)` ignores case and spaces\n2. `group_anagrams(words)` returns a list of groups (each in original order), groups ordered by first appearance, including single-word groups\n3. `is_palindrome_perm(text)` returns `True` if the letters (ignoring case and spaces) could be rearranged into a palindrome (at most one letter with an odd count)\n",
+  "checklist": [
+    "is_anagram",
+    "group_anagrams",
+    "is_palindrome_perm"
+  ],
+  "starterCode": "from collections import defaultdict, Counter\n",
+  "hints": [
+    "`sorted(a.replace(\" \", \"\").lower()) == sorted(...)`",
+    "dicts keep insertion order, so `list(groups.values())` is already in first-appearance order",
+    "`sum(c % 2 for c in Counter(letters).values()) <= 1`"
+  ],
+  "solutionCode": "from collections import defaultdict, Counter\n\ndef is_anagram(a, b):\n    clean = lambda s: sorted(s.replace(\" \", \"\").lower())\n    return clean(a) == clean(b)\n\ndef group_anagrams(words):\n    groups = defaultdict(list)\n    for w in words:\n        groups[\"\".join(sorted(w.lower()))].append(w)\n    return list(groups.values())\n\ndef is_palindrome_perm(text):\n    letters = text.replace(\" \", \"\").lower()\n    return sum(c % 2 for c in Counter(letters).values()) <= 1\n",
+  "validation": {
+    "testCode": "def test_anagram():\n    \"\"\"is_anagram\"\"\"\n    assert is_anagram(\"Listen\", \"Silent\") and is_anagram(\"dormitory\", \"dirty room\") and not is_anagram(\"abc\", \"abd\")\n\ndef test_group():\n    \"\"\"group_anagrams\"\"\"\n    assert group_anagrams([\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]) == [[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]\n\ndef test_palindrome_perm():\n    \"\"\"is_palindrome_perm\"\"\"\n    assert [is_palindrome_perm(s) for s in (\"Tact Coa\", \"aab\", \"abc\", \"\")] == [True, True, False, True]\n"
+  },
+  "review": [
+    {
+      "id": "anagrams-grouping-1",
+      "prompt": "What does this print?",
+      "code": "print(''.join(sorted('cab')))",
+      "options": [
+        "abc",
+        "cab",
+        "bac",
+        "['a', 'b', 'c']"
+      ],
+      "answer": 0,
+      "explanation": "Sorted letters joined.",
+      "checkOutput": true
+    },
+    {
+      "id": "anagrams-grouping-2",
+      "prompt": "What makes a good canonical key?",
+      "options": [
+        "It's short",
+        "It's equal for everything you consider the same",
+        "It's random",
+        "It's a number"
+      ],
+      "answer": 1,
+      "explanation": "Same key, same group."
+    }
+  ]
+}

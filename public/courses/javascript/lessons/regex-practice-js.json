@@ -1,0 +1,54 @@
+{
+  "id": "regex-practice-js",
+  "moduleId": "js-regex-deep",
+  "order": 120,
+  "title": "Practice: Log Analyser",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Regex on real data\n\nServer logs are a classic regex job: each line has the same shape, so one pattern with named groups can pull out every field. Then ordinary array methods do the counting.\n",
+  "taskDescription": "Log lines look like `2024-06-01T12:00:03 [ERROR] auth: Login failed for user=ada ip=10.0.0.5`.\n\n1. `parseLine(line)` returns `{ time, level, source, message }` or `null` for lines that don't match\n2. `countByLevel(lines)` returns counts like `{ INFO: 2, ERROR: 1 }`\n3. `extractFields(message)` returns an object of every `key=value` in a message\n4. `topIps(lines, n)` returns the `n` most common `ip=` values, most common first (ties in first-seen order)\n",
+  "checklist": [
+    "parseLine",
+    "countByLevel",
+    "extractFields",
+    "topIps"
+  ],
+  "starterCode": "function parseLine(line) {\n\n}\n",
+  "hints": [
+    "`/^(?<time>\\S+) \\[(?<level>[A-Z]+)\\] (?<source>\\w+): (?<message>.*)$/`",
+    "extractFields: `matchAll(/(\\w+)=(\\S+)/g)`",
+    "topIps: count into a Map (keeps first-seen order), then a stable sort by count"
+  ],
+  "solutionCode": "const LINE = /^(?<time>\\S+) \\[(?<level>[A-Z]+)\\] (?<source>\\w+): (?<message>.*)$/;\n\nfunction parseLine(line) {\n  const m = line.match(LINE);\n  return m ? { ...m.groups } : null;\n}\n\nfunction countByLevel(lines) {\n  const counts = {};\n  for (const line of lines) {\n    const p = parseLine(line);\n    if (p) counts[p.level] = (counts[p.level] ?? 0) + 1;\n  }\n  return counts;\n}\n\nfunction extractFields(message) {\n  return Object.fromEntries([...message.matchAll(/(\\w+)=(\\S+)/g)].map((m) => [m[1], m[2]]));\n}\n\nfunction topIps(lines, n) {\n  const counts = new Map();\n  for (const line of lines) {\n    const p = parseLine(line);\n    const ip = p && extractFields(p.message).ip;\n    if (ip) counts.set(ip, (counts.get(ip) ?? 0) + 1);\n  }\n  return [...counts].sort((a, b) => b[1] - a[1]).slice(0, n).map(([ip]) => ip);\n}\n",
+  "validation": {
+    "testCode": "const LOG = [\n  \"2024-06-01T12:00:01 [INFO] web: GET / ip=10.0.0.1\",\n  \"2024-06-01T12:00:03 [ERROR] auth: Login failed for user=ada ip=10.0.0.5\",\n  \"garbage line\",\n  \"2024-06-01T12:00:04 [INFO] web: GET /about ip=10.0.0.5\",\n  \"2024-06-01T12:00:05 [WARN] db: slow query ms=950\",\n  \"2024-06-01T12:00:06 [INFO] web: GET / ip=10.0.0.1\",\n];\ntest(\"parseLine\", () => { eq(parseLine(LOG[1]), { time: \"2024-06-01T12:00:03\", level: \"ERROR\", source: \"auth\", message: \"Login failed for user=ada ip=10.0.0.5\" }); eq(parseLine(\"garbage line\"), null); });\ntest(\"countByLevel\", () => eq(countByLevel(LOG), { INFO: 3, ERROR: 1, WARN: 1 }));\ntest(\"extractFields\", () => eq(extractFields(\"Login failed for user=ada ip=10.0.0.5\"), { user: \"ada\", ip: \"10.0.0.5\" }));\ntest(\"topIps\", () => eq(topIps(LOG, 2), [\"10.0.0.1\", \"10.0.0.5\"]));\n"
+  },
+  "review": [
+    {
+      "id": "regex-practice-js-1",
+      "prompt": "Why use named groups for log lines?",
+      "options": [
+        "Speed",
+        "The code reads p.level instead of m[2]",
+        "Required for g",
+        "They match more"
+      ],
+      "answer": 1,
+      "explanation": "Self-documenting."
+    },
+    {
+      "id": "regex-practice-js-2",
+      "prompt": "What does this print?",
+      "code": "console.log(\"a=1 b=2\".match(/\\w+=\\w+/g).length);",
+      "options": [
+        "2",
+        "1",
+        "4",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "Two key=value pairs.",
+      "checkOutput": true
+    }
+  ]
+}

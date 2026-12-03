@@ -1,0 +1,52 @@
+{
+  "id": "game-rps",
+  "moduleId": "text-games",
+  "order": 61,
+  "title": "Text Game: Rock Paper Scissors",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Rules as data\n\nInstead of a tangle of `if`s, store the rules in a dict:\n\n```python\nBEATS = {\"rock\": \"scissors\", \"paper\": \"rock\", \"scissors\": \"paper\"}\n\ndef winner(a, b):\n    if a == b:\n        return \"draw\"\n    return \"a\" if BEATS[a] == b else \"b\"\n```\n\nData-driven rules are shorter and easy to extend (rock, paper, scissors, lizard, Spock...).\n",
+  "taskDescription": "1. Write `result(player, computer)` returning `\"win\"`, `\"lose\"` or `\"draw\"`, using a `BEATS` dict\n2. Write `play(rounds)` that takes a list of `(player, computer)` moves and returns the score as a tuple `(wins, losses, draws)`. Ignore rounds with an invalid move\n",
+  "checklist": [
+    "result uses a dict",
+    "play counts results",
+    "Invalid moves ignored"
+  ],
+  "starterCode": "BEATS = {\"rock\": \"scissors\", \"paper\": \"rock\", \"scissors\": \"paper\"}\n\ndef result(player, computer):\n    pass\n\ndef play(rounds):\n    pass\n",
+  "hints": [
+    "`if BEATS[player] == computer: return \"win\"`",
+    "Skip a round if either move isn't `in BEATS`."
+  ],
+  "solutionCode": "BEATS = {\"rock\": \"scissors\", \"paper\": \"rock\", \"scissors\": \"paper\"}\n\ndef result(player, computer):\n    if player == computer:\n        return \"draw\"\n    return \"win\" if BEATS[player] == computer else \"lose\"\n\ndef play(rounds):\n    wins = losses = draws = 0\n    for player, computer in rounds:\n        if player not in BEATS or computer not in BEATS:\n            continue\n        r = result(player, computer)\n        if r == \"win\":\n            wins += 1\n        elif r == \"lose\":\n            losses += 1\n        else:\n            draws += 1\n    return wins, losses, draws\n",
+  "validation": {
+    "testCode": "def test_result():\n    \"\"\"result\"\"\"\n    assert [result(\"rock\", \"scissors\"), result(\"rock\", \"paper\"), result(\"paper\", \"paper\")] == [\"win\", \"lose\", \"draw\"]\n    assert \"BEATS[\" in CODE, \"Look the rules up in BEATS.\"\n\ndef test_play():\n    \"\"\"play\"\"\"\n    assert play([(\"rock\", \"paper\"), (\"scissors\", \"paper\"), (\"rock\", \"rock\"), (\"lizard\", \"rock\"), (\"paper\", \"rock\")]) == (2, 1, 1)\n"
+  },
+  "review": [
+    {
+      "id": "game-rps-1",
+      "prompt": "Why store game rules in a dict?",
+      "options": [
+        "It's required",
+        "Shorter code that's easy to extend",
+        "Dicts are faster than if",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "Data-driven rules."
+    },
+    {
+      "id": "game-rps-2",
+      "prompt": "What does this print?",
+      "code": "B = {\"rock\": \"scissors\"}\nprint(B[\"rock\"] == \"scissors\")",
+      "options": [
+        "True",
+        "False",
+        "rock",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Rock beats scissors.",
+      "checkOutput": true
+    }
+  ]
+}

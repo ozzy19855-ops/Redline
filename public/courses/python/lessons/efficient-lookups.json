@@ -1,0 +1,39 @@
+{
+  "id": "efficient-lookups",
+  "moduleId": "algorithms",
+  "order": 168,
+  "title": "Thinking About Speed",
+  "xpReward": 40,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Big-O, informally\n\nHow does the work grow as the input grows?\n\n| Code shape | Grows like | 10,000 items |\n|---|---|---|\n| one loop | *n* | 10,000 steps |\n| loop inside a loop | *n²* | 100,000,000 steps |\n| `x in some_set`, `some_dict[key]` | constant | 1 step |\n\nChecking `x in some_list` walks the whole list, inside another loop that's *n²*. Swapping the list for a **set** or **dict** usually turns slow code into fast code:\n\n```python\nseen = set()\nfor x in items:\n    if x in seen:      # instant\n        ...\n    seen.add(x)\n```\n",
+  "taskDescription": "These must work on lists of 50,000 items within the time limit, nested loops will time out.\n\n1. `has_duplicates(items)`: `True` if any value appears twice\n2. `first_repeat(items)`: the first value that appears for the second time, or `None`\n3. `two_sum(numbers, target)`: a tuple of the indexes `(i, j)` with `i < j` of two numbers that add up to `target`, or `None`\n",
+  "checklist": [
+    "Use a set",
+    "Track what you've seen",
+    "Use a dict for two_sum"
+  ],
+  "starterCode": "def has_duplicates(items):\n    pass\n\n\ndef first_repeat(items):\n    pass\n\n\ndef two_sum(numbers, target):\n    pass\n",
+  "hints": [
+    "`has_duplicates`: compare `len(set(items))` with `len(items)`.",
+    "`first_repeat`: loop with a `seen` set; return as soon as an item is already in it.",
+    "`two_sum`: a dict from value to index; for each number check whether `target - number` is in it."
+  ],
+  "solutionCode": "def has_duplicates(items):\n    return len(set(items)) != len(items)\n\n\ndef first_repeat(items):\n    seen = set()\n    for item in items:\n        if item in seen:\n            return item\n        seen.add(item)\n    return None\n\n\ndef two_sum(numbers, target):\n    index_of = {}\n    for j, number in enumerate(numbers):\n        i = index_of.get(target - number)\n        if i is not None:\n            return i, j\n        index_of[number] = j\n    return None\n",
+  "validation": {
+    "testCode": "def test_small():\n    \"\"\"Correct on small inputs\"\"\"\n    assert has_duplicates([1, 2, 3, 2]) and not has_duplicates([1, 2, 3])\n    assert first_repeat([\"a\", \"b\", \"c\", \"b\", \"a\"]) == \"b\" and first_repeat([1, 2]) is None\n    assert two_sum([2, 7, 11, 15], 9) == (0, 1) and two_sum([1, 2], 10) is None\n\ndef test_large():\n    \"\"\"Fast on 50,000 items\"\"\"\n    big = list(range(50_000))\n    assert not has_duplicates(big)\n    assert first_repeat(big + [49_999]) == 49_999\n    assert two_sum(big, 99_997) == (49_998, 49_999)\n"
+  },
+  "review": [
+    {
+      "id": "efficient-lookups-1",
+      "prompt": "Which check is instant even for huge collections?",
+      "options": [
+        "x in a_list",
+        "x in a_set",
+        "a_list.index(x)",
+        "a_list.count(x)"
+      ],
+      "answer": 1,
+      "explanation": "Sets and dicts use hashing for constant-time lookups."
+    }
+  ]
+}

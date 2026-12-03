@@ -1,0 +1,50 @@
+{
+  "id": "this-in-classes",
+  "moduleId": "js-this",
+  "order": 94,
+  "title": "this in Classes & Callbacks",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# The lost-this bug\n\nClass methods lose `this` when passed as callbacks:\n\n```js\nclass Counter {\n  count = 0;\n  increment() { this.count++; }\n}\nconst c = new Counter();\n[1, 2].forEach(c.increment);   // TypeError: this is undefined\n```\n\nTwo fixes:\n\n```js\n[1, 2].forEach(() => c.increment());   // wrap it in an arrow\nclass Counter {\n  count = 0;\n  increment = () => { this.count++; };   // class field arrow: this is always the instance\n}\n```\n",
+  "taskDescription": "1. `class Clicker` with a `clicks` field, an arrow-function field `handle` that adds 1, so `[1, 2, 3].forEach(clicker.handle)` works\n2. `class Logger(prefix)` with a regular method `log(msg)` returning `PREFIX: msg`. Write `logAll(logger, messages)` that maps messages through `logger.log` **without** changing the class (use bind or an arrow)\n",
+  "checklist": [
+    "Clicker.handle keeps this",
+    "Separate instances",
+    "logAll"
+  ],
+  "starterCode": "class Clicker {\n  clicks = 0;\n  handle() {\n    this.clicks++;\n  }\n}\n\nclass Logger {\n  constructor(prefix) {\n    this.prefix = prefix;\n  }\n  log(msg) {\n    return `${this.prefix}: ${msg}`;\n  }\n}\n\nfunction logAll(logger, messages) {\n  return messages.map(logger.log);\n}\n",
+  "hints": [
+    "`handle = () => { this.clicks++; };`",
+    "`messages.map((m) => logger.log(m))` or `messages.map(logger.log.bind(logger))`"
+  ],
+  "solutionCode": "class Clicker {\n  clicks = 0;\n  handle = () => {\n    this.clicks++;\n  };\n}\n\nclass Logger {\n  constructor(prefix) {\n    this.prefix = prefix;\n  }\n  log(msg) {\n    return `${this.prefix}: ${msg}`;\n  }\n}\n\nfunction logAll(logger, messages) {\n  return messages.map((m) => logger.log(m));\n}\n",
+  "validation": {
+    "testCode": "test(\"Clicker.handle keeps this\", () => { const c = new Clicker(); [1, 2, 3].forEach(c.handle); eq(c.clicks, 3); });\ntest(\"Separate instances\", () => { const a = new Clicker(), b = new Clicker(); a.handle(); eq([a.clicks, b.clicks], [1, 0]); });\ntest(\"logAll\", () => { eq(logAll(new Logger(\"app\"), [\"start\", \"stop\"]), [\"app: start\", \"app: stop\"]); assert(!/log\\s*=\\s*\\(/.test(source), \"Don't change the Logger class.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "this-in-classes-1",
+      "prompt": "Why does `arr.forEach(obj.method)` often break?",
+      "options": [
+        "forEach is slow",
+        "The method is called without obj before the dot, so this is lost",
+        "Methods can't be passed",
+        "Syntax error"
+      ],
+      "answer": 1,
+      "explanation": "Detached methods lose this."
+    },
+    {
+      "id": "this-in-classes-2",
+      "prompt": "What does an arrow-function class field do?",
+      "options": [
+        "Makes a static method",
+        "Creates a function per instance with this fixed to that instance",
+        "Nothing special",
+        "Makes it private"
+      ],
+      "answer": 1,
+      "explanation": "Bound at creation."
+    }
+  ]
+}

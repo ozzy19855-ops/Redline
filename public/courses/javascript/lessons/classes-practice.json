@@ -1,0 +1,51 @@
+{
+  "id": "classes-practice",
+  "moduleId": "js-classes-deep",
+  "order": 105,
+  "title": "Practice: Task Board",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Putting class features together\n\nA task board is a small domain model: tasks with private state and validation, a board that manages them, and static helpers. Each class has one clear job.\n",
+  "taskDescription": "1. `class Task(title, points)`: points must be a whole number 1 to 13, else throw `RangeError`. A private `#column` starts at `\"todo\"`; a `column` getter. `move(to)` only allows `todo → doing → done` one step at a time forwards or backwards, otherwise throw `Error(\"can't move from X to Y\")`\n2. `class Board`: `add(task)` (returns the task), `column(name)` returns the titles in that column, `points(name)` sums points in a column, and an iterator over all tasks\n3. `static Board.fromTitles(titles)` makes a board with 1-point tasks\n",
+  "checklist": [
+    "Task validation",
+    "Task moves",
+    "Board columns and points",
+    "fromTitles and iteration"
+  ],
+  "starterCode": "class Task {\n\n}\n\nclass Board {\n\n}\n",
+  "hints": [
+    "`const ORDER = [\"todo\", \"doing\", \"done\"];` then allow the move when `Math.abs(ORDER.indexOf(to) - ORDER.indexOf(this.#column)) === 1`",
+    "Board: keep `#tasks = []`; `*[Symbol.iterator]() { yield* this.#tasks; }`"
+  ],
+  "solutionCode": "const ORDER = [\"todo\", \"doing\", \"done\"];\n\nclass Task {\n  #column = \"todo\";\n\n  constructor(title, points) {\n    if (!Number.isInteger(points) || points < 1 || points > 13) throw new RangeError(\"points must be 1-13\");\n    this.title = title;\n    this.points = points;\n  }\n\n  get column() {\n    return this.#column;\n  }\n\n  move(to) {\n    const from = ORDER.indexOf(this.#column);\n    const target = ORDER.indexOf(to);\n    if (target === -1 || Math.abs(target - from) !== 1) throw new Error(`can't move from ${this.#column} to ${to}`);\n    this.#column = to;\n  }\n}\n\nclass Board {\n  #tasks = [];\n\n  add(task) {\n    this.#tasks.push(task);\n    return task;\n  }\n\n  column(name) {\n    return this.#tasks.filter((t) => t.column === name).map((t) => t.title);\n  }\n\n  points(name) {\n    return this.#tasks.filter((t) => t.column === name).reduce((s, t) => s + t.points, 0);\n  }\n\n  *[Symbol.iterator]() {\n    yield* this.#tasks;\n  }\n\n  static fromTitles(titles) {\n    const board = new Board();\n    for (const title of titles) board.add(new Task(title, 1));\n    return board;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"Task validation\", async () => {\n  for (const bad of [0, 14, 2.5]) assert((await throwsError(() => new Task(\"x\", bad))) instanceof RangeError, `points ${bad} should throw`);\n  eq(new Task(\"ok\", 13).points, 13);\n});\ntest(\"Task moves\", async () => {\n  const t = new Task(\"x\", 3);\n  t.move(\"doing\"); t.move(\"done\"); t.move(\"doing\");\n  eq(t.column, \"doing\");\n  const t2 = new Task(\"y\", 1);\n  eq((await throwsError(() => t2.move(\"done\")))?.message, \"can't move from todo to done\");\n});\ntest(\"Board columns and points\", () => {\n  const b = new Board();\n  b.add(new Task(\"a\", 3)); const t = b.add(new Task(\"b\", 5)); b.add(new Task(\"c\", 2));\n  t.move(\"doing\");\n  eq(b.column(\"todo\"), [\"a\", \"c\"]); eq(b.points(\"todo\"), 5); eq(b.points(\"doing\"), 5);\n});\ntest(\"fromTitles and iteration\", () => { const b = Board.fromTitles([\"x\", \"y\"]); eq([...b].map((t) => t.title), [\"x\", \"y\"]); eq(b.points(\"todo\"), 2); });\n"
+  },
+  "review": [
+    {
+      "id": "classes-practice-1",
+      "prompt": "Why keep the column private with a getter?",
+      "options": [
+        "Speed",
+        "So it can only change through move(), which enforces the rules",
+        "Getters are required",
+        "To hide it from tests"
+      ],
+      "answer": 1,
+      "explanation": "Protect the rules."
+    },
+    {
+      "id": "classes-practice-2",
+      "prompt": "What does `yield* this.#tasks` do?",
+      "options": [
+        "Copies the array",
+        "Yields each task one by one",
+        "Returns the array",
+        "Sorts the tasks"
+      ],
+      "answer": 1,
+      "explanation": "Delegates iteration to the array."
+    }
+  ]
+}

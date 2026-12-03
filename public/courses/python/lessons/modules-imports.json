@@ -1,0 +1,61 @@
+{
+  "id": "modules-imports",
+  "moduleId": "files-modules",
+  "order": 90,
+  "title": "Modules & the Standard Library",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Using code that's already written\n\nA **module** is a file of Python code you can reuse. Python ships with hundreds of them, the **standard library**.\n\n```python\nimport math\nprint(math.sqrt(81))        # 9.0\n\nfrom random import randint, choice\nprint(randint(1, 6))\n\nimport statistics as stats\nstats.mean([2, 4, 9])       # 5\n```\n\n- `import x`: use it as `x.something`\n- `from x import y`: use `y` directly\n- `import x as z`: give it a shorter name\n\nA few favourites:\n\n| Module | Good for |\n|---|---|\n| `math` | `sqrt`, `pi`, `floor`, `ceil` |\n| `random` | dice, shuffling, random choices |\n| `collections` | `Counter` for tallying |\n| `datetime` | dates and times |\n\n## `if __name__ == \"__main__\":`\n\nCode under this line only runs when the file is executed directly, not when it's imported by another file. It's how scripts keep their \"start here\" code separate from reusable functions.\n",
+  "taskDescription": "1. Set `hypotenuse` to the length of the longest side of a right triangle with sides 9 and 12, using `math.sqrt`.\n2. Set `circle_area` to the area of a circle with radius 5 using `math.pi`, rounded to 2 decimal places.\n3. Use `collections.Counter` to count the letters in `word`, and set `most_common` to the letter that appears most.\n4. Call `random.seed(42)`, then set `roll` with `random.randint(1, 6)`.\n5. Put a `print(\"Ready\")` inside an `if __name__ == \"__main__\":` block.\n",
+  "checklist": [
+    "Use `math.sqrt` and `math.pi`",
+    "Use `Counter`",
+    "Seed and roll with `random`",
+    "Add the `__main__` guard"
+  ],
+  "starterCode": "word = \"mississippi\"\n\n# Import what you need, then build each value\n",
+  "hints": [
+    "`import math, random` and `from collections import Counter` at the top.",
+    "`math.sqrt(9 ** 2 + 12 ** 2)` and `round(math.pi * 5 ** 2, 2)`.",
+    "`Counter(word).most_common(1)` returns `[(letter, count)]`, take `[0][0]`."
+  ],
+  "solutionCode": "import math\nimport random\nfrom collections import Counter\n\nword = \"mississippi\"\n\nhypotenuse = math.sqrt(9 ** 2 + 12 ** 2)\ncircle_area = round(math.pi * 5 ** 2, 2)\nmost_common = Counter(word).most_common(1)[0][0]\n\nrandom.seed(42)\nroll = random.randint(1, 6)\n\nif __name__ == \"__main__\":\n    print(\"Ready\")\n",
+  "validation": {
+    "expectedStdout": "Ready\n",
+    "forbiddenPatterns": [
+      {
+        "pattern": "78\\.5|=\\s*15(\\.0)?\\s*$",
+        "message": "Calculate the values with the math module instead of typing them."
+      }
+    ],
+    "testCode": "import random as _random\n\ndef test_math():\n    \"\"\"math values\"\"\"\n    assert hypotenuse == 15.0, f\"hypotenuse should be 15.0, got {hypotenuse!r}.\"\n    assert circle_area == 78.54, f\"circle_area should be 78.54, got {circle_area!r}.\"\n    assert \"math.sqrt\" in CODE and \"math.pi\" in CODE, \"Use math.sqrt and math.pi.\"\n\ndef test_counter():\n    \"\"\"Counter finds the most common letter\"\"\"\n    assert most_common in (\"i\", \"s\"), f\"Got {most_common!r}.\"\n    assert \"Counter\" in CODE, \"Use collections.Counter.\"\n\ndef test_roll():\n    \"\"\"Seeded roll\"\"\"\n    _random.seed(42)\n    assert roll == _random.randint(1, 6), \"Call random.seed(42) right before random.randint(1, 6).\"\n\ndef test_main_guard():\n    \"\"\"Uses the __main__ guard\"\"\"\n    assert \"__name__\" in CODE and \"__main__\" in CODE, \"Add an if __name__ == \\\"__main__\\\": block.\"\n"
+  },
+  "review": [
+    {
+      "id": "modules-imports-1",
+      "prompt": "What does this print?",
+      "code": "from collections import Counter\nprint(Counter(\"aab\").most_common(1))",
+      "options": [
+        "[('a', 2)]",
+        "('a', 2)",
+        "a",
+        "{'a': 2, 'b': 1}"
+      ],
+      "answer": 0,
+      "explanation": "most_common(1) returns a list holding the top (item, count) pair.",
+      "checkOutput": true
+    },
+    {
+      "id": "modules-imports-2",
+      "prompt": "When does code under if __name__ == \"__main__\": run?",
+      "options": [
+        "Always",
+        "Only when the file is run directly",
+        "Only when imported",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "Importing the file skips that block."
+    }
+  ]
+}

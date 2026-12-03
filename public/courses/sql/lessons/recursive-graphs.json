@@ -1,0 +1,51 @@
+{
+  "id": "recursive-graphs",
+  "moduleId": "sql-ctes",
+  "order": 60,
+  "title": "Paths through Graphs",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Routes and networks\n\nRecursion also explores **graphs**: roads between towns, links between pages, prerequisites between courses.\n\n```sql\nWITH RECURSIVE reach(town, hops, path) AS (\n  SELECT 'A', 0, 'A'\n  UNION ALL\n  SELECT r.dest, reach.hops + 1, reach.path || '>' || r.dest\n  FROM roads r\n  JOIN reach ON r.src = reach.town\n  WHERE reach.hops < 5\n    AND instr(reach.path, r.dest) = 0      -- don't revisit (avoid cycles!)\n)\nSELECT * FROM reach;\n```\n\nGraphs can have **cycles**, so always add a guard (a depth limit and/or a visited check) or the query never ends.\n",
+  "taskDescription": "`roads(src, dest, km)` are one-way roads between towns named with single letters.\n\nWrite **two** queries:\n\n1. Every town reachable from `'A'` (not A itself) with `hops`, the **fewest** roads needed, by town\n2. The shortest route by distance from `'A'` to `'F'`: `path` (like `A>B>F`) and `km` (total), one row\n",
+  "checklist": [
+    "Reachable towns",
+    "Shortest route"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "Track `path` to avoid revisiting: `instr(path, r.dest) = 0`.",
+    "Query 1: `SELECT town, MIN(hops) ... GROUP BY town`",
+    "Query 2: carry a running `km` total, then `WHERE town = 'F' ORDER BY km LIMIT 1`."
+  ],
+  "solutionCode": "WITH RECURSIVE reach(town, hops, path) AS (\n  SELECT 'A', 0, 'A'\n  UNION ALL\n  SELECT r.dest, reach.hops + 1, reach.path || '>' || r.dest\n  FROM roads r\n  JOIN reach ON r.src = reach.town\n  WHERE instr(reach.path, r.dest) = 0\n)\nSELECT town, MIN(hops) AS hops FROM reach WHERE town <> 'A' GROUP BY town ORDER BY town;\nWITH RECURSIVE routes(town, path, km) AS (\n  SELECT 'A', 'A', 0\n  UNION ALL\n  SELECT r.dest, routes.path || '>' || r.dest, routes.km + r.km\n  FROM roads r\n  JOIN routes ON r.src = routes.town\n  WHERE instr(routes.path, r.dest) = 0\n)\nSELECT path, km FROM routes WHERE town = 'F' ORDER BY km LIMIT 1;\n",
+  "validation": {
+    "testCode": "test(\"Reachable\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"town\",\"hops\"], \"Column names\"); eq(s.rows, [[\"B\",1],[\"C\",1],[\"D\",2],[\"E\",2],[\"F\",1]]); });\ntest(\"Shortest route\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"path\",\"km\"], \"Column names\"); eq(s.rows, [[\"A>C>F\",23]]); });\n",
+    "setup": "CREATE TABLE roads (src TEXT, dest TEXT, km INTEGER);\nINSERT INTO roads VALUES\n ('A','B',7),('A','C',9),('A','F',30),('B','C',10),('B','D',15),('C','D',11),('C','F',14),\n ('D','E',6),('E','F',9),('F','E',9),('E','C',4),('G','A',3);\n"
+  },
+  "review": [
+    {
+      "id": "recursive-graphs-1",
+      "prompt": "Why guard against revisiting nodes in a graph?",
+      "options": [
+        "Speed only",
+        "Cycles would make the recursion run forever",
+        "SQL requires it",
+        "To sort"
+      ],
+      "answer": 1,
+      "explanation": "A→B→A→B... never ends."
+    },
+    {
+      "id": "recursive-graphs-2",
+      "prompt": "How do you find the shortest route once all routes are listed?",
+      "options": [
+        "MAX(km)",
+        "ORDER BY km LIMIT 1 (or MIN)",
+        "GROUP BY path",
+        "DISTINCT"
+      ],
+      "answer": 1,
+      "explanation": "Pick the smallest total."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "hashmap-rust",
+  "moduleId": "rust-collections",
+  "order": 37,
+  "title": "HashMap",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Key → value\n\n```rust\nuse std::collections::HashMap;\n\nlet mut stock: HashMap<String, u32> = HashMap::new();\nstock.insert(\"apple\".to_string(), 5);\nstock.get(\"apple\");                    // Some(&5)\n*stock.entry(\"pear\".to_string()).or_insert(0) += 3;   // insert-or-update\nstock.contains_key(\"kiwi\");\nstock.remove(\"apple\");\n\nfor (fruit, qty) in &stock { }         // order is not guaranteed!\n```\n\nThe **entry API** is the idiomatic way to count or group things. HashMap iteration order is random, sort the keys (or use `BTreeMap`) when order matters.\n",
+  "taskDescription": "1. `fn word_counts(text: &str) -> HashMap<String, usize>` (lower-cased words)\n2. `fn most_common(text: &str) -> Option<(String, usize)>`: the most common word, the alphabetically first on ties\n3. `fn group_by_length(words: &[&str]) -> HashMap<usize, Vec<String>>`, keeping input order within each group\n",
+  "checklist": [
+    "word_counts",
+    "most_common",
+    "group_by_length"
+  ],
+  "starterCode": "use std::collections::HashMap;\n\nfn word_counts(text: &str) -> HashMap<String, usize> {\n    todo!()\n}\n\nfn most_common(text: &str) -> Option<(String, usize)> {\n    todo!()\n}\n\nfn group_by_length(words: &[&str]) -> HashMap<usize, Vec<String>> {\n    todo!()\n}\n",
+  "hints": [
+    "`*counts.entry(word.to_lowercase()).or_insert(0) += 1;`",
+    "most_common: `counts.into_iter().max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(&a.0)))`"
+  ],
+  "solutionCode": "use std::collections::HashMap;\n\nfn word_counts(text: &str) -> HashMap<String, usize> {\n    let mut counts = HashMap::new();\n    for word in text.split_whitespace() {\n        *counts.entry(word.to_lowercase()).or_insert(0) += 1;\n    }\n    counts\n}\n\nfn most_common(text: &str) -> Option<(String, usize)> {\n    word_counts(text).into_iter().max_by(|a, b| a.1.cmp(&b.1).then(b.0.cmp(&a.0)))\n}\n\nfn group_by_length(words: &[&str]) -> HashMap<usize, Vec<String>> {\n    let mut groups: HashMap<usize, Vec<String>> = HashMap::new();\n    for w in words {\n        groups.entry(w.len()).or_default().push(w.to_string());\n    }\n    groups\n}\n",
+  "validation": {
+    "testCode": "check!(\"word_counts\", { let c = word_counts(\"The cat and THE hat and the bat\"); eq!(c.get(\"the\"), Some(&3)); eq!(c.get(\"and\"), Some(&2)); eq!(c.len(), 5); });\ncheck!(\"most_common\", { eq!(most_common(\"b a b a c\"), Some((\"a\".to_string(), 2))); eq!(most_common(\"\"), None); });\ncheck!(\"group_by_length\", { let g = group_by_length(&[\"hi\", \"cat\", \"yo\", \"dog\", \"a\"]); eq!(g[&2], vec![\"hi\", \"yo\"]); eq!(g[&3], vec![\"cat\", \"dog\"]); eq!(g.len(), 3); });\n"
+  },
+  "review": [
+    {
+      "id": "hashmap-rust-1",
+      "prompt": "What does this print?",
+      "code": "use std::collections::HashMap;\nlet mut m = HashMap::new();\nfor c in \"banana\".chars() { *m.entry(c).or_insert(0) += 1; }\nprintln!(\"{} {}\", m[&'a'], m[&'n']);",
+      "options": [
+        "3 2",
+        "2 3",
+        "1 1",
+        "3 3"
+      ],
+      "answer": 0,
+      "explanation": "a appears 3 times, n twice.",
+      "checkOutput": true
+    },
+    {
+      "id": "hashmap-rust-2",
+      "prompt": "Is HashMap iteration order guaranteed?",
+      "options": [
+        "Yes, insertion order",
+        "No, it's unspecified",
+        "Yes, sorted",
+        "Only for strings"
+      ],
+      "answer": 1,
+      "explanation": "Use BTreeMap or sort keys for a stable order."
+    }
+  ]
+}

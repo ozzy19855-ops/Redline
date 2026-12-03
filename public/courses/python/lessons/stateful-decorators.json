@@ -1,0 +1,52 @@
+{
+  "id": "stateful-decorators",
+  "moduleId": "decorators-deep",
+  "order": 123,
+  "title": "Decorators That Remember",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Keeping state between calls\n\nA decorator's wrapper can store data as **attributes on itself**:\n\n```python\nfrom functools import wraps\n\ndef count_calls(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return fn(*args, **kwargs)\n    wrapper.calls = 0\n    return wrapper\n\n@count_calls\ndef ping():\n    return \"pong\"\n\nping(); ping()\nping.calls   # 2\n```\n\nA class with `__call__` can do the same job and is easier to extend.\n",
+  "taskDescription": "1. `count_calls`: as above, with a `calls` counter on the wrapper\n2. `memo`: caches results in a dict stored on the wrapper as `wrapper.cache`, keyed by the positional arguments tuple\n3. `once`: the function only really runs the first time; later calls return the first result\n",
+  "checklist": [
+    "count_calls",
+    "memo caches",
+    "once"
+  ],
+  "starterCode": "from functools import wraps\n",
+  "hints": [
+    "memo: `if args not in wrapper.cache: wrapper.cache[args] = fn(*args)`",
+    "once: store `wrapper.done` and `wrapper.result`"
+  ],
+  "solutionCode": "from functools import wraps\n\ndef count_calls(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return fn(*args, **kwargs)\n    wrapper.calls = 0\n    return wrapper\n\ndef memo(fn):\n    @wraps(fn)\n    def wrapper(*args):\n        if args not in wrapper.cache:\n            wrapper.cache[args] = fn(*args)\n        return wrapper.cache[args]\n    wrapper.cache = {}\n    return wrapper\n\ndef once(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        if not wrapper.done:\n            wrapper.result = fn(*args, **kwargs)\n            wrapper.done = True\n        return wrapper.result\n    wrapper.done = False\n    wrapper.result = None\n    return wrapper\n",
+  "validation": {
+    "testCode": "def test_count():\n    \"\"\"count_calls\"\"\"\n    @count_calls\n    def f(x):\n        return x\n    f(1); f(2); f(3)\n    assert f.calls == 3\n\ndef test_memo():\n    \"\"\"memo caches\"\"\"\n    runs = []\n    @memo\n    def slow(x):\n        runs.append(x)\n        return x * x\n    assert slow(4) == 16 and slow(4) == 16 and runs == [4] and slow.cache == {(4,): 16}\n\ndef test_once():\n    \"\"\"once\"\"\"\n    runs = []\n    @once\n    def setup(n):\n        runs.append(n)\n        return f\"ready {n}\"\n    assert setup(1) == \"ready 1\" and setup(2) == \"ready 1\" and runs == [1]\n"
+  },
+  "review": [
+    {
+      "id": "stateful-decorators-1",
+      "prompt": "What does this print?",
+      "code": "def f():\n    f.n += 1\n    return f.n\nf.n = 0\nf(); f()\nprint(f.n)",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "Error"
+      ],
+      "answer": 2,
+      "explanation": "Functions can hold attributes.",
+      "checkOutput": true
+    },
+    {
+      "id": "stateful-decorators-2",
+      "prompt": "Where does a stateful decorator keep its data here?",
+      "options": [
+        "In a global",
+        "As attributes on the wrapper function",
+        "In a file",
+        "In the original function's arguments"
+      ],
+      "answer": 1,
+      "explanation": "wrapper.calls, wrapper.cache..."
+    }
+  ]
+}

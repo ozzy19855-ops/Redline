@@ -1,0 +1,52 @@
+{
+  "id": "box-recursive",
+  "moduleId": "rust-smart-pointers",
+  "order": 61,
+  "title": "Box & Recursive Types",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Putting data on the heap\n\n`Box<T>` stores a value on the heap and owns it. Its main uses:\n\n- **Recursive types**, whose size would otherwise be infinite\n- Trait objects (`Box<dyn Trait>`)\n- Moving large values cheaply\n\n```rust\nenum Expr {\n    Num(f64),\n    Add(Box<Expr>, Box<Expr>),\n    Mul(Box<Expr>, Box<Expr>),\n}\n\nfn eval(e: &Expr) -> f64 {\n    match e {\n        Expr::Num(n) => *n,\n        Expr::Add(a, b) => eval(a) + eval(b),\n        Expr::Mul(a, b) => eval(a) * eval(b),\n    }\n}\n```\n\n`Box` dereferences automatically, so `eval(a)` works even though `a` is a `&Box<Expr>`.\n",
+  "taskDescription": "`enum Expr { Num(f64), Add(Box<Expr>, Box<Expr>), Sub(Box<Expr>, Box<Expr>), Mul(Box<Expr>, Box<Expr>), Neg(Box<Expr>) }`\n\n1. `fn eval(e: &Expr) -> f64`\n2. `fn show(e: &Expr) -> String` fully bracketed: `\"((1 + 2) * -3)\"` (numbers with `{}`, negation as `-x`)\n3. `fn count_nodes(e: &Expr) -> usize`\n4. Helper constructors `fn num(n: f64) -> Expr`, `fn add(a: Expr, b: Expr) -> Expr`, `fn mul(a: Expr, b: Expr) -> Expr`\n",
+  "checklist": [
+    "eval",
+    "show",
+    "count_nodes",
+    "Constructors"
+  ],
+  "starterCode": "enum Expr {\n    Num(f64),\n    Add(Box<Expr>, Box<Expr>),\n    Sub(Box<Expr>, Box<Expr>),\n    Mul(Box<Expr>, Box<Expr>),\n    Neg(Box<Expr>),\n}\n",
+  "hints": [
+    "`fn add(a: Expr, b: Expr) -> Expr { Expr::Add(Box::new(a), Box::new(b)) }`"
+  ],
+  "solutionCode": "enum Expr {\n    Num(f64),\n    Add(Box<Expr>, Box<Expr>),\n    Sub(Box<Expr>, Box<Expr>),\n    Mul(Box<Expr>, Box<Expr>),\n    Neg(Box<Expr>),\n}\n\nfn num(n: f64) -> Expr {\n    Expr::Num(n)\n}\n\nfn add(a: Expr, b: Expr) -> Expr {\n    Expr::Add(Box::new(a), Box::new(b))\n}\n\nfn mul(a: Expr, b: Expr) -> Expr {\n    Expr::Mul(Box::new(a), Box::new(b))\n}\n\nfn eval(e: &Expr) -> f64 {\n    match e {\n        Expr::Num(n) => *n,\n        Expr::Add(a, b) => eval(a) + eval(b),\n        Expr::Sub(a, b) => eval(a) - eval(b),\n        Expr::Mul(a, b) => eval(a) * eval(b),\n        Expr::Neg(a) => -eval(a),\n    }\n}\n\nfn show(e: &Expr) -> String {\n    match e {\n        Expr::Num(n) => format!(\"{}\", n),\n        Expr::Add(a, b) => format!(\"({} + {})\", show(a), show(b)),\n        Expr::Sub(a, b) => format!(\"({} - {})\", show(a), show(b)),\n        Expr::Mul(a, b) => format!(\"({} * {})\", show(a), show(b)),\n        Expr::Neg(a) => format!(\"-{}\", show(a)),\n    }\n}\n\nfn count_nodes(e: &Expr) -> usize {\n    match e {\n        Expr::Num(_) => 1,\n        Expr::Add(a, b) | Expr::Sub(a, b) | Expr::Mul(a, b) => 1 + count_nodes(a) + count_nodes(b),\n        Expr::Neg(a) => 1 + count_nodes(a),\n    }\n}\n",
+  "validation": {
+    "testCode": "fn sample() -> Expr { mul(add(num(1.0), num(2.0)), Expr::Neg(Box::new(num(3.0)))) }\ncheck!(\"eval\", { near!(eval(&sample()), -9.0); near!(eval(&Expr::Sub(Box::new(num(10.0)), Box::new(num(4.5)))), 5.5); });\ncheck!(\"show\", { eq!(show(&sample()), \"((1 + 2) * -3)\"); });\ncheck!(\"count_nodes\", { eq!(count_nodes(&sample()), 6); });\ncheck!(\"Constructors\", { near!(eval(&add(num(2.0), num(3.0))), 5.0); });\n"
+  },
+  "review": [
+    {
+      "id": "box-recursive-1",
+      "prompt": "Why does a recursive enum need Box?",
+      "options": [
+        "Speed",
+        "Without it the type's size would be infinite",
+        "Enums can't hold structs",
+        "To make it Copy"
+      ],
+      "answer": 1,
+      "explanation": "A Box has a fixed pointer size."
+    },
+    {
+      "id": "box-recursive-2",
+      "prompt": "What does this print?",
+      "code": "let b = Box::new(41);\nlet n = *b + 1;\nprintln!(\"{n} {}\", b);",
+      "options": [
+        "42 41",
+        "42 42",
+        "41 41",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "* dereferences; Box displays its contents.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "derive-traits",
+  "moduleId": "rust-structs",
+  "order": 30,
+  "title": "Deriving Traits",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Free functionality\n\n`#[derive(...)]` asks the compiler to write common trait implementations for you:\n\n| Derive | Gives you |\n|---|---|\n| `Debug` | `{:?}` printing |\n| `Clone`, `Copy` | `.clone()`, implicit copies |\n| `PartialEq`, `Eq` | `==` and `!=` |\n| `PartialOrd`, `Ord` | `<`, `>`, sorting (fields compared in order) |\n| `Hash` | use as a HashMap key |\n| `Default` | `Type::default()` with zero / empty values |\n\n```rust\n#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]\nstruct Version { major: u32, minor: u32, patch: u32 }\n```\n\nDerived ordering compares fields top to bottom, which is exactly right for versions.\n",
+  "taskDescription": "Create `struct Version { major: u32, minor: u32, patch: u32 }` deriving `Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default`, plus:\n\n1. `fn parse_version(s: &str) -> Option<Version>` for `\"1.12.3\"`\n2. `fn newest(versions: &[Version]) -> Option<Version>`\n3. `fn sorted(versions: &[Version]) -> Vec<Version>` (ascending)\n",
+  "checklist": [
+    "Derives work",
+    "parse_version",
+    "newest",
+    "sorted"
+  ],
+  "starterCode": "struct Version {\n    major: u32,\n    minor: u32,\n    patch: u32,\n}\n",
+  "hints": [
+    "parse_version: `let mut parts = s.split('.'); let major = parts.next()?.parse().ok()?;` … then check `parts.next().is_none()`.",
+    "newest: `versions.iter().copied().max()`"
+  ],
+  "solutionCode": "#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Default)]\nstruct Version {\n    major: u32,\n    minor: u32,\n    patch: u32,\n}\n\nfn parse_version(s: &str) -> Option<Version> {\n    let mut parts = s.split('.');\n    let major = parts.next()?.parse().ok()?;\n    let minor = parts.next()?.parse().ok()?;\n    let patch = parts.next()?.parse().ok()?;\n    if parts.next().is_some() {\n        return None;\n    }\n    Some(Version { major, minor, patch })\n}\n\nfn newest(versions: &[Version]) -> Option<Version> {\n    versions.iter().copied().max()\n}\n\nfn sorted(versions: &[Version]) -> Vec<Version> {\n    let mut v = versions.to_vec();\n    v.sort();\n    v\n}\n",
+  "validation": {
+    "testCode": "fn v(a: u32, b: u32, c: u32) -> Version { Version { major: a, minor: b, patch: c } }\ncheck!(\"Derives\", { eq!(Version::default(), v(0, 0, 0)); expect!(v(1, 2, 3) < v(1, 10, 0), \"1.2.3 < 1.10.0\"); eq!(format!(\"{:?}\", v(1, 0, 0)), \"Version { major: 1, minor: 0, patch: 0 }\"); });\ncheck!(\"parse_version\", { eq!(parse_version(\"1.12.3\"), Some(v(1, 12, 3))); eq!(parse_version(\"1.2\"), None); eq!(parse_version(\"1.2.3.4\"), None); eq!(parse_version(\"a.b.c\"), None); });\ncheck!(\"newest\", { eq!(newest(&[v(1, 9, 9), v(2, 0, 0), v(1, 10, 0)]), Some(v(2, 0, 0))); eq!(newest(&[]), None); });\ncheck!(\"sorted\", { eq!(sorted(&[v(2, 0, 0), v(1, 10, 0), v(1, 2, 3)]), vec![v(1, 2, 3), v(1, 10, 0), v(2, 0, 0)]); });\n"
+  },
+  "review": [
+    {
+      "id": "derive-traits-1",
+      "prompt": "How does a derived PartialOrd compare two structs?",
+      "options": [
+        "By size",
+        "Field by field, in declaration order",
+        "Randomly",
+        "By the last field"
+      ],
+      "answer": 1,
+      "explanation": "Lexicographic order over the fields."
+    },
+    {
+      "id": "derive-traits-2",
+      "prompt": "What does this print?",
+      "code": "#[derive(Debug, Default)]\nstruct S { n: i32, name: String, ok: bool }\nprintln!(\"{:?}\", S::default());",
+      "options": [
+        "S { n: 0, name: \"\", ok: false }",
+        "S { }",
+        "S(0, \"\", false)",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Default gives zero, empty and false.",
+      "checkOutput": true
+    }
+  ]
+}

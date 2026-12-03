@@ -1,0 +1,55 @@
+{
+  "id": "compose-curry",
+  "moduleId": "js-functional",
+  "order": 134,
+  "title": "Composition & Currying",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Building functions from functions\n\n**Composition** chains small functions together:\n\n```js\nconst pipe = (...fns) => (x) => fns.reduce((v, f) => f(v), x);    // left to right\nconst compose = (...fns) => (x) => fns.reduceRight((v, f) => f(v), x);  // right to left\n\nconst slug = pipe(\n  (s) => s.trim(),\n  (s) => s.toLowerCase(),\n  (s) => s.replace(/\\s+/g, \"-\"),\n);\nslug(\"  Hello World \");   // \"hello-world\"\n```\n\n**Currying** turns `f(a, b, c)` into `f(a)(b)(c)`, so you can fill in arguments one at a time:\n\n```js\nconst curry = (fn) => function curried(...args) {\n  return args.length >= fn.length ? fn(...args) : (...more) => curried(...args, ...more);\n};\nconst add3 = curry((a, b, c) => a + b + c);\nadd3(1)(2)(3);  add3(1, 2)(3);  add3(1)(2, 3);   // all 6\n```\n\n`fn.length` is the number of parameters a function declares.\n",
+  "taskDescription": "1. `pipe(...fns)` and `compose(...fns)` as above. With no functions, return the input unchanged.\n2. `curry(fn)` as above\n3. Use them: `formatPrice` is a `pipe` that turns `1234.5` into `\"£1,234.50\"`, using `toFixed(2)` and a regex that adds commas\n4. `const discount = curry((percent, price) => ...)` returns the price reduced by `percent`%, rounded to 2 decimal places. Then `tenOff = discount(10)`.\n",
+  "checklist": [
+    "pipe and compose",
+    "curry",
+    "formatPrice built with pipe",
+    "discount and tenOff"
+  ],
+  "starterCode": "const pipe = (...fns) => (x) => x;\nconst compose = (...fns) => (x) => x;\nconst curry = (fn) => fn;\n\nconst formatPrice = (n) => String(n);\nconst discount = (percent, price) => price;\nconst tenOff = (price) => price;\n",
+  "hints": [
+    "Add the commas with `s.replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\")` on the whole-number part.",
+    "`const tenOff = discount(10);`"
+  ],
+  "solutionCode": "const pipe = (...fns) => (x) => fns.reduce((v, f) => f(v), x);\nconst compose = (...fns) => (x) => fns.reduceRight((v, f) => f(v), x);\nconst curry = (fn) =>\n  function curried(...args) {\n    return args.length >= fn.length ? fn(...args) : (...more) => curried(...args, ...more);\n  };\n\nconst formatPrice = pipe(\n  (n) => n.toFixed(2),\n  (s) => {\n    const [whole, pence] = s.split(\".\");\n    return `${whole.replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\")}.${pence}`;\n  },\n  (s) => `£${s}`,\n);\n\nconst discount = curry((percent, price) => Math.round(price * (100 - percent)) / 100);\nconst tenOff = discount(10);\n",
+  "validation": {
+    "testCode": "test(\"pipe and compose\", () => { const inc = (x) => x + 1, dbl = (x) => x * 2; eq(pipe(inc, dbl)(3), 8); eq(compose(inc, dbl)(3), 7); eq(pipe()(5), 5); });\ntest(\"curry\", () => { const add3 = curry((a, b, c) => a + b + c); eq([add3(1)(2)(3), add3(1, 2)(3), add3(1)(2, 3), add3(1, 2, 3)], [6, 6, 6, 6]); });\ntest(\"formatPrice\", () => { eq(formatPrice(1234.5), \"£1,234.50\"); eq(formatPrice(5), \"£5.00\"); eq(formatPrice(1234567.891), \"£1,234,567.89\"); assert(/formatPrice\\s*=\\s*pipe\\(/.test(source), \"Build formatPrice with pipe(...).\"); });\ntest(\"discount\", () => { eq(discount(20)(50), 40); eq(discount(25, 9.99), 7.49); eq(tenOff(80), 72); });\n"
+  },
+  "review": [
+    {
+      "id": "compose-curry-1",
+      "prompt": "What does this print?",
+      "code": "const pipe = (...f) => (x) => f.reduce((v, g) => g(v), x);\nconsole.log(pipe((x) => x + 1, (x) => x * 10)(2));",
+      "options": [
+        "30",
+        "21",
+        "12",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "Left to right: (2 + 1) * 10.",
+      "checkOutput": true
+    },
+    {
+      "id": "compose-curry-2",
+      "prompt": "What does this print?",
+      "code": "const f = (a, b, c) => 0;\nconsole.log(f.length, ((...r) => 0).length);",
+      "options": [
+        "3 0",
+        "3 1",
+        "0 0",
+        "3 3"
+      ],
+      "answer": 0,
+      "explanation": "Rest parameters don't count towards length.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "dunder-arithmetic",
+  "moduleId": "dunder-deep",
+  "order": 231,
+  "title": "Operator Overloading",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Making + and * work on your objects\n\nPython turns operators into method calls: `a + b` calls `a.__add__(b)`.\n\n```python\nclass Money:\n    def __init__(self, pence):\n        self.pence = pence\n    def __add__(self, other):\n        return Money(self.pence + other.pence)\n    def __mul__(self, n):\n        return Money(self.pence * n)\n```\n\n| Operator | Method |\n|---|---|\n| `+ - *` | `__add__` `__sub__` `__mul__` |\n| `/ //` | `__truediv__` `__floordiv__` |\n| `-x` | `__neg__` |\n| `== <` | `__eq__` `__lt__` |\n\nIf your method can't handle the other type, `return NotImplemented` (not raise) so Python can try other options.\n",
+  "taskDescription": "Write `class Vector(x, y)`:\n\n1. `+` and `-` with another Vector, `*` with a number, `-v` (negation)\n2. `==` compares coordinates; `abs(v)` gives the length (`__abs__`)\n3. `repr` is `Vector(3, 4)`\n4. adding something that isn't a Vector returns `NotImplemented` (so `v + 5` raises `TypeError`)\n",
+  "checklist": [
+    "+ and -",
+    "* and negation",
+    "== and abs",
+    "repr",
+    "NotImplemented"
+  ],
+  "starterCode": "class Vector:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n",
+  "hints": [
+    "`if not isinstance(other, Vector): return NotImplemented`",
+    "`__abs__` returns `(self.x ** 2 + self.y ** 2) ** 0.5`"
+  ],
+  "solutionCode": "class Vector:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __add__(self, other):\n        if not isinstance(other, Vector):\n            return NotImplemented\n        return Vector(self.x + other.x, self.y + other.y)\n\n    def __sub__(self, other):\n        if not isinstance(other, Vector):\n            return NotImplemented\n        return Vector(self.x - other.x, self.y - other.y)\n\n    def __mul__(self, n):\n        if not isinstance(n, (int, float)):\n            return NotImplemented\n        return Vector(self.x * n, self.y * n)\n\n    def __neg__(self):\n        return Vector(-self.x, -self.y)\n\n    def __eq__(self, other):\n        return isinstance(other, Vector) and (self.x, self.y) == (other.x, other.y)\n\n    def __abs__(self):\n        return (self.x ** 2 + self.y ** 2) ** 0.5\n\n    def __repr__(self):\n        return f\"Vector({self.x}, {self.y})\"\n",
+  "validation": {
+    "testCode": "def test_add_sub():\n    \"\"\"+ and -\"\"\"\n    assert Vector(1, 2) + Vector(3, 4) == Vector(4, 6) and Vector(5, 5) - Vector(1, 2) == Vector(4, 3)\n\ndef test_mul_neg():\n    \"\"\"* and negation\"\"\"\n    assert Vector(1, -2) * 3 == Vector(3, -6) and -Vector(1, -2) == Vector(-1, 2)\n\ndef test_eq_abs():\n    \"\"\"== and abs\"\"\"\n    assert abs(Vector(3, 4)) == 5 and Vector(1, 1) != Vector(1, 2) and Vector(1, 1) != (1, 1)\n\ndef test_repr():\n    \"\"\"repr\"\"\"\n    assert repr(Vector(3, 4)) == \"Vector(3, 4)\"\n\ndef test_not_implemented():\n    \"\"\"NotImplemented\"\"\"\n    try:\n        Vector(1, 1) + 5\n    except TypeError:\n        pass\n    else:\n        assert False\n    assert Vector(1, 1).__add__(5) is NotImplemented\n"
+  },
+  "review": [
+    {
+      "id": "dunder-arithmetic-1",
+      "prompt": "What does `a + b` call?",
+      "options": [
+        "add(a, b)",
+        "a.__add__(b)",
+        "b.__add__(a)",
+        "a.plus(b)"
+      ],
+      "answer": 1,
+      "explanation": "Operators map to dunder methods."
+    },
+    {
+      "id": "dunder-arithmetic-2",
+      "prompt": "What should __add__ return when it can't handle the other value?",
+      "options": [
+        "None",
+        "NotImplemented",
+        "raise ValueError",
+        "0"
+      ],
+      "answer": 1,
+      "explanation": "Python then tries the other side or raises TypeError."
+    }
+  ]
+}

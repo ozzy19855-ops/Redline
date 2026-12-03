@@ -1,0 +1,39 @@
+{
+  "id": "particles",
+  "moduleId": "clones",
+  "order": 35,
+  "title": "Particle Bursts",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Fireworks with clones\n\nGive each clone a different direction and they burst outwards like a firework:\n\n```\nrepeat (12)\n  turn ↻ (30) degrees\n  create clone of myself\nend\n\nwhen I start as a clone\nswitch costume to [star]\nrepeat (20)\n  move (6) steps\nend\ndelete this clone\n```\n\nEach clone copies the direction the original was facing at that moment, so turning between clones spreads them out.\n",
+  "taskDescription": "1. When the flag is clicked: go to 0, 0, point in direction 0, then repeat 12 times: turn ↻ 30 degrees and create a clone.\n2. When I start as a clone: switch to `star`, repeat 20 times move 6 steps, then delete this clone.\n",
+  "checklist": [
+    "12 clones",
+    "Each faces a different way",
+    "They fly out and vanish"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Turn *then* create, inside the repeat.",
+    "12 × 30° = 360°: a full circle.",
+    "Clone script: star costume, repeat 20 move 6, delete."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 12}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 30}}}}, \"next\": {\"block\": {\"type\": \"control_create_clone_of\"}}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"control_start_as_clone\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"star\"}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 20}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 6}}}}}}}, \"next\": {\"block\": {\"type\": \"control_delete_this_clone\"}}}}}}, \"x\": 380, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "const burst = run({ seconds: 0.45 });\ntest(\"Makes 12 particles\", () => assert(result.clonesCreated === 12, `Created ${result.clonesCreated} clones.`));\ntest(\"All different directions\", () => assert(new Set(burst.clones.map((c) => c.direction)).size === 12, \"Turn 30° before each clone.\"));\ntest(\"They fly outward\", () => assert(burst.clones.some((c) => Math.hypot(c.x, c.y) > 10), \"Clones should move away from the centre.\"));\ntest(\"All gone at the end\", () => assert(result.clones.length === 0, \"Delete each particle after it moves.\"));\n"
+  },
+  "review": [
+    {
+      "id": "particles-1",
+      "prompt": "12 clones are made, turning 30° between each. How much has the original turned in total?",
+      "options": [
+        "30°",
+        "180°",
+        "360°",
+        "12°"
+      ],
+      "answer": 2,
+      "explanation": "12 × 30 = 360."
+    }
+  ]
+}

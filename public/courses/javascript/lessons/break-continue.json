@@ -1,0 +1,61 @@
+{
+  "id": "break-continue",
+  "moduleId": "js-loops",
+  "order": 33,
+  "title": "break & continue",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Controlling loops\n\n- **`break`** leaves the loop immediately.\n- **`continue`** skips to the next round.\n\n```js\nfor (let i = 1; i <= 10; i++) {\n  if (i % 2 === 0) continue;   // skip evens\n  if (i > 7) break;            // stop after 7\n  console.log(i);              // 1 3 5 7\n}\n```\n\nA common pattern is to loop \"forever\" and `break` when you're done:\n\n```js\nwhile (true) {\n  const line = prompt(\"Command?\");\n  if (line === null || line === \"quit\") break;\n}\n```\n",
+  "taskDescription": "Keep reading numbers with `prompt` until the user types `done` (or input runs out, `null`).\n\n- Skip negative numbers with `continue`. Don't add them.\n- Then print `Total: <sum>` and `Count: <how many were added>`.\n\nFor inputs `5, -2, 10, done` print `Total: 15` and `Count: 2`.\n",
+  "checklist": [
+    "Loop until done or null",
+    "Skip negatives with continue",
+    "Print total and count"
+  ],
+  "starterCode": "let total = 0;\nlet count = 0;\n",
+  "hints": [
+    "`while (true) { const line = prompt(\"Number?\"); if (line === null || line === \"done\") break; ... }`",
+    "`if (n < 0) continue;`"
+  ],
+  "solutionCode": "let total = 0;\nlet count = 0;\n\nwhile (true) {\n  const line = prompt(\"Number?\");\n  if (line === null || line === \"done\") break;\n  const n = Number(line);\n  if (n < 0) continue;\n  total += n;\n  count++;\n}\nconsole.log(`Total: ${total}`);\nconsole.log(`Count: ${count}`);\n",
+  "validation": {
+    "testCode": "test(\"Uses break and continue\", () => assert(/\\bbreak\\b/.test(source) && /\\bcontinue\\b/.test(source), \"Use both break and continue.\"));\ntest(\"Stops when input runs out\", async () => { const out = await run([\"1\", \"2\", \"3\"]); assert(out.includes(\"Total: 6\") && out.includes(\"Count: 3\")); });\ntest(\"Ignores numbers after done\", async () => { const out = await run([\"4\", \"done\", \"100\"]); assert(out.includes(\"Total: 4\"), \"Stop reading at done.\"); });\n",
+    "expectedStdout": "Total: 15\nCount: 2\n",
+    "stdin": [
+      "5",
+      "-2",
+      "10",
+      "done"
+    ]
+  },
+  "review": [
+    {
+      "id": "break-continue-1",
+      "prompt": "What does this print?",
+      "code": "for (let i = 0; i < 5; i++) {\n  if (i === 3) break;\n  console.log(i);\n}",
+      "options": [
+        "0\n1\n2",
+        "0\n1\n2\n3",
+        "3",
+        "0\n1\n2\n4"
+      ],
+      "answer": 0,
+      "explanation": "break leaves the loop as soon as i is 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "break-continue-2",
+      "prompt": "What does this print?",
+      "code": "let out = \"\";\nfor (const c of \"a1b2\") {\n  if (c >= \"0\" && c <= \"9\") continue;\n  out += c;\n}\nconsole.log(out);",
+      "options": [
+        "ab",
+        "12",
+        "a1b2",
+        "a"
+      ],
+      "answer": 0,
+      "explanation": "Digits are skipped by continue.",
+      "checkOutput": true
+    }
+  ]
+}

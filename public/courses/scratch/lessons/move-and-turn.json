@@ -1,0 +1,39 @@
+{
+  "id": "move-and-turn",
+  "moduleId": "getting-started",
+  "order": 2,
+  "title": "Move & Turn",
+  "xpReward": 10,
+  "estimatedMinutes": 6,
+  "theoryMarkdown": "# Moving the sprite\n\nThe stage is a grid. The centre is **x: 0, y: 0**. The robot starts there, facing **right** (direction 90).\n\nBlue **Motion** blocks move it:\n\n- `move (10) steps`: moves forward in the direction it's facing\n- `turn ↻ (15) degrees`: turns clockwise\n- `turn ↺ (15) degrees`: turns anticlockwise\n\nTurning 90° clockwise from facing right makes the robot face **down**.\n",
+  "taskDescription": "When the flag is clicked:\n\n1. Move 100 steps\n2. Turn ↻ 90 degrees\n3. Move 50 steps\n\nThe robot should end up at **x: 100, y: -50**.\n",
+  "checklist": [
+    "Move 100 steps",
+    "Turn ↻ 90 degrees",
+    "Move 50 steps"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Motion blocks are blue.",
+    "Put them in order: move, turn, move.",
+    "Change the numbers by clicking the white ovals."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}, \"next\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 50}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Ends at x: 100\", () => assert(near(result.sprite.x, 100), `x is ${Math.round(result.sprite.x)}, should be 100.`));\ntest(\"Ends at y: -50\", () => assert(near(result.sprite.y, -50), `y is ${Math.round(result.sprite.y)}, should be -50.`));\ntest(\"Faces down\", () => assert(result.sprite.direction === 180, \"After turning 90° clockwise the robot should face down (180).\"));\ntest(\"Uses move and turn\", () => assert(count(\"motion_movesteps\") === 2 && uses(\"motion_turnright\"), \"Use two move blocks and one turn ↻ block.\"));\n"
+  },
+  "review": [
+    {
+      "id": "move-and-turn-1",
+      "prompt": "The robot faces right (90) and turns ↻ 90 degrees. Which way does it face now?",
+      "options": [
+        "Up",
+        "Down",
+        "Left",
+        "Right"
+      ],
+      "answer": 1,
+      "explanation": "Clockwise from right is down (180)."
+    }
+  ]
+}

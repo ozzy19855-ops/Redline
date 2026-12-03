@@ -1,0 +1,51 @@
+{
+  "id": "anti-join",
+  "moduleId": "sql-joins",
+  "order": 25,
+  "title": "Finding Missing Matches",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Who has nothing?\n\nA common question: \"which customers have **never** ordered?\" Use `LEFT JOIN` and keep the rows where the right side is NULL:\n\n```sql\nSELECT c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;\n```\n\nThis pattern is called an **anti-join**.\n\n`CROSS JOIN` is the opposite extreme: every row paired with every row. It's useful for building grids, such as every student × every course.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `students` | id, name, year, house |\n| `teachers` | id, name, subject |\n| `courses` | id, title, teacher_id, credits |\n| `enrollments` | student_id, course_id, grade |\n",
+  "taskDescription": "Write **three** queries:\n\n1. `name` of students not enrolled in any course, by name\n2. `title` of courses nobody is enrolled in, by title\n3. Using `CROSS JOIN`: `student` and `course` for every year-13 student paired with every course worth 15 credits, by student then course\n",
+  "checklist": [
+    "Students with no courses",
+    "Empty courses",
+    "CROSS JOIN grid"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n\n-- Query 3\n",
+  "hints": [
+    "`LEFT JOIN enrollments e ON e.student_id = s.id WHERE e.student_id IS NULL`",
+    "`FROM students s CROSS JOIN courses c WHERE s.year = 13 AND c.credits = 15`"
+  ],
+  "solutionCode": "SELECT s.name\nFROM students s\nLEFT JOIN enrollments e ON e.student_id = s.id\nWHERE e.student_id IS NULL\nORDER BY s.name;\nSELECT c.title\nFROM courses c\nLEFT JOIN enrollments e ON e.course_id = c.id\nWHERE e.course_id IS NULL\nORDER BY c.title;\nSELECT s.name AS student, c.title AS course\nFROM students s\nCROSS JOIN courses c\nWHERE s.year = 13 AND c.credits = 15\nORDER BY student, course;\n",
+  "validation": {
+    "testCode": "test(\"Unenrolled students\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"name\"], \"Column names\"); eq(s.rows, [[\"Isla\"]]); });\ntest(\"Empty courses\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"title\"], \"Column names\"); eq(s.rows, [[\"Robotics\"]]); });\ntest(\"Grid\", () => { const s = results()[2]; assert(s, \"Write query 3.\"); eq(s.columns, [\"student\",\"course\"], \"Column names\"); eq(s.rows, [[\"Hugo\",\"Databases\"],[\"Hugo\",\"Programming\"],[\"Hugo\",\"Robotics\"],[\"Isla\",\"Databases\"],[\"Isla\",\"Programming\"],[\"Isla\",\"Robotics\"]]); });\ntest(\"CROSS JOIN\", () => assert(/CROSS\\s+JOIN/i.test(source), \"Use CROSS JOIN for query 3.\"));\n",
+    "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+  },
+  "review": [
+    {
+      "id": "anti-join-1",
+      "prompt": "In an anti-join, what does `WHERE right.id IS NULL` keep?",
+      "options": [
+        "Matched rows",
+        "Rows with no match",
+        "All rows",
+        "No rows"
+      ],
+      "answer": 1,
+      "explanation": "Unmatched rows have NULL on the right."
+    },
+    {
+      "id": "anti-join-2",
+      "prompt": "A CROSS JOIN of 3 rows with 4 rows gives...",
+      "options": [
+        "3",
+        "4",
+        "7",
+        "12"
+      ],
+      "answer": 3,
+      "explanation": "Every combination."
+    }
+  ]
+}

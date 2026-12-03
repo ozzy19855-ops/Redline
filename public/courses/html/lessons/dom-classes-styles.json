@@ -1,0 +1,52 @@
+{
+  "id": "dom-classes-styles",
+  "moduleId": "dom-basics",
+  "order": 57,
+  "title": "Changing Classes & Styles",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Changing the look from JavaScript\n\nPrefer toggling **classes**, and keep the styling itself in CSS:\n\n```js\nconst box = document.querySelector(\".box\");\nbox.classList.add(\"active\");\nbox.classList.remove(\"hidden\");\nbox.classList.toggle(\"open\");            // add if missing, remove if present\nbox.classList.contains(\"open\");          // true / false\n\nbox.style.backgroundColor = \"gold\";      // inline style (camelCase)\nbox.style.setProperty(\"--size\", \"40px\"); // CSS variables\n\nbox.setAttribute(\"aria-expanded\", \"true\");\nbox.dataset.state = \"loading\";           // <div data-state=\"loading\">\nbox.hidden = true;                       // the hidden attribute\n```\n",
+  "taskDescription": "CSS for `.highlight` and `.hidden` is provided. Write a script that:\n\n1. adds `highlight` to every `li` whose text includes `\"JS\"`\n2. removes `hidden` from `#extra`\n3. toggles `dark` on `<body>` **twice** (so it ends up off), then once more (so it ends up on)\n4. sets the CSS variable `--accent` on `<html>` to `rebeccapurple`\n5. sets `data-status=\"ready\"` on `#app`\n",
+  "checklist": [
+    "Add highlight",
+    "Remove hidden",
+    "Toggle dark",
+    "Set a CSS variable",
+    "Set a data attribute"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Classes</title>\n    <style>\n      .highlight { background: gold; }\n      .hidden { display: none; }\n      .accent { color: var(--accent, black); }\n    </style>\n  </head>\n  <body>\n    <div id=\"app\">\n      <ul><li>HTML</li><li>CSS</li><li>JS basics</li><li>Advanced JS</li></ul>\n      <p id=\"extra\" class=\"hidden\">Extra content</p>\n      <p class=\"accent\">Accent text</p>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`document.querySelectorAll(\"li\").forEach((li) => { if (li.textContent.includes(\"JS\")) li.classList.add(\"highlight\"); });`",
+    "`document.documentElement.style.setProperty(\"--accent\", \"rebeccapurple\");`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Classes</title>\n    <style>\n      .highlight { background: gold; }\n      .hidden { display: none; }\n      .accent { color: var(--accent, black); }\n    </style>\n  </head>\n  <body>\n    <div id=\"app\">\n      <ul><li>HTML</li><li>CSS</li><li>JS basics</li><li>Advanced JS</li></ul>\n      <p id=\"extra\" class=\"hidden\">Extra content</p>\n      <p class=\"accent\">Accent text</p>\n    </div>\n    <script>\n      document.querySelectorAll(\"li\").forEach((li) => {\n        if (li.textContent.includes(\"JS\")) li.classList.add(\"highlight\");\n      });\n      document.querySelector(\"#extra\").classList.remove(\"hidden\");\n      document.body.classList.toggle(\"dark\");\n      document.body.classList.toggle(\"dark\");\n      document.body.classList.toggle(\"dark\");\n      document.documentElement.style.setProperty(\"--accent\", \"rebeccapurple\");\n      document.querySelector(\"#app\").dataset.status = \"ready\";\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Highlights\", () => eq($$(\"li.highlight\").map((li) => li.textContent), [\"JS basics\", \"Advanced JS\"]));\ntest(\"Extra visible\", () => assert(!$(\"#extra\").classList.contains(\"hidden\") && css(\"#extra\", \"display\") !== \"none\", \"Remove the hidden class.\"));\ntest(\"Dark on\", () => assert(document.body.classList.contains(\"dark\"), \"body should end up with the dark class.\"));\ntest(\"Accent variable\", () => eq(css(\".accent\", \"color\"), rgb(\"rebeccapurple\")));\ntest(\"data-status\", () => eq($(\"#app\").getAttribute(\"data-status\"), \"ready\"));\n"
+  },
+  "review": [
+    {
+      "id": "dom-classes-styles-1",
+      "prompt": "What does classList.toggle(\"open\") do?",
+      "options": [
+        "Always adds open",
+        "Adds it if missing, removes it if present",
+        "Removes every class",
+        "Checks for open"
+      ],
+      "answer": 1,
+      "explanation": "toggle flips it."
+    },
+    {
+      "id": "dom-classes-styles-2",
+      "prompt": "How do you write background-color with element.style?",
+      "options": [
+        "style[\"background-color\"] only",
+        "style.backgroundColor",
+        "style.background_color",
+        "style.BackgroundColor"
+      ],
+      "answer": 1,
+      "explanation": "Style properties are camelCase."
+    }
+  ]
+}

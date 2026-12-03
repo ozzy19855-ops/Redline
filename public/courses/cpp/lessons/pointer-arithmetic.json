@@ -1,0 +1,52 @@
+{
+  "id": "pointer-arithmetic",
+  "moduleId": "cpp-pointers",
+  "order": 32,
+  "title": "Pointers & Arrays",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Walking through memory\n\nA C-style array name turns into a pointer to its first element. Adding 1 to a pointer moves it to the **next element**:\n\n```cpp\nint a[] = {10, 20, 30};\nint* p = a;          // points to a[0]\n*(p + 2);            // 30, the same as a[2]\np++;                 // now points to a[1]\n```\n\nC strings are `char` arrays ending in `'\\0'`:\n\n```cpp\nconst char* s = \"hi\";   // 'h', 'i', '\\0'\n```\n\nThis is how the STL works underneath: `v.begin()` behaves like a pointer to the first element, `v.end()` like a pointer just past the last.\n",
+  "taskDescription": "1. `int sumRange(const int* begin, const int* end)` adds the values from `begin` up to (not including) `end`\n2. `int myStrlen(const char* s)` counts characters until `'\\0'` (no `strlen`)\n3. `const int* findValue(const int* begin, const int* end, int target)` returns a pointer to the first match, or `end`\n",
+  "checklist": [
+    "sumRange",
+    "myStrlen",
+    "findValue"
+  ],
+  "starterCode": "int sumRange(const int* begin, const int* end) {\n    return 0;\n}\n\nint myStrlen(const char* s) {\n    return 0;\n}\n\nconst int* findValue(const int* begin, const int* end, int target) {\n    return end;\n}\n",
+  "hints": [
+    "`for (const int* p = begin; p != end; p++) total += *p;`",
+    "myStrlen: `while (s[n] != '\\0') n++;`"
+  ],
+  "solutionCode": "int sumRange(const int* begin, const int* end) {\n    int total = 0;\n    for (const int* p = begin; p != end; p++) total += *p;\n    return total;\n}\n\nint myStrlen(const char* s) {\n    int n = 0;\n    while (s[n] != '\\0') n++;\n    return n;\n}\n\nconst int* findValue(const int* begin, const int* end, int target) {\n    for (const int* p = begin; p != end; p++) {\n        if (*p == target) return p;\n    }\n    return end;\n}\n",
+  "validation": {
+    "testCode": "int data[] = {4, 8, 15, 16, 23, 42};\nTEST(\"sumRange\") { EQ(sumRange(data, data + 6), 108); EQ(sumRange(data + 2, data + 4), 31); }\nTEST(\"myStrlen\") { EQ(myStrlen(\"pointer\"), 7); EQ(myStrlen(\"\"), 0); EXPECT(!HAS(\"strlen(\"), \"Count it yourself.\"); }\nTEST(\"findValue\") { EXPECT(findValue(data, data + 6, 16) == data + 3, \"Return a pointer to the match.\"); EXPECT(findValue(data, data + 6, 99) == data + 6, \"Return end when there's no match.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "pointer-arithmetic-1",
+      "prompt": "What does this print?",
+      "code": "int a[] = {3, 6, 9, 12};\nint* p = a + 1;\nstd::cout << *p << *(p + 2) << p[1];",
+      "options": [
+        "6129",
+        "3912",
+        "6912",
+        "61212"
+      ],
+      "answer": 0,
+      "explanation": "p points to a[1]; p + 2 is a[3]; p[1] is a[2].",
+      "checkOutput": true
+    },
+    {
+      "id": "pointer-arithmetic-2",
+      "prompt": "What marks the end of a C string?",
+      "options": [
+        "A space",
+        "The '\\0' character",
+        "Its length",
+        "A newline"
+      ],
+      "answer": 1,
+      "explanation": "C strings are null-terminated."
+    }
+  ]
+}

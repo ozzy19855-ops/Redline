@@ -1,0 +1,50 @@
+{
+  "id": "encapsulation",
+  "moduleId": "luau-patterns",
+  "order": 55,
+  "title": "Encapsulation & Private State",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Hiding the details\n\nTwo ways to keep an object's internals private:\n\n**1. Closures**: the private state lives in upvalues:\n\n```lua\nlocal function newWallet()\n  local balance = 0                      -- truly private\n  local wallet = {}\n  function wallet.add(n) balance += n end\n  function wallet.get() return balance end\n  return wallet\nend\n```\n\n**2. Convention**: prefix \"internal\" fields with `_` (`self._balance`). It's not enforced, but it's widely understood.\n\nExpose a small, clear **API** (the methods), and keep everything else hidden. Then you can change the internals later without breaking other scripts.\n",
+  "taskDescription": "Write `newInventory(capacity)` using **closures** (with no table of data exposed). It returns a table of functions:\n\n- `add(item, qty)` returns `true`, or `false, \"Inventory full\"` if the total count would go above `capacity`\n- `remove(item, qty)` returns `true`, or `false, \"Not enough <item>\"`\n- `count(item)` returns the quantity, or 0\n- `total()` returns the number of items held\n- `list()` returns a **sorted** array of strings like `\"apple x3\"` (a copy, so callers can't change the inventory)\n",
+  "checklist": [
+    "add with capacity",
+    "remove",
+    "count / total",
+    "list returns a copy"
+  ],
+  "starterCode": "local function newInventory(capacity)\n\nend\n",
+  "hints": [
+    "Keep `local items = {}` and `local held = 0` inside newInventory."
+  ],
+  "solutionCode": "local function newInventory(capacity)\n  local items = {}\n  local held = 0\n  local api = {}\n\n  function api.add(item, qty)\n    if held + qty > capacity then return false, \"Inventory full\" end\n    items[item] = (items[item] or 0) + qty\n    held += qty\n    return true\n  end\n\n  function api.remove(item, qty)\n    if (items[item] or 0) < qty then return false, \"Not enough \" .. item end\n    items[item] -= qty\n    if items[item] == 0 then items[item] = nil end\n    held -= qty\n    return true\n  end\n\n  function api.count(item)\n    return items[item] or 0\n  end\n\n  function api.total()\n    return held\n  end\n\n  function api.list()\n    local out = {}\n    for item, qty in items do table.insert(out, `{item} x{qty}`) end\n    table.sort(out)\n    return out\n  end\n\n  return api\nend\n",
+  "validation": {
+    "testCode": "test(\"add & capacity\", function() local inv = newInventory(5); eq(inv.add(\"apple\", 3), true); eq({inv.add(\"gem\", 3)}, {false, \"Inventory full\"}); eq(inv.total(), 3) end)\ntest(\"remove\", function() local inv = newInventory(10); inv.add(\"apple\", 2); eq({inv.remove(\"apple\", 5)}, {false, \"Not enough apple\"}); eq(inv.remove(\"apple\", 2), true); eq(inv.count(\"apple\"), 0) end)\ntest(\"list\", function() local inv = newInventory(10); inv.add(\"pear\", 1); inv.add(\"apple\", 3); local l = inv.list(); eq(l, {\"apple x3\", \"pear x1\"}); table.insert(l, \"hack x99\"); eq(#inv.list(), 2) end)\ntest(\"No data exposed\", function() local inv = newInventory(1); for k, v in inv do expect(type(v) == \"function\", \"Only expose functions (found \" .. k .. \").\") end end)\n"
+  },
+  "review": [
+    {
+      "id": "encapsulation-1",
+      "prompt": "What does a leading underscore like self._health mean?",
+      "options": [
+        "It's enforced private",
+        "A convention: \"internal, don't touch\"",
+        "A global",
+        "A metamethod"
+      ],
+      "answer": 1,
+      "explanation": "It's only a convention."
+    },
+    {
+      "id": "encapsulation-2",
+      "prompt": "Why return a copy from list()?",
+      "options": [
+        "Speed",
+        "So callers can't change the inventory's internal data",
+        "Tables can't be returned",
+        "Sorting needs it"
+      ],
+      "answer": 1,
+      "explanation": "Protect the internal state."
+    }
+  ]
+}

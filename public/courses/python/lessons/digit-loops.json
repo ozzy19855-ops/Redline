@@ -1,0 +1,53 @@
+{
+  "id": "digit-loops",
+  "moduleId": "loops-deep",
+  "order": 36,
+  "title": "Practice: Number Puzzles",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Loops over digits\n\nA `while` loop with `% 10` and `// 10` takes a number apart digit by digit:\n\n```python\nn = 4271\nwhile n > 0:\n    digit = n % 10   # 1, then 7, then 2, then 4\n    n //= 10\n```\n\nThat's the core of many puzzles: reversing numbers, checking palindromes, digit sums and more.\n",
+  "taskDescription": "Without converting to strings:\n\n1. `reverse_number(n)` turns `1234` into `4321` (and `1200` into `21`)\n2. `collatz_steps(n)` counts the steps to reach 1, where each step halves even numbers and turns odd ones into `3n + 1` (`collatz_steps(6)` is 8)\n3. `digital_root(n)` keeps adding digits until one digit is left (`9875` → `29` → `11` → `2`)\n",
+  "checklist": [
+    "reverse_number",
+    "collatz_steps",
+    "digital_root",
+    "No str()"
+  ],
+  "starterCode": "def reverse_number(n):\n    pass\n\ndef collatz_steps(n):\n    pass\n\ndef digital_root(n):\n    pass\n",
+  "hints": [
+    "`result = result * 10 + n % 10` then `n //= 10`",
+    "digital_root: `while n >= 10:` replace n by the sum of its digits"
+  ],
+  "solutionCode": "def reverse_number(n):\n    result = 0\n    while n > 0:\n        result = result * 10 + n % 10\n        n //= 10\n    return result\n\ndef collatz_steps(n):\n    steps = 0\n    while n != 1:\n        n = n // 2 if n % 2 == 0 else 3 * n + 1\n        steps += 1\n    return steps\n\ndef digital_root(n):\n    while n >= 10:\n        total = 0\n        while n > 0:\n            total += n % 10\n            n //= 10\n        n = total\n    return n\n",
+  "validation": {
+    "testCode": "def test_reverse():\n    \"\"\"reverse_number\"\"\"\n    assert reverse_number(1234) == 4321 and reverse_number(1200) == 21 and reverse_number(7) == 7\n\ndef test_collatz():\n    \"\"\"collatz_steps\"\"\"\n    assert collatz_steps(6) == 8 and collatz_steps(1) == 0 and collatz_steps(27) == 111\n\ndef test_root():\n    \"\"\"digital_root\"\"\"\n    assert digital_root(9875) == 2 and digital_root(5) == 5 and digital_root(0) == 0\n\ndef test_no_str():\n    \"\"\"Uses maths, not str()\"\"\"\n    assert \"str(\" not in CODE, \"Take numbers apart with % and //.\"\n"
+  },
+  "review": [
+    {
+      "id": "digit-loops-1",
+      "prompt": "What does this print?",
+      "code": "n = 345\nprint(n % 10, n // 10)",
+      "options": [
+        "5 34",
+        "3 45",
+        "34 5",
+        "5 3"
+      ],
+      "answer": 0,
+      "explanation": "Last digit and the rest.",
+      "checkOutput": true
+    },
+    {
+      "id": "digit-loops-2",
+      "prompt": "What does `n //= 10` do to 4271?",
+      "options": [
+        "Makes it 427",
+        "Makes it 427.1",
+        "Makes it 1",
+        "Makes it 42710"
+      ],
+      "answer": 0,
+      "explanation": "Drops the last digit."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "while-loops-luau",
+  "moduleId": "luau-loops",
+  "order": 16,
+  "title": "while Loops",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Repeat while true\n\n```lua\nlocal countdown = 3\nwhile countdown > 0 do\n  print(countdown)\n  countdown -= 1\nend\nprint(\"Go!\")\n```\n\n`while condition do ... end` checks the condition **before** each loop.\n\nAn infinite `while true do` loop **must** contain something that stops it, or (in Roblox) a `task.wait()`, or the game freezes.\n",
+  "taskDescription": "Write `stepsToOne(n)`, which counts the steps of the \"3n + 1\" puzzle. While `n` isn't 1: if it's even, halve it; otherwise make it `3n + 1`. Return the number of steps (`stepsToOne(6)` is `8`).\n\nAlso print a countdown from `5` to `1`, then `Liftoff!`, using a `while` loop.\n",
+  "checklist": [
+    "stepsToOne",
+    "while countdown",
+    "Liftoff"
+  ],
+  "starterCode": "local function stepsToOne(n)\n\nend\n\n-- countdown here\n",
+  "hints": [
+    "`while n ~= 1 do if n % 2 == 0 then n //= 2 else n = 3 * n + 1 end steps += 1 end`"
+  ],
+  "solutionCode": "local function stepsToOne(n)\n  local steps = 0\n  while n ~= 1 do\n    if n % 2 == 0 then\n      n //= 2\n    else\n      n = 3 * n + 1\n    end\n    steps += 1\n  end\n  return steps\nend\n\nlocal count = 5\nwhile count > 0 do\n  print(count)\n  count -= 1\nend\nprint(\"Liftoff!\")\n",
+  "validation": {
+    "testCode": "test(\"stepsToOne\", function() eq(stepsToOne(6), 8); eq(stepsToOne(1), 0); eq(stepsToOne(27), 111) end)\ntest(\"Uses while\", function() expect(string.find(SOURCE, \"while \"), \"Use while loops.\") end)\n",
+    "expectedStdout": "5\n4\n3\n2\n1\nLiftoff!\n"
+  },
+  "review": [
+    {
+      "id": "while-loops-luau-1",
+      "prompt": "What does this print?",
+      "code": "local i = 0\nwhile i < 3 do\n  i += 1\nend\nprint(i)",
+      "options": [
+        "3",
+        "2",
+        "4",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "The loop stops once i reaches 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "while-loops-luau-2",
+      "prompt": "What must an infinite while true loop in a Roblox script contain?",
+      "options": [
+        "A print",
+        "A way to stop or a task.wait()",
+        "A comment",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise the game freezes."
+    }
+  ]
+}

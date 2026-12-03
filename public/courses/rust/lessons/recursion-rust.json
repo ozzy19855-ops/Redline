@@ -1,0 +1,53 @@
+{
+  "id": "recursion-rust",
+  "moduleId": "rust-functions",
+  "order": 14,
+  "title": "Recursion",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Functions calling themselves\n\n```rust\nfn factorial(n: u64) -> u64 {\n    if n <= 1 { 1 } else { n * factorial(n - 1) }\n}\n```\n\nEvery recursive function needs a **base case**. Deep recursion can overflow the stack, Rust then stops the program with a clear error rather than corrupting memory.\n\nUse `u64` or `u128` for results that grow fast.\n",
+  "taskDescription": "1. `fn power(base: u64, exp: u32) -> u64` recursively\n2. `fn reverse(s: &str) -> String` recursively (use `chars()` to handle any letters)\n3. `fn gcd(a: u64, b: u64) -> u64` with Euclid's algorithm\n4. `fn hanoi_moves(n: u32) -> u64`: moves needed to solve Towers of Hanoi with n discs (`2 * hanoi(n-1) + 1`)\n",
+  "checklist": [
+    "power",
+    "reverse",
+    "gcd",
+    "hanoi_moves"
+  ],
+  "starterCode": "fn power(base: u64, exp: u32) -> u64 {\n    todo!()\n}\n\nfn reverse(s: &str) -> String {\n    todo!()\n}\n\nfn gcd(a: u64, b: u64) -> u64 {\n    todo!()\n}\n\nfn hanoi_moves(n: u32) -> u64 {\n    todo!()\n}\n",
+  "hints": [
+    "reverse: `let mut chars = s.chars(); match chars.next() { None => String::new(), Some(c) => reverse(chars.as_str()) + &c.to_string() }`",
+    "gcd: `if b == 0 { a } else { gcd(b, a % b) }`"
+  ],
+  "solutionCode": "fn power(base: u64, exp: u32) -> u64 {\n    if exp == 0 { 1 } else { base * power(base, exp - 1) }\n}\n\nfn reverse(s: &str) -> String {\n    let mut chars = s.chars();\n    match chars.next() {\n        None => String::new(),\n        Some(c) => reverse(chars.as_str()) + &c.to_string(),\n    }\n}\n\nfn gcd(a: u64, b: u64) -> u64 {\n    if b == 0 { a } else { gcd(b, a % b) }\n}\n\nfn hanoi_moves(n: u32) -> u64 {\n    if n == 0 { 0 } else { 2 * hanoi_moves(n - 1) + 1 }\n}\n",
+  "validation": {
+    "testCode": "check!(\"power\", { eq!(power(2, 10), 1024); eq!(power(7, 0), 1); });\ncheck!(\"reverse\", { eq!(reverse(\"recursion\"), \"noisrucer\"); eq!(reverse(\"héllo\"), \"olléh\"); eq!(reverse(\"\"), \"\"); });\ncheck!(\"gcd\", { eq!(gcd(48, 18), 6); eq!(gcd(17, 5), 1); });\ncheck!(\"hanoi_moves\", { eq!(hanoi_moves(3), 7); eq!(hanoi_moves(20), 1048575); });\n"
+  },
+  "review": [
+    {
+      "id": "recursion-rust-1",
+      "prompt": "What does this print?",
+      "code": "fn f(n: u32) -> u32 { if n == 0 { 0 } else { n + f(n - 1) } }\nprintln!(\"{}\", f(4));",
+      "options": [
+        "10",
+        "4",
+        "24",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "4 + 3 + 2 + 1 + 0.",
+      "checkOutput": true
+    },
+    {
+      "id": "recursion-rust-2",
+      "prompt": "What happens when Rust recursion goes too deep?",
+      "options": [
+        "Memory is corrupted silently",
+        "The program stops with a stack overflow error",
+        "It loops forever",
+        "It returns 0"
+      ],
+      "answer": 1,
+      "explanation": "Rust detects the overflow."
+    }
+  ]
+}

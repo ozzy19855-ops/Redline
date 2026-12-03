@@ -1,0 +1,42 @@
+{
+  "id": "match-basics",
+  "moduleId": "modern",
+  "order": 187,
+  "title": "match / case Basics",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Structural pattern matching\n\n`match` compares a value against **patterns**, top to bottom, and runs the first one that fits:\n\n```python\ndef describe(code):\n    match code:\n        case 200:\n            return \"OK\"\n        case 301 | 302:          # either value\n            return \"Redirect\"\n        case 404:\n            return \"Not found\"\n        case int(n) if n >= 500: # a guard condition\n            return \"Server error\"\n        case _:                  # wildcard: anything else\n            return \"Unknown\"\n```\n\n`match` is clearer than a long `if/elif` chain when you're checking the **shape or value** of one thing.\n",
+  "taskDescription": "Using `match`/`case`:\n\n1. `http_status(code)`: 200 → `\"OK\"`, 201 → `\"Created\"`, 301 or 308 → `\"Moved\"`, 404 → `\"Not Found\"`, any other 4xx → `\"Client Error\"`, 500 or above → `\"Server Error\"`, anything else → `\"Unknown\"`\n2. `day_type(day)`: `\"Sat\"` or `\"Sun\"` → `\"weekend\"`, `\"Mon\"`–`\"Fri\"` → `\"weekday\"`, anything else → `\"invalid\"`\n",
+  "checklist": [
+    "Literal patterns",
+    "OR patterns",
+    "Guards",
+    "Wildcard"
+  ],
+  "starterCode": "def http_status(code):\n    pass\n\n\ndef day_type(day):\n    pass\n",
+  "hints": [
+    "`case 301 | 308:` matches either value.",
+    "`case int(n) if 400 <= n < 500:` uses a guard.",
+    "`case _:` catches everything else."
+  ],
+  "solutionCode": "def http_status(code):\n    match code:\n        case 200:\n            return \"OK\"\n        case 201:\n            return \"Created\"\n        case 301 | 308:\n            return \"Moved\"\n        case 404:\n            return \"Not Found\"\n        case int(n) if 400 <= n < 500:\n            return \"Client Error\"\n        case int(n) if n >= 500:\n            return \"Server Error\"\n        case _:\n            return \"Unknown\"\n\n\ndef day_type(day):\n    match day:\n        case \"Sat\" | \"Sun\":\n            return \"weekend\"\n        case \"Mon\" | \"Tue\" | \"Wed\" | \"Thu\" | \"Fri\":\n            return \"weekday\"\n        case _:\n            return \"invalid\"\n",
+  "validation": {
+    "testCode": "def test_http():\n    \"\"\"http_status\"\"\"\n    cases = {200: \"OK\", 201: \"Created\", 301: \"Moved\", 308: \"Moved\", 404: \"Not Found\", 418: \"Client Error\", 503: \"Server Error\", 100: \"Unknown\"}\n    for code, label in cases.items():\n        assert http_status(code) == label, f\"http_status({code}) should be {label!r}, got {http_status(code)!r}.\"\n\ndef test_day_type():\n    \"\"\"day_type\"\"\"\n    assert day_type(\"Sun\") == \"weekend\" and day_type(\"Wed\") == \"weekday\" and day_type(\"Funday\") == \"invalid\"\n\ndef test_match():\n    \"\"\"Uses match/case\"\"\"\n    assert CODE.count(\"match \") >= 2 and \"case _\" in CODE, \"Use match/case with a wildcard.\"\n"
+  },
+  "review": [
+    {
+      "id": "match-basics-1",
+      "prompt": "What does this print?",
+      "code": "def f(x):\n    match x:\n        case 1 | 2:\n            return 'low'\n        case int(n) if n > 10:\n            return 'big'\n        case _:\n            return 'other'\nprint(f(2), f(5), f(50))",
+      "options": [
+        "low other big",
+        "low big big",
+        "low other other",
+        "other other big"
+      ],
+      "answer": 0,
+      "explanation": "5 matches neither the OR pattern nor the guard.",
+      "checkOutput": true
+    }
+  ]
+}

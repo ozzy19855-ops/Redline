@@ -1,0 +1,51 @@
+{
+  "id": "break-continue-cpp",
+  "moduleId": "cpp-loops",
+  "order": 19,
+  "title": "break & continue",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Leaving early\n\n- `break` exits the loop immediately\n- `continue` skips to the next pass\n\n```cpp\nfor (int n : {3, -1, 4, 0, 5}) {\n    if (n < 0) continue;      // skip negatives\n    if (n == 0) break;        // stop at zero\n    std::cout << n << \" \";    // 3 4\n}\n```\n\nTo break out of **nested** loops, put them in a function and `return`, or use a flag.\n",
+  "taskDescription": "1. `int firstNegativeIndex(const std::vector<int>& v)` returns the index of the first negative number, or `-1`. Use `break`.\n2. `int sumSkippingMultiples(int n, int k)` adds 1 to `n`, skipping multiples of `k`. Use `continue`.\n3. `bool hasPairWithSum(const std::vector<int>& v, int target)`: true if two **different** positions add up to `target` (return as soon as you find one)\n",
+  "checklist": [
+    "firstNegativeIndex",
+    "sumSkippingMultiples",
+    "hasPairWithSum"
+  ],
+  "starterCode": "#include <vector>\n\nint firstNegativeIndex(const std::vector<int>& v) {\n    return -1;\n}\n\nint sumSkippingMultiples(int n, int k) {\n    return 0;\n}\n\nbool hasPairWithSum(const std::vector<int>& v, int target) {\n    return false;\n}\n",
+  "hints": [
+    "hasPairWithSum: two loops, `for (size_t j = i + 1; ...)`, and `return true` when you find a match."
+  ],
+  "solutionCode": "#include <vector>\n\nint firstNegativeIndex(const std::vector<int>& v) {\n    int found = -1;\n    for (size_t i = 0; i < v.size(); i++) {\n        if (v[i] < 0) {\n            found = static_cast<int>(i);\n            break;\n        }\n    }\n    return found;\n}\n\nint sumSkippingMultiples(int n, int k) {\n    int total = 0;\n    for (int i = 1; i <= n; i++) {\n        if (i % k == 0) continue;\n        total += i;\n    }\n    return total;\n}\n\nbool hasPairWithSum(const std::vector<int>& v, int target) {\n    for (size_t i = 0; i < v.size(); i++) {\n        for (size_t j = i + 1; j < v.size(); j++) {\n            if (v[i] + v[j] == target) return true;\n        }\n    }\n    return false;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"firstNegativeIndex\") { EQ(firstNegativeIndex({4, 2, -7, -1}), 2); EQ(firstNegativeIndex({1, 2}), -1); }\nTEST(\"sumSkippingMultiples\") { EQ(sumSkippingMultiples(10, 3), 37); EXPECT(HAS(\"continue\"), \"Use continue.\"); }\nTEST(\"hasPairWithSum\") { EQ(hasPairWithSum({3, 8, 1, 6}, 9), true); EQ(hasPairWithSum({5}, 10), false); EQ(hasPairWithSum({5, 1}, 10), false); }\n"
+  },
+  "review": [
+    {
+      "id": "break-continue-cpp-1",
+      "prompt": "What does this print?",
+      "code": "for (int i = 1; i <= 6; i++) {\n    if (i % 2 == 0) continue;\n    if (i > 4) break;\n    std::cout << i;\n}",
+      "options": [
+        "13",
+        "135",
+        "1",
+        "246"
+      ],
+      "answer": 0,
+      "explanation": "Evens are skipped; 5 > 4 breaks.",
+      "checkOutput": true
+    },
+    {
+      "id": "break-continue-cpp-2",
+      "prompt": "In nested loops, what does break exit?",
+      "options": [
+        "Every loop",
+        "Only the innermost loop it's in",
+        "The function",
+        "The program"
+      ],
+      "answer": 1,
+      "explanation": "break leaves one loop."
+    }
+  ]
+}

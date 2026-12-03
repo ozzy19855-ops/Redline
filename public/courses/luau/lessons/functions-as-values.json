@@ -1,0 +1,52 @@
+{
+  "id": "functions-as-values",
+  "moduleId": "luau-higher-order",
+  "order": 36,
+  "title": "Functions as Values",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# First-class functions\n\nFunctions can be stored in tables, passed as arguments and returned from other functions:\n\n```lua\nlocal actions = {\n  jump = function(p) p.y += 10 end,\n  crouch = function(p) p.height = 1 end,\n}\nactions[\"jump\"](player)               -- look up and call\n\nlocal function applyTwice(fn, value)\n  return fn(fn(value))\nend\napplyTwice(function(n) return n * 3 end, 2)   --> 18\n```\n\nA table of functions keyed by name, sometimes called a **dispatch table**, is a neat replacement for a long `if/elseif` chain.\n",
+  "taskDescription": "1. `applyTwice(fn, value)` returns `fn(fn(value))`\n2. `calculate(op, a, b)` uses a **dispatch table** of `add`, `sub`, `mul` and `div`. Unknown ops return `nil, \"Unknown op: <op>\"`.\n3. `compose(f, g)` returns a function `x -> f(g(x))`\n",
+  "checklist": [
+    "applyTwice",
+    "Dispatch table",
+    "Unknown op",
+    "compose"
+  ],
+  "starterCode": "local function applyTwice(fn, value)\n\nend\n\nlocal function calculate(op, a, b)\n\nend\n\nlocal function compose(f, g)\n\nend\n",
+  "hints": [
+    "`local ops = { add = function(a, b) return a + b end, ... }` then `local fn = ops[op] if not fn then return nil, ... end return fn(a, b)`"
+  ],
+  "solutionCode": "local function applyTwice(fn, value)\n  return fn(fn(value))\nend\n\nlocal ops = {\n  add = function(a, b) return a + b end,\n  sub = function(a, b) return a - b end,\n  mul = function(a, b) return a * b end,\n  div = function(a, b) return a / b end,\n}\n\nlocal function calculate(op, a, b)\n  local fn = ops[op]\n  if not fn then return nil, \"Unknown op: \" .. op end\n  return fn(a, b)\nend\n\nlocal function compose(f, g)\n  return function(x)\n    return f(g(x))\n  end\nend\n",
+  "validation": {
+    "testCode": "test(\"applyTwice\", function() eq(applyTwice(function(n) return n + 3 end, 1), 7) end)\ntest(\"calculate\", function() eq(calculate(\"add\", 2, 3), 5); eq(calculate(\"div\", 9, 2), 4.5); eq({calculate(\"pow\", 2, 3)}, {nil, \"Unknown op: pow\"}) end)\ntest(\"compose\", function() local inc = function(x) return x + 1 end; local dbl = function(x) return x * 2 end; eq(compose(inc, dbl)(5), 11); eq(compose(dbl, inc)(5), 12) end)\n"
+  },
+  "review": [
+    {
+      "id": "functions-as-values-1",
+      "prompt": "What does this print?",
+      "code": "local t = { greet = function(n) return \"hi \" .. n end }\nprint(t.greet(\"bo\"), t[\"greet\"](\"cy\"))",
+      "options": [
+        "hi bo\thi cy",
+        "hi bo\tnil",
+        "greet\tgreet",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Both forms look up the same function.",
+      "checkOutput": true
+    },
+    {
+      "id": "functions-as-values-2",
+      "prompt": "What's a dispatch table?",
+      "options": [
+        "A sorted array",
+        "A table mapping names to functions",
+        "A queue",
+        "A database"
+      ],
+      "answer": 1,
+      "explanation": "Look up the function by name, then call it."
+    }
+  ]
+}

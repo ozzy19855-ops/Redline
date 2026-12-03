@@ -1,0 +1,51 @@
+{
+  "id": "if-expressions",
+  "moduleId": "rust-control",
+  "order": 6,
+  "title": "if Expressions",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Decisions that produce values\n\n```rust\nif temp > 25 {\n    println!(\"Hot\");\n} else if temp > 15 {\n    println!(\"Warm\");\n} else {\n    println!(\"Cold\");\n}\n```\n\nThe condition must be a `bool`, Rust won't treat `0` or `\"\"` as false.\n\n`if` is an **expression**, so it can produce a value:\n\n```rust\nlet label = if count == 1 { \"item\" } else { \"items\" };\n```\n\nBoth branches must give the same type.\n",
+  "taskDescription": "1. `fn grade(score: u32) -> &'static str`: 90+ `\"A\"`, 80+ `\"B\"`, 70+ `\"C\"`, 60+ `\"D\"`, else `\"F\"`; above 100 → `\"Invalid\"`\n2. `fn plural(n: u32, word: &str) -> String` → `\"1 apple\"`, `\"3 apples\"` (use an `if` expression)\n3. `fn max_of_three(a: i32, b: i32, c: i32) -> i32` with `if` expressions (no `max`)\n",
+  "checklist": [
+    "grade",
+    "plural with an if expression",
+    "max_of_three"
+  ],
+  "starterCode": "fn grade(score: u32) -> &'static str {\n    todo!()\n}\n\nfn plural(n: u32, word: &str) -> String {\n    todo!()\n}\n\nfn max_of_three(a: i32, b: i32, c: i32) -> i32 {\n    todo!()\n}\n",
+  "hints": [
+    "`let suffix = if n == 1 { \"\" } else { \"s\" }; format!(\"{} {}{}\", n, word, suffix)`"
+  ],
+  "solutionCode": "fn grade(score: u32) -> &'static str {\n    if score > 100 {\n        \"Invalid\"\n    } else if score >= 90 {\n        \"A\"\n    } else if score >= 80 {\n        \"B\"\n    } else if score >= 70 {\n        \"C\"\n    } else if score >= 60 {\n        \"D\"\n    } else {\n        \"F\"\n    }\n}\n\nfn plural(n: u32, word: &str) -> String {\n    let suffix = if n == 1 { \"\" } else { \"s\" };\n    format!(\"{} {}{}\", n, word, suffix)\n}\n\nfn max_of_three(a: i32, b: i32, c: i32) -> i32 {\n    let ab = if a > b { a } else { b };\n    if ab > c { ab } else { c }\n}\n",
+  "validation": {
+    "testCode": "check!(\"grade\", { eq!(grade(95), \"A\"); eq!(grade(80), \"B\"); eq!(grade(61), \"D\"); eq!(grade(3), \"F\"); eq!(grade(101), \"Invalid\"); });\ncheck!(\"plural\", { eq!(plural(1, \"apple\"), \"1 apple\"); eq!(plural(3, \"apple\"), \"3 apples\"); });\ncheck!(\"max_of_three\", { eq!(max_of_three(3, 9, 2), 9); eq!(max_of_three(-1, -5, -2), -1); expect!(!has!(\".max(\"), \"Use if expressions, not max().\"); });\n"
+  },
+  "review": [
+    {
+      "id": "if-expressions-1",
+      "prompt": "What does this print?",
+      "code": "let x = 7;\nlet kind = if x % 2 == 0 { \"even\" } else { \"odd\" };\nprintln!(\"{kind}\");",
+      "options": [
+        "odd",
+        "even",
+        "7",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "if produces a value.",
+      "checkOutput": true
+    },
+    {
+      "id": "if-expressions-2",
+      "prompt": "Will `if 1 { }` compile in Rust?",
+      "options": [
+        "Yes",
+        "No: the condition must be a bool",
+        "Only in release mode",
+        "Only with mut"
+      ],
+      "answer": 1,
+      "explanation": "No truthy integers in Rust."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "decimal-money",
+  "moduleId": "stdlib-tour",
+  "order": 174,
+  "title": "decimal for Money",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Exact decimal maths\n\n`float` can't store 0.1 exactly. For money, use `Decimal`:\n\n```python\nfrom decimal import Decimal, ROUND_HALF_UP\n\nDecimal(\"0.1\") + Decimal(\"0.2\")   # Decimal('0.3')  exact!\nDecimal(0.1)                      # don't: copies the float's error\nprice = Decimal(\"19.995\")\nprice.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)   # Decimal('20.00')\n```\n\nAlways create Decimals from **strings**. `quantize` rounds to a fixed number of places with the rounding rule you choose.\n",
+  "taskDescription": "1. `add_prices(prices)` takes price **strings** and returns their total as a `Decimal`\n2. `round_money(value)` rounds a Decimal to 2 places with halves going up\n3. `split_bill(total, people)` splits a Decimal total into equal shares rounded **down** to the penny, giving any leftover pennies to the first people, and returns the list of shares (they must add up to the total exactly)\n",
+  "checklist": [
+    "add_prices",
+    "round_money",
+    "split_bill adds up exactly"
+  ],
+  "starterCode": "from decimal import Decimal, ROUND_HALF_UP, ROUND_DOWN\n",
+  "hints": [
+    "`sum((Decimal(p) for p in prices), Decimal(\"0\"))`",
+    "`value.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)`",
+    "Work in pennies: `pennies = int(total * 100)`, then `divmod(pennies, people)`."
+  ],
+  "solutionCode": "from decimal import Decimal, ROUND_HALF_UP, ROUND_DOWN\n\ndef add_prices(prices):\n    return sum((Decimal(p) for p in prices), Decimal(\"0\"))\n\ndef round_money(value):\n    return value.quantize(Decimal(\"0.01\"), rounding=ROUND_HALF_UP)\n\ndef split_bill(total, people):\n    pennies = int((total * 100).to_integral_value(rounding=ROUND_DOWN))\n    share, extra = divmod(pennies, people)\n    return [Decimal(share + (1 if i < extra else 0)) / 100 for i in range(people)]\n",
+  "validation": {
+    "testCode": "from decimal import Decimal as D\n\ndef test_add():\n    \"\"\"add_prices\"\"\"\n    assert add_prices([\"0.10\", \"0.20\"]) == D(\"0.30\") and isinstance(add_prices([]), D)\n\ndef test_round():\n    \"\"\"round_money\"\"\"\n    assert round_money(D(\"2.675\")) == D(\"2.68\") and round_money(D(\"2.674\")) == D(\"2.67\")\n\ndef test_split():\n    \"\"\"split_bill\"\"\"\n    shares = split_bill(D(\"10.00\"), 3)\n    assert shares == [D(\"3.34\"), D(\"3.33\"), D(\"3.33\")] and sum(shares) == D(\"10.00\")\n"
+  },
+  "review": [
+    {
+      "id": "decimal-money-1",
+      "prompt": "What does this print?",
+      "code": "from decimal import Decimal\nprint(Decimal('0.1') + Decimal('0.2'))",
+      "options": [
+        "0.30000000000000004",
+        "0.3",
+        "0.30",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "Decimal is exact.",
+      "checkOutput": true
+    },
+    {
+      "id": "decimal-money-2",
+      "prompt": "How should you create a Decimal?",
+      "options": [
+        "From a float",
+        "From a string",
+        "From an int only",
+        "With round()"
+      ],
+      "answer": 1,
+      "explanation": "Strings avoid float errors."
+    }
+  ]
+}

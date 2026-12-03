@@ -1,0 +1,50 @@
+{
+  "id": "async-concurrency-limit",
+  "moduleId": "js-async-deep",
+  "order": 128,
+  "title": "Limiting Concurrency",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Not all at once\n\n`Promise.all(urls.map(fetch))` starts every request at the same moment. With 1,000 URLs that can overwhelm a server or your browser. A **pool** runs at most N at a time:\n\n```js\nasync function pool(tasks, limit) {\n  const results = [];\n  let next = 0;\n  async function worker() {\n    while (next < tasks.length) {\n      const i = next++;\n      results[i] = await tasks[i]();\n    }\n  }\n  await Promise.all(Array.from({ length: limit }, worker));\n  return results;\n}\n```\n\nEach worker grabs the next task when it finishes one. Results stay in the original order because each is stored at its index.\n",
+  "taskDescription": "1. `pool(tasks, limit)` where `tasks` is an array of functions returning promises; return results in order\n2. `peakConcurrency(n, limit)` creates `n` tasks that each take 100 ms, runs them through your pool, and returns the highest number running at the same moment\n",
+  "checklist": [
+    "Results in order",
+    "Timing shows the limit",
+    "peakConcurrency"
+  ],
+  "starterCode": "async function pool(tasks, limit) {\n  return Promise.all(tasks.map((t) => t()));\n}\n",
+  "hints": [
+    "See the theory: workers pull the next index with `next++`.",
+    "peakConcurrency: a counter goes up when a task starts and down when it ends; track the max."
+  ],
+  "solutionCode": "async function pool(tasks, limit) {\n  const results = [];\n  let next = 0;\n  async function worker() {\n    while (next < tasks.length) {\n      const i = next++;\n      results[i] = await tasks[i]();\n    }\n  }\n  await Promise.all(Array.from({ length: Math.min(limit, tasks.length) }, worker));\n  return results;\n}\n\nasync function peakConcurrency(n, limit) {\n  let running = 0, peak = 0;\n  const tasks = Array.from({ length: n }, () => async () => {\n    running++;\n    peak = Math.max(peak, running);\n    await new Promise((r) => setTimeout(r, 100));\n    running--;\n  });\n  await pool(tasks, limit);\n  return peak;\n}\n",
+  "validation": {
+    "testCode": "const delay = (v, ms) => () => new Promise((r) => setTimeout(() => r(v), ms));\ntest(\"Results in order\", async () => eq(await pool([delay(\"a\", 300), delay(\"b\", 100), delay(\"c\", 200)], 2), [\"a\", \"b\", \"c\"]));\ntest(\"Timing shows the limit\", async () => {\n  const start = clock();\n  await pool(Array.from({ length: 6 }, (_, i) => delay(i, 100)), 2);\n  eq(clock() - start, 300);\n});\ntest(\"peakConcurrency\", async () => { eq(await peakConcurrency(10, 3), 3); eq(await peakConcurrency(2, 5), 2); });\n"
+  },
+  "review": [
+    {
+      "id": "async-concurrency-limit-1",
+      "prompt": "With a limit of 2, how long do six 100ms tasks take?",
+      "options": [
+        "100ms",
+        "200ms",
+        "300ms",
+        "600ms"
+      ],
+      "answer": 2,
+      "explanation": "Three rounds of two."
+    },
+    {
+      "id": "async-concurrency-limit-2",
+      "prompt": "How do results stay in order when tasks finish out of order?",
+      "options": [
+        "They're sorted after",
+        "Each result is stored at its task's index",
+        "Promise.all sorts them",
+        "They don't"
+      ],
+      "answer": 1,
+      "explanation": "results[i] = ..."
+    }
+  ]
+}

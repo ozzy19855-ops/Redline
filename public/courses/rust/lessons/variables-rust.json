@@ -1,0 +1,53 @@
+{
+  "id": "variables-rust",
+  "moduleId": "rust-foundations",
+  "order": 2,
+  "title": "Variables & Mutability",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Immutable by default\n\n```rust\nlet score = 10;        // can't change\nlet mut lives = 3;     // mut: can change\nlives -= 1;\n\nlet name = \"Ada\";\nlet name = name.len(); // shadowing: a new variable with the same name (can change type!)\n```\n\nMaking variables immutable by default prevents a whole class of bugs: if something changes, the `mut` tells you where to look.\n\n`const MAX_LIVES: u32 = 5;` declares a constant: it needs a type and an UPPER_CASE name.\n",
+  "taskDescription": "In `main`:\n\n1. Create a constant `MAX_HEALTH: i32` = 100\n2. Create a **mutable** `health` starting at `MAX_HEALTH`, subtract 35, then add 10\n3. Print `Health: 75/100`\n4. Shadow a variable: `let label = \"hero\";` then `let label = label.len();` and print `Label length: 4`\n",
+  "checklist": [
+    "MAX_HEALTH constant",
+    "Mutable health",
+    "Shadowing",
+    "Output"
+  ],
+  "starterCode": "fn main() {\n\n}\n",
+  "hints": [
+    "`const MAX_HEALTH: i32 = 100;` can go above main or inside it.",
+    "`println!(\"Health: {}/{}\", health, MAX_HEALTH);`"
+  ],
+  "solutionCode": "const MAX_HEALTH: i32 = 100;\n\nfn main() {\n    let mut health = MAX_HEALTH;\n    health -= 35;\n    health += 10;\n    println!(\"Health: {}/{}\", health, MAX_HEALTH);\n\n    let label = \"hero\";\n    let label = label.len();\n    println!(\"Label length: {}\", label);\n}\n",
+  "validation": {
+    "testCode": "check!(\"Constant\", { expect!(has!(\"const MAX_HEALTH: i32\"), \"Declare const MAX_HEALTH: i32.\"); });\ncheck!(\"Mutable\", { expect!(has!(\"let mut health\"), \"Make health mutable with let mut.\"); });\ncheck!(\"Shadowing\", { expect!(__rl::SOURCE.matches(\"let label\").count() >= 2, \"Shadow label with a second let.\"); });\ncheck!(\"Output\", { expect!(printed!(\"Health: 75/100\"), \"Print Health: 75/100\"); expect!(printed!(\"Label length: 4\"), \"Print Label length: 4\"); });\n"
+  },
+  "review": [
+    {
+      "id": "variables-rust-1",
+      "prompt": "What does this print?",
+      "code": "let x = 5;\nlet x = x * 2;\nlet x = x + 1;\nprintln!(\"{}\", x);",
+      "options": [
+        "11",
+        "5",
+        "10",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Each let shadows the previous x.",
+      "checkOutput": true
+    },
+    {
+      "id": "variables-rust-2",
+      "prompt": "What happens if you change a variable declared without mut?",
+      "options": [
+        "It changes",
+        "A compile error",
+        "A runtime panic",
+        "A warning only"
+      ],
+      "answer": 1,
+      "explanation": "Rust refuses to compile it."
+    }
+  ]
+}

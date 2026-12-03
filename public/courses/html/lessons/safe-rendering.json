@@ -1,0 +1,51 @@
+{
+  "id": "safe-rendering",
+  "moduleId": "dom-interactive",
+  "order": 65,
+  "title": "Safe Rendering & XSS",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Never trust user text as HTML\n\n```js\nconst comment = '<img src=x onerror=\"stealCookies()\">';\ndiv.innerHTML = comment;        // DANGER: the attacker's code runs\ndiv.textContent = comment;      // safe: shown as plain text\n```\n\nThis attack is called **cross-site scripting (XSS)**. The rules are:\n\n1. Use `textContent`, `createElement` and `setAttribute` for anything that came from users.\n2. If you really must build HTML strings, **escape** them first:\n\n```js\nconst escapeHtml = (s) =>\n  s.replace(/&/g, \"&amp;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\")\n   .replace(/\"/g, \"&quot;\").replace(/'/g, \"&#39;\");\n```\n\n3. Never put user input in `href` without checking it: `javascript:` URLs run code.\n",
+  "taskDescription": "1. Write `escapeHtml(text)` exactly as above\n2. Write `renderComment(comment)`, which returns an `li` element. `comment` is `{ author, text, website }`. The author goes in a `strong` and the text in a `p`, both set **safely**.\n3. If `website` starts with `http://` or `https://`, add an `a` with that `href`. Otherwise add no link at all, so `javascript:` URLs are rejected.\n4. Render the given `comments` into `#comments`\n",
+  "checklist": [
+    "escapeHtml",
+    "Safe comment rendering",
+    "Rejects javascript: URLs",
+    "Renders the comments"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Safe rendering</title>\n  </head>\n  <body>\n    <ul id=\"comments\"></ul>\n    <script>\n      const comments = [\n        { author: \"Ada\", text: \"Great post!\", website: \"https://ada.dev\" },\n        { author: \"<b>Mallory</b>\", text: '<img src=x onerror=\"document.title=1\">', website: \"javascript:alert(1)\" },\n      ];\n\n      function escapeHtml(text) {}\n\n      function renderComment(comment) {\n        const li = document.createElement(\"li\");\n        li.innerHTML = `<strong>${comment.author}</strong><p>${comment.text}</p><a href=\"${comment.website}\">site</a>`;\n        return li;\n      }\n\n      for (const c of comments) document.querySelector(\"#comments\").append(renderComment(c));\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "Build the li with `document.createElement` and set `textContent`.",
+    "`if (/^https?:\\/\\//.test(comment.website)) { const a = document.createElement(\"a\"); a.href = comment.website; a.textContent = \"site\"; li.append(a); }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Safe rendering</title>\n  </head>\n  <body>\n    <ul id=\"comments\"></ul>\n    <script>\n      const comments = [\n        { author: \"Ada\", text: \"Great post!\", website: \"https://ada.dev\" },\n        { author: \"<b>Mallory</b>\", text: '<img src=x onerror=\"document.title=1\">', website: \"javascript:alert(1)\" },\n      ];\n\n      function escapeHtml(text) {\n        return text\n          .replace(/&/g, \"&amp;\")\n          .replace(/</g, \"&lt;\")\n          .replace(/>/g, \"&gt;\")\n          .replace(/\"/g, \"&quot;\")\n          .replace(/'/g, \"&#39;\");\n      }\n\n      function renderComment(comment) {\n        const li = document.createElement(\"li\");\n        const author = document.createElement(\"strong\");\n        author.textContent = comment.author;\n        const text = document.createElement(\"p\");\n        text.textContent = comment.text;\n        li.append(author, text);\n        if (/^https?:\\/\\//.test(comment.website ?? \"\")) {\n          const link = document.createElement(\"a\");\n          link.href = comment.website;\n          link.textContent = \"site\";\n          li.append(link);\n        }\n        return li;\n      }\n\n      for (const c of comments) document.querySelector(\"#comments\").append(renderComment(c));\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"escapeHtml\", () => eq(escapeHtml(`<a href=\"x\">Tom & 'Jerry'</a>`), \"&lt;a href=&quot;x&quot;&gt;Tom &amp; &#39;Jerry&#39;&lt;/a&gt;\"));\ntest(\"No injected elements\", () => { eq($$(\"#comments img, #comments b\").length, 0, \"Injected elements\"); assert(document.title !== \"1\", \"The injected code ran!\"); eq($$(\"#comments strong\")[1].textContent, \"<b>Mallory</b>\"); });\ntest(\"Links\", () => { const links = $$(\"#comments a\"); eq(links.length, 1, \"Only the safe link\"); eq(links[0].getAttribute(\"href\"), \"https://ada.dev\"); });\ntest(\"Structure\", () => { const li = renderComment({ author: \"Zed\", text: \"Hi\", website: \"\" }); eq([li.tagName, li.querySelector(\"strong\")?.textContent, li.querySelector(\"p\")?.textContent, li.querySelector(\"a\")], [\"LI\", \"Zed\", \"Hi\", null]); });\n"
+  },
+  "review": [
+    {
+      "id": "safe-rendering-1",
+      "prompt": "Which is safe for showing user-supplied text?",
+      "options": [
+        "innerHTML",
+        "textContent",
+        "document.write",
+        "outerHTML"
+      ],
+      "answer": 1,
+      "explanation": "textContent never parses HTML."
+    },
+    {
+      "id": "safe-rendering-2",
+      "prompt": "Why check that a user's link starts with http:// or https://?",
+      "options": [
+        "Speed",
+        "To block javascript: URLs that run code",
+        "SEO",
+        "It's required by HTML"
+      ],
+      "answer": 1,
+      "explanation": "javascript: links are an XSS vector."
+    }
+  ]
+}

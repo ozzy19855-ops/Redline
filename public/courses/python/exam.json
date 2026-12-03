@@ -1,0 +1,440 @@
+{
+  "title": "Python Final Exam",
+  "timeLimitSeconds": 600,
+  "questionsPerAttempt": 5,
+  "passPercent": 80,
+  "pool": [
+    {
+      "id": "fizzbuzz",
+      "topic": "basics",
+      "type": "practical",
+      "title": "FizzBuzz",
+      "prompt": "Write `fizzbuzz(n)` returning a list of strings for 1 to `n`: `\"Fizz\"` for multiples of 3, `\"Buzz\"` for multiples of 5, `\"FizzBuzz\"` for both, otherwise the number as a string.\n",
+      "starterCode": "def fizzbuzz(n):\n    pass\n",
+      "solutionCode": "def fizzbuzz(n):\n    out = []\n    for i in range(1, n + 1):\n        if i % 15 == 0:\n            out.append(\"FizzBuzz\")\n        elif i % 3 == 0:\n            out.append(\"Fizz\")\n        elif i % 5 == 0:\n            out.append(\"Buzz\")\n        else:\n            out.append(str(i))\n    return out\n",
+      "validation": {
+        "testCode": "def test_fizzbuzz():\n    \"\"\"fizzbuzz(15)\"\"\"\n    assert fizzbuzz(15) == [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\", \"Fizz\", \"7\", \"8\", \"Fizz\", \"Buzz\", \"11\", \"Fizz\", \"13\", \"14\", \"FizzBuzz\"]\n    assert fizzbuzz(0) == []\n"
+      }
+    },
+    {
+      "id": "initials-bug",
+      "topic": "strings",
+      "type": "debug",
+      "title": "Fix: Initials",
+      "prompt": "`initials(name)` should return the capital first letter of each word: `initials(\"ada king lovelace\")` → `\"AKL\"`. It has a bug, find and fix it.\n",
+      "starterCode": "def initials(name):\n    return \"\".join(word[1] for word in name.split()).upper()\n",
+      "solutionCode": "def initials(name):\n    return \"\".join(word[0] for word in name.split()).upper()\n",
+      "validation": {
+        "testCode": "def test_initials():\n    \"\"\"initials\"\"\"\n    assert initials(\"ada king lovelace\") == \"AKL\" and initials(\"Guido van Rossum\") == \"GVR\" and initials(\"x\") == \"X\"\n"
+      }
+    },
+    {
+      "id": "ticket-price",
+      "topic": "logic",
+      "type": "practical",
+      "title": "Ticket Prices",
+      "prompt": "Write `ticket_price(age, student=False)`: under 5 → `0`; under 18 → `5`; 65 or over → `6`; otherwise `10`, but students aged 18+ pay `7`.\n",
+      "starterCode": "def ticket_price(age, student=False):\n    pass\n",
+      "solutionCode": "def ticket_price(age, student=False):\n    if age < 5:\n        return 0\n    if age < 18:\n        return 5\n    if age >= 65:\n        return 6\n    return 7 if student else 10\n",
+      "validation": {
+        "testCode": "def test_prices():\n    \"\"\"ticket_price\"\"\"\n    cases = [((3,), 0), ((4,), 0), ((5,), 5), ((17, True), 5), ((18,), 10), ((18, True), 7), ((40, True), 7), ((65,), 6), ((80, True), 6)]\n    for args, expected in cases:\n        assert ticket_price(*args) == expected, f\"ticket_price{args} should be {expected}, got {ticket_price(*args)!r}.\"\n"
+      }
+    },
+    {
+      "id": "vowels-bug",
+      "topic": "loops",
+      "type": "debug",
+      "title": "Fix: Counting Vowels",
+      "prompt": "`count_vowels(text)` should count a, e, i, o, u in any case. It's returning the wrong answers, fix it.\n",
+      "starterCode": "def count_vowels(text):\n    count = 0\n    for i in range(1, len(text)):\n        if text[i] in \"aeiou\":\n            count += 1\n    return count\n",
+      "solutionCode": "def count_vowels(text):\n    count = 0\n    for ch in text.lower():\n        if ch in \"aeiou\":\n            count += 1\n    return count\n",
+      "validation": {
+        "testCode": "def test_vowels():\n    \"\"\"count_vowels\"\"\"\n    assert count_vowels(\"Apple\") == 2 and count_vowels(\"rhythm\") == 0 and count_vowels(\"EDUCATION\") == 5 and count_vowels(\"\") == 0\n"
+      }
+    },
+    {
+      "id": "merge-stock",
+      "topic": "collections",
+      "type": "practical",
+      "title": "Merging Stock",
+      "prompt": "Write `merge_stock(a, b)` that takes two dicts of item → count and returns a **new** dict with the counts added together. Don't change `a` or `b`.\n",
+      "starterCode": "def merge_stock(a, b):\n    pass\n",
+      "solutionCode": "def merge_stock(a, b):\n    merged = dict(a)\n    for item, count in b.items():\n        merged[item] = merged.get(item, 0) + count\n    return merged\n",
+      "validation": {
+        "testCode": "def test_merge():\n    \"\"\"merge_stock\"\"\"\n    a, b = {\"tea\": 3, \"cake\": 1}, {\"tea\": 2, \"jam\": 4}\n    assert merge_stock(a, b) == {\"tea\": 5, \"cake\": 1, \"jam\": 4}\n    assert a == {\"tea\": 3, \"cake\": 1} and b == {\"tea\": 2, \"jam\": 4}, \"Don't change the inputs.\"\n"
+      }
+    },
+    {
+      "id": "default-bug",
+      "topic": "functions",
+      "type": "debug",
+      "title": "Fix: Shared Default",
+      "prompt": "`add_tag(tag, tags=[])` should return a list with `tag` added, a fresh list each time unless one is passed in. Calling it twice without `tags` currently remembers old tags. Fix it.\n",
+      "starterCode": "def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n",
+      "solutionCode": "def add_tag(tag, tags=None):\n    if tags is None:\n        tags = []\n    tags.append(tag)\n    return tags\n",
+      "validation": {
+        "testCode": "def test_fresh():\n    \"\"\"Each call gets a fresh list\"\"\"\n    assert add_tag(\"a\") == [\"a\"] and add_tag(\"b\") == [\"b\"], \"A default list is shared between calls — use None instead.\"\n    assert add_tag(\"c\", [\"x\"]) == [\"x\", \"c\"]\n"
+      }
+    },
+    {
+      "id": "safe-int",
+      "topic": "errors",
+      "type": "practical",
+      "title": "Safe Conversion",
+      "prompt": "Write `safe_int(text, default=0)` that converts `text` to an int (ignoring surrounding spaces), returning `default` if it can't.\n",
+      "starterCode": "def safe_int(text, default=0):\n    pass\n",
+      "solutionCode": "def safe_int(text, default=0):\n    try:\n        return int(text.strip())\n    except (ValueError, AttributeError):\n        return default\n",
+      "validation": {
+        "testCode": "def test_safe_int():\n    \"\"\"safe_int\"\"\"\n    assert safe_int(\" 42 \") == 42 and safe_int(\"-7\") == -7\n    assert safe_int(\"4.5\") == 0 and safe_int(\"abc\", -1) == -1 and safe_int(\"\") == 0\n"
+      }
+    },
+    {
+      "id": "comprehensions",
+      "topic": "comprehensions",
+      "type": "practical",
+      "title": "Comprehensions",
+      "prompt": "Write `even_squares(nums)` returning the squares of the even numbers, and `lengths(words)` returning a dict mapping each word to its length, both as one-line comprehensions.\n",
+      "starterCode": "def even_squares(nums):\n    pass\n\n\ndef lengths(words):\n    pass\n",
+      "solutionCode": "def even_squares(nums):\n    return [n * n for n in nums if n % 2 == 0]\n\n\ndef lengths(words):\n    return {w: len(w) for w in words}\n",
+      "validation": {
+        "testCode": "def test_values():\n    \"\"\"Results\"\"\"\n    assert even_squares([1, 2, 3, 4, 6]) == [4, 16, 36] and even_squares([]) == []\n    assert lengths([\"sky\", \"ocean\"]) == {\"sky\": 3, \"ocean\": 5}\n\ndef test_style():\n    \"\"\"Uses comprehensions\"\"\"\n    assert \" for \" in CODE and \".append(\" not in CODE, \"Use comprehensions.\"\n"
+      }
+    },
+    {
+      "id": "class-attr-bug",
+      "topic": "oop",
+      "type": "debug",
+      "title": "Fix: Shared Scores",
+      "prompt": "Every `Player` should have its **own** list of scores, but adding a score to one player adds it to all of them. Fix the class.\n",
+      "starterCode": "class Player:\n    scores = []\n\n    def __init__(self, name):\n        self.name = name\n\n    def add(self, score):\n        self.scores.append(score)\n        return sum(self.scores)\n",
+      "solutionCode": "class Player:\n    def __init__(self, name):\n        self.name = name\n        self.scores = []\n\n    def add(self, score):\n        self.scores.append(score)\n        return sum(self.scores)\n",
+      "validation": {
+        "testCode": "def test_separate():\n    \"\"\"Players keep separate scores\"\"\"\n    a, b = Player(\"a\"), Player(\"b\")\n    a.add(10)\n    assert b.add(3) == 3 and a.scores == [10] and b.scores == [3], \"Create scores inside __init__ so each player has its own.\"\n"
+      }
+    },
+    {
+      "id": "rectangle",
+      "topic": "oop",
+      "type": "practical",
+      "title": "Rectangle Class",
+      "prompt": "Write a class `Rectangle(width, height)` with methods `area()`, `perimeter()`, `is_square()`, and `__eq__` so rectangles with the same width and height are equal.\n",
+      "starterCode": "class Rectangle:\n    pass\n",
+      "solutionCode": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n    def perimeter(self):\n        return 2 * (self.width + self.height)\n\n    def is_square(self):\n        return self.width == self.height\n\n    def __eq__(self, other):\n        return (self.width, self.height) == (other.width, other.height)\n",
+      "validation": {
+        "testCode": "def test_rectangle():\n    \"\"\"Rectangle\"\"\"\n    r = Rectangle(3, 4)\n    assert r.area() == 12 and r.perimeter() == 14 and not r.is_square() and Rectangle(5, 5).is_square()\n    assert Rectangle(3, 4) == Rectangle(3, 4) and not (Rectangle(3, 4) == Rectangle(4, 3))\n"
+      }
+    },
+    {
+      "id": "json-bug",
+      "topic": "files",
+      "type": "debug",
+      "title": "Fix: Saving Settings",
+      "prompt": "`save(settings, path)` and `load(path)` should round-trip a dict through a JSON file, but loading fails. Fix the bug.\n",
+      "starterCode": "import json\n\n\ndef save(settings, path):\n    with open(path, \"w\") as f:\n        f.write(str(settings))\n\n\ndef load(path):\n    with open(path) as f:\n        return json.load(f)\n",
+      "solutionCode": "import json\n\n\ndef save(settings, path):\n    with open(path, \"w\") as f:\n        json.dump(settings, f)\n\n\ndef load(path):\n    with open(path) as f:\n        return json.load(f)\n",
+      "validation": {
+        "testCode": "def test_round_trip():\n    \"\"\"save then load\"\"\"\n    data = {\"volume\": 7, \"muted\": False, \"name\": \"Ana\", \"keys\": [\"w\", \"a\"]}\n    save(data, \"s.json\")\n    assert load(\"s.json\") == data\n"
+      }
+    },
+    {
+      "id": "chunks",
+      "topic": "generators",
+      "type": "practical",
+      "title": "Chunking Generator",
+      "prompt": "Write a **generator** `chunks(items, size)` that yields lists of up to `size` items at a time: `list(chunks([1, 2, 3, 4, 5], 2))` → `[[1, 2], [3, 4], [5]]`.\n",
+      "starterCode": "def chunks(items, size):\n    pass\n",
+      "solutionCode": "def chunks(items, size):\n    for i in range(0, len(items), size):\n        yield items[i:i + size]\n",
+      "validation": {
+        "testCode": "import inspect\n\ndef test_chunks():\n    \"\"\"chunks\"\"\"\n    assert inspect.isgeneratorfunction(chunks), \"Use yield.\"\n    assert list(chunks([1, 2, 3, 4, 5], 2)) == [[1, 2], [3, 4], [5]]\n    assert list(chunks([], 3)) == [] and list(chunks(\"abcdef\", 3)) == [\"abc\", \"def\"]\n"
+      }
+    },
+    {
+      "id": "decorator-bug",
+      "topic": "decorators",
+      "type": "debug",
+      "title": "Fix: Logging Decorator",
+      "prompt": "`@logged` should record each call's function name in `CALLS` and still return the original result, for functions with any arguments. Right now decorated functions return `None` and break with keyword arguments. Fix the decorator.\n",
+      "starterCode": "from functools import wraps\n\nCALLS = []\n\n\ndef logged(func):\n    @wraps(func)\n    def wrapper(x):\n        CALLS.append(func.__name__)\n        func(x)\n    return wrapper\n\n\n@logged\ndef add(a, b=0):\n    return a + b\n",
+      "solutionCode": "from functools import wraps\n\nCALLS = []\n\n\ndef logged(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        CALLS.append(func.__name__)\n        return func(*args, **kwargs)\n    return wrapper\n\n\n@logged\ndef add(a, b=0):\n    return a + b\n",
+      "validation": {
+        "testCode": "def test_decorator():\n    \"\"\"logged returns results and logs\"\"\"\n    before = len(CALLS)\n    assert add(2, b=3) == 5 and add(4) == 4\n    assert CALLS[before:] == [\"add\", \"add\"] and add.__name__ == \"add\"\n"
+      }
+    },
+    {
+      "id": "top-words",
+      "topic": "data-structures",
+      "type": "practical",
+      "title": "Top Words",
+      "prompt": "Write `top_words(text, n)` returning the `n` most common words (lower-cased, split on whitespace) as a list of `(word, count)` pairs, most common first.\n",
+      "starterCode": "def top_words(text, n):\n    pass\n",
+      "solutionCode": "from collections import Counter\n\n\ndef top_words(text, n):\n    return Counter(text.lower().split()).most_common(n)\n",
+      "validation": {
+        "testCode": "def test_top():\n    \"\"\"top_words\"\"\"\n    assert top_words(\"the cat the dog The end\", 2) == [(\"the\", 3), (\"cat\", 1)]\n    assert top_words(\"\", 3) == []\n"
+      }
+    },
+    {
+      "id": "closure-bug",
+      "topic": "functional",
+      "type": "debug",
+      "title": "Fix: Multipliers",
+      "prompt": "`make_multipliers()` should return three functions that multiply by 0, 1 and 2. Instead they all multiply by 2. Fix it.\n",
+      "starterCode": "def make_multipliers():\n    return [lambda x: x * i for i in range(3)]\n",
+      "solutionCode": "def make_multipliers():\n    return [lambda x, i=i: x * i for i in range(3)]\n",
+      "validation": {
+        "testCode": "def test_multipliers():\n    \"\"\"Each function keeps its own number\"\"\"\n    assert [f(10) for f in make_multipliers()] == [0, 10, 20], \"Lambdas look up i when called — capture it with a default argument.\"\n"
+      }
+    },
+    {
+      "id": "emails",
+      "topic": "regex",
+      "type": "practical",
+      "title": "Extracting Emails",
+      "prompt": "Write `emails(text)` returning a sorted list of the unique email addresses (lower-cased) found in `text`.\n",
+      "starterCode": "import re\n\n\ndef emails(text):\n    pass\n",
+      "solutionCode": "import re\n\n\ndef emails(text):\n    return sorted({m.lower() for m in re.findall(r\"[\\w.+-]+@[\\w-]+(?:\\.[\\w-]+)+\", text)})\n",
+      "validation": {
+        "testCode": "def test_emails():\n    \"\"\"emails\"\"\"\n    text = \"Mail Ana@Mail.com or bo.b@site.co.uk, not @nope or x@y — again ana@mail.com\"\n    assert emails(text) == [\"ana@mail.com\", \"bo.b@site.co.uk\"], f\"Got {emails(text)!r}.\"\n"
+      }
+    },
+    {
+      "id": "search-bug",
+      "topic": "algorithms",
+      "type": "debug",
+      "title": "Fix: Binary Search",
+      "prompt": "`find(items, target)` should return the index of `target` in a sorted list, or `-1`. It misses some items. Fix the bug.\n",
+      "starterCode": "def find(items, target):\n    low, high = 0, len(items) - 1\n    while low < high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+      "solutionCode": "def find(items, target):\n    low, high = 0, len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n",
+      "validation": {
+        "testCode": "def test_find():\n    \"\"\"find every item\"\"\"\n    data = [1, 3, 5, 7, 9, 11]\n    assert all(find(data, v) == i for i, v in enumerate(data)), \"Some items aren't found — check the loop condition.\"\n    assert find(data, 4) == -1 and find([], 1) == -1 and find([2], 2) == 0\n"
+      }
+    },
+    {
+      "id": "nested-sum",
+      "topic": "recursion",
+      "type": "practical",
+      "title": "Nested Sum",
+      "prompt": "Write a recursive `nested_sum(items)` that adds up every number in a list that may contain nested lists: `[1, [2, [3]], 4]` → `10`.\n",
+      "starterCode": "def nested_sum(items):\n    pass\n",
+      "solutionCode": "def nested_sum(items):\n    total = 0\n    for item in items:\n        total += nested_sum(item) if isinstance(item, list) else item\n    return total\n",
+      "validation": {
+        "testCode": "def test_nested():\n    \"\"\"nested_sum\"\"\"\n    assert nested_sum([1, [2, [3]], 4]) == 10 and nested_sum([]) == 0 and nested_sum([[[[5]]]]) == 5\n"
+      }
+    },
+    {
+      "id": "match-bug",
+      "topic": "match",
+      "type": "debug",
+      "title": "Fix: Classifying Values",
+      "prompt": "`classify(value)` should return `\"zero\"` for 0, `\"negative\"` for negative ints, `\"positive\"` for positive ints, `\"text\"` for strings and `\"other\"` for anything else. Its patterns are in the wrong order. Fix it.\n",
+      "starterCode": "def classify(value):\n    match value:\n        case int(n) if n >= 0:\n            return \"positive\"\n        case 0:\n            return \"zero\"\n        case int():\n            return \"negative\"\n        case str():\n            return \"text\"\n        case _:\n            return \"other\"\n",
+      "solutionCode": "def classify(value):\n    match value:\n        case 0:\n            return \"zero\"\n        case int(n) if n > 0:\n            return \"positive\"\n        case int():\n            return \"negative\"\n        case str():\n            return \"text\"\n        case _:\n            return \"other\"\n",
+      "validation": {
+        "testCode": "def test_classify():\n    \"\"\"classify\"\"\"\n    assert [classify(v) for v in (0, 5, -2, \"hi\", 2.5)] == [\"zero\", \"positive\", \"negative\", \"text\", \"other\"]\n"
+      }
+    },
+    {
+      "id": "gather",
+      "topic": "async",
+      "type": "practical",
+      "title": "Concurrent Downloads",
+      "prompt": "Using the provided `download`, write `async def download_all(names)` that downloads every name **concurrently** with `asyncio.gather` and returns the list of results. All of them should finish in the time of the slowest one.\n",
+      "starterCode": "import asyncio\n\nSIZES = {\"a\": 1, \"b\": 3, \"c\": 2}\n\n\nasync def download(name):\n    await asyncio.sleep(SIZES.get(name, 1))\n    return f\"{name}.zip\"\n\n\nasync def download_all(names):\n    pass\n",
+      "solutionCode": "import asyncio\n\nSIZES = {\"a\": 1, \"b\": 3, \"c\": 2}\n\n\nasync def download(name):\n    await asyncio.sleep(SIZES.get(name, 1))\n    return f\"{name}.zip\"\n\n\nasync def download_all(names):\n    return list(await asyncio.gather(*(download(n) for n in names)))\n",
+      "validation": {
+        "testCode": "import asyncio as _a\n\ndef test_all():\n    \"\"\"download_all\"\"\"\n    async def timed():\n        loop = _a.get_running_loop()\n        start = loop.time()\n        result = await download_all([\"a\", \"b\", \"c\"])\n        return result, loop.time() - start\n    result, elapsed = _a.run(timed())\n    assert result == [\"a.zip\", \"b.zip\", \"c.zip\"], f\"Got {result!r}.\"\n    assert abs(elapsed - 3) < 0.01, f\"Downloads should overlap (3 seconds), took {elapsed}.\"\n"
+      }
+    },
+    {
+      "id": "age-bug",
+      "topic": "dates",
+      "type": "debug",
+      "title": "Fix: Age Calculator",
+      "prompt": "`age_on(birthday, day)` should return someone's age in whole years on `day` (both `date` objects). It's sometimes a year too old. Fix it.\n",
+      "starterCode": "from datetime import date\n\n\ndef age_on(birthday, day):\n    return day.year - birthday.year\n",
+      "solutionCode": "from datetime import date\n\n\ndef age_on(birthday, day):\n    had_birthday = (day.month, day.day) >= (birthday.month, birthday.day)\n    return day.year - birthday.year - (0 if had_birthday else 1)\n",
+      "validation": {
+        "testCode": "from datetime import date as _d\n\ndef test_age():\n    \"\"\"age_on\"\"\"\n    born = _d(2010, 6, 15)\n    assert age_on(born, _d(2026, 6, 14)) == 15 and age_on(born, _d(2026, 6, 15)) == 16 and age_on(born, _d(2026, 12, 1)) == 16\n"
+      }
+    },
+    {
+      "id": "typed-point",
+      "topic": "typing",
+      "type": "practical",
+      "title": "Typed Dataclass",
+      "prompt": "Write a **frozen** dataclass `Point` with float fields `x` and `y`, a method `distance_to(other: \"Point\") -> float`, and type hints on everything. `Point(0, 0).distance_to(Point(3, 4))` → `5.0`.\n",
+      "starterCode": "from dataclasses import dataclass\n",
+      "solutionCode": "from dataclasses import dataclass\nimport math\n\n\n@dataclass(frozen=True)\nclass Point:\n    x: float\n    y: float\n\n    def distance_to(self, other: \"Point\") -> float:\n        return math.hypot(self.x - other.x, self.y - other.y)\n",
+      "validation": {
+        "testCode": "import dataclasses\n\ndef test_point():\n    \"\"\"Point\"\"\"\n    assert dataclasses.is_dataclass(Point) and Point.__dataclass_params__.frozen, \"Use @dataclass(frozen=True).\"\n    assert Point(0, 0).distance_to(Point(3, 4)) == 5.0\n    assert Point.__annotations__ == {\"x\": float, \"y\": float}\n    try:\n        Point(1, 2).x = 5\n        raise AssertionError(\"Frozen points can't be changed.\")\n    except dataclasses.FrozenInstanceError:\n        pass\n"
+      }
+    },
+    {
+      "id": "property-temp",
+      "topic": "advanced-oop",
+      "type": "practical",
+      "title": "Validated Property",
+      "prompt": "Write `class Thermostat` with a `target` property: values outside 10–30 raise `ValueError(\"out of range\")`, and the constructor uses the property too. Add a read-only `fahrenheit` property.\n",
+      "starterCode": "class Thermostat:\n    def __init__(self, target):\n        self.target = target\n",
+      "solutionCode": "class Thermostat:\n    def __init__(self, target):\n        self.target = target\n\n    @property\n    def target(self):\n        return self._target\n\n    @target.setter\n    def target(self, value):\n        if not 10 <= value <= 30:\n            raise ValueError(\"out of range\")\n        self._target = value\n\n    @property\n    def fahrenheit(self):\n        return self._target * 9 / 5 + 32\n",
+      "validation": {
+        "testCode": "def test_thermostat():\n    \"\"\"Thermostat\"\"\"\n    t = Thermostat(20)\n    t.target = 25\n    assert t.target == 25 and t.fahrenheit == 77.0\n    for bad in (5, 31):\n        try:\n            Thermostat(bad)\n            raise AssertionError(f\"{bad} should be rejected.\")\n        except ValueError as e:\n            assert str(e) == \"out of range\"\n    try:\n        t.fahrenheit = 1\n        raise AssertionError(\"fahrenheit should be read-only.\")\n    except AttributeError:\n        pass\n"
+      }
+    },
+    {
+      "id": "context-timer",
+      "topic": "advanced-oop",
+      "type": "practical",
+      "title": "Context Manager",
+      "prompt": "Write a context manager class `Suppress` that takes exception types (`Suppress(KeyError, ValueError)`), swallows those exceptions inside its `with` block, records the swallowed exception in `self.caught` (or `None`), and lets any other exception propagate.\n",
+      "starterCode": "class Suppress:\n    pass\n",
+      "solutionCode": "class Suppress:\n    def __init__(self, *types):\n        self.types = types\n        self.caught = None\n\n    def __enter__(self):\n        return self\n\n    def __exit__(self, exc_type, exc, tb):\n        if exc_type is not None and issubclass(exc_type, self.types):\n            self.caught = exc\n            return True\n        return False\n",
+      "validation": {
+        "testCode": "def test_suppress():\n    \"\"\"Suppress\"\"\"\n    with Suppress(KeyError) as s:\n        {}[\"x\"]\n    assert isinstance(s.caught, KeyError)\n    with Suppress(KeyError) as s:\n        pass\n    assert s.caught is None\n    try:\n        with Suppress(KeyError):\n            raise ValueError(\"other\")\n        raise AssertionError(\"Other exceptions should propagate.\")\n    except ValueError:\n        pass\n"
+      }
+    },
+    {
+      "id": "hashable-card",
+      "topic": "internals",
+      "type": "practical",
+      "title": "Hashable Cards",
+      "prompt": "Write `class Card(rank, suit)` with `__eq__`, `__hash__` (so equal cards collapse in a set), `__lt__` comparing by rank (2–14), and `__repr__` → `\"Card(14, 'hearts')\"`.\n",
+      "starterCode": "class Card:\n    def __init__(self, rank, suit):\n        self.rank = rank\n        self.suit = suit\n",
+      "solutionCode": "class Card:\n    def __init__(self, rank, suit):\n        self.rank = rank\n        self.suit = suit\n\n    def __eq__(self, other):\n        if not isinstance(other, Card):\n            return NotImplemented\n        return (self.rank, self.suit) == (other.rank, other.suit)\n\n    def __hash__(self):\n        return hash((self.rank, self.suit))\n\n    def __lt__(self, other):\n        return self.rank < other.rank\n\n    def __repr__(self):\n        return f\"Card({self.rank}, {self.suit!r})\"\n",
+      "validation": {
+        "testCode": "def test_card():\n    \"\"\"Card\"\"\"\n    assert Card(5, \"clubs\") == Card(5, \"clubs\") and Card(5, \"clubs\") != Card(5, \"hearts\")\n    assert len({Card(5, \"clubs\"), Card(5, \"clubs\"), Card(9, \"spades\")}) == 2\n    assert [c.rank for c in sorted([Card(14, \"h\"), Card(2, \"s\"), Card(9, \"d\")])] == [2, 9, 14]\n    assert repr(Card(14, \"hearts\")) == \"Card(14, 'hearts')\"\n"
+      }
+    },
+    {
+      "id": "mutable-default-bug",
+      "topic": "internals",
+      "type": "debug",
+      "title": "Fix: Shared Default",
+      "prompt": "`add_tag` should return a new list containing just the tag when no list is given, but tags from earlier calls keep appearing. Fix it.\n",
+      "starterCode": "def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n",
+      "solutionCode": "def add_tag(tag, tags=None):\n    if tags is None:\n        tags = []\n    tags.append(tag)\n    return tags\n",
+      "validation": {
+        "testCode": "def test_add_tag():\n    \"\"\"add_tag\"\"\"\n    assert add_tag(\"a\") == [\"a\"]\n    assert add_tag(\"b\") == [\"b\"]\n    mine = [\"x\"]\n    assert add_tag(\"y\", mine) is mine and mine == [\"x\", \"y\"]\n"
+      }
+    },
+    {
+      "id": "shortest-route",
+      "topic": "algorithms-2",
+      "type": "practical",
+      "title": "Shortest Route (BFS)",
+      "prompt": "Write `fewest_hops(graph, start, goal)`: the fewest edges from start to goal in a dict-of-lists graph, or `-1` if unreachable.\n",
+      "starterCode": "def fewest_hops(graph, start, goal):\n    pass\n",
+      "solutionCode": "from collections import deque\n\n\ndef fewest_hops(graph, start, goal):\n    dist = {start: 0}\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        if node == goal:\n            return dist[node]\n        for nxt in graph.get(node, []):\n            if nxt not in dist:\n                dist[nxt] = dist[node] + 1\n                queue.append(nxt)\n    return -1\n",
+      "validation": {
+        "testCode": "def test_hops():\n    \"\"\"fewest_hops\"\"\"\n    g = {\"a\": [\"b\", \"c\"], \"b\": [\"d\"], \"c\": [\"d\"], \"d\": [\"e\"], \"e\": [], \"z\": []}\n    assert fewest_hops(g, \"a\", \"e\") == 3 and fewest_hops(g, \"a\", \"a\") == 0 and fewest_hops(g, \"a\", \"z\") == -1\n"
+      }
+    },
+    {
+      "id": "unique-window",
+      "topic": "algorithms-2",
+      "type": "practical",
+      "title": "Longest Unique Run",
+      "prompt": "Write `longest_unique(text)`: the length of the longest substring with no repeated characters. It must handle 100,000 characters quickly (one pass).\n",
+      "starterCode": "def longest_unique(text):\n    pass\n",
+      "solutionCode": "def longest_unique(text):\n    last = {}\n    start = best = 0\n    for i, ch in enumerate(text):\n        if last.get(ch, -1) >= start:\n            start = last[ch] + 1\n        last[ch] = i\n        best = max(best, i - start + 1)\n    return best\n",
+      "validation": {
+        "testCode": "def test_unique():\n    \"\"\"longest_unique\"\"\"\n    assert longest_unique(\"abcabcbb\") == 3 and longest_unique(\"pwwkew\") == 3 and longest_unique(\"\") == 0\n    assert longest_unique(\"ab\" * 50000) == 2\n"
+      }
+    },
+    {
+      "id": "merge-intervals",
+      "topic": "algorithms",
+      "type": "practical",
+      "title": "Merge Intervals",
+      "prompt": "Write `merge(intervals)` that merges overlapping or touching `(start, end)` pairs and returns a sorted list of tuples.\n",
+      "starterCode": "def merge(intervals):\n    pass\n",
+      "solutionCode": "def merge(intervals):\n    out = []\n    for s, e in sorted(intervals):\n        if out and s <= out[-1][1]:\n            out[-1] = (out[-1][0], max(out[-1][1], e))\n        else:\n            out.append((s, e))\n    return out\n",
+      "validation": {
+        "testCode": "def test_merge():\n    \"\"\"merge\"\"\"\n    assert merge([(8, 10), (1, 3), (2, 6)]) == [(1, 6), (8, 10)] and merge([(1, 2), (2, 3)]) == [(1, 3)] and merge([]) == []\n"
+      }
+    },
+    {
+      "id": "vector-ops",
+      "topic": "oop",
+      "type": "practical",
+      "title": "Vector Operators",
+      "prompt": "Write `class Vec(x, y)` supporting `+` with another Vec, `*` with a number from either side (`v * 2` and `2 * v`), `==` and `repr` like `Vec(1, 2)`.\n",
+      "starterCode": "class Vec:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n",
+      "solutionCode": "class Vec:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __add__(self, o):\n        return Vec(self.x + o.x, self.y + o.y)\n    def __mul__(self, n):\n        return Vec(self.x * n, self.y * n)\n    __rmul__ = __mul__\n    def __eq__(self, o):\n        return isinstance(o, Vec) and (self.x, self.y) == (o.x, o.y)\n    def __repr__(self):\n        return f\"Vec({self.x}, {self.y})\"\n",
+      "validation": {
+        "testCode": "def test_vec():\n    \"\"\"Vec\"\"\"\n    assert Vec(1, 2) + Vec(3, 4) == Vec(4, 6) and Vec(1, 2) * 3 == 3 * Vec(1, 2) == Vec(3, 6) and repr(Vec(1, 2)) == \"Vec(1, 2)\"\n"
+      }
+    },
+    {
+      "id": "lookahead-password",
+      "topic": "regex",
+      "type": "practical",
+      "title": "Password Rule",
+      "prompt": "Write `strong(pw)` that uses a regular expression with lookaheads to require at least 8 characters, a lowercase letter, an uppercase letter and a digit.\n",
+      "starterCode": "import re\n\ndef strong(pw):\n    pass\n",
+      "solutionCode": "import re\n\ndef strong(pw):\n    return re.fullmatch(r\"(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}\", pw) is not None\n",
+      "validation": {
+        "testCode": "def test_strong():\n    \"\"\"strong\"\"\"\n    assert [strong(p) for p in (\"Abcdefg1\", \"abcdefg1\", \"ABCDEFG1\", \"Abcdefgh\", \"Ab1\")] == [True, False, False, False, False]\n"
+      }
+    },
+    {
+      "id": "add-months-bug",
+      "topic": "dates",
+      "type": "debug",
+      "title": "Fix: Add Months",
+      "prompt": "`add_months(d, n)` should add `n` months to a date, clamping to the last day of the month (31 Jan + 1 month is 29 Feb 2024). It crashes for some dates and gets December wrong. Fix it.\n",
+      "starterCode": "from datetime import date\n\ndef add_months(d, n):\n    month = d.month + n\n    year = d.year + month // 12\n    return date(year, month % 12, d.day)\n",
+      "solutionCode": "from datetime import date\nimport calendar\n\ndef add_months(d, n):\n    index = d.month - 1 + n\n    year = d.year + index // 12\n    month = index % 12 + 1\n    return date(year, month, min(d.day, calendar.monthrange(year, month)[1]))\n",
+      "validation": {
+        "testCode": "from datetime import date as D\n\ndef test_months():\n    \"\"\"add_months\"\"\"\n    assert add_months(D(2024, 1, 31), 1) == D(2024, 2, 29) and add_months(D(2024, 11, 15), 1) == D(2024, 12, 15) and add_months(D(2024, 12, 5), 1) == D(2025, 1, 5)\n"
+      }
+    },
+    {
+      "id": "lru",
+      "topic": "data-structures",
+      "type": "practical",
+      "title": "LRU Cache",
+      "prompt": "Write `class LRU(capacity)` with `get(key)` (returns `None` if missing) and `put(key, value)`. Both mark the key as recently used; when full, `put` removes the least recently used key.\n",
+      "starterCode": "from collections import OrderedDict\n\nclass LRU:\n    pass\n",
+      "solutionCode": "from collections import OrderedDict\n\nclass LRU:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = OrderedDict()\n    def get(self, key):\n        if key not in self.data:\n            return None\n        self.data.move_to_end(key)\n        return self.data[key]\n    def put(self, key, value):\n        self.data[key] = value\n        self.data.move_to_end(key)\n        if len(self.data) > self.capacity:\n            self.data.popitem(last=False)\n",
+      "validation": {
+        "testCode": "def test_lru():\n    \"\"\"LRU\"\"\"\n    c = LRU(2)\n    c.put(\"a\", 1); c.put(\"b\", 2); c.get(\"a\"); c.put(\"c\", 3)\n    assert c.get(\"b\") is None and c.get(\"a\") == 1 and c.get(\"c\") == 3\n"
+      }
+    },
+    {
+      "id": "async-limit",
+      "topic": "async",
+      "type": "practical",
+      "title": "Limited Downloads",
+      "prompt": "Write `async def fetch_all(urls, limit)` that runs the provided `fetch(url)` for every URL with at most `limit` running at once, returning the results in order.\n",
+      "starterCode": "import asyncio\n\nasync def fetch(url):\n    await asyncio.sleep(1)\n    return url.upper()\n\nasync def fetch_all(urls, limit):\n    pass\n",
+      "solutionCode": "import asyncio\n\nasync def fetch(url):\n    await asyncio.sleep(1)\n    return url.upper()\n\nasync def fetch_all(urls, limit):\n    sem = asyncio.Semaphore(limit)\n    async def one(u):\n        async with sem:\n            return await fetch(u)\n    return list(await asyncio.gather(*(one(u) for u in urls)))\n",
+      "validation": {
+        "testCode": "import asyncio as _a\n\ndef test_fetch_all():\n    \"\"\"fetch_all\"\"\"\n    async def timed():\n        loop = _a.get_running_loop()\n        start = loop.time()\n        r = await fetch_all([\"a\", \"b\", \"c\", \"d\", \"e\"], 2)\n        return r, loop.time() - start\n    r, t = _a.run(timed())\n    assert r == [\"A\", \"B\", \"C\", \"D\", \"E\"] and abs(t - 3) < 0.01\n"
+      }
+    },
+    {
+      "id": "state-machine",
+      "topic": "oop",
+      "type": "practical",
+      "title": "Traffic Light",
+      "prompt": "Write `class Light` that starts `\"red\"`. `next()` moves red → green → amber → red and returns the new state. `history` lists every state so far, starting with `\"red\"`.\n",
+      "starterCode": "class Light:\n    pass\n",
+      "solutionCode": "class Light:\n    ORDER = {\"red\": \"green\", \"green\": \"amber\", \"amber\": \"red\"}\n    def __init__(self):\n        self.state = \"red\"\n        self.history = [\"red\"]\n    def next(self):\n        self.state = self.ORDER[self.state]\n        self.history.append(self.state)\n        return self.state\n",
+      "validation": {
+        "testCode": "def test_light():\n    \"\"\"Light\"\"\"\n    l = Light()\n    assert [l.next() for _ in range(4)] == [\"green\", \"amber\", \"red\", \"green\"] and l.history == [\"red\", \"green\", \"amber\", \"red\", \"green\"]\n"
+      }
+    },
+    {
+      "id": "flatten-bug",
+      "topic": "recursion",
+      "type": "debug",
+      "title": "Fix: Flatten",
+      "prompt": "`flatten(data)` should return every non-list value from nested lists in order: `flatten([1, [2, [3]], 4])` is `[1, 2, 3, 4]`. It loses values. Fix it.\n",
+      "starterCode": "def flatten(data):\n    result = []\n    for item in data:\n        if isinstance(item, list):\n            flatten(item)\n        else:\n            result.append(item)\n    return result\n",
+      "solutionCode": "def flatten(data):\n    result = []\n    for item in data:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result\n",
+      "validation": {
+        "testCode": "def test_flatten():\n    \"\"\"flatten\"\"\"\n    assert flatten([1, [2, [3]], 4]) == [1, 2, 3, 4] and flatten([[], [[5]]]) == [5]\n"
+      }
+    }
+  ]
+}

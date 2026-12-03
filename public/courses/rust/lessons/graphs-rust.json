@@ -1,0 +1,50 @@
+{
+  "id": "graphs-rust",
+  "moduleId": "rust-dsa",
+  "order": 73,
+  "title": "Graphs & BFS",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Searching graphs\n\nStore a graph as an **adjacency list**: `Vec<Vec<usize>>`, where `adj[u]` lists u's neighbours.\n\n**BFS** with a `VecDeque` finds shortest paths (by number of edges):\n\n```rust\nlet mut dist = vec![usize::MAX; n];\nlet mut queue = VecDeque::from([start]);\ndist[start] = 0;\nwhile let Some(u) = queue.pop_front() {\n    for &v in &adj[u] {\n        if dist[v] == usize::MAX {\n            dist[v] = dist[u] + 1;\n            queue.push_back(v);\n        }\n    }\n}\n```\n\nGrids are graphs too: each cell's neighbours are the cells up, down, left and right.\n",
+  "taskDescription": "1. `fn build(n: usize, edges: &[(usize, usize)]) -> Vec<Vec<usize>>` (undirected)\n2. `fn distances(adj: &[Vec<usize>], start: usize) -> Vec<Option<usize>>`\n3. `fn components(adj: &[Vec<usize>]) -> usize`\n4. `fn maze_steps(grid: &[&str]) -> Option<usize>`: shortest steps from `S` to `E` through `.` cells (walls are `#`)\n",
+  "checklist": [
+    "build",
+    "distances",
+    "components",
+    "maze_steps"
+  ],
+  "starterCode": "use std::collections::VecDeque;\n\nfn build(n: usize, edges: &[(usize, usize)]) -> Vec<Vec<usize>> {\n    todo!()\n}\n\nfn distances(adj: &[Vec<usize>], start: usize) -> Vec<Option<usize>> {\n    todo!()\n}\n\nfn components(adj: &[Vec<usize>]) -> usize {\n    todo!()\n}\n\nfn maze_steps(grid: &[&str]) -> Option<usize> {\n    todo!()\n}\n",
+  "hints": [
+    "maze_steps: convert rows to `Vec<Vec<u8>>`, find S, BFS over (row, col) with a `dist` grid, and treat any non-'#' cell as walkable."
+  ],
+  "solutionCode": "use std::collections::VecDeque;\n\nfn build(n: usize, edges: &[(usize, usize)]) -> Vec<Vec<usize>> {\n    let mut adj = vec![Vec::new(); n];\n    for &(a, b) in edges {\n        adj[a].push(b);\n        adj[b].push(a);\n    }\n    adj\n}\n\nfn distances(adj: &[Vec<usize>], start: usize) -> Vec<Option<usize>> {\n    let mut dist = vec![None; adj.len()];\n    let mut queue = VecDeque::from([start]);\n    dist[start] = Some(0);\n    while let Some(u) = queue.pop_front() {\n        let du = dist[u].unwrap();\n        for &v in &adj[u] {\n            if dist[v].is_none() {\n                dist[v] = Some(du + 1);\n                queue.push_back(v);\n            }\n        }\n    }\n    dist\n}\n\nfn components(adj: &[Vec<usize>]) -> usize {\n    let mut seen = vec![false; adj.len()];\n    let mut count = 0;\n    for s in 0..adj.len() {\n        if seen[s] {\n            continue;\n        }\n        count += 1;\n        for (v, d) in distances(adj, s).into_iter().enumerate() {\n            if d.is_some() {\n                seen[v] = true;\n            }\n        }\n    }\n    count\n}\n\nfn maze_steps(grid: &[&str]) -> Option<usize> {\n    let cells: Vec<Vec<u8>> = grid.iter().map(|r| r.bytes().collect()).collect();\n    let mut start = None;\n    for (r, row) in cells.iter().enumerate() {\n        for (c, &ch) in row.iter().enumerate() {\n            if ch == b'S' {\n                start = Some((r, c));\n            }\n        }\n    }\n    let (sr, sc) = start?;\n    let mut dist = vec![vec![None; cells[0].len()]; cells.len()];\n    dist[sr][sc] = Some(0usize);\n    let mut queue = VecDeque::from([(sr, sc)]);\n    while let Some((r, c)) = queue.pop_front() {\n        let d = dist[r][c].unwrap();\n        if cells[r][c] == b'E' {\n            return Some(d);\n        }\n        let moves = [(0i32, 1i32), (1, 0), (0, -1), (-1, 0)];\n        for (dr, dc) in moves {\n            let (nr, nc) = (r as i32 + dr, c as i32 + dc);\n            if nr < 0 || nc < 0 || nr as usize >= cells.len() || nc as usize >= cells[nr as usize].len() {\n                continue;\n            }\n            let (nr, nc) = (nr as usize, nc as usize);\n            if cells[nr][nc] != b'#' && dist[nr][nc].is_none() {\n                dist[nr][nc] = Some(d + 1);\n                queue.push_back((nr, nc));\n            }\n        }\n    }\n    None\n}\n",
+  "validation": {
+    "testCode": "check!(\"build\", { let g = build(4, &[(0, 1), (1, 2)]); eq!(g[1].len(), 2); eq!(g[3].len(), 0); });\ncheck!(\"distances\", { let g = build(6, &[(0, 1), (1, 2), (2, 3), (0, 4), (4, 3)]); eq!(distances(&g, 0), vec![Some(0), Some(1), Some(2), Some(2), Some(1), None]); });\ncheck!(\"components\", { eq!(components(&build(7, &[(0, 1), (2, 3), (3, 4)])), 4); });\ncheck!(\"maze_steps\", { eq!(maze_steps(&[\"S.#.\", \".##.\", \"...E\"]), Some(5)); eq!(maze_steps(&[\"S#E\"]), None); });\n"
+  },
+  "review": [
+    {
+      "id": "graphs-rust-1",
+      "prompt": "Which queue type suits BFS in Rust?",
+      "options": [
+        "Vec",
+        "VecDeque",
+        "BinaryHeap",
+        "HashSet"
+      ],
+      "answer": 1,
+      "explanation": "Push back, pop front."
+    },
+    {
+      "id": "graphs-rust-2",
+      "prompt": "Why does BFS give shortest paths in unweighted graphs?",
+      "options": [
+        "Luck",
+        "It visits nodes in order of distance",
+        "It sorts the edges",
+        "It uses recursion"
+      ],
+      "answer": 1,
+      "explanation": "Layer by layer."
+    }
+  ]
+}

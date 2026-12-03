@@ -1,0 +1,56 @@
+{
+  "id": "splice-slice",
+  "moduleId": "js-arrays-deep",
+  "order": 56,
+  "title": "slice vs splice",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Copying vs changing\n\nThey sound alike but behave very differently:\n\n```js\nconst a = [1, 2, 3, 4, 5];\na.slice(1, 3);        // [2, 3]  a NEW array; a is unchanged\n\nconst b = [1, 2, 3, 4, 5];\nb.splice(1, 2);       // removes 2 items from index 1, returns [2, 3]\nb;                    // [1, 4, 5]  b IS changed\nb.splice(1, 0, \"x\");  // inserts \"x\" at index 1, removes nothing\n```\n\nNewer methods give you splice-like results **without** changing the original: `toSpliced`, `toSorted`, `toReversed`, `with(index, value)`.\n",
+  "taskDescription": "1. `removeAt(arr, i)` returns a **new** array without the item at `i` (the original must not change)\n2. `insertAt(arr, i, ...items)` changes `arr` in place, inserting the items at `i`, and returns `arr`\n3. `moveItem(arr, from, to)` returns a new array with one item moved\n4. `replaceAt(arr, i, value)` returns a new array with one item replaced, using `with`\n",
+  "checklist": [
+    "removeAt doesn't change the original",
+    "insertAt changes in place",
+    "moveItem",
+    "replaceAt uses with"
+  ],
+  "starterCode": "function removeAt(arr, i) {\n  arr.splice(i, 1);\n  return arr;\n}\n",
+  "hints": [
+    "`[...arr.slice(0, i), ...arr.slice(i + 1)]` or `arr.toSpliced(i, 1)`",
+    "insertAt: `arr.splice(i, 0, ...items)`",
+    "moveItem: copy, `const [item] = copy.splice(from, 1); copy.splice(to, 0, item);`"
+  ],
+  "solutionCode": "function removeAt(arr, i) {\n  return [...arr.slice(0, i), ...arr.slice(i + 1)];\n}\n\nfunction insertAt(arr, i, ...items) {\n  arr.splice(i, 0, ...items);\n  return arr;\n}\n\nfunction moveItem(arr, from, to) {\n  const copy = [...arr];\n  const [item] = copy.splice(from, 1);\n  copy.splice(to, 0, item);\n  return copy;\n}\n\nfunction replaceAt(arr, i, value) {\n  return arr.with(i, value);\n}\n",
+  "validation": {
+    "testCode": "test(\"removeAt doesn't change the original\", () => { const a = [1, 2, 3]; eq(removeAt(a, 1), [1, 3]); eq(a, [1, 2, 3]); });\ntest(\"insertAt changes in place\", () => { const a = [1, 4]; const r = insertAt(a, 1, 2, 3); eq(a, [1, 2, 3, 4]); assert(r === a); });\ntest(\"moveItem\", () => { const a = [\"a\", \"b\", \"c\", \"d\"]; eq(moveItem(a, 0, 2), [\"b\", \"c\", \"a\", \"d\"]); eq(a, [\"a\", \"b\", \"c\", \"d\"]); });\ntest(\"replaceAt uses with\", () => { const a = [1, 2]; eq(replaceAt(a, 0, 9), [9, 2]); eq(a, [1, 2]); assert(source.includes(\".with(\")); });\n"
+  },
+  "review": [
+    {
+      "id": "splice-slice-1",
+      "prompt": "What does this print?",
+      "code": "const a = [1, 2, 3];\na.slice(0, 1);\nconsole.log(a.length);",
+      "options": [
+        "3",
+        "1",
+        "2",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "slice doesn't change the array.",
+      "checkOutput": true
+    },
+    {
+      "id": "splice-slice-2",
+      "prompt": "What does this print?",
+      "code": "const a = [1, 2, 3];\na.splice(0, 1);\nconsole.log(a.length);",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "splice removes in place.",
+      "checkOutput": true
+    }
+  ]
+}

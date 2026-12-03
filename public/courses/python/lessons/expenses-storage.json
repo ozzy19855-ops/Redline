@@ -1,0 +1,51 @@
+{
+  "id": "expenses-storage",
+  "moduleId": "project-expenses",
+  "order": 110,
+  "title": "Project: Expense Tracker 4, Saving",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Keeping data between runs\n\nSave the ledger as JSON. `dataclasses.asdict` turns a dataclass into a dict, which JSON understands:\n\n```python\nfrom dataclasses import asdict\njson.dump([asdict(e) for e in expenses], f, indent=2)\n```\n\nLoading goes the other way: `Expense(**row)` for each dict. A missing file should just mean \"start empty\", and a broken file should raise a clear error rather than crash with gibberish.\n",
+  "taskDescription": "Keep your code, then add:\n\n1. `Ledger.save(path)` writes all expenses as JSON (a list of dicts)\n2. `Ledger.load(path)` (a `@classmethod`) returns a new ledger from the file; a missing file gives an empty ledger; invalid JSON raises `ValueError(\"corrupt file\")`\n",
+  "checklist": [
+    "save",
+    "load round trip",
+    "Missing file",
+    "Corrupt file"
+  ],
+  "starterCode": "import json\nfrom dataclasses import dataclass, asdict\nfrom datetime import date\n\n@dataclass\nclass Expense:\n    day: str\n    amount: float\n    category: str\n    note: str = \"\"\n\n    def __post_init__(self):\n        if self.amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        date.fromisoformat(self.day)\n        self.category = self.category.strip().lower()\n\ndef parse_expense(line):\n    parts = [p.strip() for p in line.split(\",\")]\n    day, amount, category = parts[0], float(parts[1]), parts[2]\n    note = parts[3] if len(parts) > 3 else \"\"\n    return Expense(day, amount, category, note)\n\nclass Ledger:\n    def __init__(self):\n        self._expenses = []\n\n    def add(self, expense):\n        self._expenses.append(expense)\n\n    def add_line(self, line):\n        self.add(parse_expense(line))\n\n    def total(self, category=None):\n        return round(sum(e.amount for e in self._expenses if category is None or e.category == category), 2)\n",
+  "hints": [
+    "`json.dump([asdict(e) for e in self._expenses], f, indent=2)`",
+    "In load: `except FileNotFoundError: return cls()` and `except json.JSONDecodeError: raise ValueError(\"corrupt file\")`"
+  ],
+  "solutionCode": "import json\nfrom dataclasses import dataclass, asdict\nfrom datetime import date\n\n@dataclass\nclass Expense:\n    day: str\n    amount: float\n    category: str\n    note: str = \"\"\n\n    def __post_init__(self):\n        if self.amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        date.fromisoformat(self.day)\n        self.category = self.category.strip().lower()\n\ndef parse_expense(line):\n    parts = [p.strip() for p in line.split(\",\")]\n    day, amount, category = parts[0], float(parts[1]), parts[2]\n    note = parts[3] if len(parts) > 3 else \"\"\n    return Expense(day, amount, category, note)\n\nclass Ledger:\n    def __init__(self):\n        self._expenses = []\n\n    def add(self, expense):\n        self._expenses.append(expense)\n\n    def add_line(self, line):\n        self.add(parse_expense(line))\n\n    def total(self, category=None):\n        return round(sum(e.amount for e in self._expenses if category is None or e.category == category), 2)\n\n    def save(self, path):\n        with open(path, \"w\") as f:\n            json.dump([asdict(e) for e in self._expenses], f, indent=2)\n\n    @classmethod\n    def load(cls, path):\n        ledger = cls()\n        try:\n            with open(path) as f:\n                rows = json.load(f)\n        except FileNotFoundError:\n            return ledger\n        except json.JSONDecodeError:\n            raise ValueError(\"corrupt file\")\n        for row in rows:\n            ledger.add(Expense(**row))\n        return ledger\n",
+  "validation": {
+    "testCode": "import os\n\ndef test_round_trip():\n    \"\"\"save and load\"\"\"\n    l = Ledger()\n    l.add_line(\"2024-06-01, 12.5, food, lunch\")\n    l.add_line(\"2024-06-02, 3, travel\")\n    l.save(\"exp.json\")\n    loaded = Ledger.load(\"exp.json\")\n    assert loaded.total() == 15.5 and loaded._expenses[0].note == \"lunch\"\n    assert json.load(open(\"exp.json\"))[1] == {\"day\": \"2024-06-02\", \"amount\": 3.0, \"category\": \"travel\", \"note\": \"\"}\n\ndef test_missing():\n    \"\"\"Missing file\"\"\"\n    if os.path.exists(\"nothing.json\"):\n        os.remove(\"nothing.json\")\n    assert Ledger.load(\"nothing.json\").total() == 0\n\ndef test_corrupt():\n    \"\"\"Corrupt file\"\"\"\n    with open(\"bad.json\", \"w\") as f:\n        f.write(\"{not json\")\n    try:\n        Ledger.load(\"bad.json\")\n    except ValueError as e:\n        assert str(e) == \"corrupt file\"\n    else:\n        assert False\n"
+  },
+  "review": [
+    {
+      "id": "expenses-storage-1",
+      "prompt": "What does dataclasses.asdict do?",
+      "options": [
+        "Saves to disk",
+        "Turns a dataclass instance into a dict",
+        "Validates fields",
+        "Sorts fields"
+      ],
+      "answer": 1,
+      "explanation": "Handy before json.dump."
+    },
+    {
+      "id": "expenses-storage-2",
+      "prompt": "Why is load a @classmethod?",
+      "options": [
+        "Speed",
+        "It builds and returns a new Ledger, so it belongs to the class",
+        "It must be",
+        "To avoid self"
+      ],
+      "answer": 1,
+      "explanation": "An alternative constructor."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "constraints",
+  "moduleId": "sql-ddl",
+  "order": 37,
+  "title": "Constraints",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Rules the database enforces\n\nConstraints stop bad data from ever getting in:\n\n```sql\nCREATE TABLE accounts (\n  id INTEGER PRIMARY KEY,\n  email TEXT NOT NULL UNIQUE,\n  username TEXT NOT NULL,\n  age INTEGER CHECK (age >= 13),\n  plan TEXT NOT NULL DEFAULT 'free' CHECK (plan IN ('free', 'pro')),\n  created TEXT DEFAULT CURRENT_DATE\n);\n```\n\n- `UNIQUE`: no two rows may share the value\n- `CHECK (...)`: the condition must be true\n- `DEFAULT`: the value used when an insert leaves the column out\n\nA statement that breaks a constraint fails with an error, and nothing is changed.\n",
+  "taskDescription": "Create a table `members`:\n\n- `id` INTEGER PRIMARY KEY\n- `handle` TEXT, required and unique\n- `level` INTEGER, required, default 1, must be between 1 and 99\n- `role` TEXT, required, default `'player'`, must be `'player'` or `'moderator'`\n\nThen insert a member with handle `'pixel'` (using defaults for the rest) and finish with `SELECT handle, level, role FROM members;`\n",
+  "checklist": [
+    "handle unique",
+    "level check and default",
+    "role check and default",
+    "Insert and select"
+  ],
+  "starterCode": "CREATE TABLE members (\n  id INTEGER PRIMARY KEY,\n  handle TEXT\n);\n",
+  "hints": [
+    "`level INTEGER NOT NULL DEFAULT 1 CHECK (level BETWEEN 1 AND 99)`",
+    "`role TEXT NOT NULL DEFAULT 'player' CHECK (role IN ('player', 'moderator'))`"
+  ],
+  "solutionCode": "CREATE TABLE members (\n  id INTEGER PRIMARY KEY,\n  handle TEXT NOT NULL UNIQUE,\n  level INTEGER NOT NULL DEFAULT 1 CHECK (level BETWEEN 1 AND 99),\n  role TEXT NOT NULL DEFAULT 'player' CHECK (role IN ('player', 'moderator'))\n);\nINSERT INTO members (handle) VALUES ('pixel');\nSELECT handle, level, role FROM members;\n",
+  "validation": {
+    "testCode": "test(\"Defaults applied\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"handle\",\"level\",\"role\"], \"Column names\"); eq(s.rows, [[\"pixel\",1,\"player\"]]); });\nconst rejects = (sql) => { try { query(sql); return false; } catch { return true; } };\ntest(\"handle is unique and required\", () => { assert(rejects(\"INSERT INTO members (handle) VALUES ('pixel')\"), \"A second 'pixel' should be rejected.\"); assert(rejects(\"INSERT INTO members (handle) VALUES (NULL)\"), \"A NULL handle should be rejected.\"); });\ntest(\"level is checked\", () => { assert(rejects(\"INSERT INTO members (handle, level) VALUES ('a', 0)\"), \"Level 0 should be rejected.\"); assert(rejects(\"INSERT INTO members (handle, level) VALUES ('b', 100)\"), \"Level 100 should be rejected.\"); assert(!rejects(\"INSERT INTO members (handle, level) VALUES ('c', 99)\"), \"Level 99 is fine.\"); });\ntest(\"role is checked\", () => { assert(rejects(\"INSERT INTO members (handle, role) VALUES ('d', 'admin')\"), \"'admin' isn't a valid role.\"); assert(!rejects(\"INSERT INTO members (handle, role) VALUES ('e', 'moderator')\"), \"'moderator' is valid.\"); });\n",
+    "setup": "-- empty database\n"
+  },
+  "review": [
+    {
+      "id": "constraints-1",
+      "prompt": "What happens when an INSERT breaks a CHECK constraint?",
+      "options": [
+        "The value is clamped",
+        "The statement fails and nothing changes",
+        "A warning only",
+        "The row is stored as NULL"
+      ],
+      "answer": 1,
+      "explanation": "Constraints are enforced."
+    },
+    {
+      "id": "constraints-2",
+      "prompt": "When is a DEFAULT used?",
+      "options": [
+        "Always",
+        "When the insert leaves that column out",
+        "When the value is invalid",
+        "On UPDATE"
+      ],
+      "answer": 1,
+      "explanation": "Only for missing columns."
+    }
+  ]
+}

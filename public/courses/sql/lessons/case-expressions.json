@@ -1,0 +1,50 @@
+{
+  "id": "case-expressions",
+  "moduleId": "sql-expressions",
+  "order": 14,
+  "title": "CASE",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# If/else inside a query\n\n`CASE` picks a value based on conditions:\n\n```sql\nSELECT name, price,\n       CASE\n         WHEN price >= 100 THEN 'premium'\n         WHEN price >= 20 THEN 'standard'\n         ELSE 'budget'\n       END AS tier\nFROM products;\n```\n\nThe first matching `WHEN` wins. Without `ELSE`, unmatched rows get `NULL`.\n\nThere's a short form for comparing one value:\n\n```sql\nCASE status WHEN 'pending' THEN 1 WHEN 'shipped' THEN 2 ELSE 3 END\n```\n\n`CASE` works in `ORDER BY` too, which allows custom sort orders.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `students` | id, name, year, house |\n| `teachers` | id, name, subject |\n| `courses` | id, title, teacher_id, credits |\n| `enrollments` | student_id, course_id, grade |\n",
+  "taskDescription": "Write **two** queries:\n\n1. From `enrollments`: `student_id`, `course_id`, `grade` and `band`, which is `'A'` for 80+, `'B'` for 70-79, `'C'` for 50-69, `'U'` below 50 and `'Absent'` when grade is NULL. Order by student_id, course_id\n2. From `students`: `name` and `house`, sorted so Red comes first, then Blue, then Green, then missing houses, then by name\n",
+  "checklist": [
+    "Grade bands",
+    "Custom house order"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "Check `grade IS NULL` in the first WHEN.",
+    "`ORDER BY CASE house WHEN 'Red' THEN 1 WHEN 'Blue' THEN 2 WHEN 'Green' THEN 3 ELSE 4 END, name`"
+  ],
+  "solutionCode": "SELECT student_id, course_id, grade,\n       CASE\n         WHEN grade IS NULL THEN 'Absent'\n         WHEN grade >= 80 THEN 'A'\n         WHEN grade >= 70 THEN 'B'\n         WHEN grade >= 50 THEN 'C'\n         ELSE 'U'\n       END AS band\nFROM enrollments\nORDER BY student_id, course_id;\nSELECT name, house\nFROM students\nORDER BY CASE house WHEN 'Red' THEN 1 WHEN 'Blue' THEN 2 WHEN 'Green' THEN 3 ELSE 4 END, name;\n",
+  "validation": {
+    "testCode": "test(\"Bands\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"student_id\",\"course_id\",\"grade\",\"band\"], \"Column names\"); eq(s.rows, [[1,1,72,\"B\"],[1,3,88,\"A\"],[1,6,65,\"C\"],[2,1,55,\"C\"],[2,3,91,\"A\"],[2,4,79,\"B\"],[3,2,84,\"A\"],[3,4,93,\"A\"],[3,5,61,\"C\"],[4,1,47,\"U\"],[4,5,70,\"B\"],[5,2,76,\"B\"],[5,3,99,\"A\"],[5,4,87,\"A\"],[6,1,80,\"A\"],[6,6,58,\"C\"],[7,3,null,\"Absent\"],[8,2,90,\"A\"],[8,4,68,\"C\"],[8,5,85,\"A\"]]); });\ntest(\"House order\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"name\",\"house\"], \"Column names\"); eq(s.rows, [[\"Amira\",\"Red\"],[\"Chloe\",\"Red\"],[\"Hugo\",\"Red\"],[\"Ben\",\"Blue\"],[\"Ella\",\"Blue\"],[\"Dev\",\"Green\"],[\"Finn\",\"Green\"],[\"Gita\",\"Green\"],[\"Isla\",null]]); });\ntest(\"CASE\", () => assert(/\\bCASE\\b/i.test(source), \"Use CASE.\"));\n",
+    "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+  },
+  "review": [
+    {
+      "id": "case-expressions-1",
+      "prompt": "What does a CASE without ELSE give when nothing matches?",
+      "options": [
+        "0",
+        "''",
+        "NULL",
+        "Error"
+      ],
+      "answer": 2,
+      "explanation": "Unmatched means NULL."
+    },
+    {
+      "id": "case-expressions-2",
+      "prompt": "If two WHEN conditions are true, which is used?",
+      "options": [
+        "The last",
+        "The first",
+        "Both",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "The first match wins."
+    }
+  ]
+}

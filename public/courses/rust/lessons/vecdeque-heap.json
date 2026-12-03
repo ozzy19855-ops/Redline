@@ -1,0 +1,55 @@
+{
+  "id": "vecdeque-heap",
+  "moduleId": "rust-collections",
+  "order": 39,
+  "title": "VecDeque & BinaryHeap",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Queues and priority queues\n\n```rust\nuse std::collections::{BinaryHeap, VecDeque};\nuse std::cmp::Reverse;\n\nlet mut q = VecDeque::new();\nq.push_back(\"a\"); q.push_back(\"b\");\nq.pop_front();          // Some(\"a\"): first in, first out\nq.push_front(\"z\");\n\nlet mut heap = BinaryHeap::new();   // largest first\nheap.push(3); heap.push(8); heap.push(1);\nheap.pop();             // Some(8)\n\nlet mut min_heap = BinaryHeap::new();\nmin_heap.push(Reverse(5));          // Reverse flips the order: smallest first\n```\n\nA `Vec` is a fine stack (`push`/`pop`). Use `VecDeque` when you also remove from the front.\n",
+  "taskDescription": "1. `fn balanced(s: &str) -> bool` for `()[]{}` using a `Vec` as a stack\n2. `fn josephus(n: usize, k: usize) -> usize`: n people in a circle (numbered 1..=n), every k-th is removed; return the survivor, using a `VecDeque` (rotate by moving front items to the back)\n3. `fn top_k(v: &[i32], k: usize) -> Vec<i32>`: the k largest, largest first, using a `BinaryHeap`\n4. `fn smallest_k(v: &[i32], k: usize) -> Vec<i32>`: the k smallest, smallest first, using `Reverse`\n",
+  "checklist": [
+    "balanced",
+    "josephus",
+    "top_k",
+    "smallest_k"
+  ],
+  "starterCode": "use std::cmp::Reverse;\nuse std::collections::{BinaryHeap, VecDeque};\n\nfn balanced(s: &str) -> bool {\n    todo!()\n}\n\nfn josephus(n: usize, k: usize) -> usize {\n    todo!()\n}\n\nfn top_k(v: &[i32], k: usize) -> Vec<i32> {\n    todo!()\n}\n\nfn smallest_k(v: &[i32], k: usize) -> Vec<i32> {\n    todo!()\n}\n",
+  "hints": [
+    "josephus: `while q.len() > 1 { for _ in 0..k - 1 { let x = q.pop_front().unwrap(); q.push_back(x); } q.pop_front(); }`",
+    "smallest_k: push `Reverse(x)`, then pop and unwrap with `.0`."
+  ],
+  "solutionCode": "use std::cmp::Reverse;\nuse std::collections::{BinaryHeap, VecDeque};\n\nfn balanced(s: &str) -> bool {\n    let mut stack = Vec::new();\n    for c in s.chars() {\n        match c {\n            '(' => stack.push(')'),\n            '[' => stack.push(']'),\n            '{' => stack.push('}'),\n            ')' | ']' | '}' => {\n                if stack.pop() != Some(c) {\n                    return false;\n                }\n            }\n            _ => {}\n        }\n    }\n    stack.is_empty()\n}\n\nfn josephus(n: usize, k: usize) -> usize {\n    let mut q: VecDeque<usize> = (1..=n).collect();\n    while q.len() > 1 {\n        for _ in 0..k - 1 {\n            let x = q.pop_front().unwrap();\n            q.push_back(x);\n        }\n        q.pop_front();\n    }\n    q[0]\n}\n\nfn top_k(v: &[i32], k: usize) -> Vec<i32> {\n    let mut heap: BinaryHeap<i32> = v.iter().copied().collect();\n    let mut out = Vec::new();\n    while out.len() < k {\n        match heap.pop() {\n            Some(x) => out.push(x),\n            None => break,\n        }\n    }\n    out\n}\n\nfn smallest_k(v: &[i32], k: usize) -> Vec<i32> {\n    let mut heap: BinaryHeap<Reverse<i32>> = v.iter().map(|&x| Reverse(x)).collect();\n    let mut out = Vec::new();\n    while out.len() < k {\n        match heap.pop() {\n            Some(Reverse(x)) => out.push(x),\n            None => break,\n        }\n    }\n    out\n}\n",
+  "validation": {
+    "testCode": "check!(\"balanced\", { eq!(balanced(\"{[()()]}\"), true); eq!(balanced(\"([)]\"), false); eq!(balanced(\"((\"), false); });\ncheck!(\"josephus\", { eq!(josephus(7, 3), 4); eq!(josephus(1, 5), 1); expect!(has!(\"VecDeque\"), \"Use a VecDeque.\"); });\ncheck!(\"top_k\", { eq!(top_k(&[5, 1, 9, 3, 7], 3), vec![9, 7, 5]); eq!(top_k(&[2], 4), vec![2]); expect!(has!(\"BinaryHeap\"), \"Use a BinaryHeap.\"); });\ncheck!(\"smallest_k\", { eq!(smallest_k(&[5, 1, 9, 3, 7], 2), vec![1, 3]); expect!(has!(\"Reverse\"), \"Use Reverse.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "vecdeque-heap-1",
+      "prompt": "What does this print?",
+      "code": "use std::collections::VecDeque;\nlet mut q = VecDeque::from(vec![1, 2, 3]);\nq.push_front(0);\nq.pop_back();\nprintln!(\"{:?}\", q);",
+      "options": [
+        "[0, 1, 2]",
+        "[1, 2, 3]",
+        "[0, 1, 2, 3]",
+        "[2, 3]"
+      ],
+      "answer": 0,
+      "explanation": "Add 0 at the front, remove 3 from the back.",
+      "checkOutput": true
+    },
+    {
+      "id": "vecdeque-heap-2",
+      "prompt": "What does this print?",
+      "code": "use std::collections::BinaryHeap;\nlet mut h = BinaryHeap::from(vec![4, 9, 2]);\nh.pop();\nprintln!(\"{:?}\", h.peek());",
+      "options": [
+        "Some(4)",
+        "Some(9)",
+        "Some(2)",
+        "None"
+      ],
+      "answer": 0,
+      "explanation": "9 is popped first; 4 is next.",
+      "checkOutput": true
+    }
+  ]
+}

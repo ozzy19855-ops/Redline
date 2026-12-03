@@ -1,0 +1,51 @@
+{
+  "id": "template-literal-types",
+  "moduleId": "ts-type-level",
+  "order": 59,
+  "title": "Template Literal Types",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Building string types\n\nTemplate literal syntax works in types:\n\n```ts\ntype Size = \"sm\" | \"md\" | \"lg\";\ntype Colour = \"red\" | \"blue\";\ntype ClassName = `${Colour}-${Size}`;   // \"red-sm\" | \"red-md\" | ... 6 combinations\n\ntype EventName<T extends string> = `on${Capitalize<T>}`;\ntype Click = EventName<\"click\">;        // \"onClick\"\n```\n\nBuilt-ins: `Uppercase`, `Lowercase`, `Capitalize`, `Uncapitalize`.\n\nThey combine with `infer` to **parse** strings at the type level:\n\n```ts\ntype Param<S> = S extends `${string}:${infer P}` ? P : never;\ntype Id = Param<\"/users/:id\">;   // \"id\"\n```\n",
+  "taskDescription": "```ts\ntype Method = \"get\" | \"post\";\ntype Resource = \"user\" | \"post\";\n```\n\n1. `type Endpoint = `${Uppercase<Method>} /${Resource}s`;` (e.g. `\"GET /users\"`)\n2. `type Handlers = { [K in Resource as `load${Capitalize<K>}`]: () => string };`\n3. `endpoint(m: Method, r: Resource): Endpoint` builds the string at runtime\n4. `const handlers: Handlers` where each returns `\"loaded user\"` / `\"loaded post\"`\n",
+  "checklist": [
+    "Endpoint",
+    "Handlers",
+    "endpoint",
+    "handlers object"
+  ],
+  "starterCode": "type Method = \"get\" | \"post\";\ntype Resource = \"user\" | \"post\";\n",
+  "hints": [
+    "`` `${m.toUpperCase()} /${r}s` as Endpoint ``",
+    "`const handlers: Handlers = { loadUser: () => \"loaded user\", loadPost: () => \"loaded post\" };`"
+  ],
+  "solutionCode": "type Method = \"get\" | \"post\";\ntype Resource = \"user\" | \"post\";\n\ntype Endpoint = `${Uppercase<Method>} /${Resource}s`;\ntype Handlers = { [K in Resource as `load${Capitalize<K>}`]: () => string };\n\nfunction endpoint(m: Method, r: Resource): Endpoint {\n  return `${m.toUpperCase()} /${r}s` as Endpoint;\n}\n\nconst handlers: Handlers = {\n  loadUser: () => \"loaded user\",\n  loadPost: () => \"loaded post\",\n};\n",
+  "validation": {
+    "testCode": "test(\"endpoint\", () => eq([endpoint(\"get\", \"user\"), endpoint(\"post\", \"post\")], [\"GET /users\", \"POST /posts\"]));\ntest(\"handlers\", () => eq([handlers.loadUser(), handlers.loadPost()], [\"loaded user\", \"loaded post\"]));\naccepts(`const __e: Endpoint = \"POST /users\";`, \"Endpoint includes POST /users\");\nrejects(`const __e: Endpoint = \"get /users\";`, \"Methods are upper case\");\nrejects(`const __h: Handlers = { loadUser: () => \"\" };`, \"Handlers needs loadPost too\");\n"
+  },
+  "review": [
+    {
+      "id": "template-literal-types-1",
+      "prompt": "How many members does `${\"a\" | \"b\"}-${\"x\" | \"y\" | \"z\"}` have?",
+      "options": [
+        "2",
+        "3",
+        "5",
+        "6"
+      ],
+      "answer": 3,
+      "explanation": "Every combination: 2 × 3."
+    },
+    {
+      "id": "template-literal-types-2",
+      "prompt": "What is `Capitalize<\"hello\">`?",
+      "options": [
+        "\"HELLO\"",
+        "\"Hello\"",
+        "\"hello\"",
+        "string"
+      ],
+      "answer": 1,
+      "explanation": "Only the first letter."
+    }
+  ]
+}

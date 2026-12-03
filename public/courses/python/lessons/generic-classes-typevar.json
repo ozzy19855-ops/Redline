@@ -1,0 +1,51 @@
+{
+  "id": "generic-classes-typevar",
+  "moduleId": "typing-deep",
+  "order": 193,
+  "title": "Generic Classes",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Types that work for any type\n\nPython 3.12+ lets you write generic functions and classes with square brackets:\n\n```python\ndef first[T](items: list[T]) -> T:\n    return items[0]\n\nclass Box[T]:\n    def __init__(self, item: T) -> None:\n        self.item = item\n    def get(self) -> T:\n        return self.item\n\nb: Box[int] = Box(5)\n```\n\n`T` stands for \"some type, the same everywhere it appears\". You can limit it: `def biggest[T: (int, float)](...)`.\n",
+  "taskDescription": "1. `class Stack[T]` with `push(item: T)`, `pop() -> T` (raise `IndexError(\"empty stack\")` when empty), `peek() -> T | None` and `__len__`\n2. `def last[T](items: list[T], default: T) -> T` returns the last item or the default\n",
+  "checklist": [
+    "Stack push and pop",
+    "Empty stack errors",
+    "peek and len",
+    "last"
+  ],
+  "starterCode": "class Stack:\n    pass\n",
+  "hints": [
+    "`class Stack[T]:` with `self._items: list[T] = []`",
+    "`return items[-1] if items else default`"
+  ],
+  "solutionCode": "class Stack[T]:\n    def __init__(self) -> None:\n        self._items: list[T] = []\n\n    def push(self, item: T) -> None:\n        self._items.append(item)\n\n    def pop(self) -> T:\n        if not self._items:\n            raise IndexError(\"empty stack\")\n        return self._items.pop()\n\n    def peek(self) -> T | None:\n        return self._items[-1] if self._items else None\n\n    def __len__(self) -> int:\n        return len(self._items)\n\ndef last[T](items: list[T], default: T) -> T:\n    return items[-1] if items else default\n",
+  "validation": {
+    "testCode": "def test_stack():\n    \"\"\"Stack\"\"\"\n    s = Stack()\n    s.push(1); s.push(2)\n    assert len(s) == 2 and s.peek() == 2 and s.pop() == 2 and s.pop() == 1 and s.peek() is None\n    try:\n        s.pop()\n    except IndexError as e:\n        assert str(e) == \"empty stack\"\n    else:\n        assert False, \"Popping an empty stack should raise IndexError.\"\n\ndef test_generic():\n    \"\"\"Stack is generic\"\"\"\n    assert getattr(Stack, \"__type_params__\", ()), \"Declare it as class Stack[T].\"\n\ndef test_last():\n    \"\"\"last\"\"\"\n    assert last([1, 2, 3], 0) == 3 and last([], \"none\") == \"none\"\n"
+  },
+  "review": [
+    {
+      "id": "generic-classes-typevar-1",
+      "prompt": "In `def first[T](items: list[T]) -> T`, what is T?",
+      "options": [
+        "A real class called T",
+        "A type parameter: whatever type the list holds",
+        "Any",
+        "An int"
+      ],
+      "answer": 1,
+      "explanation": "The same type in and out."
+    },
+    {
+      "id": "generic-classes-typevar-2",
+      "prompt": "What does `Box[int]` mean?",
+      "options": [
+        "A Box that holds an int",
+        "A list of Boxes",
+        "An int called Box",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explanation": "The generic filled in with int."
+    }
+  ]
+}

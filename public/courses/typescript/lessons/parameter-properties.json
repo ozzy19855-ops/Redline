@@ -1,0 +1,51 @@
+{
+  "id": "parameter-properties",
+  "moduleId": "ts-classes",
+  "order": 38,
+  "title": "Parameter Properties",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Constructor shortcuts\n\nPutting a modifier on a constructor parameter declares **and** assigns the field:\n\n```ts\nclass Point {\n  constructor(public x: number, public y: number) {}\n}\n// same as:\nclass Point2 {\n  x: number;\n  y: number;\n  constructor(x: number, y: number) {\n    this.x = x;\n    this.y = y;\n  }\n}\n```\n\nWorks with `private`, `protected`, `readonly` and `public`:\n\n```ts\nclass Service {\n  constructor(private readonly url: string, public retries = 3) {}\n}\n```\n",
+  "taskDescription": "Write `class Temperature` using parameter properties:\n\n- `constructor(private readonly celsius: number)`\n- `get fahrenheit(): number` (`c * 9 / 5 + 32`)\n- `warmer(by: number): Temperature` returns a **new** Temperature\n- `toString(): string` returns e.g. `\"21.5°C\"`\n",
+  "checklist": [
+    "Parameter property",
+    "fahrenheit",
+    "warmer",
+    "toString"
+  ],
+  "starterCode": "class Temperature {\n\n}\n",
+  "hints": [
+    "`constructor(private readonly celsius: number) {}`",
+    "`return new Temperature(this.celsius + by);`"
+  ],
+  "solutionCode": "class Temperature {\n  constructor(private readonly celsius: number) {}\n\n  get fahrenheit(): number {\n    return (this.celsius * 9) / 5 + 32;\n  }\n\n  warmer(by: number): Temperature {\n    return new Temperature(this.celsius + by);\n  }\n\n  toString(): string {\n    return `${this.celsius}°C`;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"fahrenheit\", () => eq([new Temperature(100).fahrenheit, new Temperature(0).fahrenheit], [212, 32]));\ntest(\"warmer\", () => { const t = new Temperature(20); const w = t.warmer(1.5); eq(String(w), \"21.5°C\"); eq(String(t), \"20°C\"); });\ntest(\"Parameter property\", () => assert(/constructor\\s*\\(\\s*private\\s+readonly\\s+celsius\\s*:\\s*number\\s*\\)/.test(source), \"Use a private readonly parameter property.\"));\nrejects(`new Temperature(1).celsius;`, \"celsius is private\");\n"
+  },
+  "review": [
+    {
+      "id": "parameter-properties-1",
+      "prompt": "What does `constructor(public name: string) {}` do?",
+      "options": [
+        "Nothing",
+        "Declares and assigns this.name",
+        "Makes name global",
+        "Only types the parameter"
+      ],
+      "answer": 1,
+      "explanation": "It's a parameter property."
+    },
+    {
+      "id": "parameter-properties-2",
+      "prompt": "Which modifier on its own does NOT make a parameter property?",
+      "options": [
+        "public",
+        "readonly",
+        "private",
+        "None of these, all of them do"
+      ],
+      "answer": 3,
+      "explanation": "All four modifiers create a property."
+    }
+  ]
+}

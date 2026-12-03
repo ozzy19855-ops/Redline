@@ -1,0 +1,52 @@
+{
+  "id": "event-loop",
+  "moduleId": "js-async",
+  "order": 125,
+  "title": "The Event Loop",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# What runs when?\n\nJavaScript has a single thread, and an **event loop** decides the order:\n\n1. Run all the current **synchronous** code.\n2. Run every **microtask**: promise callbacks (`then`, code after `await`) and `queueMicrotask`.\n3. Run the next **macrotask**, such as a timer callback. Then empty the microtasks again, and repeat.\n\n```js\nconsole.log(\"1 sync\");\nsetTimeout(() => console.log(\"4 timer\"), 0);\nPromise.resolve().then(() => console.log(\"3 microtask\"));\nconsole.log(\"2 sync\");\n```\n\nThat's why a long-running loop freezes a web page: nothing else gets a turn until it finishes.\n\nTo keep things responsive, split heavy work into chunks with `setTimeout`, or move it to a **Web Worker** (that's how Redline runs your code!).\n",
+  "taskDescription": "1. Fill in `predicted` with the exact order of the 6 letters that `puzzle()` logs, then check by running it\n2. `processInChunks(items, size, fn)`: call `fn(item)` for every item, but only `size` items per macrotask. Use `await new Promise((r) => setTimeout(r, 0))` between chunks. It resolves with the number of chunks used.\n",
+  "checklist": [
+    "Correct prediction",
+    "Processes every item",
+    "Yields between chunks"
+  ],
+  "starterCode": "function puzzle() {\n  console.log(\"A\");\n  setTimeout(() => console.log(\"B\"), 0);\n  Promise.resolve().then(() => console.log(\"C\"));\n  queueMicrotask(() => console.log(\"D\"));\n  setTimeout(() => {\n    console.log(\"E\");\n    Promise.resolve().then(() => console.log(\"F\"));\n  }, 0);\n}\n\nconst predicted = [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"];\n\nasync function processInChunks(items, size, fn) {\n\n}\n",
+  "hints": [
+    "Synchronous first (A), then microtasks in order (C, D), then timers (B, then E), and E's microtask F before anything else.",
+    "`for (let i = 0; i < items.length; i += size) { items.slice(i, i + size).forEach(fn); chunks++; await new Promise((r) => setTimeout(r, 0)); }`"
+  ],
+  "solutionCode": "function puzzle() {\n  console.log(\"A\");\n  setTimeout(() => console.log(\"B\"), 0);\n  Promise.resolve().then(() => console.log(\"C\"));\n  queueMicrotask(() => console.log(\"D\"));\n  setTimeout(() => {\n    console.log(\"E\");\n    Promise.resolve().then(() => console.log(\"F\"));\n  }, 0);\n}\n\nconst predicted = [\"A\", \"C\", \"D\", \"B\", \"E\", \"F\"];\n\nasync function processInChunks(items, size, fn) {\n  let chunks = 0;\n  for (let i = 0; i < items.length; i += size) {\n    items.slice(i, i + size).forEach(fn);\n    chunks++;\n    await new Promise((r) => setTimeout(r, 0));\n  }\n  return chunks;\n}\n",
+  "validation": {
+    "testCode": "test(\"Prediction matches\", async () => { const out = await capture(async () => { puzzle(); await new Promise((r) => setTimeout(r, 10)); }); eq(out.lines(), predicted, \"Your predicted order\"); });\ntest(\"processInChunks\", async () => {\n  const seen = [];\n  let timerRan = false;\n  setTimeout(() => (timerRan = seen.length), 0);\n  const chunks = await processInChunks([1, 2, 3, 4, 5, 6, 7], 3, (n) => seen.push(n));\n  eq(seen, [1, 2, 3, 4, 5, 6, 7]); eq(chunks, 3);\n  assert(timerRan !== false && timerRan < 7, \"Other timers should get a turn between chunks.\");\n});\n"
+  },
+  "review": [
+    {
+      "id": "event-loop-1",
+      "prompt": "What does this print?",
+      "code": "setTimeout(() => console.log(\"t\"), 0);\nPromise.resolve().then(() => console.log(\"p\"));\nconsole.log(\"s\");",
+      "options": [
+        "s\np\nt",
+        "s\nt\np",
+        "p\ns\nt",
+        "t\np\ns"
+      ],
+      "answer": 0,
+      "explanation": "Synchronous code, then microtasks, then timers.",
+      "checkOutput": true
+    },
+    {
+      "id": "event-loop-2",
+      "prompt": "Why does a very long loop freeze a web page?",
+      "options": [
+        "Loops are slow",
+        "The event loop can't run anything else until it finishes",
+        "The browser limits loops",
+        "It uses too much memory"
+      ],
+      "answer": 1,
+      "explanation": "Nothing else gets a turn on the single thread until the loop ends."
+    }
+  ]
+}

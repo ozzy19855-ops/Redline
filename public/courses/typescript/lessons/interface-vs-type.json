@@ -1,0 +1,52 @@
+{
+  "id": "interface-vs-type",
+  "moduleId": "ts-interfaces",
+  "order": 25,
+  "title": "interface or type?",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Which should I use?\n\nBoth describe object shapes. The differences:\n\n| | `interface` | `type` |\n|---|---|---|\n| Object shapes | Yes | Yes |\n| Unions, tuples, primitives | No | Yes |\n| `extends` | Yes | use `&` |\n| Merges with same name | Yes | No (error) |\n| `implements` in classes | Yes | Yes (object types) |\n\nA common style: **interface for object shapes, type for everything else**. Be consistent within a project.\n\n```ts\ninterface Point { x: number; y: number }\ntype Shape = { kind: \"circle\"; r: number } | { kind: \"rect\"; w: number; h: number };\n```\n",
+  "taskDescription": "1. `interface Vec { x: number; y: number }`\n2. `type Op = \"add\" | \"sub\" | \"scale\";`\n3. `apply(op: Op, a: Vec, b: Vec | number): Vec`:\n   - `add` / `sub` combine two vectors\n   - `scale` multiplies `a` by the number `b`\n   - throw `Error(\"bad args\")` if `b` is the wrong kind for the op\n",
+  "checklist": [
+    "Vec interface",
+    "Op type",
+    "add and sub",
+    "scale",
+    "Errors"
+  ],
+  "starterCode": "// interface Vec, type Op\n\nfunction apply(op: Op, a: Vec, b: Vec | number): Vec {\n\n}\n",
+  "hints": [
+    "`typeof b === \"number\"` tells you which one you have.",
+    "For scale: `{ x: a.x * b, y: a.y * b }`"
+  ],
+  "solutionCode": "interface Vec {\n  x: number;\n  y: number;\n}\ntype Op = \"add\" | \"sub\" | \"scale\";\n\nfunction apply(op: Op, a: Vec, b: Vec | number): Vec {\n  if (op === \"scale\") {\n    if (typeof b !== \"number\") throw new Error(\"bad args\");\n    return { x: a.x * b, y: a.y * b };\n  }\n  if (typeof b === \"number\") throw new Error(\"bad args\");\n  return op === \"add\" ? { x: a.x + b.x, y: a.y + b.y } : { x: a.x - b.x, y: a.y - b.y };\n}\n",
+  "validation": {
+    "testCode": "test(\"add and sub\", () => { eq(apply(\"add\", { x: 1, y: 2 }, { x: 3, y: 4 }), { x: 4, y: 6 }); eq(apply(\"sub\", { x: 1, y: 2 }, { x: 3, y: 4 }), { x: -2, y: -2 }); });\ntest(\"scale\", () => eq(apply(\"scale\", { x: 1, y: -2 }, 3), { x: 3, y: -6 }));\ntest(\"errors\", async () => { eq((await throwsError(() => apply(\"scale\", { x: 1, y: 1 }, { x: 1, y: 1 })))?.message, \"bad args\"); eq((await throwsError(() => apply(\"add\", { x: 1, y: 1 }, 2)))?.message, \"bad args\"); });\nrejects(`apply(\"div\", { x: 1, y: 1 }, 2);`, \"Op only allows add, sub and scale\");\n"
+  },
+  "review": [
+    {
+      "id": "interface-vs-type-1",
+      "prompt": "Which can only be written with `type`?",
+      "options": [
+        "An object shape",
+        "A union of strings",
+        "Something with methods",
+        "Something a class implements"
+      ],
+      "answer": 1,
+      "explanation": "Unions need type."
+    },
+    {
+      "id": "interface-vs-type-2",
+      "prompt": "What happens if you declare `type A = {}` twice?",
+      "options": [
+        "They merge",
+        "Duplicate identifier error",
+        "The second wins",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Only interfaces merge."
+    }
+  ]
+}

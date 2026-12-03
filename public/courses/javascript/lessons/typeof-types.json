@@ -1,0 +1,55 @@
+{
+  "id": "typeof-types",
+  "moduleId": "js-types",
+  "order": 6,
+  "title": "Types & typeof",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# The building blocks\n\nEvery value has a **type**. `typeof` tells you which:\n\n```js\ntypeof 42;          // \"number\"\ntypeof \"hi\";        // \"string\"\ntypeof true;        // \"boolean\"\ntypeof undefined;   // \"undefined\"\ntypeof 10n;         // \"bigint\"\ntypeof Symbol();    // \"symbol\"\ntypeof {};          // \"object\"\ntypeof [];          // \"object\"   (arrays are objects)\ntypeof null;        // \"object\"   (a famous old bug!)\ntypeof function(){} // \"function\"\n```\n\nThe first seven are **primitives**: simple, unchangeable values. Everything else is an **object**.\n\nTo check for an array, use `Array.isArray(value)`.\n",
+  "taskDescription": "Print the type of each value in `values`, one per line, in this format:\n\n```\n42 is a number\nhello is a string\n...\n```\n\nThen print `isArray: true`, using `Array.isArray` on `values`.\n",
+  "checklist": [
+    "Loop over values",
+    "Print each type with typeof",
+    "Use Array.isArray"
+  ],
+  "starterCode": "const values = [42, \"hello\", false, undefined, null];\n\nfor (const value of values) {\n  // print \"<value> is a <type>\"\n}\n",
+  "hints": [
+    "Inside the loop: `` console.log(`${value} is a ${typeof value}`); ``",
+    "Array.isArray(values) is true."
+  ],
+  "solutionCode": "const values = [42, \"hello\", false, undefined, null];\n\nfor (const value of values) {\n  console.log(`${value} is a ${typeof value}`);\n}\nconsole.log(\"isArray:\", Array.isArray(values));\n",
+  "validation": {
+    "testCode": "test(\"Uses typeof\", () => assert(source.includes(\"typeof\"), \"Use the typeof operator.\"));\n",
+    "expectedStdout": "42 is a number\nhello is a string\nfalse is a boolean\nundefined is a undefined\nnull is a object\nisArray: true\n"
+  },
+  "review": [
+    {
+      "id": "typeof-types-1",
+      "prompt": "What does this print?",
+      "code": "console.log(typeof null, typeof []);",
+      "options": [
+        "object object",
+        "null array",
+        "null object",
+        "object array"
+      ],
+      "answer": 0,
+      "explanation": "Both report \"object\": null because of an old bug, and arrays because they are objects.",
+      "checkOutput": true
+    },
+    {
+      "id": "typeof-types-2",
+      "prompt": "What does this print?",
+      "code": "console.log(typeof \"5\" === typeof 5);",
+      "options": [
+        "true",
+        "false",
+        "\"string\"",
+        "undefined"
+      ],
+      "answer": 1,
+      "explanation": "\"string\" is not \"number\".",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "json",
+  "moduleId": "js-objects",
+  "order": 65,
+  "title": "JSON",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Data as text\n\n**JSON** (JavaScript Object Notation) is the standard text format for sending and saving data.\n\n```js\nconst data = { name: \"Ada\", langs: [\"JS\", \"Python\"], admin: false, pet: null };\n\nconst text = JSON.stringify(data);\n// '{\"name\":\"Ada\",\"langs\":[\"JS\",\"Python\"],\"admin\":false,\"pet\":null}'\n\nJSON.stringify(data, null, 2);   // pretty-printed with 2-space indents\n\nconst back = JSON.parse(text);   // an object again\n```\n\nJSON rules: keys in **double quotes**, no trailing commas, no comments, no functions or `undefined`.\n\n`JSON.parse` throws a `SyntaxError` on bad input, so wrap untrusted text in `try...catch`:\n\n```js\ntry {\n  JSON.parse(\"{bad json}\");\n} catch (err) {\n  console.log(\"Invalid JSON:\", err.name);\n}\n```\n\nA JSON round-trip (`JSON.parse(JSON.stringify(x))`) makes a **deep copy** of plain data.\n",
+  "taskDescription": "1. `saveGame(state)` returns the game state as **pretty** JSON with 2-space indentation\n2. `loadGame(text)` parses the text and returns the state. If the text isn't valid JSON, return `{ level: 1, score: 0 }`.\n3. `deepCopy(obj)` returns a deep copy of plain data\n",
+  "checklist": [
+    "Pretty JSON",
+    "loadGame parses",
+    "Fallback on bad JSON",
+    "deepCopy"
+  ],
+  "starterCode": "function saveGame(state) {\n\n}\n\nfunction loadGame(text) {\n\n}\n\nfunction deepCopy(obj) {\n\n}\n",
+  "hints": [
+    "`JSON.stringify(state, null, 2)`",
+    "Wrap `JSON.parse(text)` in `try { ... } catch { return { level: 1, score: 0 }; }`."
+  ],
+  "solutionCode": "function saveGame(state) {\n  return JSON.stringify(state, null, 2);\n}\n\nfunction loadGame(text) {\n  try {\n    return JSON.parse(text);\n  } catch {\n    return { level: 1, score: 0 };\n  }\n}\n\nfunction deepCopy(obj) {\n  return JSON.parse(JSON.stringify(obj));\n}\n",
+  "validation": {
+    "testCode": "test(\"saveGame\", () => eq(saveGame({ level: 3, items: [\"key\"] }), '{\\n  \"level\": 3,\\n  \"items\": [\\n    \"key\"\\n  ]\\n}'));\ntest(\"loadGame round-trip\", () => eq(loadGame(saveGame({ level: 7, score: 900 })), { level: 7, score: 900 }));\ntest(\"Bad JSON falls back\", () => { eq(loadGame(\"{level: 3}\"), { level: 1, score: 0 }); eq(loadGame(\"\"), { level: 1, score: 0 }); });\ntest(\"deepCopy\", () => { const a = { p: { q: [1, 2] } }; const b = deepCopy(a); b.p.q.push(3); eq(a.p.q, [1, 2]); eq(b, { p: { q: [1, 2, 3] } }); });\n"
+  },
+  "review": [
+    {
+      "id": "json-1",
+      "prompt": "What does this print?",
+      "code": "console.log(JSON.stringify({ a: 1, b: [true, null], c: undefined }));",
+      "options": [
+        "{\"a\":1,\"b\":[true,null]}",
+        "{\"a\":1,\"b\":[true,null],\"c\":undefined}",
+        "{ a: 1, b: [ true, null ] }",
+        "{\"a\":1,\"b\":[true,null],\"c\":null}"
+      ],
+      "answer": 0,
+      "explanation": "undefined properties are left out of JSON.",
+      "checkOutput": true
+    },
+    {
+      "id": "json-2",
+      "prompt": "What does this print?",
+      "code": "try {\n  JSON.parse(\"{'a': 1}\");\n} catch (e) {\n  console.log(e.name);\n}",
+      "options": [
+        "SyntaxError",
+        "TypeError",
+        "Error",
+        "JSONError"
+      ],
+      "answer": 0,
+      "explanation": "JSON needs double quotes; parse throws a SyntaxError.",
+      "checkOutput": true
+    }
+  ]
+}

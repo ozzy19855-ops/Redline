@@ -1,0 +1,55 @@
+{
+  "id": "string-methods",
+  "moduleId": "rust-strings",
+  "order": 22,
+  "title": "String Methods",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Tools for text\n\n```rust\nlet s = \"  Hello, World  \";\ns.trim()                    // \"Hello, World\"\ns.to_lowercase()            // a new String\ns.contains(\"World\")         // true\ns.starts_with(\"  He\")       // true\ns.replace(\"World\", \"Rust\")  // a new String\ns.split(',')                // an iterator of pieces\ns.split_whitespace()        // pieces separated by any whitespace\ns.find('W')                 // Some(9)\n\"ab\".repeat(3)              // \"ababab\"\n```\n\nMethods that create new text return a `String`; methods that look at existing text return slices, bools or `Option`s.\n",
+  "taskDescription": "1. `fn normalise(s: &str) -> String`: trim and lower-case\n2. `fn domain(email: &str) -> Option<&str>`: the part after `@`, or `None`\n3. `fn censor(text: &str, word: &str) -> String` replaces every occurrence of word with `*`s of the same length\n4. `fn parse_csv_line(line: &str) -> Vec<String>`: split on commas and trim each field\n",
+  "checklist": [
+    "normalise",
+    "domain",
+    "censor",
+    "parse_csv_line"
+  ],
+  "starterCode": "fn normalise(s: &str) -> String {\n    todo!()\n}\n\nfn domain(email: &str) -> Option<&str> {\n    todo!()\n}\n\nfn censor(text: &str, word: &str) -> String {\n    todo!()\n}\n\nfn parse_csv_line(line: &str) -> Vec<String> {\n    todo!()\n}\n",
+  "hints": [
+    "domain: `email.find('@').map(|i| &email[i + 1..])` or `email.split_once('@').map(|(_, d)| d)`",
+    "parse_csv_line: `line.split(',').map(|f| f.trim().to_string()).collect()`"
+  ],
+  "solutionCode": "fn normalise(s: &str) -> String {\n    s.trim().to_lowercase()\n}\n\nfn domain(email: &str) -> Option<&str> {\n    email.split_once('@').map(|(_, d)| d)\n}\n\nfn censor(text: &str, word: &str) -> String {\n    text.replace(word, &\"*\".repeat(word.chars().count()))\n}\n\nfn parse_csv_line(line: &str) -> Vec<String> {\n    line.split(',').map(|f| f.trim().to_string()).collect()\n}\n",
+  "validation": {
+    "testCode": "check!(\"normalise\", { eq!(normalise(\"  HeLLo  \"), \"hello\"); });\ncheck!(\"domain\", { eq!(domain(\"ada@example.com\"), Some(\"example.com\")); eq!(domain(\"nope\"), None); });\ncheck!(\"censor\", { eq!(censor(\"darn it, darn\", \"darn\"), \"**** it, ****\"); });\ncheck!(\"parse_csv_line\", { eq!(parse_csv_line(\" Ada , 36,London \"), vec![\"Ada\", \"36\", \"London\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "string-methods-1",
+      "prompt": "What does this print?",
+      "code": "let s = \"a-b-c\";\nlet parts: Vec<&str> = s.split('-').collect();\nprintln!(\"{} {}\", parts.len(), s.replace(\"-\", \"\"));",
+      "options": [
+        "3 abc",
+        "2 abc",
+        "3 a-b-c",
+        "5 abc"
+      ],
+      "answer": 0,
+      "explanation": "Three pieces; replace removes the dashes.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-methods-2",
+      "prompt": "What does this print?",
+      "code": "println!(\"{:?} {:?}\", \"hello\".find('l'), \"hello\".find('z'));",
+      "options": [
+        "Some(2) None",
+        "2 -1",
+        "Some(2) Some(0)",
+        "Some(3) None"
+      ],
+      "answer": 0,
+      "explanation": "find returns an Option of the byte index.",
+      "checkOutput": true
+    }
+  ]
+}

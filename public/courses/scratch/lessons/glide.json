@@ -1,0 +1,39 @@
+{
+  "id": "glide",
+  "moduleId": "getting-started",
+  "order": 4,
+  "title": "Coordinates & Gliding",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# x and y\n\nEvery point on the stage has an **x** (left/right) and **y** (up/down) value:\n\n- x goes from **-240** (left edge) to **240** (right edge)\n- y goes from **-180** (bottom) to **180** (top)\n\n`go to x: () y: ()` jumps straight there. `glide (1) secs to x: () y: ()` slides there smoothly.\n\n```\ngo to x: (-150) y: (100)\nglide (2) secs to x: (150) y: (100)\n```\n",
+  "taskDescription": "1. Go to x: **-150**, y: **100**\n2. Glide for **2** seconds to x: **150**, y: **100**\n3. Say `Made it!` for 1 second\n",
+  "checklist": [
+    "Jump with go to",
+    "Glide 2 seconds",
+    "Say Made it!"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Start with `go to x: (-150) y: (100)`.",
+    "Then `glide (2) secs to x: (150) y: (100)`.",
+    "Finish with the say block."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -150}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}, \"next\": {\"block\": {\"type\": \"motion_glidesecstoxy\", \"inputs\": {\"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}, \"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 150}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Made it!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Ends at x: 150, y: 100\", () => assert(near(result.sprite.x, 150) && near(result.sprite.y, 100), \"Finish at x: 150, y: 100.\"));\ntest(\"Glides\", () => assert(uses(\"motion_glidesecstoxy\") && result.time >= 2.9, \"Use glide for 2 seconds.\"));\ntest(\"Starts on the left\", () => assert(uses(\"motion_gotoxy\"), \"Use go to x: y: first.\"));\ntest(\"Says Made it!\", () => assert(same(result.said.at(-1), \"Made it!\"), \"Say Made it! at the end.\"));\n"
+  },
+  "review": [
+    {
+      "id": "glide-1",
+      "prompt": "Where is x: 0, y: 0 on the stage?",
+      "options": [
+        "Top left",
+        "Bottom left",
+        "The centre",
+        "Top right"
+      ],
+      "answer": 2,
+      "explanation": "The stage's origin is in the middle."
+    }
+  ]
+}

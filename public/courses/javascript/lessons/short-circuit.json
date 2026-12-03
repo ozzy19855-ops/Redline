@@ -1,0 +1,56 @@
+{
+  "id": "short-circuit",
+  "moduleId": "js-logic-deep",
+  "order": 28,
+  "title": "Short-Circuit Tricks",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# && and || return values\n\n`&&` and `||` don't just return `true`/`false`; they return one of their operands:\n\n```js\n\"a\" || \"b\";     // \"a\"   (first truthy)\n\"\" || \"b\";      // \"b\"\n\"a\" && \"b\";     // \"b\"   (last value if all truthy)\nnull && \"b\";    // null  (first falsy)\n```\n\nThey stop as soon as the answer is known, so the right side may never run:\n\n```js\nuser && user.logout();      // only calls logout if user exists\ndebug && console.log(\"x\");  // only logs in debug mode\n```\n",
+  "taskDescription": "1. `displayName(user)` returns `user.nickname`, else `user.name`, else `\"Guest\"` (any empty value counts as missing) using `||`\n2. `safeDivide(a, b)` returns `b !== 0 && a / b` (so `false` for division by zero)\n3. `runIf(flag, fn)` calls `fn()` only when `flag` is truthy, using `&&`, and returns the result (or the falsy flag)\n4. `firstTruthy(...values)` returns the first truthy argument or `undefined`\n",
+  "checklist": [
+    "displayName",
+    "safeDivide",
+    "runIf",
+    "firstTruthy"
+  ],
+  "starterCode": "function displayName(user) {\n\n}\n",
+  "hints": [
+    "`user.nickname || user.name || \"Guest\"`",
+    "`return flag && fn();`",
+    "`values.find(Boolean)`"
+  ],
+  "solutionCode": "function displayName(user) {\n  return user.nickname || user.name || \"Guest\";\n}\n\nfunction safeDivide(a, b) {\n  return b !== 0 && a / b;\n}\n\nfunction runIf(flag, fn) {\n  return flag && fn();\n}\n\nfunction firstTruthy(...values) {\n  return values.find(Boolean);\n}\n",
+  "validation": {
+    "testCode": "test(\"displayName\", () => { eq(displayName({ nickname: \"\", name: \"Ada\" }), \"Ada\"); eq(displayName({}), \"Guest\"); eq(displayName({ nickname: \"Bo\", name: \"Bob\" }), \"Bo\"); });\ntest(\"safeDivide\", () => { eq(safeDivide(6, 3), 2); eq(safeDivide(1, 0), false); });\ntest(\"runIf\", () => {\n  let calls = 0;\n  eq(runIf(0, () => ++calls), 0); eq(calls, 0, \"fn shouldn't run\");\n  eq(runIf(\"yes\", () => ++calls), 1);\n  assert(source.includes(\"&&\"));\n});\ntest(\"firstTruthy\", () => { eq(firstTruthy(0, \"\", null, \"x\", \"y\"), \"x\"); eq(firstTruthy(0, false), undefined); });\n"
+  },
+  "review": [
+    {
+      "id": "short-circuit-1",
+      "prompt": "What does this print?",
+      "code": "console.log(0 || \"\" || \"last\");",
+      "options": [
+        "last",
+        "0",
+        "\"\"",
+        "false"
+      ],
+      "answer": 0,
+      "explanation": "None truthy until the last.",
+      "checkOutput": true
+    },
+    {
+      "id": "short-circuit-2",
+      "prompt": "What does this print?",
+      "code": "console.log(1 && \"two\" && 0 && \"four\");",
+      "options": [
+        "0",
+        "four",
+        "two",
+        "false"
+      ],
+      "answer": 0,
+      "explanation": "Stops at the first falsy.",
+      "checkOutput": true
+    }
+  ]
+}

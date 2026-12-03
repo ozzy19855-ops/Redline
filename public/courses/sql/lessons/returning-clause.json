@@ -1,0 +1,51 @@
+{
+  "id": "returning-clause",
+  "moduleId": "sql-integrity",
+  "order": 54,
+  "title": "RETURNING",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Getting back what you changed\n\n`RETURNING` makes `INSERT`, `UPDATE` and `DELETE` return the affected rows, like a `SELECT`:\n\n```sql\nINSERT INTO customers (name, city) VALUES ('Hedy', 'Vienna') RETURNING id;\nUPDATE products SET price = price * 0.5 WHERE category = 'Merch' RETURNING name, price;\nDELETE FROM orders WHERE status = 'cancelled' RETURNING id;\n```\n\nApps use this constantly, for example to learn the id the database just assigned.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `customers` | id, name, email, city, joined |\n| `products` | id, name, category, price, stock |\n| `orders` | id, customer_id, ordered, status |\n| `order_items` | order_id, product_id, qty, unit_price |\n",
+  "taskDescription": "Write **three** statements, each with `RETURNING`:\n\n1. Insert a product `'Monitor Arm'` (Office, 45, stock 7), returning `id` and `name`\n2. Halve the price of all `'Merch'` products, returning `name` and the new `price`\n3. Delete the `'pending'` orders, returning their `id`. Their items must go first, with a plain `DELETE` (no RETURNING)\n",
+  "checklist": [
+    "INSERT ... RETURNING",
+    "UPDATE ... RETURNING",
+    "DELETE ... RETURNING"
+  ],
+  "starterCode": "-- Your statements here\n",
+  "hints": [
+    "`INSERT INTO products (name, category, price, stock) VALUES (...) RETURNING id, name;`",
+    "`DELETE FROM orders WHERE status = 'pending' RETURNING id;`"
+  ],
+  "solutionCode": "INSERT INTO products (name, category, price, stock) VALUES ('Monitor Arm', 'Office', 45, 7) RETURNING id, name;\nUPDATE products SET price = price / 2 WHERE category = 'Merch' RETURNING name, price;\nDELETE FROM order_items WHERE order_id IN (SELECT id FROM orders WHERE status = 'pending');\nDELETE FROM orders WHERE status = 'pending' RETURNING id;\n",
+  "validation": {
+    "testCode": "test(\"Inserted\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"id\",\"name\"], \"Column names\"); eq(s.rows, [[13,\"Monitor Arm\"]]); });\ntest(\"Merch prices\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"name\",\"price\"], \"Column names\"); sameRows(s.rows, [[\"Sticker Pack\",2.25],[\"Hoodie\",21]]); });\ntest(\"Deleted orders\", () => { const s = results()[2]; assert(s, \"Write query 3.\"); eq(s.columns, [\"id\"], \"Column names\"); sameRows(s.rows, [[9],[10]]); });\ntest(\"Pending orders gone\", () => eq(query(\"SELECT COUNT(*) FROM orders WHERE status = 'pending'\"), [[0]]));\n",
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+  },
+  "review": [
+    {
+      "id": "returning-clause-1",
+      "prompt": "Which statements support RETURNING in SQLite?",
+      "options": [
+        "Only SELECT",
+        "INSERT, UPDATE and DELETE",
+        "Only INSERT",
+        "CREATE TABLE"
+      ],
+      "answer": 1,
+      "explanation": "All three data-changing statements."
+    },
+    {
+      "id": "returning-clause-2",
+      "prompt": "Why is `INSERT ... RETURNING id` useful?",
+      "options": [
+        "Speed",
+        "It tells you the id the database assigned",
+        "It validates data",
+        "It's required"
+      ],
+      "answer": 1,
+      "explanation": "No second query needed."
+    }
+  ]
+}

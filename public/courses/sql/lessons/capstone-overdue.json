@@ -1,0 +1,50 @@
+{
+  "id": "capstone-overdue",
+  "moduleId": "sql-capstone",
+  "order": 79,
+  "title": "Capstone 4: Overdue & Fines",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Who owes what?\n\nTreat **2024-04-20** as today.\n\n- A loan is **overdue** when it's not returned and `due` is before today.\n- A **late return** came back after its due date.\n- The fine is **25p per day late**: for returned loans, days between due and returned; for loans still out, days between due and today.\n\n**Tables**\n\n| table | columns |\n|---|---|\n| `authors` | id, name, born |\n| `books` | id, title, author_id, published, copies |\n| `members` | id, name, joined |\n| `loans` | id, book_id, member_id, borrowed, due, returned (NULL = still out) |\n",
+  "taskDescription": "Write **two** queries:\n\n1. Overdue loans right now: `member`, `title`, `due` and `days_overdue`, most overdue first\n2. Fines per member, counting both late returns and overdue loans: `member`, `late_loans` and `fine` formatted as `printf('£%.2f', pence / 100.0)`. Only members with a fine, biggest fine first\n",
+  "checklist": [
+    "Overdue loans",
+    "Fines"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "Days late: `julianday(COALESCE(returned, '2024-04-20')) - julianday(due)`",
+    "Only count loans where that is > 0."
+  ],
+  "solutionCode": "SELECT m.name AS member, b.title, l.due, CAST(julianday('2024-04-20') - julianday(l.due) AS INTEGER) AS days_overdue\nFROM loans l\nJOIN members m ON m.id = l.member_id\nJOIN books b ON b.id = l.book_id\nWHERE l.returned IS NULL AND l.due < '2024-04-20'\nORDER BY days_overdue DESC;\nWITH late AS (\n  SELECT member_id, CAST(julianday(COALESCE(returned, '2024-04-20')) - julianday(due) AS INTEGER) AS days\n  FROM loans\n  WHERE julianday(COALESCE(returned, '2024-04-20')) - julianday(due) > 0\n)\nSELECT m.name AS member, COUNT(*) AS late_loans, printf('£%.2f', SUM(days) * 25 / 100.0) AS fine\nFROM late\nJOIN members m ON m.id = late.member_id\nGROUP BY m.id\nORDER BY SUM(days) DESC;\n",
+  "validation": {
+    "testCode": "test(\"Overdue\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"member\",\"title\",\"due\",\"days_overdue\"], \"Column names\"); eq(s.rows, [[\"Bo\",\"Kindred\",\"2024-03-21\",30],[\"Ada\",\"The Fifth Season\",\"2024-04-03\",17],[\"Bo\",\"Guards! Guards!\",\"2024-04-05\",15],[\"Dee\",\"A Wizard of Earthsea\",\"2024-04-15\",5],[\"Dee\",\"Guards! Guards!\",\"2024-04-17\",3]]); });\ntest(\"Fines\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"member\",\"late_loans\",\"fine\"], \"Column names\"); eq(s.rows, [[\"Bo\",2,\"£11.25\"],[\"Ada\",2,\"£5.75\"],[\"Dee\",2,\"£2.00\"]]); });\n",
+    "setup": "CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, born INTEGER);\nINSERT INTO authors VALUES (1,'Ursula K. Le Guin',1929),(2,'Terry Pratchett',1948),(3,'Octavia E. Butler',1947),(4,'Iain M. Banks',1954),(5,'N. K. Jemisin',1972);\n\nCREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author_id INTEGER NOT NULL REFERENCES authors(id),\n  published INTEGER,\n  copies INTEGER NOT NULL DEFAULT 1 CHECK (copies >= 0)\n);\nCREATE TABLE members (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  joined TEXT NOT NULL\n);\nCREATE TABLE loans (\n  id INTEGER PRIMARY KEY,\n  book_id INTEGER NOT NULL REFERENCES books(id),\n  member_id INTEGER NOT NULL REFERENCES members(id),\n  borrowed TEXT NOT NULL,\n  due TEXT NOT NULL,\n  returned TEXT,\n  CHECK (due > borrowed),\n  CHECK (returned IS NULL OR returned >= borrowed)\n);\n\nINSERT INTO books (id, title, author_id, published, copies) VALUES\n (1,'A Wizard of Earthsea',1,1968,2),(2,'The Left Hand of Darkness',1,1969,1),(3,'Guards! Guards!',2,1989,3),\n (4,'Small Gods',2,1992,1),(5,'Kindred',3,1979,2),(6,'Parable of the Sower',3,1993,1),\n (7,'The Player of Games',4,1988,1),(8,'The Fifth Season',5,2015,2);\nINSERT INTO members (id, name, joined) VALUES (1,'Ada','2023-09-01'),(2,'Bo','2023-11-15'),(3,'Cy','2024-01-10'),(4,'Dee','2024-02-20');\nINSERT INTO loans (id, book_id, member_id, borrowed, due, returned) VALUES\n (1,1,1,'2024-03-01','2024-03-15','2024-03-10'),\n (2,3,1,'2024-03-05','2024-03-19','2024-03-25'),\n (3,5,2,'2024-03-07','2024-03-21',NULL),\n (4,3,3,'2024-03-10','2024-03-24','2024-03-20'),\n (5,8,1,'2024-03-20','2024-04-03',NULL),\n (6,3,2,'2024-03-22','2024-04-05',NULL),\n (7,7,3,'2024-03-25','2024-04-08','2024-04-01'),\n (8,1,4,'2024-04-01','2024-04-15',NULL),\n (9,4,1,'2024-04-02','2024-04-16','2024-04-12'),\n (10,3,4,'2024-04-03','2024-04-17',NULL);\n"
+  },
+  "review": [
+    {
+      "id": "capstone-overdue-1",
+      "prompt": "How do you treat 'still out' as 'returned today' in one expression?",
+      "options": [
+        "IFNULL(due)",
+        "COALESCE(returned, '2024-04-20')",
+        "MAX(returned)",
+        "returned OR today"
+      ],
+      "answer": 1,
+      "explanation": "COALESCE picks today when returned is NULL."
+    },
+    {
+      "id": "capstone-overdue-2",
+      "prompt": "Why calculate fines in pence then format?",
+      "options": [
+        "Required",
+        "Whole numbers avoid rounding errors until the final display",
+        "printf needs integers",
+        "Speed"
+      ],
+      "answer": 1,
+      "explanation": "Money as integers again."
+    }
+  ]
+}

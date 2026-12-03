@@ -1,0 +1,50 @@
+{
+  "id": "state-machines",
+  "moduleId": "luau-patterns",
+  "order": 53,
+  "title": "State Machines",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Managing game states\n\nA **finite state machine** has a set of states and allowed **transitions** between them. It's perfect for round systems, enemy AI and door logic:\n\n```lua\nlocal transitions = {\n  Lobby = { start = \"Playing\" },\n  Playing = { finish = \"Results\", abort = \"Lobby\" },\n  Results = { next = \"Lobby\" },\n}\n\nlocal state = \"Lobby\"\nlocal function send(event)\n  local nextState = transitions[state][event]\n  if not nextState then return false end\n  state = nextState\n  return true\nend\n```\n\nIllegal moves are simply rejected. You can't jump from Lobby straight to Results.\n",
+  "taskDescription": "Create `StateMachine.new(initial, transitions)` with:\n\n- `:getState()`\n- `:can(event)`, which returns `true` or `false`\n- `:send(event)`, which moves to the new state and returns `true`, or returns `false` for an illegal event\n- `:onEnter(state, fn)`, which registers a callback, called with `(from, to)` when that state is entered\n- `:history()`, a list of every state visited, including the initial one\n",
+  "checklist": [
+    "Transitions",
+    "can / send",
+    "onEnter callbacks",
+    "history"
+  ],
+  "starterCode": "local StateMachine = {}\nStateMachine.__index = StateMachine\n",
+  "hints": [
+    "Keep `self.state`, `self.transitions`, `self.callbacks = {}` and `self.visited = {initial}`."
+  ],
+  "solutionCode": "local StateMachine = {}\nStateMachine.__index = StateMachine\n\nfunction StateMachine.new(initial, transitions)\n  return setmetatable({ state = initial, transitions = transitions, callbacks = {}, visited = { initial } }, StateMachine)\nend\n\nfunction StateMachine:getState()\n  return self.state\nend\n\nfunction StateMachine:can(event)\n  local options = self.transitions[self.state]\n  return options ~= nil and options[event] ~= nil\nend\n\nfunction StateMachine:send(event)\n  if not self:can(event) then return false end\n  local from = self.state\n  local to = self.transitions[from][event]\n  self.state = to\n  table.insert(self.visited, to)\n  for _, fn in self.callbacks[to] or {} do fn(from, to) end\n  return true\nend\n\nfunction StateMachine:onEnter(state, fn)\n  self.callbacks[state] = self.callbacks[state] or {}\n  table.insert(self.callbacks[state], fn)\nend\n\nfunction StateMachine:history()\n  return table.clone(self.visited)\nend\n",
+  "validation": {
+    "testCode": "local T = { Lobby = { start = \"Playing\" }, Playing = { finish = \"Results\", abort = \"Lobby\" }, Results = { next = \"Lobby\" } }\ntest(\"Transitions\", function() local m = StateMachine.new(\"Lobby\", T); eq(m:can(\"finish\"), false); eq(m:send(\"finish\"), false); eq(m:send(\"start\"), true); eq(m:getState(), \"Playing\") end)\ntest(\"onEnter\", function() local m = StateMachine.new(\"Lobby\", T); local log = {}; m:onEnter(\"Results\", function(from, to) table.insert(log, from .. \">\" .. to) end); m:send(\"start\"); m:send(\"finish\"); eq(log, {\"Playing>Results\"}) end)\ntest(\"history\", function() local m = StateMachine.new(\"Lobby\", T); m:send(\"start\"); m:send(\"abort\"); m:send(\"start\"); eq(m:history(), {\"Lobby\", \"Playing\", \"Lobby\", \"Playing\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "state-machines-1",
+      "prompt": "What does a state machine prevent?",
+      "options": [
+        "Errors",
+        "Impossible transitions, like jumping from Lobby straight to Results",
+        "Lag",
+        "Memory leaks"
+      ],
+      "answer": 1,
+      "explanation": "Only listed transitions are allowed."
+    },
+    {
+      "id": "state-machines-2",
+      "prompt": "Which game system suits a state machine?",
+      "options": [
+        "A round loop: Lobby → Playing → Results",
+        "A random number",
+        "A print statement",
+        "A string"
+      ],
+      "answer": 0,
+      "explanation": "Rounds, AI and doors are classic examples."
+    }
+  ]
+}

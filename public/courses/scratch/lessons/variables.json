@@ -1,0 +1,40 @@
+{
+  "id": "variables",
+  "moduleId": "variables",
+  "order": 17,
+  "title": "Variables",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Remembering values\n\nA **variable** stores a value your program can change, a score, lives, a name.\n\nOpen **Variables** and click **Make a Variable** to create one. Then use:\n\n- `set [score] to (0)`: give it a value\n- `change [score] by (1)`: add to it\n- the round `(score)` reporter, use its value\n\nVariables appear in the top-left of the stage while the project runs.\n",
+  "taskDescription": "1. Make a variable called `score`\n2. Set `score` to 0\n3. Repeat 5 times: change `score` by 10\n4. Say the value of `score` for 2 seconds (it should say `50`)\n",
+  "checklist": [
+    "Create a score variable",
+    "Set it to 0",
+    "Change it by 10 five times",
+    "Say score"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Click **Make a Variable** and name it `score`.",
+    "`set [score] to (0)` first, then the repeat.",
+    "Drag the round `score` block into the say block."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-score\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"0\"}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 5}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-score\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 10}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-score\"}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"score\", \"id\": \"var-score\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"Has a score variable\", () => assert(\"score\" in result.vars, \"Make a variable called score.\"));\ntest(\"score ends at 50\", () => assert(Number(result.vars.score) === 50, `score is ${result.vars.score}, should be 50.`));\ntest(\"Says 50\", () => assert(result.said.includes(\"50\"), \"Say the value of score.\"));\ntest(\"Changes it in a loop\", () => assert(uses(\"data_changevariableby\") && uses(\"control_repeat\"), \"Use change score by 10 inside repeat (5).\"));\n"
+  },
+  "review": [
+    {
+      "id": "variables-1",
+      "prompt": "score is 3. You run change score by 2 twice. What is score?",
+      "options": [
+        "5",
+        "7",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "3 + 2 + 2 = 7."
+    }
+  ]
+}

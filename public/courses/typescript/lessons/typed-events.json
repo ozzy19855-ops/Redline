@@ -1,0 +1,50 @@
+{
+  "id": "typed-events",
+  "moduleId": "ts-patterns",
+  "order": 69,
+  "title": "Typed Event Emitters",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Events with typed payloads\n\nMap event names to payload types, then use generics so each `on`/`emit` is checked:\n\n```ts\ntype Events = {\n  login: { user: string };\n  logout: undefined;\n  message: { from: string; text: string };\n};\n\nclass Emitter<E> {\n  private handlers: { [K in keyof E]?: ((payload: E[K]) => void)[] } = {};\n\n  on<K extends keyof E>(event: K, fn: (payload: E[K]) => void): void { ... }\n  emit<K extends keyof E>(event: K, payload: E[K]): void { ... }\n}\n\nconst bus = new Emitter<Events>();\nbus.on(\"message\", (m) => console.log(m.text));   // m is typed!\nbus.emit(\"login\", { user: 42 });                 // error\n```\n",
+  "taskDescription": "Implement `class Emitter<E>` with:\n\n- `on<K extends keyof E>(event: K, fn: (payload: E[K]) => void): () => void` returns an **unsubscribe** function\n- `emit<K extends keyof E>(event: K, payload: E[K]): number` calls each handler and returns how many ran\n",
+  "checklist": [
+    "on",
+    "emit",
+    "unsubscribe"
+  ],
+  "starterCode": "class Emitter<E> {\n\n}\n",
+  "hints": [
+    "`(this.handlers[event] ??= []).push(fn);`",
+    "Unsubscribe: filter the handler out of the list."
+  ],
+  "solutionCode": "class Emitter<E> {\n  private handlers: { [K in keyof E]?: ((payload: E[K]) => void)[] } = {};\n\n  on<K extends keyof E>(event: K, fn: (payload: E[K]) => void): () => void {\n    (this.handlers[event] ??= []).push(fn);\n    return () => {\n      this.handlers[event] = this.handlers[event]?.filter((h) => h !== fn);\n    };\n  }\n\n  emit<K extends keyof E>(event: K, payload: E[K]): number {\n    const list = this.handlers[event] ?? [];\n    for (const fn of list) fn(payload);\n    return list.length;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"on and emit\", () => { const bus = new Emitter(); const seen = []; bus.on(\"msg\", (m) => seen.push(m.text)); bus.on(\"msg\", () => seen.push(\"2nd\")); eq(bus.emit(\"msg\", { text: \"hi\" }), 2); eq(seen, [\"hi\", \"2nd\"]); eq(bus.emit(\"none\", 1), 0); });\ntest(\"unsubscribe\", () => { const bus = new Emitter(); let n = 0; const off = bus.on(\"tick\", () => n++); bus.emit(\"tick\"); off(); bus.emit(\"tick\"); eq(n, 1); });\nrejects(`new Emitter<{ login: { user: string } }>().emit(\"login\", { user: 42 });`, \"Payloads are checked per event\");\nrejects(`new Emitter<{ login: { user: string } }>().on(\"logout\", () => {});`, \"Unknown events are rejected\");\naccepts(`new Emitter<{ msg: { text: string } }>().on(\"msg\", (m) => m.text.toUpperCase());`, \"Handlers get typed payloads\");\n"
+  },
+  "review": [
+    {
+      "id": "typed-events-1",
+      "prompt": "In `emit<K extends keyof E>(event: K, payload: E[K])`, what links event and payload?",
+      "options": [
+        "Nothing",
+        "K: the payload type depends on which event is passed",
+        "A runtime check",
+        "Overloads"
+      ],
+      "answer": 1,
+      "explanation": "Generic K ties them together."
+    },
+    {
+      "id": "typed-events-2",
+      "prompt": "Why return an unsubscribe function from `on`?",
+      "options": [
+        "To save memory and stop handling events later",
+        "It's required",
+        "For typing",
+        "To emit"
+      ],
+      "answer": 0,
+      "explanation": "Handlers that stay registered can leak."
+    }
+  ]
+}

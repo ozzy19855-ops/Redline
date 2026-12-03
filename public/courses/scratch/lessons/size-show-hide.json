@@ -1,0 +1,39 @@
+{
+  "id": "size-show-hide",
+  "moduleId": "looks",
+  "order": 6,
+  "title": "Size, Show & Hide",
+  "xpReward": 10,
+  "estimatedMinutes": 6,
+  "theoryMarkdown": "# Growing, shrinking and vanishing\n\n- `set size to (100) %`: 100 is normal, 50 is half, 200 is double\n- `change size by (10)`: grows (or shrinks with a negative number)\n- `hide` and `show`, make the sprite disappear and come back\n\nCombining these with `wait` makes simple effects:\n\n```\nhide\nwait (1) seconds\nshow\n```\n",
+  "taskDescription": "1. Set size to **50%**\n2. Change size by **100** (so it ends at 150%)\n3. Hide, wait 1 second, then show\n",
+  "checklist": [
+    "Set size to 50",
+    "Change size by 100",
+    "Hide, wait, show"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Both size blocks are in **Looks**.",
+    "50 + 100 = 150.",
+    "Put a `wait (1) seconds` between hide and show."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"looks_setsizeto\", \"inputs\": {\"SIZE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 50}}}}, \"next\": {\"block\": {\"type\": \"looks_changesizeby\", \"inputs\": {\"CHANGE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}, \"next\": {\"block\": {\"type\": \"looks_hide\", \"next\": {\"block\": {\"type\": \"control_wait\", \"inputs\": {\"DURATION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"looks_show\"}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Ends at 150%\", () => assert(result.sprite.size === 150, `Size is ${result.sprite.size}%, should be 150%.`));\ntest(\"Visible at the end\", () => assert(result.sprite.visible, \"Show the sprite again at the end.\"));\ntest(\"Uses hide and show\", () => assert(uses(\"looks_hide\") && uses(\"looks_show\") && uses(\"control_wait\"), \"Hide, wait, then show.\"));\ntest(\"Uses set and change size\", () => assert(uses(\"looks_setsizeto\") && uses(\"looks_changesizeby\"), \"Use set size and change size.\"));\n"
+  },
+  "review": [
+    {
+      "id": "size-show-hide-1",
+      "prompt": "Size is 80%. You run change size by -30. What's the size now?",
+      "options": [
+        "30%",
+        "50%",
+        "110%",
+        "80%"
+      ],
+      "answer": 1,
+      "explanation": "80 - 30 = 50."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "try-except",
+  "moduleId": "functions",
+  "order": 53,
+  "title": "Handling Errors with try / except",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Expecting the unexpected\n\nSome code can fail for reasons outside your control, like a user typing `\"abc\"` where you needed a number. Instead of crashing, catch the error:\n\n```python\ntry:\n    age = int(input(\"Age: \"))\nexcept ValueError:\n    print(\"That wasn't a number\")\n```\n\nPython runs the `try` block. If a matching error happens, it jumps to `except`.\n\nCommon error types:\n\n| Error | Caused by |\n|---|---|\n| `ValueError` | right type, wrong value, `int(\"abc\")` |\n| `ZeroDivisionError` | dividing by zero |\n| `KeyError` | missing dictionary key |\n| `IndexError` | list position out of range |\n| `TypeError` | wrong type, `\"3\" + 1` |\n\nAlways catch a **specific** error. A bare `except:` hides bugs you didn't expect.\n",
+  "taskDescription": "Write two functions that never crash:\n\n1. `safe_divide(a, b)`: returns `a / b`, or `None` if `b` is zero\n2. `parse_age(text)`: returns `text` converted to an `int`, or `-1` if it isn't a valid whole number\n\nUse `try` / `except` with the specific error type in each.\n",
+  "checklist": [
+    "Catch `ZeroDivisionError`",
+    "Catch `ValueError`",
+    "No bare `except:`"
+  ],
+  "starterCode": "def safe_divide(a, b):\n    return a / b\n\n\ndef parse_age(text):\n    return int(text)\n",
+  "hints": [
+    "Wrap the risky line: `try:` then `return a / b`.",
+    "`except ZeroDivisionError:` then `return None`.",
+    "`parse_age` follows the same shape with `except ValueError:` and `return -1`."
+  ],
+  "solutionCode": "def safe_divide(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None\n\n\ndef parse_age(text):\n    try:\n        return int(text)\n    except ValueError:\n        return -1\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "except\\s*:",
+        "message": "Catch a specific error type instead of a bare except:."
+      },
+      {
+        "pattern": "if\\s+b\\s*==\\s*0",
+        "message": "Use try / except instead of checking b first."
+      }
+    ],
+    "testCode": "def test_divide():\n    \"\"\"safe_divide divides\"\"\"\n    assert safe_divide(9, 3) == 3, \"safe_divide(9, 3) should be 3.\"\n\ndef test_divide_zero():\n    \"\"\"safe_divide handles zero\"\"\"\n    assert safe_divide(5, 0) is None, \"safe_divide(5, 0) should return None.\"\n\ndef test_parse():\n    \"\"\"parse_age converts valid text\"\"\"\n    assert parse_age(\"42\") == 42, \"parse_age('42') should be 42.\"\n\ndef test_parse_bad():\n    \"\"\"parse_age handles bad input\"\"\"\n    for bad in (\"forty\", \"\", \"4.5\"):\n        assert parse_age(bad) == -1, f\"parse_age({bad!r}) should return -1.\"\n\ndef test_specific():\n    \"\"\"Catches specific errors\"\"\"\n    assert \"ZeroDivisionError\" in CODE and \"ValueError\" in CODE, \"Name the error types you catch.\"\n"
+  },
+  "review": [
+    {
+      "id": "try-except-1",
+      "prompt": "What does this print?",
+      "code": "try:\n    print(int(\"x\"))\nexcept ValueError:\n    print(\"bad\")\nprint(\"end\")",
+      "options": [
+        "bad\nend",
+        "end",
+        "x\nend",
+        "bad"
+      ],
+      "answer": 0,
+      "explanation": "int(\"x\") raises ValueError, which is caught, then the program continues.",
+      "checkOutput": true
+    },
+    {
+      "id": "try-except-2",
+      "prompt": "Why avoid a bare except: ?",
+      "options": [
+        "It's slower",
+        "It hides bugs you didn't expect",
+        "It's not valid Python",
+        "It only catches ValueError"
+      ],
+      "answer": 1,
+      "explanation": "Catching everything can silently swallow real mistakes."
+    }
+  ]
+}

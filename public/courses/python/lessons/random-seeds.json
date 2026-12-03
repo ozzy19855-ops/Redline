@@ -1,0 +1,51 @@
+{
+  "id": "random-seeds",
+  "moduleId": "algorithms",
+  "order": 164,
+  "title": "Randomness You Can Repeat",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Controlled chance\n\nRandom numbers in computers are **pseudo-random**, generated from a starting number called a **seed**. Same seed, same sequence:\n\n```python\nimport random\n\nrng = random.Random(42)      # its own generator, seeded\nrng.randint(1, 6)\nrng.choice([\"rock\", \"paper\", \"scissors\"])\nrng.sample(range(1, 50), 6)  # 6 unique numbers\nrng.shuffle(cards)           # shuffles the list in place\n```\n\nUsing your own `random.Random(seed)` instead of the shared `random` functions keeps tests and games **reproducible**, a replay or a bug report can recreate exactly what happened.\n\nFor passwords and security tokens, use the `secrets` module instead, it's designed to be unpredictable.\n",
+  "taskDescription": "1. `roll_dice(seed, count)`: a list of `count` dice rolls (1–6) from `random.Random(seed)`\n2. `deal(seed, hand_size)`: build a 52-card deck of strings like `\"A♠\"`, `\"10♥\"` (ranks `A 2 … 10 J Q K`, suits `♠ ♥ ♦ ♣`), shuffle it with `random.Random(seed)` and return the first `hand_size` cards\n3. `make_token()`: a URL-safe token of 16 bytes using `secrets.token_urlsafe`\n",
+  "checklist": [
+    "Seeded rolls",
+    "Build and shuffle a deck",
+    "secrets for tokens"
+  ],
+  "starterCode": "import random\nimport secrets\n\nRANKS = [\"A\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\", \"10\", \"J\", \"Q\", \"K\"]\nSUITS = [\"♠\", \"♥\", \"♦\", \"♣\"]\n\n\ndef roll_dice(seed, count):\n    pass\n\n\ndef deal(seed, hand_size):\n    pass\n\n\ndef make_token():\n    pass\n",
+  "hints": [
+    "`rng = random.Random(seed)` then `[rng.randint(1, 6) for _ in range(count)]`.",
+    "`deck = [rank + suit for suit in SUITS for rank in RANKS]` then `rng.shuffle(deck)`.",
+    "`secrets.token_urlsafe(16)`"
+  ],
+  "solutionCode": "import random\nimport secrets\n\nRANKS = [\"A\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\", \"10\", \"J\", \"Q\", \"K\"]\nSUITS = [\"♠\", \"♥\", \"♦\", \"♣\"]\n\n\ndef roll_dice(seed, count):\n    rng = random.Random(seed)\n    return [rng.randint(1, 6) for _ in range(count)]\n\n\ndef deal(seed, hand_size):\n    rng = random.Random(seed)\n    deck = [rank + suit for suit in SUITS for rank in RANKS]\n    rng.shuffle(deck)\n    return deck[:hand_size]\n\n\ndef make_token():\n    return secrets.token_urlsafe(16)\n",
+  "validation": {
+    "testCode": "import random as _r\n\ndef test_dice():\n    \"\"\"roll_dice is repeatable\"\"\"\n    assert roll_dice(7, 10) == roll_dice(7, 10), \"The same seed should give the same rolls.\"\n    rng = _r.Random(7)\n    assert roll_dice(7, 5) == [rng.randint(1, 6) for _ in range(5)], \"Use random.Random(seed).randint(1, 6).\"\n\ndef test_deal():\n    \"\"\"deal\"\"\"\n    hand = deal(3, 5)\n    assert len(hand) == 5 and len(set(hand)) == 5 and hand == deal(3, 5)\n    rng = _r.Random(3)\n    deck = [r + s for s in [\"♠\", \"♥\", \"♦\", \"♣\"] for r in [\"A\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", \"8\", \"9\", \"10\", \"J\", \"Q\", \"K\"]]\n    rng.shuffle(deck)\n    assert hand == deck[:5], \"Build the deck suit by suit, then shuffle with random.Random(seed).\"\n\ndef test_token():\n    \"\"\"make_token\"\"\"\n    t1, t2 = make_token(), make_token()\n    assert isinstance(t1, str) and len(t1) >= 20 and t1 != t2, \"Use secrets.token_urlsafe(16).\"\n"
+  },
+  "review": [
+    {
+      "id": "random-seeds-1",
+      "prompt": "Why seed a random generator?",
+      "options": [
+        "To make results unpredictable",
+        "To get the same sequence every time",
+        "To make it faster",
+        "Seeds are for security"
+      ],
+      "answer": 1,
+      "explanation": "Same seed, same sequence, great for tests and replays."
+    },
+    {
+      "id": "random-seeds-2",
+      "prompt": "Which module should generate password reset tokens?",
+      "options": [
+        "random",
+        "secrets",
+        "math",
+        "statistics"
+      ],
+      "answer": 1,
+      "explanation": "secrets is designed to be unpredictable."
+    }
+  ]
+}

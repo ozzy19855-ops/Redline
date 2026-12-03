@@ -1,0 +1,50 @@
+{
+  "id": "group-by",
+  "moduleId": "sql-aggregates",
+  "order": 18,
+  "title": "GROUP BY",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Aggregates per group\n\n`GROUP BY` splits rows into groups and runs the aggregate **once per group**:\n\n```sql\nSELECT category, COUNT(*) AS products, AVG(price) AS avg_price\nFROM products\nGROUP BY category\nORDER BY products DESC;\n```\n\nThe rule: every column in `SELECT` must either be in `GROUP BY` or be inside an aggregate. (SQLite is lenient about this, but other databases aren't, so follow the rule.)\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `customers` | id, name, email, city, joined |\n| `products` | id, name, category, price, stock |\n| `orders` | id, customer_id, ordered, status |\n| `order_items` | order_id, product_id, qty, unit_price |\n",
+  "taskDescription": "Write **two** queries:\n\n1. From `customers`: `city` and `customers` (the count), most customers first, then by city. Missing cities form their own group, which is fine\n2. From `order_items`: `order_id` and `total` (sum of `qty * unit_price`, rounded to 2 places), biggest total first\n",
+  "checklist": [
+    "Customers per city",
+    "Order totals"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`GROUP BY city ORDER BY customers DESC, city`",
+    "`ROUND(SUM(qty * unit_price), 2) AS total ... GROUP BY order_id`"
+  ],
+  "solutionCode": "SELECT city, COUNT(*) AS customers FROM customers GROUP BY city ORDER BY customers DESC, city;\nSELECT order_id, ROUND(SUM(qty * unit_price), 2) AS total FROM order_items GROUP BY order_id ORDER BY total DESC;\n",
+  "validation": {
+    "testCode": "test(\"Per city\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"city\",\"customers\"], \"Column names\"); eq(s.rows, [[\"London\",3],[\"New York\",2],[null,1],[\"Boston\",1],[\"Helsinki\",1]]); });\ntest(\"Order totals\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"order_id\",\"total\"], \"Column names\"); eq(s.rows, [[2,353.5],[9,329],[7,129.98],[8,106.5],[1,103.49],[4,103],[6,76.25],[10,72.5],[5,42],[3,27]]); });\ntest(\"GROUP BY\", () => assert(/GROUP\\s+BY/i.test(source), \"Use GROUP BY.\"));\n",
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+  },
+  "review": [
+    {
+      "id": "group-by-1",
+      "prompt": "With `GROUP BY category`, how many rows come back?",
+      "options": [
+        "One per product",
+        "One per category",
+        "One",
+        "Two"
+      ],
+      "answer": 1,
+      "explanation": "One row per group."
+    },
+    {
+      "id": "group-by-2",
+      "prompt": "Which column can appear un-aggregated in SELECT with `GROUP BY city`?",
+      "options": [
+        "Any column",
+        "city",
+        "name",
+        "id"
+      ],
+      "answer": 1,
+      "explanation": "Only grouping columns (strictly speaking)."
+    }
+  ]
+}

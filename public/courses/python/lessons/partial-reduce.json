@@ -1,0 +1,56 @@
+{
+  "id": "partial-reduce",
+  "moduleId": "functional",
+  "order": 140,
+  "title": "functools: partial & reduce",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Pre-filling arguments\n\n`functools.partial` makes a new function with some arguments already filled in:\n\n```python\nfrom functools import partial\n\ndef power(base, exponent):\n    return base ** exponent\n\nsquare = partial(power, exponent=2)\nsquare(9)          # 81\n```\n\n## Folding a list into one value\n\n`reduce` combines items pairwise, left to right:\n\n```python\nfrom functools import reduce\nreduce(lambda a, b: a * b, [1, 2, 3, 4])      # 24\nreduce(lambda a, b: a + b, [], 0)              # 0 — the start value\n```\n\n`sum`, `max` and `\"\".join` are specialised reduces, use them when they fit.\n",
+  "taskDescription": "1. `square` and `cube`, made from `power` with `partial`\n2. `product`: the product of `numbers`, using `reduce`\n3. `longest`: the longest word in `words`, using `reduce` (if two are equally long, keep the first)\n4. `log_error`: `partial(log, \"ERROR\")`, so `log_error(\"disk full\")` returns `\"[ERROR] disk full\"`\n",
+  "checklist": [
+    "square and cube with partial",
+    "product with reduce",
+    "longest with reduce",
+    "log_error with partial"
+  ],
+  "starterCode": "from functools import partial, reduce\n\nnumbers = [2, 3, 4, 5]\nwords = [\"map\", \"filter\", \"reduce\", \"zip\"]\n\n\ndef power(base, exponent):\n    return base ** exponent\n\n\ndef log(level, message):\n    return f\"[{level}] {message}\"\n",
+  "hints": [
+    "`square = partial(power, exponent=2)`",
+    "`reduce(lambda a, b: a * b, numbers)`",
+    "`reduce(lambda a, b: b if len(b) > len(a) else a, words)`"
+  ],
+  "solutionCode": "from functools import partial, reduce\n\nnumbers = [2, 3, 4, 5]\nwords = [\"map\", \"filter\", \"reduce\", \"zip\"]\n\n\ndef power(base, exponent):\n    return base ** exponent\n\n\ndef log(level, message):\n    return f\"[{level}] {message}\"\n\n\nsquare = partial(power, exponent=2)\ncube = partial(power, exponent=3)\nproduct = reduce(lambda a, b: a * b, numbers)\nlongest = reduce(lambda a, b: b if len(b) > len(a) else a, words)\nlog_error = partial(log, \"ERROR\")\n",
+  "validation": {
+    "testCode": "from functools import partial as _p\n\ndef test_partials():\n    \"\"\"square, cube and log_error are partials\"\"\"\n    assert isinstance(square, _p) and isinstance(cube, _p) and isinstance(log_error, _p), \"Build them with partial().\"\n    assert square(9) == 81 and cube(2) == 8\n    assert log_error(\"disk full\") == \"[ERROR] disk full\"\n\ndef test_reduce():\n    \"\"\"product and longest\"\"\"\n    assert product == 120, f\"product should be 120, got {product!r}.\"\n    assert longest == \"filter\", f\"longest should be 'filter', got {longest!r}.\"\n    assert CODE.count(\"reduce(\") >= 2, \"Use reduce for both.\"\n"
+  },
+  "review": [
+    {
+      "id": "partial-reduce-1",
+      "prompt": "What does this print?",
+      "code": "from functools import reduce\nprint(reduce(lambda a, b: a + b, [1, 2, 3], 10))",
+      "options": [
+        "16",
+        "6",
+        "13",
+        "10"
+      ],
+      "answer": 0,
+      "explanation": "The start value 10 is folded with 1, 2 and 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "partial-reduce-2",
+      "prompt": "What does this print?",
+      "code": "from functools import partial\nlog = partial(print, 'LOG:')\nlog('hi')",
+      "options": [
+        "LOG: hi",
+        "hi",
+        "LOG:hi",
+        "partial"
+      ],
+      "answer": 0,
+      "explanation": "partial pre-fills print's first argument.",
+      "checkOutput": true
+    }
+  ]
+}

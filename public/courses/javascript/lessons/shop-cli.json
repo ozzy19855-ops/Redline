@@ -1,0 +1,66 @@
+{
+  "id": "shop-cli",
+  "moduleId": "js-project-shop",
+  "order": 110,
+  "title": "Project: Shop Command Line",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Driving it from text\n\nThe command line is a thin layer: it reads a command, calls the classes, and prints the result. All the rules stay in the classes, so the same shop could later get a web page instead.\n\n```js\nconst [cmd, ...args] = line.trim().split(/\\s+/);\n```\n\nCatch errors from the classes and print their messages, so one bad command never crashes the shop.\n",
+  "taskDescription": "Write `main()` reading commands with `prompt(\"> \")` until `quit` or no more input:\n\n- `list` prints each in-stock item as `SKU NAME £PRICE (STOCK left)`\n- `add SKU [QTY]` and `remove SKU` print `OK`\n- `cart` prints each line as `QTY x NAME` then `Subtotal: £X.XX`, or `Cart is empty`\n- `checkout [CODE]` prints the receipt lines\n- errors print `Error: MESSAGE`; unknown commands print `Unknown command`\n\nCall `main()` at the end.\n",
+  "checklist": [
+    "list",
+    "add and cart",
+    "checkout prints a receipt",
+    "Errors handled"
+  ],
+  "starterCode": "const CATALOGUE = [\n  { sku: \"TEA\", name: \"Green Tea\", price: 3.5, stock: 10 },\n  { sku: \"MUG\", name: \"Mug\", price: 8, stock: 3 },\n  { sku: \"PEN\", name: \"Pen\", price: 1.25, stock: 0 },\n];\n\nclass Catalogue {\n  #items = new Map();\n\n  constructor(items) {\n    for (const item of items) this.#items.set(item.sku, { ...item });\n  }\n\n  find(sku) {\n    return this.#items.get(sku) ?? null;\n  }\n\n  inStock() {\n    return [...this.#items.values()].filter((i) => i.stock > 0).map((i) => i.sku);\n  }\n\n  search(text) {\n    const t = text.toLowerCase();\n    return [...this.#items.values()].filter((i) => i.name.toLowerCase().includes(t)).map((i) => i.sku);\n  }\n\n  take(sku, qty) {\n    const item = this.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    if (item.stock < qty) throw new Error(`Only ${item.stock} ${item.name} left`);\n    item.stock -= qty;\n  }\n}\n\nclass Cart {\n  #lines = new Map();\n\n  constructor(catalogue) {\n    this.catalogue = catalogue;\n  }\n\n  add(sku, qty = 1) {\n    const item = this.catalogue.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    const next = (this.#lines.get(sku) ?? 0) + qty;\n    if (next > item.stock) throw new Error(`Only ${item.stock} ${item.name} left`);\n    this.#lines.set(sku, next);\n  }\n\n  remove(sku, qty = Infinity) {\n    const left = (this.#lines.get(sku) ?? 0) - qty;\n    if (left > 0) this.#lines.set(sku, left);\n    else this.#lines.delete(sku);\n  }\n\n  get lines() {\n    return [...this.#lines].map(([sku, qty]) => {\n      const item = this.catalogue.find(sku);\n      return { sku, name: item.name, qty, price: item.price, total: Math.round(item.price * qty * 100) / 100 };\n    });\n  }\n\n  get subtotal() {\n    return Math.round(this.lines.reduce((t, l) => t + l.total, 0) * 100) / 100;\n  }\n\n  clear() {\n    this.#lines.clear();\n  }\n}\n\nconst CODES = {\n  SAVE10: { type: \"percent\", value: 10 },\n  FIVER: { type: \"fixed\", value: 5, min: 20 },\n  MUGDEAL: { type: \"multibuy\", sku: \"MUG\", buy: 2, free: 1 },\n};\n\nfunction discountFor(cart, code) {\n  const rule = CODES[code];\n  if (!rule) throw new Error(`Invalid code: ${code}`);\n  const round2 = (n) => Math.round(n * 100) / 100;\n  if (rule.type === \"percent\") return round2(cart.subtotal * rule.value / 100);\n  if (rule.type === \"fixed\") {\n    if (cart.subtotal < rule.min) throw new Error(`Spend £${rule.min} to use ${code}`);\n    return rule.value;\n  }\n  const line = cart.lines.find((l) => l.sku === rule.sku);\n  if (!line) return 0;\n  const freeItems = Math.floor(line.qty / (rule.buy + rule.free)) * rule.free;\n  return round2(freeItems * line.price);\n}\n\nfunction checkout(cart, code = null) {\n  if (cart.lines.length === 0) throw new Error(\"Cart is empty\");\n  const discount = code ? discountFor(cart, code) : 0;\n  for (const line of cart.lines) cart.catalogue.take(line.sku, line.qty);\n  const subtotal = cart.subtotal;\n  const shipping = subtotal - discount >= 25 ? 0 : 3.99;\n  const total = Math.round((subtotal - discount + shipping) * 100) / 100;\n  const receipt = [\n    ...cart.lines.map((l) => `${l.qty} x ${l.name}`.padEnd(20) + `£${l.total.toFixed(2)}`.padStart(9)),\n    \"Subtotal\".padEnd(20) + `£${subtotal.toFixed(2)}`.padStart(9),\n  ];\n  if (discount) receipt.push(`Discount (${code})`.padEnd(20) + `-£${discount.toFixed(2)}`.padStart(9));\n  receipt.push(\"Shipping\".padEnd(20) + (shipping ? `£${shipping.toFixed(2)}` : \"FREE\").padStart(9));\n  receipt.push(\"Total\".padEnd(20) + `£${total.toFixed(2)}`.padStart(9));\n  cart.clear();\n  return { total, receipt };\n}\n",
+  "hints": [
+    "`const catalogue = new Catalogue(CATALOGUE); const cart = new Cart(catalogue);` at the start of main",
+    "Wrap the command handling in `try { ... } catch (err) { console.log(`Error: ${err.message}`); }`"
+  ],
+  "solutionCode": "const CATALOGUE = [\n  { sku: \"TEA\", name: \"Green Tea\", price: 3.5, stock: 10 },\n  { sku: \"MUG\", name: \"Mug\", price: 8, stock: 3 },\n  { sku: \"PEN\", name: \"Pen\", price: 1.25, stock: 0 },\n];\n\nclass Catalogue {\n  #items = new Map();\n\n  constructor(items) {\n    for (const item of items) this.#items.set(item.sku, { ...item });\n  }\n\n  find(sku) {\n    return this.#items.get(sku) ?? null;\n  }\n\n  inStock() {\n    return [...this.#items.values()].filter((i) => i.stock > 0).map((i) => i.sku);\n  }\n\n  search(text) {\n    const t = text.toLowerCase();\n    return [...this.#items.values()].filter((i) => i.name.toLowerCase().includes(t)).map((i) => i.sku);\n  }\n\n  take(sku, qty) {\n    const item = this.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    if (item.stock < qty) throw new Error(`Only ${item.stock} ${item.name} left`);\n    item.stock -= qty;\n  }\n}\n\nclass Cart {\n  #lines = new Map();\n\n  constructor(catalogue) {\n    this.catalogue = catalogue;\n  }\n\n  add(sku, qty = 1) {\n    const item = this.catalogue.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    const next = (this.#lines.get(sku) ?? 0) + qty;\n    if (next > item.stock) throw new Error(`Only ${item.stock} ${item.name} left`);\n    this.#lines.set(sku, next);\n  }\n\n  remove(sku, qty = Infinity) {\n    const left = (this.#lines.get(sku) ?? 0) - qty;\n    if (left > 0) this.#lines.set(sku, left);\n    else this.#lines.delete(sku);\n  }\n\n  get lines() {\n    return [...this.#lines].map(([sku, qty]) => {\n      const item = this.catalogue.find(sku);\n      return { sku, name: item.name, qty, price: item.price, total: Math.round(item.price * qty * 100) / 100 };\n    });\n  }\n\n  get subtotal() {\n    return Math.round(this.lines.reduce((t, l) => t + l.total, 0) * 100) / 100;\n  }\n\n  clear() {\n    this.#lines.clear();\n  }\n}\n\nconst CODES = {\n  SAVE10: { type: \"percent\", value: 10 },\n  FIVER: { type: \"fixed\", value: 5, min: 20 },\n  MUGDEAL: { type: \"multibuy\", sku: \"MUG\", buy: 2, free: 1 },\n};\n\nfunction discountFor(cart, code) {\n  const rule = CODES[code];\n  if (!rule) throw new Error(`Invalid code: ${code}`);\n  const round2 = (n) => Math.round(n * 100) / 100;\n  if (rule.type === \"percent\") return round2(cart.subtotal * rule.value / 100);\n  if (rule.type === \"fixed\") {\n    if (cart.subtotal < rule.min) throw new Error(`Spend £${rule.min} to use ${code}`);\n    return rule.value;\n  }\n  const line = cart.lines.find((l) => l.sku === rule.sku);\n  if (!line) return 0;\n  const freeItems = Math.floor(line.qty / (rule.buy + rule.free)) * rule.free;\n  return round2(freeItems * line.price);\n}\n\nfunction checkout(cart, code = null) {\n  if (cart.lines.length === 0) throw new Error(\"Cart is empty\");\n  const discount = code ? discountFor(cart, code) : 0;\n  for (const line of cart.lines) cart.catalogue.take(line.sku, line.qty);\n  const subtotal = cart.subtotal;\n  const shipping = subtotal - discount >= 25 ? 0 : 3.99;\n  const total = Math.round((subtotal - discount + shipping) * 100) / 100;\n  const receipt = [\n    ...cart.lines.map((l) => `${l.qty} x ${l.name}`.padEnd(20) + `£${l.total.toFixed(2)}`.padStart(9)),\n    \"Subtotal\".padEnd(20) + `£${subtotal.toFixed(2)}`.padStart(9),\n  ];\n  if (discount) receipt.push(`Discount (${code})`.padEnd(20) + `-£${discount.toFixed(2)}`.padStart(9));\n  receipt.push(\"Shipping\".padEnd(20) + (shipping ? `£${shipping.toFixed(2)}` : \"FREE\").padStart(9));\n  receipt.push(\"Total\".padEnd(20) + `£${total.toFixed(2)}`.padStart(9));\n  cart.clear();\n  return { total, receipt };\n}\n\nfunction main() {\n  const catalogue = new Catalogue(CATALOGUE);\n  const cart = new Cart(catalogue);\n  let line;\n  while ((line = prompt(\"> \")) !== null) {\n    const [cmd, ...args] = line.trim().split(/\\s+/);\n    if (cmd === \"quit\") break;\n    try {\n      if (cmd === \"list\") {\n        for (const sku of catalogue.inStock()) {\n          const item = catalogue.find(sku);\n          console.log(`${sku} ${item.name} £${item.price.toFixed(2)} (${item.stock} left)`);\n        }\n      } else if (cmd === \"add\") {\n        cart.add(args[0], args[1] ? Number(args[1]) : 1);\n        console.log(\"OK\");\n      } else if (cmd === \"remove\") {\n        cart.remove(args[0]);\n        console.log(\"OK\");\n      } else if (cmd === \"cart\") {\n        if (!cart.lines.length) console.log(\"Cart is empty\");\n        else {\n          for (const l of cart.lines) console.log(`${l.qty} x ${l.name}`);\n          console.log(`Subtotal: £${cart.subtotal.toFixed(2)}`);\n        }\n      } else if (cmd === \"checkout\") {\n        for (const r of checkout(cart, args[0] ?? null).receipt) console.log(r);\n      } else {\n        console.log(\"Unknown command\");\n      }\n    } catch (err) {\n      console.log(`Error: ${err.message}`);\n    }\n  }\n}\n\nmain();\n",
+  "validation": {
+    "testCode": "test(\"list\", () => assert(output().includes(\"TEA Green Tea £3.50 (10 left)\") && output().includes(\"MUG Mug £8.00 (3 left)\") && !output().includes(\"PEN Pen\")));\ntest(\"add and cart\", () => assert(output().includes(\"Cart is empty\") && output().includes(\"3 x Green Tea\") && output().includes(\"Subtotal: £26.50\")));\ntest(\"checkout prints a receipt\", () => assert(output().includes(\"Discount (SAVE10)\") && output().includes(\"Total                  £27.84\")));\ntest(\"Errors handled\", () => assert(output().includes(\"Error: Only 3 Mug left\") && output().includes(\"Error: Unknown product: XYZ\") && output().includes(\"Unknown command\") && output().includes(\"Error: Invalid code: NOPE\")));\n",
+    "stdin": [
+      "list",
+      "cart",
+      "add TEA 3",
+      "add MUG 5",
+      "add MUG 2",
+      "add XYZ",
+      "dance",
+      "cart",
+      "checkout NOPE",
+      "checkout SAVE10",
+      "quit"
+    ]
+  },
+  "review": [
+    {
+      "id": "shop-cli-1",
+      "prompt": "Why keep the command line thin?",
+      "options": [
+        "Speed",
+        "The rules live in the classes, so another interface could reuse them",
+        "prompt is slow",
+        "Style"
+      ],
+      "answer": 1,
+      "explanation": "Separate interface from logic."
+    },
+    {
+      "id": "shop-cli-2",
+      "prompt": "What does this print?",
+      "code": "const [cmd, ...args] = \"add TEA 3\".split(\" \");\nconsole.log(args.length);",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "cmd takes the first word.",
+      "checkOutput": true
+    }
+  ]
+}

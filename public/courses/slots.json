@@ -1,0 +1,7 @@
+[
+  { "language": "javascript", "title": "JavaScript", "icon": "javascript", "runnerType": "js-sandbox" },
+  { "language": "html", "title": "HTML & CSS", "icon": "html", "runnerType": "html-preview" },
+  { "language": "rust", "title": "Rust", "icon": "rust", "runnerType": "planned" },
+  { "language": "cpp", "title": "C++", "icon": "cpp", "runnerType": "planned" },
+  { "language": "luau", "title": "Luau", "icon": "luau", "runnerType": "planned" }
+]

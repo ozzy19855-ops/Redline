@@ -1,0 +1,53 @@
+{
+  "id": "typeof-narrowing",
+  "moduleId": "ts-unions",
+  "order": 28,
+  "title": "Narrowing with typeof",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Narrowing\n\nInside an `if` that checks the type, TypeScript **narrows** the variable:\n\n```ts\nfunction format(x: string | number | boolean): string {\n  if (typeof x === \"string\") {\n    return x.trim();          // x: string\n  }\n  if (typeof x === \"number\") {\n    return x.toFixed(1);      // x: number\n  }\n  return x ? \"yes\" : \"no\";    // x: boolean (the only thing left)\n}\n```\n\n`typeof` gives `\"string\"`, `\"number\"`, `\"boolean\"`, `\"bigint\"`, `\"symbol\"`, `\"undefined\"`, `\"function\"` or `\"object\"`. Remember: `typeof null === \"object\"`!\n\nTruthiness checks narrow too: `if (name) { name.length }` removes `null`, `undefined` and `\"\"`.\n",
+  "taskDescription": "1. `double(x: string | number): string | number` doubles numbers and repeats strings twice\n2. `size(x: string | number[] | null): number` returns the length, or `0` for null\n3. `call(x: string | (() => string)): string` calls `x` if it's a function, otherwise returns it\n",
+  "checklist": [
+    "double",
+    "size",
+    "call"
+  ],
+  "starterCode": "function double(x: string | number): string | number {\n\n}\n\nfunction size(x: string | number[] | null): number {\n\n}\n\nfunction call(x: string | (() => string)): string {\n\n}\n",
+  "hints": [
+    "`typeof x === \"number\" ? x * 2 : x.repeat(2)`",
+    "`if (x === null) return 0;`",
+    "`typeof x === \"function\"`"
+  ],
+  "solutionCode": "function double(x: string | number): string | number {\n  return typeof x === \"number\" ? x * 2 : x.repeat(2);\n}\n\nfunction size(x: string | number[] | null): number {\n  if (x === null) return 0;\n  return x.length;\n}\n\nfunction call(x: string | (() => string)): string {\n  return typeof x === \"function\" ? x() : x;\n}\n",
+  "validation": {
+    "testCode": "test(\"double\", () => eq([double(4), double(\"ab\")], [8, \"abab\"]));\ntest(\"size\", () => eq([size(\"hey\"), size([1, 2]), size(null)], [3, 2, 0]));\ntest(\"call\", () => eq([call(\"x\"), call(() => \"y\")], [\"x\", \"y\"]));\n"
+  },
+  "review": [
+    {
+      "id": "typeof-narrowing-1",
+      "prompt": "What is `typeof null`?",
+      "options": [
+        "\"null\"",
+        "\"object\"",
+        "\"undefined\"",
+        "\"empty\""
+      ],
+      "answer": 1,
+      "explanation": "A famous JavaScript quirk."
+    },
+    {
+      "id": "typeof-narrowing-2",
+      "prompt": "What does this print?",
+      "code": "function f(x: string | number) {\n  if (typeof x === \"string\") return x.length;\n  return x * 10;\n}\nconsole.log(f(\"abc\") + f(2));",
+      "options": [
+        "23",
+        "abc20",
+        "5",
+        "ERR"
+      ],
+      "answer": 0,
+      "explanation": "3 + 20",
+      "checkOutput": true
+    }
+  ]
+}

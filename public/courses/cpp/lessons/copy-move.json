@@ -1,0 +1,51 @@
+{
+  "id": "copy-move",
+  "moduleId": "cpp-memory",
+  "order": 54,
+  "title": "Copying & Moving",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# The special member functions\n\nWhen you copy or move objects, C++ calls special functions:\n\n```cpp\nclass Buffer {\npublic:\n    Buffer(const Buffer& other);             // copy constructor\n    Buffer& operator=(const Buffer& other);  // copy assignment\n    Buffer(Buffer&& other) noexcept;         // move constructor\n    Buffer& operator=(Buffer&& other) noexcept; // move assignment\n    ~Buffer();                               // destructor\n};\n```\n\n**Moving** steals the resources of a temporary instead of copying them, cheap. `std::move(x)` says \"you may steal from x\".\n\n**Rule of zero**: if your members are well-behaved (`std::string`, `std::vector`, smart pointers), write none of these, the defaults are correct. **Rule of five**: if you write one (because you manage a raw resource), write all five.\n",
+  "taskDescription": "`class Buffer` manages a raw `int*` array. The constructor and destructor are written, but copying is broken (two buffers would delete the same memory).\n\nAdd:\n\n1. A **copy constructor** making a deep copy, and **copy assignment** (handle self-assignment)\n2. A **move constructor** and **move assignment** that steal the pointer and leave the source empty (`data = nullptr`, `size = 0`)\n",
+  "checklist": [
+    "Deep copy constructor",
+    "Copy assignment",
+    "Move constructor",
+    "Move assignment"
+  ],
+  "starterCode": "#include <algorithm>\n#include <cstddef>\n\nclass Buffer {\npublic:\n    explicit Buffer(std::size_t n) : data(new int[n]()), size(n) {}\n    ~Buffer() { delete[] data; }\n\n    int& operator[](std::size_t i) { return data[i]; }\n    std::size_t length() const { return size; }\n    const int* raw() const { return data; }\n\nprivate:\n    int* data;\n    std::size_t size;\n};\n",
+  "hints": [
+    "Copy: `Buffer(const Buffer& o) : data(new int[o.size]), size(o.size) { std::copy(o.data, o.data + size, data); }`",
+    "Move: `Buffer(Buffer&& o) noexcept : data(o.data), size(o.size) { o.data = nullptr; o.size = 0; }`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <cstddef>\n#include <utility>\n\nclass Buffer {\npublic:\n    explicit Buffer(std::size_t n) : data(new int[n]()), size(n) {}\n    ~Buffer() { delete[] data; }\n\n    Buffer(const Buffer& o) : data(new int[o.size]), size(o.size) {\n        std::copy(o.data, o.data + size, data);\n    }\n\n    Buffer& operator=(const Buffer& o) {\n        if (this != &o) {\n            int* fresh = new int[o.size];\n            std::copy(o.data, o.data + o.size, fresh);\n            delete[] data;\n            data = fresh;\n            size = o.size;\n        }\n        return *this;\n    }\n\n    Buffer(Buffer&& o) noexcept : data(o.data), size(o.size) {\n        o.data = nullptr;\n        o.size = 0;\n    }\n\n    Buffer& operator=(Buffer&& o) noexcept {\n        if (this != &o) {\n            delete[] data;\n            data = std::exchange(o.data, nullptr);\n            size = std::exchange(o.size, 0);\n        }\n        return *this;\n    }\n\n    int& operator[](std::size_t i) { return data[i]; }\n    std::size_t length() const { return size; }\n    const int* raw() const { return data; }\n\nprivate:\n    int* data;\n    std::size_t size;\n};\n",
+  "validation": {
+    "testCode": "TEST(\"Copy constructor\") { Buffer a(3); a[0] = 7; Buffer b(a); b[0] = 9; EQ(a[0], 7); EQ(b[0], 9); EXPECT(a.raw() != b.raw(), \"A copy needs its own array.\"); }\nTEST(\"Copy assignment\") { Buffer a(2); a[1] = 5; Buffer b(4); b = a; EQ(b.length(), 2u); EQ(b[1], 5); b = b; EQ(b[1], 5); }\nTEST(\"Move constructor\") { Buffer a(2); const int* p = a.raw(); Buffer b(std::move(a)); EXPECT(b.raw() == p, \"Moving should steal the pointer.\"); EXPECT(a.raw() == nullptr && a.length() == 0, \"Leave the source empty.\"); }\nTEST(\"Move assignment\") { Buffer a(5); const int* p = a.raw(); Buffer b(1); b = std::move(a); EXPECT(b.raw() == p, \"Steal the pointer.\"); EQ(b.length(), 5u); EXPECT(a.raw() == nullptr, \"Leave the source empty.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "copy-move-1",
+      "prompt": "What does std::move actually do?",
+      "options": [
+        "Moves memory",
+        "Casts to an rvalue so a move constructor or assignment can be chosen",
+        "Copies faster",
+        "Deletes the source"
+      ],
+      "answer": 1,
+      "explanation": "std::move itself moves nothing: it allows moving."
+    },
+    {
+      "id": "copy-move-2",
+      "prompt": "What is the rule of zero?",
+      "options": [
+        "Never write classes",
+        "If members manage themselves, write no special member functions",
+        "Always write five",
+        "Use zero pointers"
+      ],
+      "answer": 1,
+      "explanation": "Let std::string, std::vector and smart pointers do the work."
+    }
+  ]
+}

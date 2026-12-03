@@ -1,0 +1,55 @@
+{
+  "id": "binary-hex",
+  "moduleId": "bits-bytes",
+  "order": 236,
+  "title": "Binary & Hexadecimal",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Other number bases\n\nComputers work in binary (base 2). Hexadecimal (base 16, digits 0-9 and a-f) is a short way to write binary:\n\n```python\nbin(10)        # '0b1010'\nhex(255)       # '0xff'\noct(8)         # '0o10'\n0b1010, 0xff   # write numbers in those bases directly\nint(\"ff\", 16)  # 255\nf\"{10:08b}\"    # '00001010'  binary padded to 8 digits\nf\"{255:02x}\"   # 'ff'\n```\n\nEach hex digit is exactly 4 bits, which is why colours look like `#ff8800`: red ff, green 88, blue 00.\n",
+  "taskDescription": "1. `to_binary(n, width)` returns `n` in binary, zero-padded to `width` (no `0b`)\n2. `hex_to_rgb(code)` turns `\"#ff8800\"` into `(255, 136, 0)`\n3. `rgb_to_hex(r, g, b)` turns `(255, 136, 0)` into `\"#ff8800\"`\n",
+  "checklist": [
+    "to_binary",
+    "hex_to_rgb",
+    "rgb_to_hex"
+  ],
+  "starterCode": "def to_binary(n, width):\n    pass\n\ndef hex_to_rgb(code):\n    pass\n\ndef rgb_to_hex(r, g, b):\n    pass\n",
+  "hints": [
+    "`f\"{n:0{width}b}\"`",
+    "`int(code[1:3], 16)` for red, and so on",
+    "`f\"#{r:02x}{g:02x}{b:02x}\"`"
+  ],
+  "solutionCode": "def to_binary(n, width):\n    return f\"{n:0{width}b}\"\n\ndef hex_to_rgb(code):\n    code = code.lstrip(\"#\")\n    return tuple(int(code[i:i + 2], 16) for i in (0, 2, 4))\n\ndef rgb_to_hex(r, g, b):\n    return f\"#{r:02x}{g:02x}{b:02x}\"\n",
+  "validation": {
+    "testCode": "def test_binary():\n    \"\"\"to_binary\"\"\"\n    assert to_binary(10, 8) == \"00001010\" and to_binary(5, 1) == \"101\"\n\ndef test_hex_to_rgb():\n    \"\"\"hex_to_rgb\"\"\"\n    assert hex_to_rgb(\"#ff8800\") == (255, 136, 0) and hex_to_rgb(\"#000000\") == (0, 0, 0)\n\ndef test_rgb_to_hex():\n    \"\"\"rgb_to_hex\"\"\"\n    assert rgb_to_hex(255, 136, 0) == \"#ff8800\" and rgb_to_hex(1, 2, 3) == \"#010203\"\n"
+  },
+  "review": [
+    {
+      "id": "binary-hex-1",
+      "prompt": "What does this print?",
+      "code": "print(0b101 + 0x10)",
+      "options": [
+        "21",
+        "115",
+        "17",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "5 + 16.",
+      "checkOutput": true
+    },
+    {
+      "id": "binary-hex-2",
+      "prompt": "What does this print?",
+      "code": "print(f\"{9:b}\")",
+      "options": [
+        "1001",
+        "0b1001",
+        "9",
+        "1010"
+      ],
+      "answer": 0,
+      "explanation": "9 in binary.",
+      "checkOutput": true
+    }
+  ]
+}

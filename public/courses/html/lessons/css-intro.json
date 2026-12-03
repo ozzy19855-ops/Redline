@@ -1,0 +1,50 @@
+{
+  "id": "css-intro",
+  "moduleId": "css-basics",
+  "order": 16,
+  "title": "Hello, CSS",
+  "xpReward": 10,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Styling the page\n\n**CSS** (Cascading Style Sheets) controls how things look. A **rule** has a **selector** and **declarations**:\n\n```css\nh1 {\n  color: crimson;           /* property: value; */\n  font-size: 40px;\n}\n\np {\n  color: #333;\n  background-color: lightyellow;\n}\n```\n\nCSS can go in three places:\n\n1. a `<style>` element in the `<head>` (what we'll use)\n2. an external file: `<link rel=\"stylesheet\" href=\"styles.css\">` (best for real sites)\n3. the `style` attribute: `<p style=\"color: red\">` (avoid it: it's hard to maintain)\n",
+  "taskDescription": "Add a `<style>` block so that:\n\n- the `body` background is `#fdf6e3` and its text colour is `#333333`\n- `h1` is `crimson` and `48px`\n- paragraphs (`p`) are `20px`\n",
+  "checklist": [
+    "body background & colour",
+    "h1 colour and size",
+    "paragraph size"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>CSS</title>\n  </head>\n  <body>\n    <h1>Styled!</h1>\n    <p>CSS makes pages beautiful.</p>\n  </body>\n</html>\n",
+  "hints": [
+    "`body { background-color: #fdf6e3; color: #333333; }`",
+    "`h1 { color: crimson; font-size: 48px; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>CSS</title>\n    <style>\n      body {\n        background-color: #fdf6e3;\n        color: #333333;\n      }\n\n      h1 {\n        color: crimson;\n        font-size: 48px;\n      }\n\n      p {\n        font-size: 20px;\n      }\n    </style>\n  </head>\n  <body>\n    <h1>Styled!</h1>\n    <p>CSS makes pages beautiful.</p>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"body\", () => { eq(css(\"body\", \"background-color\"), rgb(\"#fdf6e3\"), \"body background\"); eq(css(\"body\", \"color\"), rgb(\"#333333\"), \"body colour\"); });\ntest(\"h1\", () => { eq(css(\"h1\", \"color\"), rgb(\"crimson\"), \"h1 colour\"); eq(css(\"h1\", \"font-size\"), \"48px\", \"h1 size\"); });\ntest(\"p\", () => eq(css(\"p\", \"font-size\"), \"20px\", \"paragraph size\"));\ntest(\"Uses a style block\", () => assert(has(\"head style\"), \"Write your CSS in a <style> element in the head.\"));\n"
+  },
+  "review": [
+    {
+      "id": "css-intro-1",
+      "prompt": "Which part of a CSS rule chooses the elements?",
+      "options": [
+        "The property",
+        "The selector",
+        "The value",
+        "The semicolon"
+      ],
+      "answer": 1,
+      "explanation": "Selectors target elements."
+    },
+    {
+      "id": "css-intro-2",
+      "prompt": "What's the best place for CSS on a real website?",
+      "options": [
+        "Inline style attributes",
+        "An external stylesheet linked with <link>",
+        "Inside <p> tags",
+        "In JavaScript only"
+      ],
+      "answer": 1,
+      "explanation": "External files are reusable and cacheable."
+    }
+  ]
+}

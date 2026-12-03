@@ -1,0 +1,50 @@
+{
+  "id": "optional-readonly-props",
+  "moduleId": "ts-objects",
+  "order": 17,
+  "title": "Optional & Readonly Properties",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# ? and readonly on properties\n\n```ts\ntype User = {\n  readonly id: number;   // can't be reassigned\n  name: string;\n  email?: string;        // may be missing\n};\n\nconst u: User = { id: 1, name: \"Ada\" };\nu.id = 2;                       // error: Cannot assign to 'id' because it is a read-only property\nu.email.length;                 // error: 'u.email' is possibly 'undefined'\nu.email?.length;                // ok\n```\n\nUse optional chaining `?.` and `??` to deal with missing values.\n",
+  "taskDescription": "Define:\n\n```ts\ntype Profile = { readonly username: string; bio?: string; age?: number };\n```\n\n1. `card(p: Profile): string` returns `\"@username - bio\"` or `\"@username - no bio yet\"`\n2. `ageGroup(p: Profile): string` returns `\"unknown\"` when there's no age, `\"junior\"` under 18, else `\"senior\"`\n",
+  "checklist": [
+    "Profile type",
+    "card",
+    "ageGroup"
+  ],
+  "starterCode": "// type Profile = ...\n",
+  "hints": [
+    "`p.bio ?? \"no bio yet\"`",
+    "Check `p.age === undefined` first."
+  ],
+  "solutionCode": "type Profile = { readonly username: string; bio?: string; age?: number };\n\nfunction card(p: Profile): string {\n  return `@${p.username} - ${p.bio ?? \"no bio yet\"}`;\n}\n\nfunction ageGroup(p: Profile): string {\n  if (p.age === undefined) return \"unknown\";\n  return p.age < 18 ? \"junior\" : \"senior\";\n}\n",
+  "validation": {
+    "testCode": "test(\"card\", () => eq([card({ username: \"ada\", bio: \"Maths\" }), card({ username: \"bo\" })], [\"@ada - Maths\", \"@bo - no bio yet\"]));\ntest(\"ageGroup\", () => eq([ageGroup({ username: \"a\" }), ageGroup({ username: \"b\", age: 12 }), ageGroup({ username: \"c\", age: 30 })], [\"unknown\", \"junior\", \"senior\"]));\nrejects(`const __p: Profile = { username: \"x\" }; __p.username = \"y\";`, \"username is readonly\");\naccepts(`const __p: Profile = { username: \"x\" };`, \"bio and age are optional\");\n"
+  },
+  "review": [
+    {
+      "id": "optional-readonly-props-1",
+      "prompt": "What is the type of `email` in `{ email?: string }`?",
+      "options": [
+        "string",
+        "string | undefined",
+        "string | null",
+        "optional<string>"
+      ],
+      "answer": 1,
+      "explanation": "Optional properties may be undefined."
+    },
+    {
+      "id": "optional-readonly-props-2",
+      "prompt": "Does `readonly` stop changes at runtime?",
+      "options": [
+        "Yes, it freezes the object",
+        "No, it's only checked by TypeScript",
+        "Only in strict mode",
+        "Only for arrays"
+      ],
+      "answer": 1,
+      "explanation": "Like all types, it's erased when the code runs."
+    }
+  ]
+}

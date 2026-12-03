@@ -1,0 +1,278 @@
+{
+  "title": "TypeScript Final Exam",
+  "timeLimitSeconds": 720,
+  "questionsPerAttempt": 5,
+  "passPercent": 80,
+  "pool": [
+    {
+      "id": "typed-sum",
+      "topic": "basics",
+      "type": "practical",
+      "title": "Typed Totals",
+      "prompt": "Write `sumPrices(items: { name: string; price: number }[]): number` returning the total price rounded to 2 decimal places.\n",
+      "starterCode": "function sumPrices(items: { name: string; price: number }[]): number {\n\n}\n",
+      "solutionCode": "function sumPrices(items: { name: string; price: number }[]): number {\n  return Math.round(items.reduce((s, i) => s + i.price, 0) * 100) / 100;\n}\n",
+      "validation": {
+        "testCode": "test(\"total\", () => { eq(sumPrices([{ name: \"a\", price: 0.1 }, { name: \"b\", price: 0.2 }]), 0.3); eq(sumPrices([]), 0); });\nrejects(`sumPrices([{ name: \"a\", price: \"1\" }]);`, \"Prices are numbers\");\n"
+      }
+    },
+    {
+      "id": "fix-annotations",
+      "topic": "basics",
+      "type": "debug",
+      "title": "Fix: Type Errors",
+      "prompt": "This code has type errors and won't run. Fix it so `label(3)` returns `\"3 items\"` and `label(1)` returns `\"1 item\"`. Keep the annotations.\n",
+      "starterCode": "function label(count: number): string {\n  const word: string = count === 1 ? \"item\" : \"items\";\n  return count + \" \" + word.toUppercase;\n}\n\nconst total: number = label(3);\n",
+      "solutionCode": "function label(count: number): string {\n  const word: string = count === 1 ? \"item\" : \"items\";\n  return count + \" \" + word;\n}\n\nconst total: string = label(3);\n",
+      "validation": {
+        "testCode": "test(\"label\", () => eq([label(3), label(1)], [\"3 items\", \"1 item\"]));\n"
+      }
+    },
+    {
+      "id": "unknown-label",
+      "topic": "basics",
+      "type": "practical",
+      "title": "Narrow unknown",
+      "prompt": "Write `kind(x: unknown): string` returning `\"array\"` for arrays, `\"null\"` for null, otherwise `typeof x`. Don't use `any`.\n",
+      "starterCode": "function kind(x: unknown): string {\n\n}\n",
+      "solutionCode": "function kind(x: unknown): string {\n  if (Array.isArray(x)) return \"array\";\n  if (x === null) return \"null\";\n  return typeof x;\n}\n",
+      "validation": {
+        "testCode": "test(\"kind\", () => eq([kind([]), kind(null), kind(1), kind(\"a\"), kind({}), kind(undefined)], [\"array\", \"null\", \"number\", \"string\", \"object\", \"undefined\"]));\n",
+        "forbiddenPatterns": [
+          {
+            "pattern": "\\bany\\b",
+            "message": "Don't use any."
+          }
+        ]
+      }
+    },
+    {
+      "id": "optional-greeting",
+      "topic": "functions",
+      "type": "practical",
+      "title": "Optional Parameters",
+      "prompt": "Write `greet(name: string, greeting = \"Hello\", punctuation?: string): string` returning e.g. `\"Hello, Ada!\"`. Punctuation defaults to `\".\"` when missing.\n",
+      "starterCode": "function greet(name: string, greeting = \"Hello\", punctuation?: string): string {\n\n}\n",
+      "solutionCode": "function greet(name: string, greeting = \"Hello\", punctuation?: string): string {\n  return `${greeting}, ${name}${punctuation ?? \".\"}`;\n}\n",
+      "validation": {
+        "testCode": "test(\"greet\", () => eq([greet(\"Ada\"), greet(\"Bo\", \"Hi\"), greet(\"Cy\", \"Yo\", \"!\")], [\"Hello, Ada.\", \"Hi, Bo.\", \"Yo, Cy!\"]));\nrejects(`greet();`, \"name is required\");\n"
+      }
+    },
+    {
+      "id": "callback-types",
+      "topic": "functions",
+      "type": "practical",
+      "title": "Typed Callbacks",
+      "prompt": "Write `retryUntil(fn: () => number, accept: (n: number) => boolean, maxTries: number): number | null`. Call `fn` up to `maxTries` times and return the first accepted result, or `null`.\n",
+      "starterCode": "function retryUntil(fn: () => number, accept: (n: number) => boolean, maxTries: number): number | null {\n\n}\n",
+      "solutionCode": "function retryUntil(fn: () => number, accept: (n: number) => boolean, maxTries: number): number | null {\n  for (let i = 0; i < maxTries; i++) {\n    const n = fn();\n    if (accept(n)) return n;\n  }\n  return null;\n}\n",
+      "validation": {
+        "testCode": "test(\"found\", () => { let c = 0; eq(retryUntil(() => ++c, (n) => n > 3, 10), 4); eq(c, 4); });\ntest(\"gives up\", () => { let c = 0; eq(retryUntil(() => ++c, () => false, 5), null); eq(c, 5); });\n"
+      }
+    },
+    {
+      "id": "tuple-stats",
+      "topic": "arrays",
+      "type": "practical",
+      "title": "Tuple Stats",
+      "prompt": "Write `stats(nums: readonly number[]): [min: number, max: number, mean: number] | null`. Return `null` for an empty array. Don't change the input.\n",
+      "starterCode": "function stats(nums: readonly number[]): [min: number, max: number, mean: number] | null {\n\n}\n",
+      "solutionCode": "function stats(nums: readonly number[]): [min: number, max: number, mean: number] | null {\n  if (nums.length === 0) return null;\n  const sum = nums.reduce((a, b) => a + b, 0);\n  return [Math.min(...nums), Math.max(...nums), sum / nums.length];\n}\n",
+      "validation": {
+        "testCode": "test(\"stats\", () => { eq(stats([4, 1, 7]), [1, 7, 4]); eq(stats([]), null); });\n"
+      }
+    },
+    {
+      "id": "discriminated-area",
+      "topic": "unions",
+      "type": "practical",
+      "title": "Shapes",
+      "prompt": "```ts\ntype Shape =\n  | { kind: \"circle\"; r: number }\n  | { kind: \"rect\"; w: number; h: number }\n  | { kind: \"square\"; side: number };\n```\n\nWrite `perimeter(s: Shape): number` (round to 2 decimal places) with an exhaustive `switch`.\n",
+      "starterCode": "type Shape =\n  | { kind: \"circle\"; r: number }\n  | { kind: \"rect\"; w: number; h: number }\n  | { kind: \"square\"; side: number };\n\nfunction perimeter(s: Shape): number {\n\n}\n",
+      "solutionCode": "type Shape =\n  | { kind: \"circle\"; r: number }\n  | { kind: \"rect\"; w: number; h: number }\n  | { kind: \"square\"; side: number };\n\nfunction perimeter(s: Shape): number {\n  let p: number;\n  switch (s.kind) {\n    case \"circle\": p = 2 * Math.PI * s.r; break;\n    case \"rect\": p = 2 * (s.w + s.h); break;\n    case \"square\": p = 4 * s.side; break;\n  }\n  return Math.round(p * 100) / 100;\n}\n",
+      "validation": {
+        "testCode": "test(\"perimeter\", () => eq([perimeter({ kind: \"circle\", r: 1 }), perimeter({ kind: \"rect\", w: 2, h: 3 }), perimeter({ kind: \"square\", side: 5 })], [6.28, 10, 20]));\nrejects(`perimeter({ kind: \"rect\", w: 2 });`, \"A rect needs h\");\n"
+      }
+    },
+    {
+      "id": "fix-narrowing",
+      "topic": "unions",
+      "type": "debug",
+      "title": "Fix: Narrowing",
+      "prompt": "`describe` should return `\"text: hello\"` for strings, `\"list of 3\"` for arrays and `\"nothing\"` for `null`/`undefined`. It doesn't type-check. Fix it.\n",
+      "starterCode": "function describe(x: string | string[] | null | undefined): string {\n  if (x.length === 0) return \"empty\";\n  if (typeof x === \"object\") return `list of ${x.length}`;\n  return `text: ${x}`;\n}\n",
+      "solutionCode": "function describe(x: string | string[] | null | undefined): string {\n  if (x == null) return \"nothing\";\n  if (Array.isArray(x)) return `list of ${x.length}`;\n  return `text: ${x}`;\n}\n",
+      "validation": {
+        "testCode": "test(\"describe\", () => eq([describe(\"hello\"), describe([\"a\", \"b\", \"c\"]), describe(null), describe(undefined)], [\"text: hello\", \"list of 3\", \"nothing\", \"nothing\"]));\n"
+      }
+    },
+    {
+      "id": "predicate-filter",
+      "topic": "guards",
+      "type": "practical",
+      "title": "Filter with a Predicate",
+      "prompt": "```ts\ntype Animal = { type: \"dog\"; bark: string } | { type: \"cat\"; meow: string };\n```\n\nWrite `isDog(a: Animal): a is Extract<Animal, { type: \"dog\" }>` and `barks(list: Animal[]): string[]` which returns every dog's `bark`, using `filter(isDog)`.\n",
+      "starterCode": "type Animal = { type: \"dog\"; bark: string } | { type: \"cat\"; meow: string };\n",
+      "solutionCode": "type Animal = { type: \"dog\"; bark: string } | { type: \"cat\"; meow: string };\n\nfunction isDog(a: Animal): a is Extract<Animal, { type: \"dog\" }> {\n  return a.type === \"dog\";\n}\n\nfunction barks(list: Animal[]): string[] {\n  return list.filter(isDog).map((d) => d.bark);\n}\n",
+      "validation": {
+        "testCode": "test(\"barks\", () => eq(barks([{ type: \"dog\", bark: \"woof\" }, { type: \"cat\", meow: \"m\" }, { type: \"dog\", bark: \"arf\" }]), [\"woof\", \"arf\"]));\ntest(\"filter(isDog)\", () => assert(/filter\\(\\s*isDog\\s*\\)/.test(source), \"Use filter(isDog).\"));\n"
+      }
+    },
+    {
+      "id": "bank-class",
+      "topic": "classes",
+      "type": "practical",
+      "title": "Bank Account Class",
+      "prompt": "Write `class Account` with `constructor(readonly owner: string, private balance = 0)`:\n\n- `deposit(n: number): this` (throw `Error(\"Invalid amount\")` for n ≤ 0)\n- `withdraw(n: number): this` (throw `Error(\"Insufficient funds\")` if too much)\n- `get total(): number`\n",
+      "starterCode": "class Account {\n\n}\n",
+      "solutionCode": "class Account {\n  constructor(readonly owner: string, private balance = 0) {}\n\n  deposit(n: number): this {\n    if (n <= 0) throw new Error(\"Invalid amount\");\n    this.balance += n;\n    return this;\n  }\n\n  withdraw(n: number): this {\n    if (n > this.balance) throw new Error(\"Insufficient funds\");\n    this.balance -= n;\n    return this;\n  }\n\n  get total(): number {\n    return this.balance;\n  }\n}\n",
+      "validation": {
+        "testCode": "test(\"chain\", () => eq(new Account(\"Ada\", 10).deposit(5).withdraw(3).total, 12));\ntest(\"errors\", async () => { eq((await throwsError(() => new Account(\"a\").deposit(0)))?.message, \"Invalid amount\"); eq((await throwsError(() => new Account(\"a\", 1).withdraw(2)))?.message, \"Insufficient funds\"); });\nrejects(`new Account(\"a\").balance;`, \"balance is private\");\n"
+      }
+    },
+    {
+      "id": "abstract-notifier",
+      "topic": "classes",
+      "type": "practical",
+      "title": "Abstract Notifier",
+      "prompt": "1. `abstract class Notifier` with `abstract format(msg: string): string` and `send(msg: string): string` that returns `format(msg)`\n2. `class EmailNotifier` formats as `\"EMAIL: msg\"`\n3. `class SmsNotifier` formats as `\"SMS: msg\"` truncated to 20 characters total\n",
+      "starterCode": "abstract class Notifier {\n\n}\n",
+      "solutionCode": "abstract class Notifier {\n  abstract format(msg: string): string;\n  send(msg: string): string {\n    return this.format(msg);\n  }\n}\n\nclass EmailNotifier extends Notifier {\n  override format(msg: string): string {\n    return `EMAIL: ${msg}`;\n  }\n}\n\nclass SmsNotifier extends Notifier {\n  override format(msg: string): string {\n    return `SMS: ${msg}`.slice(0, 20);\n  }\n}\n",
+      "validation": {
+        "testCode": "test(\"send\", () => { eq(new EmailNotifier().send(\"hi\"), \"EMAIL: hi\"); eq(new SmsNotifier().send(\"a very long message indeed\"), \"SMS: a very long mes\"); });\nrejects(`new Notifier();`, \"Notifier is abstract\");\n"
+      }
+    },
+    {
+      "id": "generic-first-where",
+      "topic": "generics",
+      "type": "practical",
+      "title": "Generic Search",
+      "prompt": "Write `firstWhere<T>(items: readonly T[], pred: (item: T, index: number) => boolean): T | undefined`. Don't use `find`.\n",
+      "starterCode": "function firstWhere<T>(items: readonly T[], pred: (item: T, index: number) => boolean): T | undefined {\n\n}\n",
+      "solutionCode": "function firstWhere<T>(items: readonly T[], pred: (item: T, index: number) => boolean): T | undefined {\n  for (let i = 0; i < items.length; i++) if (pred(items[i], i)) return items[i];\n  return undefined;\n}\n",
+      "validation": {
+        "testCode": "test(\"firstWhere\", () => { eq(firstWhere([1, 5, 8], (n) => n > 4), 5); eq(firstWhere([\"a\", \"b\"], (_, i) => i === 1), \"b\"); eq(firstWhere([], () => true), undefined); });\ntest(\"No find\", () => assert(!/\\.find\\(/.test(source), \"Loop yourself.\"));\naccepts(`const __s: string | undefined = firstWhere([\"a\"], (s) => s.length > 0);`, \"The result keeps the item type\");\n"
+      }
+    },
+    {
+      "id": "generic-zip",
+      "topic": "generics",
+      "type": "practical",
+      "title": "zip",
+      "prompt": "Write `zip<A, B>(a: A[], b: B[]): [A, B][]`, stopping at the shorter array.\n",
+      "starterCode": "function zip<A, B>(a: A[], b: B[]): [A, B][] {\n\n}\n",
+      "solutionCode": "function zip<A, B>(a: A[], b: B[]): [A, B][] {\n  const n = Math.min(a.length, b.length);\n  const out: [A, B][] = [];\n  for (let i = 0; i < n; i++) out.push([a[i], b[i]]);\n  return out;\n}\n",
+      "validation": {
+        "testCode": "test(\"zip\", () => { eq(zip([1, 2, 3], [\"a\", \"b\"]), [[1, \"a\"], [2, \"b\"]]); eq(zip([], [1]), []); });\naccepts(`const __z: [number, string][] = zip([1], [\"a\"]);`, \"zip keeps both types\");\nrejects(`const __z: [string, string][] = zip([1], [\"a\"]);`, \"The first item is a number\");\n"
+      }
+    },
+    {
+      "id": "keyof-sort",
+      "topic": "generics",
+      "type": "practical",
+      "title": "Sort by Key",
+      "prompt": "Write `sortBy<T, K extends keyof T>(items: T[], key: K): T[]` returning a sorted **copy** (ascending, using `<` comparisons).\n",
+      "starterCode": "function sortBy<T, K extends keyof T>(items: T[], key: K): T[] {\n\n}\n",
+      "solutionCode": "function sortBy<T, K extends keyof T>(items: T[], key: K): T[] {\n  return [...items].sort((a, b) => (a[key] < b[key] ? -1 : a[key] > b[key] ? 1 : 0));\n}\n",
+      "validation": {
+        "testCode": "const people = [{ n: \"Cy\", a: 3 }, { n: \"Ada\", a: 9 }, { n: \"Bo\", a: 1 }];\ntest(\"sortBy\", () => { eq(sortBy(people, \"n\").map((p) => p.n), [\"Ada\", \"Bo\", \"Cy\"]); eq(sortBy(people, \"a\").map((p) => p.a), [1, 3, 9]); eq(people[0].n, \"Cy\"); });\nrejects(`sortBy([{ n: 1 }], \"x\");`, \"Only real keys are allowed\");\n"
+      }
+    },
+    {
+      "id": "utility-update",
+      "topic": "utility",
+      "type": "practical",
+      "title": "Safe Updates",
+      "prompt": "```ts\ntype User = { readonly id: number; name: string; email: string; admin: boolean };\n```\n\nWrite `updateUser(u: User, changes: Partial<Omit<User, \"id\" | \"admin\">>): User` returning a new user, and `type PublicUser = Pick<User, \"id\" | \"name\">` with `toPublic(u: User): PublicUser`.\n",
+      "starterCode": "type User = { readonly id: number; name: string; email: string; admin: boolean };\n",
+      "solutionCode": "type User = { readonly id: number; name: string; email: string; admin: boolean };\n\nfunction updateUser(u: User, changes: Partial<Omit<User, \"id\" | \"admin\">>): User {\n  return { ...u, ...changes };\n}\n\ntype PublicUser = Pick<User, \"id\" | \"name\">;\n\nfunction toPublic(u: User): PublicUser {\n  return { id: u.id, name: u.name };\n}\n",
+      "validation": {
+        "testCode": "const u = { id: 1, name: \"Ada\", email: \"a@x\", admin: false };\ntest(\"updateUser\", () => { eq(updateUser(u, { name: \"Bo\" }), { id: 1, name: \"Bo\", email: \"a@x\", admin: false }); eq(u.name, \"Ada\"); });\ntest(\"toPublic\", () => eq(toPublic(u), { id: 1, name: \"Ada\" }));\nrejects(`updateUser({ id: 1, name: \"\", email: \"\", admin: false }, { admin: true });`, \"admin can't be changed\");\n"
+      }
+    },
+    {
+      "id": "record-inventory",
+      "topic": "utility",
+      "type": "practical",
+      "title": "Inventory Record",
+      "prompt": "```ts\ntype Fruit = \"apple\" | \"banana\" | \"cherry\";\n```\n\nWrite `tally(items: Fruit[]): Record<Fruit, number>` (all three keys, even at 0) and `mostCommon(items: Fruit[]): Fruit | null` (first in alphabetical order on ties; `null` if empty).\n",
+      "starterCode": "type Fruit = \"apple\" | \"banana\" | \"cherry\";\n",
+      "solutionCode": "type Fruit = \"apple\" | \"banana\" | \"cherry\";\n\nfunction tally(items: Fruit[]): Record<Fruit, number> {\n  const out: Record<Fruit, number> = { apple: 0, banana: 0, cherry: 0 };\n  for (const f of items) out[f]++;\n  return out;\n}\n\nfunction mostCommon(items: Fruit[]): Fruit | null {\n  if (!items.length) return null;\n  const t = tally(items);\n  const fruits: Fruit[] = [\"apple\", \"banana\", \"cherry\"];\n  return fruits.reduce((best, f) => (t[f] > t[best] ? f : best));\n}\n",
+      "validation": {
+        "testCode": "test(\"tally\", () => { eq(tally([\"apple\", \"cherry\", \"apple\"]), { apple: 2, banana: 0, cherry: 1 }); eq(tally([]), { apple: 0, banana: 0, cherry: 0 }); });\ntest(\"mostCommon\", () => eq([mostCommon([\"cherry\", \"banana\", \"cherry\"]), mostCommon([\"cherry\", \"banana\"]), mostCommon([])], [\"cherry\", \"banana\", null]));\n"
+      }
+    },
+    {
+      "id": "mapped-getters",
+      "topic": "type-level",
+      "type": "practical",
+      "title": "Mapped Getters",
+      "prompt": "Write `type Getters<T> = { [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K] };` and `makeGetters<T extends Record<string, unknown>>(obj: T): Getters<T>` that builds the object at runtime.\n",
+      "starterCode": "// type Getters<T> = ...\n",
+      "solutionCode": "type Getters<T> = { [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K] };\n\nfunction makeGetters<T extends Record<string, unknown>>(obj: T): Getters<T> {\n  const out: Record<string, () => unknown> = {};\n  for (const key of Object.keys(obj)) {\n    out[`get${key[0].toUpperCase()}${key.slice(1)}`] = () => obj[key];\n  }\n  return out as Getters<T>;\n}\n",
+      "validation": {
+        "testCode": "test(\"makeGetters\", () => { const g = makeGetters({ name: \"Ada\", age: 36 }); eq([g.getName(), g.getAge()], [\"Ada\", 36]); });\naccepts(`const __n: string = makeGetters({ name: \"x\" }).getName();`, \"getName returns a string\");\nrejects(`makeGetters({ name: \"x\" }).getAge();`, \"Only getters for real keys exist\");\n"
+      }
+    },
+    {
+      "id": "conditional-unwrap",
+      "topic": "type-level",
+      "type": "practical",
+      "title": "Deep Unwrap",
+      "prompt": "Write `type UnwrapAll<T> = T extends Promise<infer U> ? UnwrapAll<U> : T extends (infer E)[] ? UnwrapAll<E>[] : T;`\n\nThen write `async function resolveAll<T>(items: Promise<T>[]): Promise<T[]>` that waits for every promise **in parallel**.\n",
+      "starterCode": "// UnwrapAll\n\nasync function resolveAll<T>(items: Promise<T>[]): Promise<T[]> {\n\n}\n",
+      "solutionCode": "type UnwrapAll<T> = T extends Promise<infer U> ? UnwrapAll<U> : T extends (infer E)[] ? UnwrapAll<E>[] : T;\n\nasync function resolveAll<T>(items: Promise<T>[]): Promise<T[]> {\n  return Promise.all(items);\n}\n",
+      "validation": {
+        "testCode": "const later = (v, ms) => new Promise((r) => setTimeout(() => r(v), ms));\ntest(\"resolveAll\", async () => { const t = clock(); eq(await resolveAll([later(1, 100), later(2, 100)]), [1, 2]); eq(clock() - t, 100); });\naccepts(`const __u: UnwrapAll<Promise<Promise<number>[]>> = [1, 2];`, \"UnwrapAll unwraps nested promises and arrays\");\nrejects(`const __u: UnwrapAll<Promise<string>> = 5;`, \"UnwrapAll<Promise<string>> is string\");\n"
+      }
+    },
+    {
+      "id": "async-fallback",
+      "topic": "async",
+      "type": "practical",
+      "title": "Async Fallback",
+      "prompt": "Write `async function firstSuccessful<T>(tasks: (() => Promise<T>)[]): Promise<T>` that tries each task **in order** and returns the first that succeeds. If all fail, throw `Error(\"All failed\")`.\n",
+      "starterCode": "async function firstSuccessful<T>(tasks: (() => Promise<T>)[]): Promise<T> {\n\n}\n",
+      "solutionCode": "async function firstSuccessful<T>(tasks: (() => Promise<T>)[]): Promise<T> {\n  for (const task of tasks) {\n    try {\n      return await task();\n    } catch {\n      // try the next one\n    }\n  }\n  throw new Error(\"All failed\");\n}\n",
+      "validation": {
+        "testCode": "test(\"first good\", async () => { const calls = []; const r = await firstSuccessful([async () => { calls.push(1); throw new Error(\"x\"); }, async () => { calls.push(2); return \"ok\"; }, async () => { calls.push(3); return \"late\"; }]); eq(r, \"ok\"); eq(calls, [1, 2]); });\ntest(\"all fail\", async () => eq((await throwsError(() => firstSuccessful([async () => { throw 1; }])))?.message, \"All failed\"));\n"
+      }
+    },
+    {
+      "id": "fix-async",
+      "topic": "async",
+      "type": "debug",
+      "title": "Fix: Missing await",
+      "prompt": "`loadTotal` should fetch both prices and return their sum (`30`). It doesn't type-check. Fix it.\n",
+      "starterCode": "function price(item: string): Promise<number> {\n  return new Promise((resolve) => setTimeout(() => resolve(item === \"a\" ? 10 : 20), 50));\n}\n\nasync function loadTotal(): Promise<number> {\n  const a: number = price(\"a\");\n  const b: number = price(\"b\");\n  return a + b;\n}\n",
+      "solutionCode": "function price(item: string): Promise<number> {\n  return new Promise((resolve) => setTimeout(() => resolve(item === \"a\" ? 10 : 20), 50));\n}\n\nasync function loadTotal(): Promise<number> {\n  const [a, b] = await Promise.all([price(\"a\"), price(\"b\")]);\n  return a + b;\n}\n",
+      "validation": {
+        "testCode": "test(\"loadTotal\", async () => eq(await loadTotal(), 30));\n"
+      }
+    },
+    {
+      "id": "validate-config",
+      "topic": "data",
+      "type": "practical",
+      "title": "Validate Config",
+      "prompt": "```ts\ntype Config = { port: number; host: string; debug: boolean };\n```\n\nWrite `parseConfig(json: string): Config | string`: the Config if valid, otherwise an error message: `\"Invalid JSON\"`, or `\"Bad field: port\"` (or host, debug) for the **first** bad field, checked in that order. Port must be a whole number from 1 to 65535.\n",
+      "starterCode": "type Config = { port: number; host: string; debug: boolean };\n\nfunction parseConfig(json: string): Config | string {\n\n}\n",
+      "solutionCode": "type Config = { port: number; host: string; debug: boolean };\n\nfunction parseConfig(json: string): Config | string {\n  let data: unknown;\n  try {\n    data = JSON.parse(json);\n  } catch {\n    return \"Invalid JSON\";\n  }\n  if (typeof data !== \"object\" || data === null) return \"Bad field: port\";\n  const o = data as Record<string, unknown>;\n  const { port, host, debug } = o;\n  if (typeof port !== \"number\" || !Number.isInteger(port) || port < 1 || port > 65535) return \"Bad field: port\";\n  if (typeof host !== \"string\") return \"Bad field: host\";\n  if (typeof debug !== \"boolean\") return \"Bad field: debug\";\n  return { port, host, debug };\n}\n",
+      "validation": {
+        "testCode": "test(\"valid\", () => eq(parseConfig('{\"port\":80,\"host\":\"x\",\"debug\":false,\"extra\":1}'), { port: 80, host: \"x\", debug: false }));\ntest(\"errors\", () => eq([parseConfig(\"{\"), parseConfig('{\"port\":0,\"host\":\"x\",\"debug\":true}'), parseConfig('{\"port\":8.5}'), parseConfig('{\"port\":8,\"host\":1}'), parseConfig('{\"port\":8,\"host\":\"h\"}')], [\"Invalid JSON\", \"Bad field: port\", \"Bad field: port\", \"Bad field: host\", \"Bad field: debug\"]));\n"
+      }
+    },
+    {
+      "id": "reducer-counter",
+      "topic": "data",
+      "type": "practical",
+      "title": "Typed Reducer",
+      "prompt": "```ts\ntype State = { count: number; history: number[] };\ntype Action = { type: \"add\"; n: number } | { type: \"undo\" } | { type: \"reset\" };\n```\n\nWrite `reduce(state: State, action: Action): State` without mutating `state`. `add` pushes the old count to history. `undo` restores the last history entry (doing nothing if there's none). `reset` goes back to `{ count: 0, history: [] }`.\n",
+      "starterCode": "type State = { count: number; history: number[] };\ntype Action = { type: \"add\"; n: number } | { type: \"undo\" } | { type: \"reset\" };\n",
+      "solutionCode": "type State = { count: number; history: number[] };\ntype Action = { type: \"add\"; n: number } | { type: \"undo\" } | { type: \"reset\" };\n\nfunction reduce(state: State, action: Action): State {\n  switch (action.type) {\n    case \"add\":\n      return { count: state.count + action.n, history: [...state.history, state.count] };\n    case \"undo\":\n      if (!state.history.length) return state;\n      return { count: state.history[state.history.length - 1], history: state.history.slice(0, -1) };\n    case \"reset\":\n      return { count: 0, history: [] };\n  }\n}\n",
+      "validation": {
+        "testCode": "test(\"replay\", () => { const s0 = Object.freeze({ count: 0, history: Object.freeze([]) }); const acts = [{ type: \"add\", n: 5 }, { type: \"add\", n: 2 }, { type: \"undo\" }]; eq(acts.reduce(reduce, s0), { count: 5, history: [0] }); eq(reduce(s0, { type: \"undo\" }), s0); eq(reduce({ count: 3, history: [1] }, { type: \"reset\" }), { count: 0, history: [] }); });\nrejects(`reduce({ count: 0, history: [] }, { type: \"add\" });`, \"add needs n\");\n"
+      }
+    }
+  ]
+}

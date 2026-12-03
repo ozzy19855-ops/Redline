@@ -1,0 +1,50 @@
+{
+  "id": "interfaces",
+  "moduleId": "ts-interfaces",
+  "order": 21,
+  "title": "Interfaces",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# interface\n\nAn `interface` names an object shape, like `type` does:\n\n```ts\ninterface Pet {\n  name: string;\n  species: string;\n  age?: number;\n  speak(): string;          // a method\n}\n\nconst rex: Pet = {\n  name: \"Rex\",\n  species: \"dog\",\n  speak() { return \"Woof\"; },\n};\n```\n\nMethods can be written as `speak(): string` or as a property `speak: () => string`.\n",
+  "taskDescription": "1. Define `interface Shape { name: string; area(): number; }`\n2. `const square: Shape` for a square with side 4 (`name: \"square\"`)\n3. `biggest(shapes: Shape[]): string` returns the name of the shape with the largest area\n",
+  "checklist": [
+    "Shape interface",
+    "square",
+    "biggest"
+  ],
+  "starterCode": "// interface Shape ...\n",
+  "hints": [
+    "`area() { return 4 * 4; }`",
+    "Compare `s.area()` values."
+  ],
+  "solutionCode": "interface Shape {\n  name: string;\n  area(): number;\n}\n\nconst square: Shape = {\n  name: \"square\",\n  area() {\n    return 4 * 4;\n  },\n};\n\nfunction biggest(shapes: Shape[]): string {\n  let best = shapes[0];\n  for (const s of shapes) if (s.area() > best.area()) best = s;\n  return best.name;\n}\n",
+  "validation": {
+    "testCode": "test(\"square\", () => eq([square.name, square.area()], [\"square\", 16]));\ntest(\"biggest\", () => eq(biggest([square, { name: \"dot\", area: () => 1 }, { name: \"field\", area: () => 900 }]), \"field\"));\ntest(\"interface\", () => assert(/interface\\s+Shape/.test(source), \"Use an interface.\"));\nrejects(`const __s: Shape = { name: \"x\" };`, \"A Shape needs area()\");\n"
+  },
+  "review": [
+    {
+      "id": "interfaces-1",
+      "prompt": "Which keyword names an object shape?",
+      "options": [
+        "class",
+        "interface",
+        "struct",
+        "shape"
+      ],
+      "answer": 1,
+      "explanation": "interface (or type)."
+    },
+    {
+      "id": "interfaces-2",
+      "prompt": "Are interfaces present when the program runs?",
+      "options": [
+        "Yes",
+        "No, they're erased",
+        "Only methods",
+        "Only in classes"
+      ],
+      "answer": 1,
+      "explanation": "Like all types, interfaces vanish at runtime."
+    }
+  ]
+}

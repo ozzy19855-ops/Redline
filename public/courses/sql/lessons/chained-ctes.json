@@ -1,0 +1,52 @@
+{
+  "id": "chained-ctes",
+  "moduleId": "sql-ctes",
+  "order": 57,
+  "title": "Chained CTEs",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Step by step\n\nSeveral CTEs can be listed, separated by commas, and each can use the ones before it:\n\n```sql\nWITH\nper_customer AS (\n  SELECT customer_id, COUNT(*) AS orders FROM orders GROUP BY customer_id\n),\nbands AS (\n  SELECT customer_id,\n         CASE WHEN orders >= 3 THEN 'loyal' WHEN orders = 2 THEN 'returning' ELSE 'new' END AS band\n  FROM per_customer\n)\nSELECT band, COUNT(*) AS customers FROM bands GROUP BY band;\n```\n\nThis \"pipeline\" style is how analysts write long queries without losing track.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `customers` | id, name, email, city, joined |\n| `products` | id, name, category, price, stock |\n| `orders` | id, customer_id, ordered, status |\n| `order_items` | order_id, product_id, qty, unit_price |\n",
+  "taskDescription": "Write one query with **three** CTEs:\n\n1. `line_totals`: `order_id` and `total` (qty × unit_price summed) for non-cancelled orders\n2. `customer_totals`: `customer_id`, `orders` (count) and `spent` (sum of totals) built from `line_totals` joined to `orders`\n3. `ranked`: customer `name`, `orders`, `spent` rounded to 2 places and `tier`: `'gold'` if spent ≥ 300, `'silver'` if ≥ 100, else `'bronze'`\n\nThen select everything from `ranked`, highest spent first.\n",
+  "checklist": [
+    "line_totals",
+    "customer_totals",
+    "ranked",
+    "Final select"
+  ],
+  "starterCode": "WITH\nline_totals AS (\n\n)\nSELECT * FROM line_totals;\n",
+  "hints": [
+    "Join `order_items` to `orders` in line_totals to skip cancelled orders.",
+    "customer_totals: `JOIN orders o ON o.id = lt.order_id GROUP BY o.customer_id`"
+  ],
+  "solutionCode": "WITH\nline_totals AS (\n  SELECT i.order_id, SUM(i.qty * i.unit_price) AS total\n  FROM order_items i\n  JOIN orders o ON o.id = i.order_id\n  WHERE o.status <> 'cancelled'\n  GROUP BY i.order_id\n),\ncustomer_totals AS (\n  SELECT o.customer_id, COUNT(*) AS orders, SUM(lt.total) AS spent\n  FROM line_totals lt\n  JOIN orders o ON o.id = lt.order_id\n  GROUP BY o.customer_id\n),\nranked AS (\n  SELECT c.name, ct.orders, ROUND(ct.spent, 2) AS spent,\n         CASE WHEN ct.spent >= 300 THEN 'gold' WHEN ct.spent >= 100 THEN 'silver' ELSE 'bronze' END AS tier\n  FROM customer_totals ct\n  JOIN customers c ON c.id = ct.customer_id\n)\nSELECT * FROM ranked ORDER BY spent DESC;\n",
+  "validation": {
+    "testCode": "test(\"Tiers\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"orders\",\"spent\",\"tier\"], \"Column names\"); eq(s.rows, [[\"Ada Lovelace\",3,459.49,\"gold\"],[\"Linus Torvalds\",2,426,\"gold\"],[\"Grace Hopper\",2,232.98,\"silver\"],[\"Tim Berners-Lee\",1,106.5,\"silver\"],[\"Alan Turing\",1,76.25,\"bronze\"]]); });\ntest(\"CTEs\", () => assert(/customer_totals\\s+AS/i.test(source), \"Define customer_totals.\"));\ntest(\"ranked CTE\", () => assert(/ranked\\s+AS/i.test(source), \"Define ranked.\"));\n",
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+  },
+  "review": [
+    {
+      "id": "chained-ctes-1",
+      "prompt": "Can a later CTE use an earlier one?",
+      "options": [
+        "No",
+        "Yes",
+        "Only the first",
+        "Only with RECURSIVE"
+      ],
+      "answer": 1,
+      "explanation": "They chain in order."
+    },
+    {
+      "id": "chained-ctes-2",
+      "prompt": "How are multiple CTEs separated?",
+      "options": [
+        "Semicolons",
+        "Commas",
+        "WITH each time",
+        "AND"
+      ],
+      "answer": 1,
+      "explanation": "WITH a AS (...), b AS (...)."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "js-report-pipeline",
+  "moduleId": "js-data",
+  "order": 140,
+  "title": "Practice: Sales Report Pipeline",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Clean, join, group, format\n\nA real report is a pipeline of small steps. Keep each one in its own function so each is easy to test, then chain them together at the end.\n",
+  "taskDescription": "Raw lines look like `\"2024-06-03,P2, 3\"` (date, product code, quantity). `PRODUCTS` maps codes to `{ name, price }`.\n\nWrite `monthlyReport(lines, products)` returning lines:\n\n- skip blank lines, unknown products, and quantities that aren't whole positive numbers\n- revenue is quantity × price, grouped by month (`YYYY-MM`) and product name\n- for each month in order: the month, then `  Name: £X.XX` for each product, highest revenue first\n- finish with `Total: £X.XX`\n",
+  "checklist": [
+    "Skips bad lines",
+    "Groups by month and product",
+    "Sorted by revenue",
+    "Total"
+  ],
+  "starterCode": "function monthlyReport(lines, products) {\n\n}\n",
+  "hints": [
+    "Split each line with `.split(\",\").map((s) => s.trim())` and check `/^\\d+$/.test(qty) && Number(qty) > 0`",
+    "`report[month] ??= {}` then add revenue under the product name"
+  ],
+  "solutionCode": "function monthlyReport(lines, products) {\n  const report = {};\n  let total = 0;\n  for (const line of lines) {\n    const parts = line.split(\",\").map((s) => s.trim());\n    if (parts.length !== 3) continue;\n    const [day, code, qty] = parts;\n    const product = products[code];\n    if (!product || !/^\\d+$/.test(qty) || Number(qty) === 0) continue;\n    const revenue = Number(qty) * product.price;\n    const month = day.slice(0, 7);\n    report[month] ??= {};\n    report[month][product.name] = (report[month][product.name] ?? 0) + revenue;\n    total += revenue;\n  }\n  const out = [];\n  for (const month of Object.keys(report).sort()) {\n    out.push(month);\n    for (const [name, revenue] of Object.entries(report[month]).sort((a, b) => b[1] - a[1])) {\n      out.push(`  ${name}: £${revenue.toFixed(2)}`);\n    }\n  }\n  out.push(`Total: £${total.toFixed(2)}`);\n  return out;\n}\n",
+  "validation": {
+    "testCode": "const PRODUCTS = { P1: { name: \"Pen\", price: 1.2 }, P2: { name: \"Pad\", price: 3.5 } };\nconst RAW = [\"2024-06-03,P2, 3\", \"\", \"2024-06-10,P1,5\", \"2024-06-11,P9,1\", \"2024-07-01,P1,two\", \"2024-07-02,P1,10\", \"2024-06-30, P2 ,1\", \"2024-07-03,P2,0\"];\ntest(\"Skips bad lines\", () => assert(!monthlyReport(RAW, PRODUCTS).some((l) => l.includes(\"P9\"))));\ntest(\"Groups by month and product\", () => eq(monthlyReport(RAW, PRODUCTS), [\"2024-06\", \"  Pad: £14.00\", \"  Pen: £6.00\", \"2024-07\", \"  Pen: £12.00\", \"Total: £32.00\"]));\ntest(\"Sorted by revenue\", () => eq(monthlyReport([\"2024-01-01,P1,1\", \"2024-01-02,P2,1\"], PRODUCTS).slice(1, 3), [\"  Pad: £3.50\", \"  Pen: £1.20\"]));\ntest(\"Total\", () => eq(monthlyReport([], PRODUCTS), [\"Total: £0.00\"]));\n"
+  },
+  "review": [
+    {
+      "id": "js-report-pipeline-1",
+      "prompt": "What's the usual order of a report pipeline?",
+      "options": [
+        "Format, group, clean",
+        "Clean, join, group, format",
+        "Group, format, clean",
+        "Join, clean, format"
+      ],
+      "answer": 1,
+      "explanation": "Clean first, format last."
+    },
+    {
+      "id": "js-report-pipeline-2",
+      "prompt": "What does this print?",
+      "code": "console.log(\"2024-06-03\".slice(0, 7));",
+      "options": [
+        "2024-06",
+        "2024-06-",
+        "06-03",
+        "2024"
+      ],
+      "answer": 0,
+      "explanation": "The first 7 characters.",
+      "checkOutput": true
+    }
+  ]
+}

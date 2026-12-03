@@ -1,0 +1,53 @@
+{
+  "id": "generators",
+  "moduleId": "advanced",
+  "order": 112,
+  "title": "Iterators & Generators",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Producing values one at a time\n\nA **generator** is a function that uses `yield` instead of `return`. Each `yield` hands out one value and **pauses** until the next one is asked for:\n\n```python\ndef countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nfor x in countdown(3):\n    print(x)          # 3, 2, 1\n```\n\nCalling `countdown(3)` doesn't run the body straight away, it returns a generator object. `next()` asks for one value at a time:\n\n```python\ng = countdown(2)\nnext(g)   # 2\nnext(g)   # 1\nnext(g)   # StopIteration — it's finished\n```\n\nGenerators only create values when needed, so they can even be **infinite** without using up memory, as long as something stops asking.\n\n`list(gen)` collects every value into a list.\n",
+  "taskDescription": "1. Write a generator `evens(limit)` that yields the even numbers from 0 up to **and including** `limit`.\n2. Write a generator `fibonacci()` that yields the Fibonacci sequence **forever**: 0, 1, 1, 2, 3, 5, …\n3. Set `first_ten` to the first 10 Fibonacci numbers (use `next()` in a loop or a comprehension, don't loop forever!).\n",
+  "checklist": [
+    "`evens` uses `yield`",
+    "`fibonacci` never ends",
+    "`first_ten` takes just 10 values"
+  ],
+  "starterCode": "def evens(limit):\n    pass\n\n\ndef fibonacci():\n    pass\n",
+  "hints": [
+    "`for n in range(0, limit + 1, 2): yield n`",
+    "In `fibonacci`, start with `a, b = 0, 1`, then `while True: yield a` and `a, b = b, a + b`.",
+    "`fib = fibonacci()` then `first_ten = [next(fib) for _ in range(10)]`."
+  ],
+  "solutionCode": "def evens(limit):\n    for n in range(0, limit + 1, 2):\n        yield n\n\n\ndef fibonacci():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\n\nfib = fibonacci()\nfirst_ten = [next(fib) for _ in range(10)]\n",
+  "validation": {
+    "testCode": "import inspect, itertools\n\ndef test_evens():\n    \"\"\"evens is a generator\"\"\"\n    assert inspect.isgeneratorfunction(evens), \"Use yield inside evens.\"\n    assert list(evens(10)) == [0, 2, 4, 6, 8, 10], f\"Got {list(evens(10))!r}.\"\n    assert list(evens(5)) == [0, 2, 4]\n\ndef test_fibonacci():\n    \"\"\"fibonacci goes on forever\"\"\"\n    assert inspect.isgeneratorfunction(fibonacci), \"Use yield inside fibonacci.\"\n    values = list(itertools.islice(fibonacci(), 15))\n    assert values == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377], f\"Got {values!r}.\"\n\ndef test_first_ten():\n    \"\"\"first_ten\"\"\"\n    assert first_ten == [0, 1, 1, 2, 3, 5, 8, 13, 21, 34], f\"Got {first_ten!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "generators-1",
+      "prompt": "What does this print?",
+      "code": "def g():\n    yield 1\n    yield 2\nit = g()\nprint(next(it), next(it))",
+      "options": [
+        "1 2",
+        "1 1",
+        "[1, 2]",
+        "2 2"
+      ],
+      "answer": 0,
+      "explanation": "Each next() resumes the generator to the next yield.",
+      "checkOutput": true
+    },
+    {
+      "id": "generators-2",
+      "prompt": "What does calling a generator function return?",
+      "options": [
+        "The first value",
+        "A list of all values",
+        "A generator object",
+        "None"
+      ],
+      "answer": 2,
+      "explanation": "The body doesn't run until you ask for values."
+    }
+  ]
+}

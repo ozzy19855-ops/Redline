@@ -1,0 +1,50 @@
+{
+  "id": "overloading-defaults",
+  "moduleId": "cpp-functions",
+  "order": 23,
+  "title": "Overloading & Default Arguments",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Same name, different parameters\n\n**Overloading**: several functions can share a name if their parameters differ:\n\n```cpp\nint area(int side) { return side * side; }\nint area(int w, int h) { return w * h; }\ndouble area(double radius) { return 3.14159 * radius * radius; }\n```\n\nThe compiler picks the best match from the arguments.\n\n**Default arguments** fill in values the caller leaves out (they must come last):\n\n```cpp\nstd::string greet(const std::string& name, const std::string& greeting = \"Hello\") {\n    return greeting + \", \" + name + \"!\";\n}\ngreet(\"Ada\");          // \"Hello, Ada!\"\ngreet(\"Ada\", \"Hi\");    // \"Hi, Ada!\"\n```\n",
+  "taskDescription": "1. Overload `describe`: `describe(int)` → `\"int: 5\"`, `describe(double)` → `\"double: 2.5\"` (use `std::format(\"{}\", x)`), `describe(const std::string&)` → `\"string: hi\"`, `describe(bool)` → `\"bool: true\"`\n2. `std::string repeat(const std::string& s, int times = 2, const std::string& sep = \"\")` → `repeat(\"ab\")` is `\"abab\"`, `repeat(\"ab\", 3, \"-\")` is `\"ab-ab-ab\"`\n",
+  "checklist": [
+    "describe(int)",
+    "describe(double)",
+    "describe(string) and describe(bool)",
+    "repeat with defaults"
+  ],
+  "starterCode": "#include <format>\n#include <string>\n\nstd::string repeat(const std::string& s, int times, const std::string& sep) {\n    return \"\";\n}\n",
+  "hints": [
+    "Calling `describe(\"hi\")` with a string literal would pick the bool overload! The checks pass a std::string."
+  ],
+  "solutionCode": "#include <format>\n#include <string>\n\nstd::string describe(int x) { return std::format(\"int: {}\", x); }\nstd::string describe(double x) { return std::format(\"double: {}\", x); }\nstd::string describe(const std::string& x) { return \"string: \" + x; }\nstd::string describe(bool x) { return x ? \"bool: true\" : \"bool: false\"; }\n\nstd::string repeat(const std::string& s, int times = 2, const std::string& sep = \"\") {\n    std::string out;\n    for (int i = 0; i < times; i++) {\n        if (i > 0) out += sep;\n        out += s;\n    }\n    return out;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"describe(int)\") { EQ(describe(5), \"int: 5\"); }\nTEST(\"describe(double)\") { EQ(describe(2.5), \"double: 2.5\"); }\nTEST(\"describe(string/bool)\") { EQ(describe(std::string(\"hi\")), \"string: hi\"); EQ(describe(true), \"bool: true\"); }\nTEST(\"repeat\") { EQ(repeat(\"ab\"), \"abab\"); EQ(repeat(\"ab\", 3, \"-\"), \"ab-ab-ab\"); EQ(repeat(\"x\", 0), \"\"); }\n"
+  },
+  "review": [
+    {
+      "id": "overloading-defaults-1",
+      "prompt": "Where must default arguments go?",
+      "options": [
+        "First",
+        "At the end of the parameter list",
+        "Anywhere",
+        "Only on the first parameter"
+      ],
+      "answer": 1,
+      "explanation": "Defaults must be the trailing parameters."
+    },
+    {
+      "id": "overloading-defaults-2",
+      "prompt": "Can two overloads differ only by return type?",
+      "options": [
+        "Yes",
+        "No, the parameters must differ",
+        "Only for int and double",
+        "Only with const"
+      ],
+      "answer": 1,
+      "explanation": "The compiler chooses by arguments, not return type."
+    }
+  ]
+}

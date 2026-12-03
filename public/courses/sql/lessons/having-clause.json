@@ -1,0 +1,50 @@
+{
+  "id": "having-clause",
+  "moduleId": "sql-aggregates",
+  "order": 19,
+  "title": "HAVING",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Filtering groups\n\n`WHERE` filters **rows before** grouping. `HAVING` filters **groups after**:\n\n```sql\nSELECT category, COUNT(*) AS n\nFROM products\nWHERE price > 5            -- drop cheap rows first\nGROUP BY category\nHAVING COUNT(*) >= 2       -- keep categories with at least 2 left\nORDER BY n DESC;\n```\n\nClause order: `SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT`.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `students` | id, name, year, house |\n| `teachers` | id, name, subject |\n| `courses` | id, title, teacher_id, credits |\n| `enrollments` | student_id, course_id, grade |\n",
+  "taskDescription": "Write **two** queries over `enrollments`:\n\n1. `course_id` and `students` (count) for courses with **3 or more** enrolments, by course_id\n2. `student_id` and `average` (average grade, rounded to 1 place) for students whose average is **above 75**, ignoring NULL grades, best average first\n",
+  "checklist": [
+    "Popular courses",
+    "High averages"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`GROUP BY course_id HAVING COUNT(*) >= 3`",
+    "`HAVING AVG(grade) > 75`"
+  ],
+  "solutionCode": "SELECT course_id, COUNT(*) AS students FROM enrollments GROUP BY course_id HAVING COUNT(*) >= 3 ORDER BY course_id;\nSELECT student_id, ROUND(AVG(grade), 1) AS average FROM enrollments GROUP BY student_id HAVING AVG(grade) > 75 ORDER BY average DESC;\n",
+  "validation": {
+    "testCode": "test(\"Popular courses\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"course_id\",\"students\"], \"Column names\"); eq(s.rows, [[1,4],[2,3],[3,4],[4,4],[5,3]]); });\ntest(\"High averages\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"student_id\",\"average\"], \"Column names\"); eq(s.rows, [[5,87.3],[8,81],[3,79.3]]); });\ntest(\"HAVING\", () => assert(/HAVING/i.test(source), \"Use HAVING.\"));\n",
+    "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+  },
+  "review": [
+    {
+      "id": "having-clause-1",
+      "prompt": "Can WHERE use `COUNT(*)`?",
+      "options": [
+        "Yes",
+        "No, use HAVING for aggregates",
+        "Only in SQLite",
+        "Only with GROUP BY"
+      ],
+      "answer": 1,
+      "explanation": "WHERE runs before grouping."
+    },
+    {
+      "id": "having-clause-2",
+      "prompt": "Which runs first?",
+      "options": [
+        "HAVING",
+        "WHERE",
+        "ORDER BY",
+        "SELECT"
+      ],
+      "answer": 1,
+      "explanation": "WHERE filters rows before groups exist."
+    }
+  ]
+}

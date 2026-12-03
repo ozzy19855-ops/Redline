@@ -1,0 +1,55 @@
+{
+  "id": "itertools-more",
+  "moduleId": "functools-more",
+  "order": 148,
+  "title": "More itertools",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Iterator power tools\n\n```python\nfrom itertools import accumulate, pairwise, batched, islice, count, cycle, product\n\nlist(accumulate([1, 2, 3, 4]))     # [1, 3, 6, 10]  running totals\nlist(pairwise(\"abcd\"))             # [('a','b'), ('b','c'), ('c','d')]\nlist(batched(\"abcdefg\", 3))        # [('a','b','c'), ('d','e','f'), ('g',)]\nlist(islice(count(10, 5), 3))      # [10, 15, 20]  slice an endless iterator\nlist(product(\"ab\", [1, 2]))        # every combination\n```\n",
+  "taskDescription": "1. `running_balance(changes, start)` returns the balance after each change, using `accumulate` with `initial=start` (don't include the start in the result)\n2. `biggest_jump(values)` returns the largest increase between neighbouring values (0 if none), using `pairwise`\n3. `pages(items, size)` returns lists of up to `size` items using `batched`\n",
+  "checklist": [
+    "running_balance",
+    "biggest_jump",
+    "pages"
+  ],
+  "starterCode": "from itertools import accumulate, pairwise, batched\n",
+  "hints": [
+    "`list(accumulate(changes, initial=start))[1:]`",
+    "`max((b - a for a, b in pairwise(values)), default=0)` then don't go below 0",
+    "`[list(b) for b in batched(items, size)]`"
+  ],
+  "solutionCode": "from itertools import accumulate, pairwise, batched\n\ndef running_balance(changes, start):\n    return list(accumulate(changes, initial=start))[1:]\n\ndef biggest_jump(values):\n    return max([b - a for a, b in pairwise(values)] + [0])\n\ndef pages(items, size):\n    return [list(b) for b in batched(items, size)]\n",
+  "validation": {
+    "testCode": "def test_balance():\n    \"\"\"running_balance\"\"\"\n    assert running_balance([10, -5, 20], 100) == [110, 105, 125] and running_balance([], 5) == []\n\ndef test_jump():\n    \"\"\"biggest_jump\"\"\"\n    assert biggest_jump([3, 8, 4, 10, 9]) == 6 and biggest_jump([5, 4, 3]) == 0 and biggest_jump([1]) == 0\n\ndef test_pages():\n    \"\"\"pages\"\"\"\n    assert pages([1, 2, 3, 4, 5], 2) == [[1, 2], [3, 4], [5]]\n"
+  },
+  "review": [
+    {
+      "id": "itertools-more-1",
+      "prompt": "What does this print?",
+      "code": "from itertools import accumulate\nprint(list(accumulate([2, 2, 2])))",
+      "options": [
+        "[2, 2, 2]",
+        "[2, 4, 6]",
+        "[6]",
+        "[0, 2, 4]"
+      ],
+      "answer": 1,
+      "explanation": "Running totals.",
+      "checkOutput": true
+    },
+    {
+      "id": "itertools-more-2",
+      "prompt": "What does this print?",
+      "code": "from itertools import pairwise\nprint(len(list(pairwise(range(5)))))",
+      "options": [
+        "5",
+        "4",
+        "10",
+        "2"
+      ],
+      "answer": 1,
+      "explanation": "n items give n - 1 pairs.",
+      "checkOutput": true
+    }
+  ]
+}

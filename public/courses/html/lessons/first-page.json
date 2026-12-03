@@ -1,0 +1,50 @@
+{
+  "id": "first-page",
+  "moduleId": "html-foundations",
+  "order": 1,
+  "title": "Your First Web Page",
+  "xpReward": 10,
+  "estimatedMinutes": 6,
+  "theoryMarkdown": "# HTML builds the page\n\n**HTML** (HyperText Markup Language) describes the *structure* of a web page using **elements**, written with **tags**:\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My first page</title>\n  </head>\n  <body>\n    <h1>Hello, web!</h1>\n    <p>This is a paragraph.</p>\n  </body>\n</html>\n```\n\n- `<!DOCTYPE html>` tells the browser this is modern HTML.\n- **`<head>`** holds information *about* the page: the title shown on the tab, the character set and links to styles.\n- **`<body>`** holds everything you can see.\n- Most elements have an opening tag `<p>` and a closing tag `</p>`, with content in between.\n\nClick **Run** to see your page in the **Preview** tab.\n",
+  "taskDescription": "Make a page with:\n\n1. the title `About Me` (in the `<head>`)\n2. a main heading `<h1>` that says `Hi, I'm Nova`\n3. a paragraph that says `I am learning to build websites.`\n",
+  "checklist": [
+    "Page title",
+    "h1 heading",
+    "Paragraph"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Untitled</title>\n  </head>\n  <body>\n    <!-- Add your heading and paragraph here -->\n  </body>\n</html>\n",
+  "hints": [
+    "Change the text inside `<title>`.",
+    "`<h1>Hi, I'm Nova</h1>` then `<p>...</p>` inside the body."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>About Me</title>\n  </head>\n  <body>\n    <h1>Hi, I'm Nova</h1>\n    <p>I am learning to build websites.</p>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Title is About Me\", () => assert(same(document.title, \"About Me\"), \"Set the <title> to About Me.\"));\ntest(\"Has the h1\", () => assert(same(text(\"h1\"), \"Hi, I'm Nova\"), \"Add an <h1> that says Hi, I'm Nova.\"));\ntest(\"Has the paragraph\", () => assert(same(text(\"p\"), \"I am learning to build websites.\"), \"Add a <p> with the sentence.\"));\n"
+  },
+  "review": [
+    {
+      "id": "first-page-1",
+      "prompt": "Where does the text in <title> appear?",
+      "options": [
+        "As a big heading",
+        "On the browser tab",
+        "At the bottom of the page",
+        "Nowhere"
+      ],
+      "answer": 1,
+      "explanation": "The title is shown on the tab and in bookmarks."
+    },
+    {
+      "id": "first-page-2",
+      "prompt": "Which part of the document holds the visible content?",
+      "options": [
+        "<head>",
+        "<body>",
+        "<title>",
+        "<!DOCTYPE>"
+      ],
+      "answer": 1,
+      "explanation": "Everything visible goes in <body>."
+    }
+  ]
+}

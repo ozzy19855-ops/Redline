@@ -1,0 +1,54 @@
+{
+  "id": "type-hints",
+  "moduleId": "modern",
+  "order": 184,
+  "title": "Type Hints",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Saying what types you expect\n\n**Type hints** describe what a function takes and returns. Python doesn't enforce them at runtime, but editors and checkers like mypy use them to catch bugs before you run anything:\n\n```python\ndef greet(name: str, times: int = 1) -> str:\n    return \", \".join([f\"Hi {name}\"] * times)\n\nscores: dict[str, list[int]] = {\"ana\": [91, 88]}\n```\n\n| Hint | Means |\n|---|---|\n| `list[int]` | a list of ints |\n| `dict[str, float]` | str keys, float values |\n| `tuple[int, int]` | exactly two ints |\n| `str \\| None` | a str or None |\n| `Callable[[int], str]` | a function taking int, returning str |\n\nHints live in `func.__annotations__`.\n",
+  "taskDescription": "Add type hints (and make the functions work):\n\n1. `average(values: list[float]) -> float`: the mean, or `0.0` for an empty list\n2. `find_user(users: dict[str, int], name: str) -> int | None`: the user's id or `None`\n3. `apply(func: Callable[[int], int], value: int) -> int`: call `func(value)`\n",
+  "checklist": [
+    "Annotate parameters",
+    "Annotate return types",
+    "Use X | None",
+    "Use Callable"
+  ],
+  "starterCode": "from collections.abc import Callable\n\n\ndef average(values):\n    pass\n\n\ndef find_user(users, name):\n    pass\n\n\ndef apply(func, value):\n    pass\n",
+  "hints": [
+    "`def average(values: list[float]) -> float:`",
+    "`-> int | None` and `return users.get(name)`.",
+    "`def apply(func: Callable[[int], int], value: int) -> int:`"
+  ],
+  "solutionCode": "from collections.abc import Callable\n\n\ndef average(values: list[float]) -> float:\n    return sum(values) / len(values) if values else 0.0\n\n\ndef find_user(users: dict[str, int], name: str) -> int | None:\n    return users.get(name)\n\n\ndef apply(func: Callable[[int], int], value: int) -> int:\n    return func(value)\n",
+  "validation": {
+    "testCode": "def test_behaviour():\n    \"\"\"Functions work\"\"\"\n    assert average([1, 2, 3]) == 2 and average([]) == 0.0\n    assert find_user({\"ana\": 7}, \"ana\") == 7 and find_user({}, \"x\") is None\n    assert apply(lambda n: n * 2, 21) == 42\n\ndef test_hints():\n    \"\"\"Type hints are present\"\"\"\n    a = average.__annotations__\n    assert a.get(\"values\") == list[float] and a.get(\"return\") is float, f\"average annotations: {a!r}\"\n    f = find_user.__annotations__\n    assert f.get(\"users\") == dict[str, int] and f.get(\"name\") is str and f.get(\"return\") == (int | None), f\"find_user annotations: {f!r}\"\n    p = apply.__annotations__\n    assert \"func\" in p and p.get(\"value\") is int and p.get(\"return\") is int, f\"apply annotations: {p!r}\"\n"
+  },
+  "review": [
+    {
+      "id": "type-hints-1",
+      "prompt": "What does this print?",
+      "code": "def f(x: int) -> int:\n    return x * 2\nprint(f('ab'))",
+      "options": [
+        "abab",
+        "TypeError",
+        "ab2",
+        "None"
+      ],
+      "answer": 0,
+      "explanation": "Python doesn't enforce hints at runtime, a checker would flag this.",
+      "checkOutput": true
+    },
+    {
+      "id": "type-hints-2",
+      "prompt": "How do you hint 'a string or None'?",
+      "options": [
+        "str or None",
+        "str | None",
+        "Optional(str)",
+        "str?"
+      ],
+      "answer": 1,
+      "explanation": "Use X | None (or Optional[X])."
+    }
+  ]
+}

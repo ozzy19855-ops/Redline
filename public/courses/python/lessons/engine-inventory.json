@@ -1,0 +1,42 @@
+{
+  "id": "engine-inventory",
+  "moduleId": "capstone",
+  "order": 257,
+  "title": "Capstone 2: Inventory Rules",
+  "xpReward": 45,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# A class that guards its data\n\nThe `Inventory` owns every product and is the **only** place stock changes. That makes the rules impossible to bypass.\n\n## Exception hierarchies\n\nGive your errors a family tree, so callers can catch one specific problem or all of them:\n\n```python\nclass InventoryError(Exception): pass\nclass UnknownProduct(InventoryError): pass\nclass OutOfStock(InventoryError): pass\n\ntry:\n    inventory.sell(\"X1\", 3)\nexcept OutOfStock:\n    ...                     # just this problem\nexcept InventoryError:\n    ...                     # any inventory problem\n```\n\n`raise UnknownProduct(sku) from None` hides the original `KeyError` so the error the caller sees is the meaningful one.\n",
+  "taskDescription": "`Product` is provided. Add:\n\n- `InventoryError(Exception)`, and `UnknownProduct` and `OutOfStock` that inherit from it\n- class `Inventory` with `self.products` (a dict of sku → Product) and methods:\n  - `add(product)`: raise `InventoryError(f\"duplicate sku {sku}\")` if the sku exists\n  - `get(sku)`: the product, or raise `UnknownProduct(sku)`\n  - `restock(sku, amount)`: `ValueError(\"amount must be positive\")` if amount ≤ 0; otherwise add and return the new qty\n  - `sell(sku, amount)`: `OutOfStock(f\"only {qty} {name} left\")` if not enough; otherwise reduce qty and return the revenue (price × amount, 2 d.p.)\n  - `low_stock(threshold=5)`: sorted skus with qty ≤ threshold\n  - `total_value()`: sum of every product's `value`, 2 d.p.\n",
+  "checklist": [
+    "Exception hierarchy",
+    "add / get",
+    "restock / sell",
+    "low_stock / total_value"
+  ],
+  "starterCode": "from dataclasses import dataclass\n\n\n@dataclass\nclass Product:\n    sku: str\n    name: str\n    price: float\n    qty: int = 0\n\n    def __post_init__(self):\n        if not self.sku.strip():\n            raise ValueError(\"sku required\")\n        if self.price < 0:\n            raise ValueError(\"price can't be negative\")\n        if self.qty < 0:\n            raise ValueError(\"qty can't be negative\")\n\n    @property\n    def value(self):\n        return round(self.price * self.qty, 2)\n\n\n# Define the exceptions and the Inventory class\n",
+  "hints": [
+    "`get` can wrap `self.products[sku]` in try/except KeyError.",
+    "`sell` should call `self.get(sku)` so unknown skus raise UnknownProduct automatically.",
+    "`low_stock`: `sorted(p.sku for p in self.products.values() if p.qty <= threshold)`"
+  ],
+  "solutionCode": "from dataclasses import dataclass\n\n\n@dataclass\nclass Product:\n    sku: str\n    name: str\n    price: float\n    qty: int = 0\n\n    def __post_init__(self):\n        if not self.sku.strip():\n            raise ValueError(\"sku required\")\n        if self.price < 0:\n            raise ValueError(\"price can't be negative\")\n        if self.qty < 0:\n            raise ValueError(\"qty can't be negative\")\n\n    @property\n    def value(self):\n        return round(self.price * self.qty, 2)\n\n\nclass InventoryError(Exception):\n    pass\n\n\nclass UnknownProduct(InventoryError):\n    pass\n\n\nclass OutOfStock(InventoryError):\n    pass\n\n\nclass Inventory:\n    def __init__(self):\n        self.products = {}\n\n    def add(self, product):\n        if product.sku in self.products:\n            raise InventoryError(f\"duplicate sku {product.sku}\")\n        self.products[product.sku] = product\n\n    def get(self, sku):\n        try:\n            return self.products[sku]\n        except KeyError:\n            raise UnknownProduct(sku) from None\n\n    def restock(self, sku, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        product = self.get(sku)\n        product.qty += amount\n        return product.qty\n\n    def sell(self, sku, amount):\n        product = self.get(sku)\n        if amount > product.qty:\n            raise OutOfStock(f\"only {product.qty} {product.name} left\")\n        product.qty -= amount\n        return round(product.price * amount, 2)\n\n    def low_stock(self, threshold=5):\n        return sorted(p.sku for p in self.products.values() if p.qty <= threshold)\n\n    def total_value(self):\n        return round(sum(p.value for p in self.products.values()), 2)\n",
+  "validation": {
+    "testCode": "def make():\n    inv = Inventory()\n    inv.add(Product(\"T1\", \"Tea\", 2.5, 10))\n    inv.add(Product(\"C1\", \"Cake\", 4.0, 3))\n    return inv\n\ndef test_hierarchy():\n    \"\"\"Exception family\"\"\"\n    assert issubclass(UnknownProduct, InventoryError) and issubclass(OutOfStock, InventoryError) and issubclass(InventoryError, Exception)\n\ndef test_add_get():\n    \"\"\"add and get\"\"\"\n    inv = make()\n    assert inv.get(\"T1\").name == \"Tea\"\n    try:\n        inv.add(Product(\"T1\", \"Dup\", 1))\n        raise AssertionError(\"A duplicate sku should raise InventoryError.\")\n    except InventoryError as err:\n        assert str(err) == \"duplicate sku T1\", f\"Message was {str(err)!r}.\"\n    try:\n        inv.get(\"ZZ\")\n        raise AssertionError(\"An unknown sku should raise UnknownProduct.\")\n    except UnknownProduct:\n        pass\n\ndef test_restock_sell():\n    \"\"\"restock and sell\"\"\"\n    inv = make()\n    assert inv.restock(\"C1\", 2) == 5\n    assert inv.sell(\"T1\", 4) == 10.0 and inv.get(\"T1\").qty == 6\n    try:\n        inv.sell(\"C1\", 9)\n        raise AssertionError(\"Selling too many should raise OutOfStock.\")\n    except OutOfStock as err:\n        assert str(err) == \"only 5 Cake left\", f\"Message was {str(err)!r}.\"\n\ndef test_reports():\n    \"\"\"low_stock and total_value\"\"\"\n    inv = make()\n    assert inv.low_stock() == [\"C1\"] and inv.low_stock(20) == [\"C1\", \"T1\"]\n    assert inv.total_value() == 37.0\n"
+  },
+  "review": [
+    {
+      "id": "engine-inventory-1",
+      "prompt": "What does this print?",
+      "code": "class A(Exception): pass\nclass B(A): pass\ntry:\n    raise B('x')\nexcept A:\n    print('caught A')",
+      "options": [
+        "caught A",
+        "B",
+        "x",
+        "Uncaught"
+      ],
+      "answer": 0,
+      "explanation": "except A also catches its subclasses.",
+      "checkOutput": true
+    }
+  ]
+}

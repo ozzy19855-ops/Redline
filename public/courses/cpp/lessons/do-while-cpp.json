@@ -1,0 +1,58 @@
+{
+  "id": "do-while-cpp",
+  "moduleId": "cpp-loops",
+  "order": 18,
+  "title": "do-while & Input Validation",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Run first, check after\n\nA `do`-`while` loop runs its body **at least once**, then checks:\n\n```cpp\nint choice;\ndo {\n    std::cout << \"Pick 1-3: \";\n    std::cin >> choice;\n} while (choice < 1 || choice > 3);\n```\n\nPerfect for menus and \"ask until valid\" input.\n\nIf the user types something that isn't a number, `std::cin` enters a **fail state** and every later read fails too. Recover with:\n\n```cpp\nstd::cin.clear();                                   // clear the error\nstd::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\\n'); // skip the bad line\n```\n",
+  "taskDescription": "Write a program that asks `Guess (1-10): ` until the user types a number between 1 and 10, then prints `You picked <n>`.\n\n- Out-of-range numbers print `Out of range`\n- Text that isn't a number prints `Not a number` (recover with `clear` and `ignore`)\n\nThe checks type `abc`, `42`, `0`, `7`.\n",
+  "checklist": [
+    "Use a do-while loop",
+    "Handle text",
+    "Handle out of range",
+    "Print the valid choice"
+  ],
+  "starterCode": "#include <iostream>\n#include <limits>\n\nint main() {\n    int n = 0;\n\n    return 0;\n}\n",
+  "hints": [
+    "`if (!(std::cin >> n)) { std::cin.clear(); std::cin.ignore(...); std::cout << \"Not a number\\n\"; continue; }`: `continue` in a do-while jumps to the condition check."
+  ],
+  "solutionCode": "#include <iostream>\n#include <limits>\n\nint main() {\n    int n = 0;\n    do {\n        std::cout << \"Guess (1-10): \";\n        if (!(std::cin >> n)) {\n            if (std::cin.eof()) return 1;\n            std::cin.clear();\n            std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\\n');\n            std::cout << \"Not a number\\n\";\n            n = 0;\n            continue;\n        }\n        if (n < 1 || n > 10) std::cout << \"Out of range\\n\";\n    } while (n < 1 || n > 10);\n    std::cout << \"You picked \" << n << \"\\n\";\n    return 0;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"do-while\") { EXPECT(HAS(\"do\") && HAS(\"while\"), \"Use a do-while loop.\"); }\nTEST(\"Not a number\") { EQ(redline::count(OUTPUT(), \"Not a number\"), 1); }\nTEST(\"Out of range\") { EQ(redline::count(OUTPUT(), \"Out of range\"), 2); }\nTEST(\"Valid choice\") { EXPECT(PRINTED(\"You picked 7\"), \"Finish with: You picked 7\"); }\n",
+    "stdin": [
+      "abc",
+      "42",
+      "0",
+      "7"
+    ]
+  },
+  "review": [
+    {
+      "id": "do-while-cpp-1",
+      "prompt": "What does this print?",
+      "code": "int i = 10;\ndo { std::cout << i; } while (i < 5);",
+      "options": [
+        "10",
+        "",
+        "5",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The body runs once before the check.",
+      "checkOutput": true
+    },
+    {
+      "id": "do-while-cpp-2",
+      "prompt": "What does std::cin.clear() do?",
+      "options": [
+        "Deletes input",
+        "Resets the error state so reading can continue",
+        "Clears the screen",
+        "Ends the program"
+      ],
+      "answer": 1,
+      "explanation": "It doesn't remove the bad text: ignore() does that."
+    }
+  ]
+}

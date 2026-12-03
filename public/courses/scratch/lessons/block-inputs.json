@@ -1,0 +1,39 @@
+{
+  "id": "block-inputs",
+  "moduleId": "custom-blocks",
+  "order": 26,
+  "title": "Custom Blocks with Inputs",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Blocks that take values\n\nGive a custom block **inputs** so each call can be different. In the define block's `inputs` box, list names separated by commas:\n\n```\ndefine [polygon] inputs [sides, length]\nrepeat (sides)\n  move (length) steps\n  turn ↻ (360 / sides) degrees\nend\n```\n\nUse the pink `(input)` reporter, typed with the input's name, wherever you need the value. Then fill the call block's slots **in the same order**: `polygon (5) (60)`.\n",
+  "taskDescription": "1. Define `polygon` with inputs `sides, length` that draws any regular polygon.\n2. When the flag is clicked: erase all, pen down, then call `polygon` with **5** sides of **60**.\n",
+  "checklist": [
+    "Inputs: sides, length",
+    "Use the input reporters",
+    "Call polygon 5 60"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Type `sides, length` in the inputs box.",
+    "Drag the pink input reporter in and type `sides` or `length` on it.",
+    "`360 / sides` uses the green divide block."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"pen_clear\", \"next\": {\"block\": {\"type\": \"pen_pendown\", \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"polygon\"}, \"inputs\": {\"ARG0\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 5}}}, \"ARG1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 60}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"procedures_definition\", \"fields\": {\"NAME\": \"polygon\", \"PARAMS\": \"sides, length\", \"WARP\": false}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"sides\"}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"length\"}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"block\": {\"type\": \"operator_divide\", \"inputs\": {\"NUM1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 360}}}, \"NUM2\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"sides\"}}}}}}}}}}}}}}, \"x\": 380, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Draws a pentagon\", () => assert(result.lines.length === 5, `Drew ${result.lines.length} lines; a pentagon has 5.`));\ntest(\"Sides of 60\", () => assert(result.lines.every((l) => near(Math.hypot(l.x2 - l.x1, l.y2 - l.y1), 60, 1)), \"Each side should be 60 steps.\"));\ntest(\"Closes up\", () => assert(near(result.lines[0].x1, result.lines.at(-1).x2, 1) && near(result.lines[0].y1, result.lines.at(-1).y2, 1), \"Turn 360 / sides each time.\"));\ntest(\"Uses inputs\", () => assert(count(\"argument_reporter\") >= 3 && uses(\"operator_divide\"), \"Use the sides and length inputs inside the definition.\"));\n"
+  },
+  "review": [
+    {
+      "id": "block-inputs-1",
+      "prompt": "A block is defined with inputs [a, b]. The call is (3) (7). What is b?",
+      "options": [
+        "3",
+        "7",
+        "10",
+        "Empty"
+      ],
+      "answer": 1,
+      "explanation": "Inputs fill in order."
+    }
+  ]
+}

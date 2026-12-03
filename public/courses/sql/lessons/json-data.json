@@ -1,0 +1,52 @@
+{
+  "id": "json-data",
+  "moduleId": "sql-integrity",
+  "order": 55,
+  "title": "JSON in SQL",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Semi-structured data\n\nSometimes data arrives as **JSON**. SQLite can read it:\n\n```sql\nSELECT json_extract('{\"name\": \"Ada\", \"langs\": [\"SQL\", \"Rust\"]}', '$.name');      -- 'Ada'\nSELECT json_extract('{\"langs\": [\"SQL\", \"Rust\"]}', '$.langs[1]');                -- 'Rust'\nSELECT data ->> '$.name' FROM events;                                          -- shorthand\nSELECT json_array_length('[1, 2, 3]');                                         -- 3\n```\n\n`json_each` turns a JSON array into rows, which you can join against:\n\n```sql\nSELECT e.id, j.value AS tag\nFROM events e, json_each(e.data, '$.tags') AS j;\n```\n\n`json_object('a', 1)` and `json_group_array(col)` build JSON.\n",
+  "taskDescription": "`events(id, kind, data)` stores each event's details as JSON, e.g. `{\"user\": \"ada\", \"page\": \"/home\", \"tags\": [\"new\", \"mobile\"]}`.\n\nWrite **three** queries:\n\n1. `id`, `user` and `page` for `'view'` events, by id (use `->>` or `json_extract`)\n2. `tag` and `events` (how many events have that tag), most first, then by tag (use `json_each`)\n3. `user` and `pages`: a JSON array of the pages each user viewed, in id order, using `json_group_array`, by user\n",
+  "checklist": [
+    "Extract fields",
+    "Tags with json_each",
+    "Build JSON"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n\n-- Query 3\n",
+  "hints": [
+    "`data ->> '$.user' AS user`",
+    "`FROM events e, json_each(e.data, '$.tags') j GROUP BY j.value`",
+    "`json_group_array(page)` over a sorted subquery."
+  ],
+  "solutionCode": "SELECT id, data ->> '$.user' AS user, data ->> '$.page' AS page FROM events WHERE kind = 'view' ORDER BY id;\nSELECT j.value AS tag, COUNT(*) AS events\nFROM events e, json_each(e.data, '$.tags') AS j\nGROUP BY j.value\nORDER BY events DESC, tag;\nSELECT user, json_group_array(page) AS pages\nFROM (SELECT id, data ->> '$.user' AS user, data ->> '$.page' AS page FROM events WHERE kind = 'view' ORDER BY id)\nGROUP BY user\nORDER BY user;\n",
+  "validation": {
+    "testCode": "test(\"Fields\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"id\",\"user\",\"page\"], \"Column names\"); eq(s.rows, [[1,\"ada\",\"/home\"],[2,\"bo\",\"/shop\"],[4,\"ada\",\"/shop\"],[5,\"cy\",\"/home\"]]); });\ntest(\"Tags\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"tag\",\"events\"], \"Column names\"); eq(s.rows, [[\"mobile\",3],[\"new\",2],[\"desktop\",1],[\"returning\",1]]); });\ntest(\"Pages\", () => { const s = results()[2]; assert(s, \"Write query 3.\"); eq(s.columns, [\"user\",\"pages\"], \"Column names\"); eq(s.rows, [[\"ada\",\"[\\\"/home\\\",\\\"/shop\\\"]\"],[\"bo\",\"[\\\"/shop\\\"]\"],[\"cy\",\"[\\\"/home\\\"]\"]]); });\ntest(\"json_each\", () => assert(/json_each/i.test(source), \"Use json_each.\"));\n",
+    "setup": "CREATE TABLE events (id INTEGER PRIMARY KEY, kind TEXT, data TEXT);\nINSERT INTO events (kind, data) VALUES\n ('view', '{\"user\":\"ada\",\"page\":\"/home\",\"tags\":[\"new\",\"mobile\"]}'),\n ('view', '{\"user\":\"bo\",\"page\":\"/shop\",\"tags\":[\"mobile\"]}'),\n ('click', '{\"user\":\"ada\",\"button\":\"buy\",\"tags\":[\"new\"]}'),\n ('view', '{\"user\":\"ada\",\"page\":\"/shop\",\"tags\":[\"desktop\"]}'),\n ('view', '{\"user\":\"cy\",\"page\":\"/home\",\"tags\":[\"mobile\",\"returning\"]}'),\n ('click', '{\"user\":\"cy\",\"button\":\"help\",\"tags\":[]}');\n"
+  },
+  "review": [
+    {
+      "id": "json-data-1",
+      "prompt": "What does `json_each` do?",
+      "options": [
+        "Validates JSON",
+        "Turns a JSON array or object into rows",
+        "Counts keys",
+        "Formats JSON"
+      ],
+      "answer": 1,
+      "explanation": "One row per element."
+    },
+    {
+      "id": "json-data-2",
+      "prompt": "What does `'$.langs[0]'` mean?",
+      "options": [
+        "The langs key",
+        "The first item of the langs array",
+        "All langs",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "A JSON path."
+    }
+  ]
+}

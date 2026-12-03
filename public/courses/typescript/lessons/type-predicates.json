@@ -1,0 +1,51 @@
+{
+  "id": "type-predicates",
+  "moduleId": "ts-guards",
+  "order": 32,
+  "title": "Type Predicates",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Your own narrowing functions\n\nA function returning `value is Type` teaches TypeScript a new check:\n\n```ts\ntype Cat = { meow(): string };\ntype Dog = { bark(): string };\n\nfunction isCat(pet: Cat | Dog): pet is Cat {\n  return \"meow\" in pet;\n}\n\nif (isCat(pet)) pet.meow();   // pet: Cat\n```\n\nPredicates work beautifully with `filter`:\n\n```ts\nconst values = [1, null, 2, undefined, 3];\nconst nums = values.filter((v): v is number => v != null);   // number[]\n```\n",
+  "taskDescription": "1. `isString(x: unknown): x is string`\n2. `isNonEmpty(s: string | null | undefined): s is string` (true only for strings with at least one character)\n3. `cleanNames(list: (string | null | undefined)[]): string[]` uses `filter(isNonEmpty)` and trims each name\n",
+  "checklist": [
+    "isString",
+    "isNonEmpty",
+    "cleanNames uses the predicate"
+  ],
+  "starterCode": "function isString(x: unknown): x is string {\n\n}\n\nfunction isNonEmpty(s: string | null | undefined): s is string {\n\n}\n\nfunction cleanNames(list: (string | null | undefined)[]): string[] {\n\n}\n",
+  "hints": [
+    "`return typeof x === \"string\";`",
+    "`typeof s === \"string\" && s.length > 0`",
+    "`list.filter(isNonEmpty).map((s) => s.trim())`"
+  ],
+  "solutionCode": "function isString(x: unknown): x is string {\n  return typeof x === \"string\";\n}\n\nfunction isNonEmpty(s: string | null | undefined): s is string {\n  return typeof s === \"string\" && s.length > 0;\n}\n\nfunction cleanNames(list: (string | null | undefined)[]): string[] {\n  return list.filter(isNonEmpty).map((s) => s.trim());\n}\n",
+  "validation": {
+    "testCode": "test(\"isString\", () => eq([isString(\"a\"), isString(1), isString(null)], [true, false, false]));\ntest(\"isNonEmpty\", () => eq([isNonEmpty(\"a\"), isNonEmpty(\"\"), isNonEmpty(null), isNonEmpty(undefined)], [true, false, false, false]));\ntest(\"cleanNames\", () => { eq(cleanNames([\" Ada \", null, \"\", undefined, \"Bo\"]), [\"Ada\", \"Bo\"]); assert(/filter\\(\\s*isNonEmpty\\s*\\)/.test(source), \"Use filter(isNonEmpty).\"); });\naccepts(`const __x: unknown = 1; if (isString(__x)) __x.toUpperCase();`, \"isString narrows unknown to string\");\n"
+  },
+  "review": [
+    {
+      "id": "type-predicates-1",
+      "prompt": "What does `x is string` in a return type mean?",
+      "options": [
+        "The function returns a string",
+        "If it returns true, x is a string",
+        "x must be a string",
+        "It throws otherwise"
+      ],
+      "answer": 1,
+      "explanation": "It's a type predicate."
+    },
+    {
+      "id": "type-predicates-2",
+      "prompt": "Without a predicate, what is `[1, null].filter(v => v != null)`'s type (older TS)?",
+      "options": [
+        "number[]",
+        "(number | null)[]",
+        "null[]",
+        "never[]"
+      ],
+      "answer": 1,
+      "explanation": "Plain booleans don't narrow; a predicate makes it number[]."
+    }
+  ]
+}

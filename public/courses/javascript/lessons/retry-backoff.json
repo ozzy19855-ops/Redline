@@ -1,0 +1,53 @@
+{
+  "id": "retry-backoff",
+  "moduleId": "js-async-deep",
+  "order": 127,
+  "title": "Retries with Backoff",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Try, wait, try again\n\nNetworks fail. A **retry** helper calls an async function again if it throws, waiting longer each time (**exponential backoff**) so it doesn't hammer a struggling server:\n\n```js\nasync function retry(fn, tries, delay) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn(attempt);\n    } catch (err) {\n      if (attempt === tries) throw err;\n      await wait(delay * 2 ** (attempt - 1));\n    }\n  }\n}\n```\n\nWith a delay of 100: waits of 100, 200, 400 ms...\n",
+  "taskDescription": "1. `wait(ms)` returns a promise\n2. `retry(fn, tries, delay)` as described: calls `fn(attempt)`, retries on errors with backoff, rethrows the last error\n3. `retryLog(fn, tries, delay)` works like `retry` but resolves to `{ value, log }`, where `log` has an entry `\"attempt N failed\"` for each failed attempt\n",
+  "checklist": [
+    "retry succeeds after failures",
+    "Backoff timing",
+    "Rethrows the last error",
+    "retryLog"
+  ],
+  "starterCode": "function wait(ms) {\n\n}\n",
+  "hints": [
+    "`const wait = (ms) => new Promise((r) => setTimeout(r, ms));`",
+    "retryLog: wrap `fn` so failures are pushed to the log before rethrowing, then call `retry` with the wrapper"
+  ],
+  "solutionCode": "function wait(ms) {\n  return new Promise((r) => setTimeout(r, ms));\n}\n\nasync function retry(fn, tries, delay) {\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn(attempt);\n    } catch (err) {\n      if (attempt === tries) throw err;\n      await wait(delay * 2 ** (attempt - 1));\n    }\n  }\n}\n\nasync function retryLog(fn, tries, delay) {\n  const log = [];\n  const value = await retry(async (attempt) => {\n    try {\n      return await fn(attempt);\n    } catch (err) {\n      log.push(`attempt ${attempt} failed`);\n      throw err;\n    }\n  }, tries, delay);\n  return { value, log };\n}\n",
+  "validation": {
+    "testCode": "const flaky = (failTimes) => async (attempt) => { if (attempt <= failTimes) throw new Error(`fail ${attempt}`); return \"ok\"; };\ntest(\"retry succeeds after failures\", async () => eq(await retry(flaky(2), 5, 100), \"ok\"));\ntest(\"Backoff timing\", async () => {\n  const times = [];\n  await retry(async (a) => { times.push(clock()); if (a < 4) throw new Error(\"x\"); return 1; }, 5, 100);\n  eq(times.slice(1).map((t, i) => t - times[i]), [100, 200, 400]);\n});\ntest(\"Rethrows the last error\", async () => eq((await throwsError(() => retry(flaky(9), 3, 10)))?.message, \"fail 3\"));\ntest(\"retryLog\", async () => eq(await retryLog(flaky(2), 5, 10), { value: \"ok\", log: [\"attempt 1 failed\", \"attempt 2 failed\"] }));\n"
+  },
+  "review": [
+    {
+      "id": "retry-backoff-1",
+      "prompt": "Why wait longer between each retry?",
+      "options": [
+        "To use less memory",
+        "To give a struggling service time to recover instead of hammering it",
+        "Promises require it",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Exponential backoff."
+    },
+    {
+      "id": "retry-backoff-2",
+      "prompt": "What does this print?",
+      "code": "console.log([1, 2, 3].map((a) => 100 * 2 ** (a - 1)).join());",
+      "options": [
+        "100,200,400",
+        "100,200,300",
+        "200,400,800",
+        "100,100,100"
+      ],
+      "answer": 0,
+      "explanation": "Doubling each time.",
+      "checkOutput": true
+    }
+  ]
+}

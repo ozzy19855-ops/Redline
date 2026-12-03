@@ -1,0 +1,55 @@
+{
+  "id": "timers-callbacks",
+  "moduleId": "js-async",
+  "order": 121,
+  "title": "Timers & Callbacks",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Doing things later\n\nJavaScript runs one thing at a time, but it can **schedule** work for later:\n\n```js\nconsole.log(\"A\");\nsetTimeout(() => console.log(\"C\"), 1000);   // after about 1 second\nconsole.log(\"B\");\n// prints A, B, then C\n```\n\n```js\nconst id = setInterval(() => console.log(\"tick\"), 500);   // repeats\nclearInterval(id);                                          // stops it\nconst t = setTimeout(doSomething, 2000);\nclearTimeout(t);                                            // cancels it\n```\n\nThe code **doesn't wait** at a `setTimeout`: it carries on, and the callback runs later.\n\n> In Redline, timers run on a simulated clock, so a 10-second wait finishes instantly but in the right order.\n",
+  "taskDescription": "1. `countdown(n, onTick, onDone)` calls `onTick(n)`, `onTick(n-1)` … `onTick(1)`, **one second apart** (the first call comes after 1 second), then calls `onDone()` 1 second after the last tick. Use `setInterval` and `clearInterval`.\n2. `delayedGreeting(name, ms, callback)` calls `callback(\"Hello, <name>!\")` after `ms` milliseconds, and returns a **cancel** function that stops it happening\n",
+  "checklist": [
+    "countdown with setInterval",
+    "Stops with clearInterval",
+    "delayedGreeting",
+    "Cancel works"
+  ],
+  "starterCode": "function countdown(n, onTick, onDone) {\n\n}\n\nfunction delayedGreeting(name, ms, callback) {\n\n}\n",
+  "hints": [
+    "countdown: `let current = n; const id = setInterval(() => { if (current > 0) onTick(current--); else { clearInterval(id); onDone(); } }, 1000);`",
+    "`const t = setTimeout(() => callback(`Hello, ${name}!`), ms); return () => clearTimeout(t);`"
+  ],
+  "solutionCode": "function countdown(n, onTick, onDone) {\n  let current = n;\n  const id = setInterval(() => {\n    if (current > 0) {\n      onTick(current--);\n    } else {\n      clearInterval(id);\n      onDone();\n    }\n  }, 1000);\n}\n\nfunction delayedGreeting(name, ms, callback) {\n  const t = setTimeout(() => callback(`Hello, ${name}!`), ms);\n  return () => clearTimeout(t);\n}\n",
+  "validation": {
+    "testCode": "const wait = (ms) => new Promise((r) => setTimeout(r, ms));\ntest(\"countdown timing\", async () => {\n  const log = [];\n  const start = clock();\n  countdown(3, (n) => log.push(`${n}@${clock() - start}`), () => log.push(`done@${clock() - start}`));\n  await wait(10000);\n  eq(log, [\"3@1000\", \"2@2000\", \"1@3000\", \"done@4000\"]);\n});\ntest(\"delayedGreeting\", async () => {\n  let got = null;\n  delayedGreeting(\"Ada\", 500, (msg) => (got = msg));\n  await wait(400); eq(got, null, \"Before 500ms\");\n  await wait(200); eq(got, \"Hello, Ada!\");\n});\ntest(\"Cancelling\", async () => {\n  let called = false;\n  const cancel = delayedGreeting(\"Bo\", 300, () => (called = true));\n  cancel();\n  await wait(1000);\n  eq(called, false);\n});\ntest(\"Uses setInterval\", () => assert(source.includes(\"setInterval\") && source.includes(\"clearInterval\"), \"Use setInterval and clearInterval.\"));\n"
+  },
+  "review": [
+    {
+      "id": "timers-callbacks-1",
+      "prompt": "What does this print?",
+      "code": "console.log(1);\nsetTimeout(() => console.log(2), 0);\nconsole.log(3);",
+      "options": [
+        "1\n3\n2",
+        "1\n2\n3",
+        "2\n1\n3",
+        "1\n3"
+      ],
+      "answer": 0,
+      "explanation": "Even a 0ms timeout waits until the current code finishes.",
+      "checkOutput": true
+    },
+    {
+      "id": "timers-callbacks-2",
+      "prompt": "What does this print?",
+      "code": "setTimeout(() => console.log(\"slow\"), 200);\nsetTimeout(() => console.log(\"fast\"), 100);",
+      "options": [
+        "fast\nslow",
+        "slow\nfast",
+        "slow",
+        "fast"
+      ],
+      "answer": 0,
+      "explanation": "Timers fire in order of their due time.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "generator-expressions",
+  "moduleId": "advanced",
+  "order": 113,
+  "title": "Generator Expressions, any & all",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Lazy comprehensions\n\nSwap the square brackets of a comprehension for round ones and you get a **generator expression**. It produces values on demand instead of building a whole list:\n\n```python\ntotal = sum(n * n for n in range(1_000_000))\n```\n\nNo million-item list is ever stored, perfect when you only need the values once.\n\n## `any()` and `all()`\n\n- `any(...)` → `True` if **at least one** value is truthy\n- `all(...)` → `True` if **every** value is truthy\n\nThey stop as soon as they know the answer:\n\n```python\nscores = [72, 88, 45]\nany(s < 50 for s in scores)    # True — someone failed\nall(s >= 40 for s in scores)   # True — everyone scored 40+\n```\n\n`min()`, `max()` and `\"\".join()` accept generator expressions too:\n\n```python\n\"-\".join(word.upper() for word in [\"a\", \"b\"])   # 'A-B'\n```\n",
+  "taskDescription": "Using generator expressions (round brackets, no lists):\n\n1. `total_length`: the total number of characters across all `passwords`\n2. `has_short`: `True` if any password is shorter than 8 characters\n3. `all_have_digit`: `True` if every password contains at least one digit (`any(ch.isdigit() for ch in pw)` checks one password)\n4. `masked`: the passwords joined by `\", \"` with every character replaced by `*`\n",
+  "checklist": [
+    "`total_length` uses `sum`",
+    "`has_short` uses `any`",
+    "`all_have_digit` uses `all`",
+    "`masked` uses `join`"
+  ],
+  "starterCode": "passwords = [\"hunter2\", \"correcthorse9\", \"pa55word\", \"letmein\"]\n\n# Build total_length, has_short, all_have_digit and masked\n",
+  "hints": [
+    "`total_length = sum(len(pw) for pw in passwords)`",
+    "`all(any(ch.isdigit() for ch in pw) for pw in passwords)`: a generator inside a generator.",
+    "`\", \".join(\"*\" * len(pw) for pw in passwords)`"
+  ],
+  "solutionCode": "passwords = [\"hunter2\", \"correcthorse9\", \"pa55word\", \"letmein\"]\n\ntotal_length = sum(len(pw) for pw in passwords)\nhas_short = any(len(pw) < 8 for pw in passwords)\nall_have_digit = all(any(ch.isdigit() for ch in pw) for pw in passwords)\nmasked = \", \".join(\"*\" * len(pw) for pw in passwords)\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "\\(\\s*\\[",
+        "message": "Pass a generator expression directly — no square brackets needed."
+      }
+    ],
+    "testCode": "def test_values():\n    \"\"\"All four values are correct\"\"\"\n    assert total_length == 35, f\"total_length should be 35, got {total_length!r}.\"\n    assert has_short is True, \"has_short should be True.\"\n    assert all_have_digit is False, \"all_have_digit should be False — letmein has no digit.\"\n    assert masked == \"*******, *************, ********, *******\", f\"Got {masked!r}.\"\n\ndef test_builtins():\n    \"\"\"Uses sum, any, all and join\"\"\"\n    for name in (\"sum(\", \"any(\", \"all(\", \".join(\"):\n        assert name in CODE, f\"Use {name.strip('.(')}().\"\n"
+  },
+  "review": [
+    {
+      "id": "generator-expressions-1",
+      "prompt": "What does this print?",
+      "code": "print(any(n > 5 for n in [1, 7, 3]), all(n > 0 for n in [1, -1]))",
+      "options": [
+        "True False",
+        "False True",
+        "True True",
+        "False False"
+      ],
+      "answer": 0,
+      "explanation": "7 > 5 makes any True; -1 makes all False.",
+      "checkOutput": true
+    },
+    {
+      "id": "generator-expressions-2",
+      "prompt": "What does this print?",
+      "code": "print(\"-\".join(str(n) for n in range(3)))",
+      "options": [
+        "0-1-2",
+        "1-2-3",
+        "012",
+        "0, 1, 2"
+      ],
+      "answer": 0,
+      "explanation": "join glues the strings with dashes.",
+      "checkOutput": true
+    }
+  ]
+}

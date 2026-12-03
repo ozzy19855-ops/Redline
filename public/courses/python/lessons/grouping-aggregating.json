@@ -1,0 +1,52 @@
+{
+  "id": "grouping-aggregating",
+  "moduleId": "data-processing",
+  "order": 134,
+  "title": "Grouping & Totals",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Group, then summarise\n\nMost reports are \"group by something, then add up / count / average\":\n\n```python\nfrom collections import defaultdict\n\ntotals = defaultdict(float)\ncounts = defaultdict(int)\nfor sale in sales:\n    totals[sale[\"region\"]] += sale[\"amount\"]\n    counts[sale[\"region\"]] += 1\n\naverages = {r: totals[r] / counts[r] for r in totals}\n```\n\n`itertools.groupby` also groups, but only **consecutive** items, so sort by the key first.\n",
+  "taskDescription": "Sales are dicts like `{\"region\": \"north\", \"rep\": \"ada\", \"amount\": 120.0}`.\n\n1. `totals_by(sales, field)` returns `{value: total amount}` for any field, rounded to 2 places\n2. `summary(sales, field)` returns `{value: {\"count\": n, \"total\": t, \"average\": a}}` with totals and averages rounded to 2 places\n3. `top_rep(sales)` returns the rep with the highest total\n",
+  "checklist": [
+    "totals_by",
+    "summary",
+    "top_rep"
+  ],
+  "starterCode": "from collections import defaultdict\n",
+  "hints": [
+    "`totals[s[field]] += s[\"amount\"]` with a `defaultdict(float)`",
+    "`max(totals, key=totals.get)`"
+  ],
+  "solutionCode": "from collections import defaultdict\n\ndef totals_by(sales, field):\n    totals = defaultdict(float)\n    for s in sales:\n        totals[s[field]] += s[\"amount\"]\n    return {k: round(v, 2) for k, v in totals.items()}\n\ndef summary(sales, field):\n    groups = defaultdict(list)\n    for s in sales:\n        groups[s[field]].append(s[\"amount\"])\n    return {\n        k: {\"count\": len(v), \"total\": round(sum(v), 2), \"average\": round(sum(v) / len(v), 2)}\n        for k, v in groups.items()\n    }\n\ndef top_rep(sales):\n    totals = totals_by(sales, \"rep\")\n    return max(totals, key=totals.get)\n",
+  "validation": {
+    "testCode": "SALES = [\n    {\"region\": \"north\", \"rep\": \"ada\", \"amount\": 120.0},\n    {\"region\": \"south\", \"rep\": \"bo\", \"amount\": 80.5},\n    {\"region\": \"north\", \"rep\": \"bo\", \"amount\": 40.25},\n    {\"region\": \"south\", \"rep\": \"cy\", \"amount\": 99.99},\n]\n\ndef test_totals():\n    \"\"\"totals_by\"\"\"\n    assert totals_by(SALES, \"region\") == {\"north\": 160.25, \"south\": 180.49}\n\ndef test_summary():\n    \"\"\"summary\"\"\"\n    assert summary(SALES, \"rep\")[\"bo\"] == {\"count\": 2, \"total\": 120.75, \"average\": 60.38}\n\ndef test_top():\n    \"\"\"top_rep\"\"\"\n    assert top_rep(SALES) == \"bo\"\n"
+  },
+  "review": [
+    {
+      "id": "grouping-aggregating-1",
+      "prompt": "What must you do before itertools.groupby?",
+      "options": [
+        "Nothing",
+        "Sort by the same key",
+        "Reverse the list",
+        "Remove duplicates"
+      ],
+      "answer": 1,
+      "explanation": "groupby only groups neighbours."
+    },
+    {
+      "id": "grouping-aggregating-2",
+      "prompt": "What does this print?",
+      "code": "from collections import defaultdict\nd = defaultdict(int)\nd['x'] += 2\nprint(dict(d))",
+      "options": [
+        "{'x': 2}",
+        "{'x': 0}",
+        "{}",
+        "KeyError"
+      ],
+      "answer": 0,
+      "explanation": "Missing keys start at 0.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "enums-rust",
+  "moduleId": "rust-enums",
+  "order": 31,
+  "title": "Enums",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# One of several possibilities\n\nAn `enum` lists every form a value can take, and each variant can carry different data:\n\n```rust\nenum Shape {\n    Circle(f64),                       // radius\n    Rect { w: f64, h: f64 },           // named fields\n    Point,                             // no data\n}\n\nfn area(s: &Shape) -> f64 {\n    match s {\n        Shape::Circle(r) => 3.14159 * r * r,\n        Shape::Rect { w, h } => w * h,\n        Shape::Point => 0.0,\n    }\n}\n```\n\nBecause `match` must be exhaustive, adding a new variant makes the compiler point at every place you need to update.\n",
+  "taskDescription": "`enum Shape { Circle(f64), Rect { w: f64, h: f64 }, Triangle(f64, f64, f64) }` (three side lengths)\n\n1. `fn area(s: &Shape) -> f64` (triangle: Heron's formula, `s = (a+b+c)/2`, area = √(s(s−a)(s−b)(s−c)))\n2. `fn perimeter(s: &Shape) -> f64`\n3. `fn name(s: &Shape) -> &'static str` → `\"circle\"`, `\"rectangle\"`/`\"square\"` (equal sides), `\"triangle\"`\n",
+  "checklist": [
+    "area",
+    "perimeter",
+    "name"
+  ],
+  "starterCode": "enum Shape {\n    Circle(f64),\n    Rect { w: f64, h: f64 },\n    Triangle(f64, f64, f64),\n}\n",
+  "hints": [
+    "`Shape::Rect { w, h } if w == h => \"square\",` before the general rectangle arm."
+  ],
+  "solutionCode": "use std::f64::consts::PI;\n\nenum Shape {\n    Circle(f64),\n    Rect { w: f64, h: f64 },\n    Triangle(f64, f64, f64),\n}\n\nfn area(s: &Shape) -> f64 {\n    match s {\n        Shape::Circle(r) => PI * r * r,\n        Shape::Rect { w, h } => w * h,\n        Shape::Triangle(a, b, c) => {\n            let p = (a + b + c) / 2.0;\n            (p * (p - a) * (p - b) * (p - c)).sqrt()\n        }\n    }\n}\n\nfn perimeter(s: &Shape) -> f64 {\n    match s {\n        Shape::Circle(r) => 2.0 * PI * r,\n        Shape::Rect { w, h } => 2.0 * (w + h),\n        Shape::Triangle(a, b, c) => a + b + c,\n    }\n}\n\nfn name(s: &Shape) -> &'static str {\n    match s {\n        Shape::Circle(_) => \"circle\",\n        Shape::Rect { w, h } if w == h => \"square\",\n        Shape::Rect { .. } => \"rectangle\",\n        Shape::Triangle(..) => \"triangle\",\n    }\n}\n",
+  "validation": {
+    "testCode": "check!(\"area\", { near!(area(&Shape::Circle(1.0)), 3.14159265358979); near!(area(&Shape::Rect { w: 2.0, h: 3.0 }), 6.0); near!(area(&Shape::Triangle(3.0, 4.0, 5.0)), 6.0); });\ncheck!(\"perimeter\", { near!(perimeter(&Shape::Rect { w: 2.0, h: 3.0 }), 10.0); near!(perimeter(&Shape::Triangle(3.0, 4.0, 5.0)), 12.0); });\ncheck!(\"name\", { eq!(name(&Shape::Rect { w: 2.0, h: 2.0 }), \"square\"); eq!(name(&Shape::Rect { w: 2.0, h: 3.0 }), \"rectangle\"); eq!(name(&Shape::Circle(1.0)), \"circle\"); });\n"
+  },
+  "review": [
+    {
+      "id": "enums-rust-1",
+      "prompt": "What happens when you add a variant to an enum used in matches without _?",
+      "options": [
+        "Nothing",
+        "The compiler reports every match that doesn't handle it",
+        "It crashes at runtime",
+        "It's ignored"
+      ],
+      "answer": 1,
+      "explanation": "Exhaustiveness checking finds them all."
+    },
+    {
+      "id": "enums-rust-2",
+      "prompt": "What does this print?",
+      "code": "enum Dir { Up, Down }\nlet d = Dir::Down;\nlet s = match d { Dir::Up => 1, Dir::Down => -1 };\nprintln!(\"{s}\");",
+      "options": [
+        "-1",
+        "1",
+        "Down",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The Down arm matches.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "parsing-numbers",
+  "moduleId": "js-numbers-deep",
+  "order": 12,
+  "title": "Parsing & Checking Numbers",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Turning text into numbers safely\n\n```js\nNumber(\"42\");         // 42\nNumber(\"42px\");       // NaN  (the whole string must be a number)\nparseInt(\"42px\");     // 42   (reads digits until it can't)\nparseFloat(\"3.5kg\");  // 3.5\nNumber(\"\");           // 0    (watch out!)\n```\n\n`NaN` means \"not a number\". It isn't equal to anything, even itself, so check with `Number.isNaN(x)`. Other checks:\n\n```js\nNumber.isInteger(5.0);      // true\nNumber.isFinite(1 / 0);     // false (Infinity)\n```\n",
+  "taskDescription": "1. `toNumber(text)` returns the number if the **whole** trimmed text is a valid number, otherwise `null` (empty text is `null` too)\n2. `parsePrice(text)` reads prices like `\"£12.50\"` or `\"12.5 GBP\"` by removing everything except digits and the dot, returning a number or `null`\n3. `average(values)` ignores anything that isn't a finite number and returns the average rounded to 2 places, or `null` if nothing is left\n",
+  "checklist": [
+    "toNumber",
+    "parsePrice",
+    "average"
+  ],
+  "starterCode": "function toNumber(text) {\n\n}\n",
+  "hints": [
+    "`const t = text.trim(); if (t === \"\") return null; const n = Number(t); return Number.isNaN(n) ? null : n;`",
+    "average: `values.filter((v) => typeof v === \"number\" && Number.isFinite(v))`"
+  ],
+  "solutionCode": "function toNumber(text) {\n  const t = text.trim();\n  if (t === \"\") return null;\n  const n = Number(t);\n  return Number.isNaN(n) ? null : n;\n}\n\nfunction parsePrice(text) {\n  const cleaned = text.replace(/[^0-9.]/g, \"\");\n  if (cleaned === \"\") return null;\n  const n = Number(cleaned);\n  return Number.isNaN(n) ? null : n;\n}\n\nfunction average(values) {\n  const nums = values.filter((v) => typeof v === \"number\" && Number.isFinite(v));\n  if (!nums.length) return null;\n  return Math.round((nums.reduce((a, b) => a + b, 0) / nums.length) * 100) / 100;\n}\n",
+  "validation": {
+    "testCode": "test(\"toNumber\", () => { eq(toNumber(\" 42 \"), 42); eq(toNumber(\"3.5\"), 3.5); eq(toNumber(\"42px\"), null); eq(toNumber(\"\"), null); eq(toNumber(\"  \"), null); });\ntest(\"parsePrice\", () => { eq(parsePrice(\"£12.50\"), 12.5); eq(parsePrice(\"12.5 GBP\"), 12.5); eq(parsePrice(\"free\"), null); });\ntest(\"average\", () => { eq(average([1, 2, \"3\", NaN, Infinity, 4]), 2.33); eq(average([\"x\"]), null); });\n"
+  },
+  "review": [
+    {
+      "id": "parsing-numbers-1",
+      "prompt": "What does this print?",
+      "code": "console.log(parseInt(\"12abc\"));",
+      "options": [
+        "12",
+        "NaN",
+        "12abc",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "parseInt reads digits until it stops.",
+      "checkOutput": true
+    },
+    {
+      "id": "parsing-numbers-2",
+      "prompt": "What does this print?",
+      "code": "console.log(NaN === NaN);",
+      "options": [
+        "false",
+        "true",
+        "NaN",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "NaN equals nothing.",
+      "checkOutput": true
+    }
+  ]
+}

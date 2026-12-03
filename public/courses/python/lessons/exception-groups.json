@@ -1,0 +1,50 @@
+{
+  "id": "exception-groups",
+  "moduleId": "exceptions-deep",
+  "order": 104,
+  "title": "Exception Groups & except*",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Several errors at once\n\nSometimes many things fail together (for example, several validation checks or several tasks). Python can raise them all at once in an `ExceptionGroup`:\n\n```python\nerrors = []\nif not name: errors.append(ValueError(\"name is empty\"))\nif age < 0: errors.append(ValueError(\"age is negative\"))\nif errors:\n    raise ExceptionGroup(\"invalid user\", errors)\n```\n\n`except*` handles each type inside the group:\n\n```python\ntry:\n    validate(user)\nexcept* ValueError as group:\n    for e in group.exceptions:\n        print(e)\n```\n",
+  "taskDescription": "1. `validate(user)` checks a dict and raises an `ExceptionGroup(\"invalid user\", [...])` containing:\n   - `ValueError(\"name is empty\")` if the name is empty\n   - `ValueError(\"age is negative\")` if the age is negative\n   - `TypeError(\"age must be a number\")` if the age isn't an int\n   If nothing is wrong, it returns `True`\n2. `problems(user)` calls `validate` and returns a sorted list of all the error messages (an empty list if valid), using `except*`\n",
+  "checklist": [
+    "validate raises a group",
+    "validate returns True when valid",
+    "problems uses except*"
+  ],
+  "starterCode": "def validate(user):\n    pass\n\ndef problems(user):\n    pass\n",
+  "hints": [
+    "Collect errors in a list; check `isinstance(user[\"age\"], int)` before comparing it.",
+    "Two handlers: `except* ValueError as g:` and `except* TypeError as g:`, adding `str(e)` for `e in g.exceptions`."
+  ],
+  "solutionCode": "def validate(user):\n    errors = []\n    if not user.get(\"name\"):\n        errors.append(ValueError(\"name is empty\"))\n    age = user.get(\"age\")\n    if not isinstance(age, int):\n        errors.append(TypeError(\"age must be a number\"))\n    elif age < 0:\n        errors.append(ValueError(\"age is negative\"))\n    if errors:\n        raise ExceptionGroup(\"invalid user\", errors)\n    return True\n\ndef problems(user):\n    found = []\n    try:\n        validate(user)\n    except* ValueError as group:\n        found += [str(e) for e in group.exceptions]\n    except* TypeError as group:\n        found += [str(e) for e in group.exceptions]\n    return sorted(found)\n",
+  "validation": {
+    "testCode": "def test_valid():\n    \"\"\"Valid user\"\"\"\n    assert validate({\"name\": \"Ada\", \"age\": 36}) is True and problems({\"name\": \"Ada\", \"age\": 36}) == []\n\ndef test_group():\n    \"\"\"validate raises a group\"\"\"\n    try:\n        validate({\"name\": \"\", \"age\": -1})\n    except ExceptionGroup as g:\n        assert sorted(str(e) for e in g.exceptions) == [\"age is negative\", \"name is empty\"]\n    else:\n        assert False, \"Raise an ExceptionGroup.\"\n\ndef test_problems():\n    \"\"\"problems uses except*\"\"\"\n    assert problems({\"name\": \"\", \"age\": \"ten\"}) == [\"age must be a number\", \"name is empty\"]\n    assert \"except*\" in CODE.replace(\" *\", \"*\")\n"
+  },
+  "review": [
+    {
+      "id": "exception-groups-1",
+      "prompt": "What does an ExceptionGroup hold?",
+      "options": [
+        "One exception",
+        "Several exceptions raised together",
+        "A list of tracebacks",
+        "Warnings"
+      ],
+      "answer": 1,
+      "explanation": "Many errors at once."
+    },
+    {
+      "id": "exception-groups-2",
+      "prompt": "Which syntax handles exceptions inside a group by type?",
+      "options": [
+        "except all",
+        "except*",
+        "catch",
+        "except group"
+      ],
+      "answer": 1,
+      "explanation": "except* matches inside groups."
+    }
+  ]
+}

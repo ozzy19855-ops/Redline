@@ -1,0 +1,53 @@
+{
+  "id": "classes-luau",
+  "moduleId": "luau-oop",
+  "order": 47,
+  "title": "Classes with Metatables",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Object-oriented Luau\n\nThe classic Luau class pattern:\n\n```lua\nlocal Dog = {}\nDog.__index = Dog               -- instances look up methods in Dog\n\nfunction Dog.new(name: string)\n  local self = setmetatable({}, Dog)\n  self.name = name\n  self.tricks = {}\n  return self\nend\n\nfunction Dog:learn(trick)       -- the colon adds a hidden \"self\" parameter\n  table.insert(self.tricks, trick)\n  return self\nend\n\nfunction Dog:describe()\n  return `{self.name} knows {#self.tricks} tricks`\nend\n\nlocal rex = Dog.new(\"Rex\")\nrex:learn(\"sit\"):learn(\"roll\")  -- the colon passes rex as self\nprint(rex:describe())           --> Rex knows 2 tricks\n```\n\n`obj:method(x)` is shorthand for `obj.method(obj, x)`. Mixing up `.` and `:` is the most common Luau OOP bug!\n",
+  "taskDescription": "Create a `BankAccount` class:\n\n- `BankAccount.new(owner, balance)`, where balance defaults to 0\n- `:deposit(amount)` returns the new balance\n- `:withdraw(amount)` raises `error(\"Insufficient funds\", 0)` when the balance is too low. Otherwise it returns the new balance.\n- `:history()` returns a list of strings like `\"deposit 50\"` and `\"withdraw 20\"`\n- Methods must be **shared** (defined on `BankAccount`), not copied into every instance\n",
+  "checklist": [
+    "Constructor",
+    "deposit / withdraw",
+    "Insufficient funds",
+    "history",
+    "Shared methods"
+  ],
+  "starterCode": "local BankAccount = {}\nBankAccount.__index = BankAccount\n",
+  "hints": [
+    "`function BankAccount.new(owner, balance) local self = setmetatable({}, BankAccount) self.owner = owner self.balance = balance or 0 self.log = {} return self end`"
+  ],
+  "solutionCode": "local BankAccount = {}\nBankAccount.__index = BankAccount\n\nfunction BankAccount.new(owner, balance)\n  local self = setmetatable({}, BankAccount)\n  self.owner = owner\n  self.balance = balance or 0\n  self.log = {}\n  return self\nend\n\nfunction BankAccount:deposit(amount)\n  self.balance += amount\n  table.insert(self.log, \"deposit \" .. amount)\n  return self.balance\nend\n\nfunction BankAccount:withdraw(amount)\n  if amount > self.balance then error(\"Insufficient funds\", 0) end\n  self.balance -= amount\n  table.insert(self.log, \"withdraw \" .. amount)\n  return self.balance\nend\n\nfunction BankAccount:history()\n  return table.clone(self.log)\nend\n",
+  "validation": {
+    "testCode": "test(\"Account\", function() local a = BankAccount.new(\"Ada\", 10); eq(a:deposit(50), 60); eq(a:withdraw(20), 40); eq(a:history(), {\"deposit 50\", \"withdraw 20\"}); eq(BankAccount.new(\"Bo\").balance, 0) end)\ntest(\"Insufficient\", function() local a = BankAccount.new(\"Ada\", 5); eq(throws(function() a:withdraw(6) end), \"Insufficient funds\"); eq(a.balance, 5) end)\ntest(\"Shared methods\", function() local a = BankAccount.new(\"x\"); eq(rawget(a, \"deposit\"), nil, \"deposit stored on the instance\"); eq(getmetatable(a), BankAccount) end)\n"
+  },
+  "review": [
+    {
+      "id": "classes-luau-1",
+      "prompt": "What does this print?",
+      "code": "local C = {}\nC.__index = C\nfunction C.new(n) return setmetatable({n = n}, C) end\nfunction C:get() return self.n end\nprint(C.new(5):get(), C.get({n = 9}))",
+      "options": [
+        "5\t9",
+        "5\tnil",
+        "nil\t9",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": ":get() passes the object as self; C.get(t) passes t explicitly.",
+      "checkOutput": true
+    },
+    {
+      "id": "classes-luau-2",
+      "prompt": "What does obj:move(5) mean?",
+      "options": [
+        "obj.move(5)",
+        "obj.move(obj, 5)",
+        "move(obj)",
+        "obj = move(5)"
+      ],
+      "answer": 1,
+      "explanation": "The colon passes obj as the first argument."
+    }
+  ]
+}

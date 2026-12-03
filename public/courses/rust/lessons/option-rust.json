@@ -1,0 +1,53 @@
+{
+  "id": "option-rust",
+  "moduleId": "rust-enums",
+  "order": 32,
+  "title": "Option",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# No null, just Option\n\nRust has no null. A value that might be missing is an `Option<T>`:\n\n```rust\nenum Option<T> { Some(T), None }   // built in\n\nfn find_user(id: u32) -> Option<String> { ... }\n\nmatch find_user(7) {\n    Some(name) => println!(\"found {name}\"),\n    None => println!(\"no such user\"),\n}\n\nfind_user(7).unwrap_or(\"guest\".to_string());\nfind_user(7).map(|n| n.len());          // Option<usize>\nfind_user(7).is_some();\n```\n\nYou can't accidentally use a missing value: the compiler makes you handle `None`. `unwrap()` panics on `None`, use it only when you're certain.\n",
+  "taskDescription": "1. `fn first_even(values: &[i32]) -> Option<i32>`\n2. `fn divide(a: f64, b: f64) -> Option<f64>` (`None` for division by zero)\n3. `fn initial(name: &str) -> Option<char>` (the first character, upper-cased; `None` for an empty name)\n4. `fn total_length(names: &[Option<&str>]) -> usize`: add up the lengths of the names that are present\n",
+  "checklist": [
+    "first_even",
+    "divide",
+    "initial",
+    "total_length"
+  ],
+  "starterCode": "fn first_even(values: &[i32]) -> Option<i32> {\n    todo!()\n}\n\nfn divide(a: f64, b: f64) -> Option<f64> {\n    todo!()\n}\n\nfn initial(name: &str) -> Option<char> {\n    todo!()\n}\n\nfn total_length(names: &[Option<&str>]) -> usize {\n    todo!()\n}\n",
+  "hints": [
+    "initial: `name.chars().next().map(|c| c.to_ascii_uppercase())`",
+    "total_length: `names.iter().map(|n| n.map_or(0, |s| s.len())).sum()`"
+  ],
+  "solutionCode": "fn first_even(values: &[i32]) -> Option<i32> {\n    for &v in values {\n        if v % 2 == 0 {\n            return Some(v);\n        }\n    }\n    None\n}\n\nfn divide(a: f64, b: f64) -> Option<f64> {\n    if b == 0.0 { None } else { Some(a / b) }\n}\n\nfn initial(name: &str) -> Option<char> {\n    name.chars().next().map(|c| c.to_ascii_uppercase())\n}\n\nfn total_length(names: &[Option<&str>]) -> usize {\n    names.iter().map(|n| n.map_or(0, |s| s.len())).sum()\n}\n",
+  "validation": {
+    "testCode": "check!(\"first_even\", { eq!(first_even(&[3, 7, 8, 10]), Some(8)); eq!(first_even(&[1, 3]), None); });\ncheck!(\"divide\", { eq!(divide(9.0, 3.0), Some(3.0)); eq!(divide(1.0, 0.0), None); });\ncheck!(\"initial\", { eq!(initial(\"ada\"), Some('A')); eq!(initial(\"\"), None); });\ncheck!(\"total_length\", { eq!(total_length(&[Some(\"Ada\"), None, Some(\"Bo\")]), 5); });\n"
+  },
+  "review": [
+    {
+      "id": "option-rust-1",
+      "prompt": "What does this print?",
+      "code": "let a: Option<i32> = Some(4);\nlet b: Option<i32> = None;\nprintln!(\"{:?} {}\", a.map(|x| x * 2), b.unwrap_or(-1));",
+      "options": [
+        "Some(8) -1",
+        "8 -1",
+        "Some(8) None",
+        "Some(4) -1"
+      ],
+      "answer": 0,
+      "explanation": "map transforms Some; unwrap_or gives a default.",
+      "checkOutput": true
+    },
+    {
+      "id": "option-rust-2",
+      "prompt": "What does unwrap() do on None?",
+      "options": [
+        "Returns 0",
+        "Panics",
+        "Returns None",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Only unwrap when you're sure."
+    }
+  ]
+}

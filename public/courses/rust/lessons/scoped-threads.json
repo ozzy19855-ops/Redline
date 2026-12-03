@@ -1,0 +1,49 @@
+{
+  "id": "scoped-threads",
+  "moduleId": "rust-concurrency",
+  "order": 69,
+  "title": "Scoped Threads",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Borrowing across threads safely\n\n`thread::scope` guarantees every thread finishes before the scope ends, so threads can **borrow** local data, no `move`, `Arc` or cloning needed:\n\n```rust\nlet data = vec![1, 2, 3, 4, 5, 6];\nlet (left, right) = data.split_at(3);\nlet (a, b) = std::thread::scope(|s| {\n    let h1 = s.spawn(|| left.iter().sum::<i32>());\n    let h2 = s.spawn(|| right.iter().sum::<i32>());\n    (h1.join().unwrap(), h2.join().unwrap())\n});\n```\n\nYou can even give each thread a mutable slice with `chunks_mut`, because the slices don't overlap.\n",
+  "taskDescription": "1. `fn parallel_max(v: &[i32]) -> Option<i32>`: split in half, find each half's max in a scoped thread, combine\n2. `fn double_in_place(v: &mut [i32], parts: usize)`: double every element, giving each scoped thread its own `chunks_mut` slice\n3. `fn count_matches(lines: &[&str], word: &str) -> usize`: one scoped thread per line counting occurrences of word, summed\n",
+  "checklist": [
+    "parallel_max",
+    "double_in_place with chunks_mut",
+    "count_matches"
+  ],
+  "starterCode": "use std::thread;\n\nfn parallel_max(v: &[i32]) -> Option<i32> {\n    todo!()\n}\n\nfn double_in_place(v: &mut [i32], parts: usize) {\n    todo!()\n}\n\nfn count_matches(lines: &[&str], word: &str) -> usize {\n    todo!()\n}\n",
+  "hints": [
+    "double_in_place: `let size = ((v.len() + parts - 1) / parts).max(1); thread::scope(|s| { for chunk in v.chunks_mut(size) { s.spawn(move || for x in chunk.iter_mut() { *x *= 2; }); } });`"
+  ],
+  "solutionCode": "use std::thread;\n\nfn parallel_max(v: &[i32]) -> Option<i32> {\n    if v.is_empty() {\n        return None;\n    }\n    let (left, right) = v.split_at(v.len() / 2);\n    let (a, b) = thread::scope(|s| {\n        let h1 = s.spawn(|| left.iter().copied().max());\n        let h2 = s.spawn(|| right.iter().copied().max());\n        (h1.join().unwrap(), h2.join().unwrap())\n    });\n    a.max(b)\n}\n\nfn double_in_place(v: &mut [i32], parts: usize) {\n    let size = ((v.len() + parts - 1) / parts.max(1)).max(1);\n    thread::scope(|s| {\n        for chunk in v.chunks_mut(size) {\n            s.spawn(move || {\n                for x in chunk.iter_mut() {\n                    *x *= 2;\n                }\n            });\n        }\n    });\n}\n\nfn count_matches(lines: &[&str], word: &str) -> usize {\n    thread::scope(|s| {\n        let handles: Vec<_> = lines.iter().map(|line| s.spawn(move || line.split_whitespace().filter(|w| *w == word).count())).collect();\n        handles.into_iter().map(|h| h.join().unwrap()).sum()\n    })\n}\n",
+  "validation": {
+    "testCode": "check!(\"parallel_max\", { eq!(parallel_max(&[3, 9, -2, 7, 11, 0]), Some(11)); eq!(parallel_max(&[4]), Some(4)); eq!(parallel_max(&[]), None); expect!(has!(\"scope\"), \"Use thread::scope.\"); });\ncheck!(\"double_in_place\", { let mut v: Vec<i32> = (1..=10).collect(); double_in_place(&mut v, 3); eq!(v, (1..=10).map(|x| x * 2).collect::<Vec<_>>()); expect!(has!(\"chunks_mut\"), \"Use chunks_mut.\"); });\ncheck!(\"count_matches\", { eq!(count_matches(&[\"the cat\", \"the dog and the bird\", \"no\"], \"the\"), 3); });\n"
+  },
+  "review": [
+    {
+      "id": "scoped-threads-1",
+      "prompt": "Why can scoped threads borrow local variables?",
+      "options": [
+        "They copy them",
+        "The scope guarantees all threads finish before the borrowed data goes away",
+        "They use unsafe",
+        "They can't"
+      ],
+      "answer": 1,
+      "explanation": "The borrow checker can prove it's safe."
+    },
+    {
+      "id": "scoped-threads-2",
+      "prompt": "Why can several threads each get a &mut slice from chunks_mut?",
+      "options": [
+        "They can't",
+        "The slices don't overlap, so no two threads touch the same element",
+        "Mutex is used internally",
+        "The compiler copies them"
+      ],
+      "answer": 1,
+      "explanation": "Disjoint mutable borrows are fine."
+    }
+  ]
+}

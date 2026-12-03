@@ -1,0 +1,52 @@
+{
+  "id": "raii-destructors",
+  "moduleId": "cpp-memory",
+  "order": 51,
+  "title": "Destructors & RAII",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Cleanup that can't be forgotten\n\nA **destructor** (`~ClassName()`) runs automatically when an object is destroyed, when it goes out of scope, or its owner is destroyed:\n\n```cpp\nclass Timer {\npublic:\n    Timer(std::string label) : label(label) { std::cout << label << \" start\\n\"; }\n    ~Timer() { std::cout << label << \" end\\n\"; }\nprivate:\n    std::string label;\n};\n\n{\n    Timer t(\"load\");     // \"load start\"\n}                        // \"load end\" — guaranteed\n```\n\n**RAII** (Resource Acquisition Is Initialisation): acquire a resource in a constructor, release it in the destructor. Files, locks, memory and network connections all work this way in C++, so cleanup happens even when you return early.\n\nObjects are destroyed in the **reverse** order they were created.\n",
+  "taskDescription": "Write `class ScopedLog` that records events into a shared `std::vector<std::string>& log` passed to its constructor:\n\n- the constructor pushes `\"open <name>\"`\n- the destructor pushes `\"close <name>\"`\n\nThen write `void demo(std::vector<std::string>& log)` that creates `ScopedLog a(log, \"A\")`, then, inside an inner block, `ScopedLog b(log, \"B\")`, then after the block creates `ScopedLog c(log, \"C\")`.\n\nThe log should end up as: open A, open B, close B, open C, close C, close A.\n",
+  "checklist": [
+    "Constructor logs open",
+    "Destructor logs close",
+    "demo gives the right order"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nclass ScopedLog {\npublic:\n\nprivate:\n};\n\nvoid demo(std::vector<std::string>& log) {\n}\n",
+  "hints": [
+    "Store a reference member: `std::vector<std::string>& log;` and initialise it in the initialiser list.",
+    "`~ScopedLog() { log.push_back(\"close \" + name); }`"
+  ],
+  "solutionCode": "#include <string>\n#include <vector>\n\nclass ScopedLog {\npublic:\n    ScopedLog(std::vector<std::string>& log, std::string name) : log(log), name(std::move(name)) {\n        log.push_back(\"open \" + this->name);\n    }\n    ~ScopedLog() { log.push_back(\"close \" + name); }\n\nprivate:\n    std::vector<std::string>& log;\n    std::string name;\n};\n\nvoid demo(std::vector<std::string>& log) {\n    ScopedLog a(log, \"A\");\n    {\n        ScopedLog b(log, \"B\");\n    }\n    ScopedLog c(log, \"C\");\n}\n",
+  "validation": {
+    "testCode": "TEST(\"Open and close\") { std::vector<std::string> log; { ScopedLog x(log, \"X\"); EQ(log, std::vector<std::string>{\"open X\"}); } EQ(log, std::vector<std::string>{\"open X\", \"close X\"}); }\nTEST(\"demo order\") { std::vector<std::string> log; demo(log); EQ(log, std::vector<std::string>{\"open A\", \"open B\", \"close B\", \"open C\", \"close C\", \"close A\"}); }\n"
+  },
+  "review": [
+    {
+      "id": "raii-destructors-1",
+      "prompt": "What does this print?",
+      "code": "struct T { char c; T(char x) : c(x) { std::cout << c; } ~T() { std::cout << (char)(c - 32); } };\n{ T a('a'); T b('b'); }",
+      "options": [
+        "abBA",
+        "abAB",
+        "aAbB",
+        "ab"
+      ],
+      "answer": 0,
+      "explanation": "Destruction happens in reverse order.",
+      "checkOutput": true
+    },
+    {
+      "id": "raii-destructors-2",
+      "prompt": "What does RAII guarantee?",
+      "options": [
+        "Speed",
+        "Resources are released automatically when their owner is destroyed",
+        "No exceptions",
+        "Garbage collection"
+      ],
+      "answer": 1,
+      "explanation": "Cleanup is tied to object lifetime."
+    }
+  ]
+}

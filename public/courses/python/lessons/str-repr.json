@@ -1,0 +1,52 @@
+{
+  "id": "str-repr",
+  "moduleId": "classes-deep",
+  "order": 84,
+  "title": "__str__ vs __repr__",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Two ways to show an object\n\n- `__str__` is for **people**: what `print(obj)` and `str(obj)` show\n- `__repr__` is for **programmers**: what you see in the shell, in lists and in debugging. Ideally it looks like code that would recreate the object\n\n```python\nclass Point:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __repr__(self):\n        return f\"Point({self.x}, {self.y})\"\n    def __str__(self):\n        return f\"({self.x}, {self.y})\"\n\np = Point(1, 2)\nprint(p)      # (1, 2)\nprint([p])    # [Point(1, 2)]   lists use repr\n```\n\nIf you only write one, write `__repr__`: `str()` falls back to it.\n",
+  "taskDescription": "Write `class Money` with `amount` (a number) and `currency` (default `\"GBP\"`):\n\n- `__repr__` returns e.g. `Money(12.5, 'GBP')`\n- `__str__` returns e.g. `£12.50` for GBP, `$12.50` for USD, otherwise `12.50 EUR` style\n",
+  "checklist": [
+    "__repr__",
+    "__str__ for GBP and USD",
+    "__str__ for other currencies"
+  ],
+  "starterCode": "class Money:\n    def __init__(self, amount, currency=\"GBP\"):\n        self.amount = amount\n        self.currency = currency\n",
+  "hints": [
+    "`return f\"Money({self.amount!r}, {self.currency!r})\"`",
+    "Keep a dict of symbols: `{\"GBP\": \"£\", \"USD\": \"$\"}`"
+  ],
+  "solutionCode": "class Money:\n    SYMBOLS = {\"GBP\": \"£\", \"USD\": \"$\"}\n\n    def __init__(self, amount, currency=\"GBP\"):\n        self.amount = amount\n        self.currency = currency\n\n    def __repr__(self):\n        return f\"Money({self.amount!r}, {self.currency!r})\"\n\n    def __str__(self):\n        symbol = self.SYMBOLS.get(self.currency)\n        if symbol:\n            return f\"{symbol}{self.amount:.2f}\"\n        return f\"{self.amount:.2f} {self.currency}\"\n",
+  "validation": {
+    "testCode": "def test_repr():\n    \"\"\"__repr__\"\"\"\n    assert repr(Money(12.5)) == \"Money(12.5, 'GBP')\" and str([Money(1, \"USD\")]) == \"[Money(1, 'USD')]\"\n\ndef test_str():\n    \"\"\"__str__\"\"\"\n    assert str(Money(12.5)) == \"£12.50\" and str(Money(3, \"USD\")) == \"$3.00\" and str(Money(7.1, \"EUR\")) == \"7.10 EUR\"\n"
+  },
+  "review": [
+    {
+      "id": "str-repr-1",
+      "prompt": "What does `print([obj])` use to show obj?",
+      "options": [
+        "__str__",
+        "__repr__",
+        "__format__",
+        "__name__"
+      ],
+      "answer": 1,
+      "explanation": "Containers use repr for their items."
+    },
+    {
+      "id": "str-repr-2",
+      "prompt": "What does this print?",
+      "code": "print(repr('hi'))",
+      "options": [
+        "hi",
+        "'hi'",
+        "\"hi\"",
+        "str"
+      ],
+      "answer": 1,
+      "explanation": "repr of a string includes the quotes.",
+      "checkOutput": true
+    }
+  ]
+}

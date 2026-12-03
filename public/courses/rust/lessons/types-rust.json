@@ -1,0 +1,56 @@
+{
+  "id": "types-rust",
+  "moduleId": "rust-foundations",
+  "order": 3,
+  "title": "Scalar Types & Casting",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Numbers, bools and chars\n\n| Type | Meaning |\n|---|---|\n| `i8 i16 i32 i64 i128` | signed integers (`i32` is the default) |\n| `u8 u16 u32 u64 usize` | unsigned (`usize` is used for indexes and lengths) |\n| `f64`, `f32` | decimals (`f64` is the default) |\n| `bool` | `true` / `false` |\n| `char` | one Unicode character, in single quotes: `'R'`, `'🦀'` |\n\nRust never converts between number types silently. Use `as`:\n\n```rust\nlet total: i32 = 17;\nlet people: i32 = 5;\nlet share = total as f64 / people as f64;   // 3.4\nlet letter = (b'a' + 2) as char;            // 'c'\n```\n\nInteger overflow is caught: in debug builds, `255u8 + 1` panics. Use `checked_add`, `wrapping_add` or `saturating_add` to choose what happens.\n",
+  "taskDescription": "1. `fn average(a: i32, b: i32, c: i32) -> f64`\n2. `fn to_fahrenheit(c: f64) -> f64` (`c * 9 / 5 + 32`)\n3. `fn safe_add(a: u8, b: u8) -> u8` that **saturates** at 255 instead of overflowing\n4. `fn letter_at(n: u8) -> char`: 0 → `'a'`, 25 → `'z'`\n",
+  "checklist": [
+    "average",
+    "to_fahrenheit",
+    "safe_add saturates",
+    "letter_at"
+  ],
+  "starterCode": "fn average(a: i32, b: i32, c: i32) -> f64 {\n    todo!()\n}\n\nfn to_fahrenheit(c: f64) -> f64 {\n    todo!()\n}\n\nfn safe_add(a: u8, b: u8) -> u8 {\n    todo!()\n}\n\nfn letter_at(n: u8) -> char {\n    todo!()\n}\n",
+  "hints": [
+    "`(a + b + c) as f64 / 3.0`",
+    "`a.saturating_add(b)`",
+    "`(b'a' + n) as char`"
+  ],
+  "solutionCode": "fn average(a: i32, b: i32, c: i32) -> f64 {\n    (a + b + c) as f64 / 3.0\n}\n\nfn to_fahrenheit(c: f64) -> f64 {\n    c * 9.0 / 5.0 + 32.0\n}\n\nfn safe_add(a: u8, b: u8) -> u8 {\n    a.saturating_add(b)\n}\n\nfn letter_at(n: u8) -> char {\n    (b'a' + n) as char\n}\n",
+  "validation": {
+    "testCode": "check!(\"average\", { near!(average(1, 2, 2), 1.6666666667); });\ncheck!(\"to_fahrenheit\", { near!(to_fahrenheit(100.0), 212.0); near!(to_fahrenheit(-40.0), -40.0); });\ncheck!(\"safe_add\", { eq!(safe_add(200, 100), 255); eq!(safe_add(1, 2), 3); });\ncheck!(\"letter_at\", { eq!(letter_at(0), 'a'); eq!(letter_at(25), 'z'); });\n"
+  },
+  "review": [
+    {
+      "id": "types-rust-1",
+      "prompt": "What does this print?",
+      "code": "let a = 7 / 2;\nlet b = 7.0 / 2.0;\nprintln!(\"{} {}\", a, b);",
+      "options": [
+        "3 3.5",
+        "3.5 3.5",
+        "3 3",
+        "4 3.5"
+      ],
+      "answer": 0,
+      "explanation": "Integer division truncates.",
+      "checkOutput": true
+    },
+    {
+      "id": "types-rust-2",
+      "prompt": "What does this print?",
+      "code": "let x: u8 = 250;\nprintln!(\"{:?} {}\", x.checked_add(10), x.wrapping_add(10));",
+      "options": [
+        "None 4",
+        "Some(260) 4",
+        "None 255",
+        "260 4"
+      ],
+      "answer": 0,
+      "explanation": "checked_add gives None on overflow; wrapping_add wraps around to 4.",
+      "checkOutput": true
+    }
+  ]
+}

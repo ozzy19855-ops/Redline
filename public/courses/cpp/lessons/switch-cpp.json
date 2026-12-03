@@ -1,0 +1,52 @@
+{
+  "id": "switch-cpp",
+  "moduleId": "cpp-logic",
+  "order": 14,
+  "title": "switch",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Choosing between many values\n\n`switch` compares one integer or `char` value against fixed cases:\n\n```cpp\nswitch (choice) {\n    case 1:\n        std::cout << \"Start\\n\";\n        break;\n    case 2:\n    case 3:                 // several cases can share code\n        std::cout << \"Options\\n\";\n        break;\n    default:\n        std::cout << \"Unknown\\n\";\n}\n```\n\nForgetting `break` makes execution **fall through** into the next case, usually a bug. `switch` doesn't work on `std::string`.\n",
+  "taskDescription": "1. `std::string dayName(int d)`: 1 → `\"Monday\"` … 7 → `\"Sunday\"`, anything else `\"Invalid\"`\n2. `int daysInMonth(int month, bool leap)`: use a switch with shared cases (30-day months together, 31-day months together, February separate). Invalid months return `0`.\n3. `double calculate(double a, char op, double b)` for `+ - * /`; division by zero or an unknown operator returns `0`\n",
+  "checklist": [
+    "dayName",
+    "daysInMonth",
+    "calculate"
+  ],
+  "starterCode": "#include <string>\n\nstd::string dayName(int d) {\n    return \"\";\n}\n\nint daysInMonth(int month, bool leap) {\n    return 0;\n}\n\ndouble calculate(double a, char op, double b) {\n    return 0;\n}\n",
+  "hints": [
+    "`case 4: case 6: case 9: case 11: return 30;`",
+    "In calculate, `case '/': return b == 0 ? 0 : a / b;`"
+  ],
+  "solutionCode": "#include <string>\n\nstd::string dayName(int d) {\n    switch (d) {\n        case 1: return \"Monday\";\n        case 2: return \"Tuesday\";\n        case 3: return \"Wednesday\";\n        case 4: return \"Thursday\";\n        case 5: return \"Friday\";\n        case 6: return \"Saturday\";\n        case 7: return \"Sunday\";\n        default: return \"Invalid\";\n    }\n}\n\nint daysInMonth(int month, bool leap) {\n    switch (month) {\n        case 4: case 6: case 9: case 11:\n            return 30;\n        case 2:\n            return leap ? 29 : 28;\n        case 1: case 3: case 5: case 7: case 8: case 10: case 12:\n            return 31;\n        default:\n            return 0;\n    }\n}\n\ndouble calculate(double a, char op, double b) {\n    switch (op) {\n        case '+': return a + b;\n        case '-': return a - b;\n        case '*': return a * b;\n        case '/': return b == 0 ? 0 : a / b;\n        default: return 0;\n    }\n}\n",
+  "validation": {
+    "testCode": "TEST(\"dayName\") { EQ(dayName(1), \"Monday\"); EQ(dayName(7), \"Sunday\"); EQ(dayName(8), \"Invalid\"); }\nTEST(\"daysInMonth\") { EQ(daysInMonth(2, true), 29); EQ(daysInMonth(2, false), 28); EQ(daysInMonth(9, false), 30); EQ(daysInMonth(12, false), 31); EQ(daysInMonth(13, false), 0); EXPECT(HAS(\"switch\"), \"Use a switch.\"); }\nTEST(\"calculate\") { EQ(calculate(6, '*', 7), 42.0); EQ(calculate(1, '/', 0), 0.0); EQ(calculate(1, '?', 2), 0.0); EQ(calculate(9, '/', 2), 4.5); }\n"
+  },
+  "review": [
+    {
+      "id": "switch-cpp-1",
+      "prompt": "What does this print?",
+      "code": "int x = 1;\nswitch (x) {\n    case 1: std::cout << \"one \";\n    case 2: std::cout << \"two \";\n        break;\n    default: std::cout << \"other\";\n}",
+      "options": [
+        "one two ",
+        "one ",
+        "one two other",
+        "two "
+      ],
+      "answer": 0,
+      "explanation": "Without break, case 1 falls through into case 2.",
+      "checkOutput": true
+    },
+    {
+      "id": "switch-cpp-2",
+      "prompt": "Can you switch on a std::string?",
+      "options": [
+        "Yes",
+        "No, only integers, chars and enums",
+        "Only in C++23",
+        "Only with default"
+      ],
+      "answer": 1,
+      "explanation": "Use if / else if for strings."
+    }
+  ]
+}

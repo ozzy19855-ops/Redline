@@ -1,0 +1,53 @@
+{
+  "id": "callbacks-higher-order",
+  "moduleId": "js-functions-deep",
+  "order": 49,
+  "title": "Passing Functions Around",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions as values\n\nFunctions can be stored in variables, passed to other functions and returned from them. A function that takes or returns a function is **higher-order**:\n\n```js\nfunction repeat(n, action) {\n  for (let i = 0; i < n; i++) action(i);\n}\nrepeat(3, (i) => console.log(\"Turn\", i));\n\nconst shout = (fn) => (text) => fn(text).toUpperCase();\n```\n\nThis is how `map`, `filter`, `setTimeout` and event handlers all work: you hand over a function for them to call later.\n",
+  "taskDescription": "1. `applyTimes(fn, n, value)` applies `fn` to `value` n times: `applyTimes(x => x * 2, 3, 1)` is 8\n2. `myMap(items, fn)` behaves like `map` (passing item and index) without using `map`\n3. `myFilter(items, test)` behaves like `filter` without using `filter`\n4. `pipe(...fns)` returns a function that passes a value through each function left to right\n",
+  "checklist": [
+    "applyTimes",
+    "myMap",
+    "myFilter",
+    "pipe"
+  ],
+  "starterCode": "function applyTimes(fn, n, value) {\n\n}\n",
+  "hints": [
+    "myMap: loop with an index and push `fn(items[i], i)`",
+    "`const pipe = (...fns) => (x) => fns.reduce((v, f) => f(v), x);`"
+  ],
+  "solutionCode": "function applyTimes(fn, n, value) {\n  for (let i = 0; i < n; i++) value = fn(value);\n  return value;\n}\n\nfunction myMap(items, fn) {\n  const out = [];\n  for (let i = 0; i < items.length; i++) out.push(fn(items[i], i));\n  return out;\n}\n\nfunction myFilter(items, test) {\n  const out = [];\n  for (const item of items) if (test(item)) out.push(item);\n  return out;\n}\n\nfunction pipe(...fns) {\n  return (x) => fns.reduce((v, f) => f(v), x);\n}\n",
+  "validation": {
+    "testCode": "test(\"applyTimes\", () => { eq(applyTimes((x) => x * 2, 3, 1), 8); eq(applyTimes((s) => s + \"!\", 2, \"hi\"), \"hi!!\"); });\ntest(\"myMap\", () => { eq(myMap([1, 2], (x, i) => x * 10 + i), [10, 21]); assert(!/\\.map\\(/.test(source)); });\ntest(\"myFilter\", () => { eq(myFilter([1, 2, 3, 4], (x) => x % 2 === 0), [2, 4]); assert(!/\\.filter\\(/.test(source)); });\ntest(\"pipe\", () => { eq(pipe((x) => x + 1, (x) => x * 3)(2), 9); eq(pipe()(5), 5); });\n"
+  },
+  "review": [
+    {
+      "id": "callbacks-higher-order-1",
+      "prompt": "What does this print?",
+      "code": "const twice = (f) => (x) => f(f(x));\nconsole.log(twice((n) => n + 3)(1));",
+      "options": [
+        "7",
+        "4",
+        "6",
+        "5"
+      ],
+      "answer": 0,
+      "explanation": "1 + 3 + 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "callbacks-higher-order-2",
+      "prompt": "What is a higher-order function?",
+      "options": [
+        "A very fast function",
+        "One that takes or returns a function",
+        "A recursive function",
+        "A method"
+      ],
+      "answer": 1,
+      "explanation": "Functions as values."
+    }
+  ]
+}

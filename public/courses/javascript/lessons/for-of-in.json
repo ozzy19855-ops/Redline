@@ -1,0 +1,54 @@
+{
+  "id": "for-of-in",
+  "moduleId": "js-loops-deep",
+  "order": 36,
+  "title": "for...of and for...in",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Two kinds of for loop\n\n`for...of` loops over **values** of anything iterable: arrays, strings, Maps, Sets:\n\n```js\nfor (const fruit of [\"apple\", \"pear\"]) console.log(fruit);\nfor (const ch of \"hey\") console.log(ch);\nfor (const [i, fruit] of [\"apple\", \"pear\"].entries()) console.log(i, fruit);\n```\n\n`for...in` loops over the **keys** of an object:\n\n```js\nconst ages = { ada: 36, bo: 20 };\nfor (const name in ages) console.log(name, ages[name]);\n```\n\nDon't use `for...in` on arrays: it gives string indexes and can include extra properties. Use `for...of`.\n",
+  "taskDescription": "1. `countVowels(text)` uses `for...of` over the string\n2. `numbered(items)` returns `[\"1. a\", \"2. b\"]` using `for...of` with `.entries()`\n3. `invert(obj)` uses `for...in` to swap keys and values: `{a: \"x\"}` gives `{x: \"a\"}`\n4. `totalStock(stock)` uses `for...in` to add up every value of an object\n",
+  "checklist": [
+    "countVowels",
+    "numbered",
+    "invert",
+    "totalStock",
+    "Uses both loops"
+  ],
+  "starterCode": "function countVowels(text) {\n\n}\n",
+  "hints": [
+    "`for (const ch of text.toLowerCase()) if (\"aeiou\".includes(ch)) count++;`",
+    "`for (const [i, item] of items.entries()) out.push(`${i + 1}. ${item}`);`"
+  ],
+  "solutionCode": "function countVowels(text) {\n  let count = 0;\n  for (const ch of text.toLowerCase()) {\n    if (\"aeiou\".includes(ch)) count++;\n  }\n  return count;\n}\n\nfunction numbered(items) {\n  const out = [];\n  for (const [i, item] of items.entries()) out.push(`${i + 1}. ${item}`);\n  return out;\n}\n\nfunction invert(obj) {\n  const out = {};\n  for (const key in obj) out[obj[key]] = key;\n  return out;\n}\n\nfunction totalStock(stock) {\n  let total = 0;\n  for (const item in stock) total += stock[item];\n  return total;\n}\n",
+  "validation": {
+    "testCode": "test(\"countVowels\", () => { eq(countVowels(\"Hello World\"), 3); eq(countVowels(\"xyz\"), 0); });\ntest(\"numbered\", () => eq(numbered([\"a\", \"b\"]), [\"1. a\", \"2. b\"]));\ntest(\"invert\", () => eq(invert({ a: \"x\", b: \"y\" }), { x: \"a\", y: \"b\" }));\ntest(\"totalStock\", () => eq(totalStock({ pens: 4, pads: 10 }), 14));\ntest(\"Uses both loops\", () => assert(/for\\s*\\(\\s*const\\s+\\w+\\s+of/.test(source) && /for\\s*\\(\\s*const\\s+\\w+\\s+in/.test(source)));\n"
+  },
+  "review": [
+    {
+      "id": "for-of-in-1",
+      "prompt": "What does this print?",
+      "code": "for (const x in [\"a\", \"b\"]) console.log(typeof x);",
+      "options": [
+        "string\nstring",
+        "number\nnumber",
+        "a\nb",
+        "object"
+      ],
+      "answer": 0,
+      "explanation": "for...in gives string keys.",
+      "checkOutput": true
+    },
+    {
+      "id": "for-of-in-2",
+      "prompt": "Which loop should you use for an array's values?",
+      "options": [
+        "for...in",
+        "for...of",
+        "while only",
+        "do...while"
+      ],
+      "answer": 1,
+      "explanation": "for...of gives values."
+    }
+  ]
+}

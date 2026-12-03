@@ -1,0 +1,56 @@
+{
+  "id": "special-methods",
+  "moduleId": "oop",
+  "order": 82,
+  "title": "Special Methods & Dataclasses",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Making objects feel built-in\n\nMethods with double underscores (\"dunder\" methods) let your objects work with Python's operators and functions:\n\n| Method | Used by |\n|---|---|\n| `__str__` | `print(obj)`, `str(obj)` |\n| `__repr__` | the console, debugging |\n| `__eq__` | `a == b` |\n| `__add__` | `a + b` |\n| `__len__` | `len(obj)` |\n\n```python\nclass Money:\n    def __init__(self, pence):\n        self.pence = pence\n\n    def __str__(self):\n        return f\"£{self.pence / 100:.2f}\"\n\n    def __add__(self, other):\n        return Money(self.pence + other.pence)\n\nprint(Money(150) + Money(275))   # £4.25\n```\n\n## Dataclasses\n\nFor classes that mostly hold data, `@dataclass` writes `__init__`, `__repr__` and `__eq__` for you:\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass\nclass Point:\n    x: int\n    y: int\n\nPoint(1, 2) == Point(1, 2)   # True\n```\n",
+  "taskDescription": "Create a class `Vector` for 2D vectors:\n\n- `__init__(self, x, y)` stores both values\n- `__str__` returns `\"Vector(x, y)\"`, e.g. `\"Vector(1, 2)\"`\n- `__add__` returns a **new** `Vector` with the x values added and the y values added\n- `__eq__` returns `True` when both x and y match\n\nThen create a dataclass `Player` with fields `name: str` and `score: int = 0`.\n",
+  "checklist": [
+    "`__str__` formats the vector",
+    "`+` makes a new Vector",
+    "`==` compares values",
+    "`Player` is a dataclass"
+  ],
+  "starterCode": "from dataclasses import dataclass\n\n\nclass Vector:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n\n# Add __str__, __add__ and __eq__ to Vector, then create the Player dataclass\n",
+  "hints": [
+    "`def __str__(self): return f\"Vector({self.x}, {self.y})\"`",
+    "`__add__(self, other)` returns `Vector(self.x + other.x, self.y + other.y)`.",
+    "Put `@dataclass` on the line above `class Player:`, then `name: str` and `score: int = 0`."
+  ],
+  "solutionCode": "from dataclasses import dataclass\n\n\nclass Vector:\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n\n    def __str__(self):\n        return f\"Vector({self.x}, {self.y})\"\n\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n\n    def __eq__(self, other):\n        return self.x == other.x and self.y == other.y\n\n\n@dataclass\nclass Player:\n    name: str\n    score: int = 0\n",
+  "validation": {
+    "testCode": "import dataclasses\n\ndef test_str():\n    \"\"\"str() formats the vector\"\"\"\n    assert str(Vector(1, 2)) == \"Vector(1, 2)\", f\"Got {str(Vector(1, 2))!r}.\"\n\ndef test_add():\n    \"\"\"+ returns a new Vector\"\"\"\n    a, b = Vector(1, 2), Vector(3, 4)\n    c = a + b\n    assert isinstance(c, Vector) and (c.x, c.y) == (4, 6), \"Vector(1, 2) + Vector(3, 4) should be Vector(4, 6).\"\n    assert (a.x, a.y) == (1, 2), \"Don't change the original vectors.\"\n\ndef test_eq():\n    \"\"\"== compares values\"\"\"\n    assert Vector(2, 3) == Vector(2, 3), \"Equal values should compare equal.\"\n    assert not (Vector(2, 3) == Vector(3, 2)), \"Different values should not be equal.\"\n\ndef test_player():\n    \"\"\"Player is a dataclass\"\"\"\n    assert dataclasses.is_dataclass(Player), \"Decorate Player with @dataclass.\"\n    assert Player(\"Ana\") == Player(\"Ana\", 0), \"score should default to 0.\"\n    assert Player(\"Ben\", 5).score == 5\n"
+  },
+  "review": [
+    {
+      "id": "special-methods-1",
+      "prompt": "What does this print?",
+      "code": "class P:\n    def __init__(self, n):\n        self.n = n\n    def __str__(self):\n        return f\"P{self.n}\"\nprint(P(3))",
+      "options": [
+        "P3",
+        "<P object>",
+        "3",
+        "P(3)"
+      ],
+      "answer": 0,
+      "explanation": "print uses __str__.",
+      "checkOutput": true
+    },
+    {
+      "id": "special-methods-2",
+      "prompt": "What does this print?",
+      "code": "from dataclasses import dataclass\n@dataclass\nclass Pt:\n    x: int\n    y: int = 0\nprint(Pt(1) == Pt(1, 0), Pt(2))",
+      "options": [
+        "True Pt(x=2, y=0)",
+        "False Pt(x=2, y=0)",
+        "True Pt(2)",
+        "True <Pt object>"
+      ],
+      "answer": 0,
+      "explanation": "Dataclasses write __eq__ and __repr__ for you.",
+      "checkOutput": true
+    }
+  ]
+}

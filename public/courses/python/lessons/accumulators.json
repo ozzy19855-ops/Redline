@@ -1,0 +1,67 @@
+{
+  "id": "accumulators",
+  "moduleId": "loops",
+  "order": 31,
+  "title": "Accumulator Patterns",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Building up a result\n\nAn **accumulator** is a variable you update on every pass of a loop. Start it at a neutral value, then add to it:\n\n```python\ntotal = 0\nfor n in range(1, 5):\n    total += n\nprint(total)   # 10\n```\n\nThe same pattern counts things:\n\n```python\nvowels = 0\nfor ch in \"banana\":\n    if ch in \"aeiou\":\n        vowels += 1\n```\n\n…and builds strings:\n\n```python\nbar = \"\"\nfor _ in range(4):\n    bar += \"#\"\nprint(bar)     # ####\n```\n\nPick the starting value carefully: `0` for sums and counts, `\"\"` for text, `1` for products.\n",
+  "taskDescription": "Using loops and accumulators (no `sum()`), create:\n\n1. `even_total`: the sum of all **even** numbers from 1 to 100 inclusive\n2. `sevens`: how many numbers from 1 to 99 are divisible by 7\n3. `factorial`: `10 × 9 × 8 × … × 1`\n",
+  "checklist": [
+    "`even_total` built with a loop",
+    "`sevens` counts with a loop",
+    "`factorial` multiplies with a loop"
+  ],
+  "starterCode": "even_total = 0\nsevens = 0\nfactorial = 1\n\n# Fill each accumulator with a loop\n",
+  "hints": [
+    "`for n in range(1, 101):` then `if n % 2 == 0: even_total += n`.",
+    "For sevens, add 1 whenever `n % 7 == 0`.",
+    "`for n in range(1, 11): factorial *= n`"
+  ],
+  "solutionCode": "even_total = 0\nsevens = 0\nfactorial = 1\n\nfor n in range(1, 101):\n    if n % 2 == 0:\n        even_total += n\n\nfor n in range(1, 100):\n    if n % 7 == 0:\n        sevens += 1\n\nfor n in range(1, 11):\n    factorial *= n\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "\\bsum\\s*\\(",
+        "message": "Build the total with a loop instead of sum()."
+      },
+      {
+        "pattern": "2550|3628800|\\bsevens\\s*=\\s*14\\b",
+        "message": "Calculate the answers with loops rather than typing them in."
+      },
+      {
+        "pattern": "\\bmath\\b",
+        "message": "Multiply in a loop instead of using the math module."
+      }
+    ],
+    "testCode": "def test_even_total():\n    \"\"\"even_total is 2550\"\"\"\n    assert even_total == 2550, f\"even_total should be 2550, got {even_total!r}.\"\n\ndef test_sevens():\n    \"\"\"sevens is 14\"\"\"\n    assert sevens == 14, f\"sevens should be 14, got {sevens!r}.\"\n\ndef test_factorial():\n    \"\"\"factorial is 3628800\"\"\"\n    assert factorial == 3628800, f\"factorial should be 3628800, got {factorial!r}.\"\n\ndef test_loops():\n    \"\"\"Uses loops\"\"\"\n    assert CODE.count(\"for \") + CODE.count(\"while \") >= 1, \"Use loops to build each value.\"\n"
+  },
+  "review": [
+    {
+      "id": "accumulators-1",
+      "prompt": "What does this print?",
+      "code": "word = \"\"\nfor ch in \"cat\":\n    word = ch + word\nprint(word)",
+      "options": [
+        "cat",
+        "tac",
+        "ccc",
+        "act"
+      ],
+      "answer": 1,
+      "explanation": "Each letter is added to the front, reversing the word.",
+      "checkOutput": true
+    },
+    {
+      "id": "accumulators-2",
+      "prompt": "What's the right starting value for a product accumulator?",
+      "options": [
+        "0",
+        "1",
+        "\"\"",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "Multiplying by 0 would always give 0, so start at 1."
+    }
+  ]
+}

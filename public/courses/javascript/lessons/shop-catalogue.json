@@ -1,0 +1,51 @@
+{
+  "id": "shop-catalogue",
+  "moduleId": "js-project-shop",
+  "order": 106,
+  "title": "Project: Shop Catalogue",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Project: an online shop\n\nOver five lessons you'll build the core of a shop: a catalogue, a cart, discount codes, checkout with a receipt, and a command line to drive it.\n\nStart with the **catalogue**. A `Map` keyed by SKU (product code) gives instant lookups. Store **copies** of the items so outside code can't change stock behind the catalogue's back.\n",
+  "taskDescription": "Write `class Catalogue(items)` using the provided `CATALOGUE` data:\n\n1. a private `Map` of SKU → item (store copies)\n2. `find(sku)` returns the item or `null`\n3. `inStock()` returns SKUs with stock above 0\n4. `search(text)` returns SKUs whose name contains the text (case-insensitive)\n5. `take(sku, qty)` reduces stock, throwing `Error(\"Unknown product: SKU\")` or `Error(\"Only N NAME left\")` if there isn't enough\n",
+  "checklist": [
+    "find",
+    "Stores copies",
+    "inStock and search",
+    "take"
+  ],
+  "starterCode": "const CATALOGUE = [\n  { sku: \"TEA\", name: \"Green Tea\", price: 3.5, stock: 10 },\n  { sku: \"MUG\", name: \"Mug\", price: 8, stock: 3 },\n  { sku: \"PEN\", name: \"Pen\", price: 1.25, stock: 0 },\n];\n\nclass Catalogue {\n\n}\n",
+  "hints": [
+    "`for (const item of items) this.#items.set(item.sku, { ...item });`",
+    "`[...this.#items.values()].filter(...)`"
+  ],
+  "solutionCode": "const CATALOGUE = [\n  { sku: \"TEA\", name: \"Green Tea\", price: 3.5, stock: 10 },\n  { sku: \"MUG\", name: \"Mug\", price: 8, stock: 3 },\n  { sku: \"PEN\", name: \"Pen\", price: 1.25, stock: 0 },\n];\n\nclass Catalogue {\n  #items = new Map();\n\n  constructor(items) {\n    for (const item of items) this.#items.set(item.sku, { ...item });\n  }\n\n  find(sku) {\n    return this.#items.get(sku) ?? null;\n  }\n\n  inStock() {\n    return [...this.#items.values()].filter((i) => i.stock > 0).map((i) => i.sku);\n  }\n\n  search(text) {\n    const t = text.toLowerCase();\n    return [...this.#items.values()].filter((i) => i.name.toLowerCase().includes(t)).map((i) => i.sku);\n  }\n\n  take(sku, qty) {\n    const item = this.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    if (item.stock < qty) throw new Error(`Only ${item.stock} ${item.name} left`);\n    item.stock -= qty;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"find\", () => { const c = new Catalogue(CATALOGUE); eq(c.find(\"MUG\").price, 8); eq(c.find(\"NOPE\"), null); });\ntest(\"Stores copies\", () => { const data = [{ sku: \"A\", name: \"A\", price: 1, stock: 5 }]; const c = new Catalogue(data); data[0].stock = 0; eq(c.find(\"A\").stock, 5); });\ntest(\"inStock and search\", () => { const c = new Catalogue(CATALOGUE); eq(c.inStock(), [\"TEA\", \"MUG\"]); eq(c.search(\"TEA\"), [\"TEA\"]); eq(c.search(\"e\"), [\"TEA\", \"PEN\"]); });\ntest(\"take\", async () => {\n  const c = new Catalogue(CATALOGUE);\n  c.take(\"MUG\", 2);\n  eq(c.find(\"MUG\").stock, 1);\n  eq((await throwsError(() => c.take(\"MUG\", 2)))?.message, \"Only 1 Mug left\");\n  eq((await throwsError(() => c.take(\"XYZ\", 1)))?.message, \"Unknown product: XYZ\");\n  eq(CATALOGUE[1].stock, 3, \"The original data shouldn't change\");\n});\n"
+  },
+  "review": [
+    {
+      "id": "shop-catalogue-1",
+      "prompt": "Why store copies of the items?",
+      "options": [
+        "Speed",
+        "So code outside the catalogue can't change stock behind its back",
+        "Maps need copies",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "Protect the data."
+    },
+    {
+      "id": "shop-catalogue-2",
+      "prompt": "Why key the Map by SKU?",
+      "options": [
+        "Alphabetical order",
+        "Instant lookups by product code",
+        "SKUs are numbers",
+        "Maps require strings"
+      ],
+      "answer": 1,
+      "explanation": "find is O(1)."
+    }
+  ]
+}

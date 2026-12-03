@@ -1,0 +1,56 @@
+{
+  "id": "template-literals",
+  "moduleId": "js-foundations",
+  "order": 5,
+  "title": "Strings & Template Literals",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Building text\n\nJoin strings with `+`:\n\n```js\nconst first = \"Ada\";\nconsole.log(\"Hi \" + first + \"!\");     // Hi Ada!\n```\n\n**Template literals** use backticks (`` ` ``) and `${}` to put values straight into text:\n\n```js\nconst item = \"Coffee\";\nconst qty = 3;\nconst price = 2.5;\nconsole.log(`${qty} x ${item} = £${(qty * price).toFixed(2)}`);\n// 3 x Coffee = £7.50\n```\n\n- Anything inside `${ }` is worked out first, including maths and function calls.\n- `.toFixed(2)` formats a number with exactly 2 decimal places, as a string.\n- Template literals can also span several lines.\n",
+  "taskDescription": "Using a **template literal**, print a receipt line for each item:\n\n```\n2 x Tea = £3.00\n3 x Cake = £8.25\nTotal: £11.25\n```\n\nUse the variables given. Every price needs 2 decimal places.\n",
+  "checklist": [
+    "Use backticks and ${}",
+    "Tea line",
+    "Cake line",
+    "Total line"
+  ],
+  "starterCode": "const teaQty = 2;\nconst teaPrice = 1.5;\nconst cakeQty = 3;\nconst cakePrice = 2.75;\n",
+  "hints": [
+    "`` console.log(`${teaQty} x Tea = £${(teaQty * teaPrice).toFixed(2)}`); ``",
+    "Store each line's cost in a variable so you can add them up for the total."
+  ],
+  "solutionCode": "const teaQty = 2;\nconst teaPrice = 1.5;\nconst cakeQty = 3;\nconst cakePrice = 2.75;\n\nconst tea = teaQty * teaPrice;\nconst cake = cakeQty * cakePrice;\nconsole.log(`${teaQty} x Tea = £${tea.toFixed(2)}`);\nconsole.log(`${cakeQty} x Cake = £${cake.toFixed(2)}`);\nconsole.log(`Total: £${(tea + cake).toFixed(2)}`);\n",
+  "validation": {
+    "testCode": "test(\"Uses template literals\", () => assert(/`[^`]*\\$\\{/.test(source), \"Use a template literal with ${...}.\"));\ntest(\"Uses toFixed\", () => assert(source.includes(\"toFixed(2)\"), \"Format money with .toFixed(2).\"));\n",
+    "expectedStdout": "2 x Tea = £3.00\n3 x Cake = £8.25\nTotal: £11.25\n"
+  },
+  "review": [
+    {
+      "id": "template-literals-1",
+      "prompt": "What does this print?",
+      "code": "const n = 4;\nconsole.log(`${n} doubled is ${n * 2}`);",
+      "options": [
+        "4 doubled is 8",
+        "${n} doubled is ${n * 2}",
+        "n doubled is n * 2",
+        "4 doubled is n * 2"
+      ],
+      "answer": 0,
+      "explanation": "Expressions inside ${} are evaluated.",
+      "checkOutput": true
+    },
+    {
+      "id": "template-literals-2",
+      "prompt": "What does this print?",
+      "code": "console.log((3.456).toFixed(2));",
+      "options": [
+        "3.46",
+        "3.45",
+        "3.456",
+        "3.5"
+      ],
+      "answer": 0,
+      "explanation": "toFixed(2) rounds to two decimal places.",
+      "checkOutput": true
+    }
+  ]
+}

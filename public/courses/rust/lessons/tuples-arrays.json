@@ -1,0 +1,55 @@
+{
+  "id": "tuples-arrays",
+  "moduleId": "rust-functions",
+  "order": 13,
+  "title": "Tuples & Arrays",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Fixed-size groups\n\n**Tuples** group values of different types:\n\n```rust\nlet person: (&str, u32) = (\"Ada\", 36);\nlet (name, age) = person;\nperson.0;   // \"Ada\"\n```\n\n**Arrays** hold a fixed number of values of one type:\n\n```rust\nlet scores: [i32; 5] = [90, 85, 70, 60, 100];\nlet zeros = [0; 10];          // ten zeros\nscores.len();                 // 5\nscores[0];                    // 90\nscores.iter().sum::<i32>();   // 405\n```\n\nOut-of-range indexes are **caught**: `scores[10]` panics instead of reading garbage memory. `scores.get(10)` returns `None` instead of panicking.\n",
+  "taskDescription": "1. `fn min_max(values: [i32; 5]) -> (i32, i32)`\n2. `fn swap_pair(p: (i32, String)) -> (String, i32)`\n3. `fn safe_get(values: [i32; 5], i: usize) -> i32` returns the value, or 0 if the index is out of range (use `.get`)\n4. `fn rotate_left(values: [i32; 5]) -> [i32; 5]` moves everything one place left, wrapping the first to the end\n",
+  "checklist": [
+    "min_max",
+    "swap_pair",
+    "safe_get",
+    "rotate_left"
+  ],
+  "starterCode": "fn min_max(values: [i32; 5]) -> (i32, i32) {\n    todo!()\n}\n\nfn swap_pair(p: (i32, String)) -> (String, i32) {\n    todo!()\n}\n\nfn safe_get(values: [i32; 5], i: usize) -> i32 {\n    todo!()\n}\n\nfn rotate_left(values: [i32; 5]) -> [i32; 5] {\n    todo!()\n}\n",
+  "hints": [
+    "safe_get: `*values.get(i).unwrap_or(&0)` or `values.get(i).copied().unwrap_or(0)`",
+    "rotate_left: arrays have a `rotate_left(1)` method, or copy with indexes `(i + 1) % 5`."
+  ],
+  "solutionCode": "fn min_max(values: [i32; 5]) -> (i32, i32) {\n    let mut lo = values[0];\n    let mut hi = values[0];\n    for v in values {\n        if v < lo { lo = v; }\n        if v > hi { hi = v; }\n    }\n    (lo, hi)\n}\n\nfn swap_pair(p: (i32, String)) -> (String, i32) {\n    let (n, s) = p;\n    (s, n)\n}\n\nfn safe_get(values: [i32; 5], i: usize) -> i32 {\n    values.get(i).copied().unwrap_or(0)\n}\n\nfn rotate_left(values: [i32; 5]) -> [i32; 5] {\n    let mut out = [0; 5];\n    for i in 0..5 {\n        out[i] = values[(i + 1) % 5];\n    }\n    out\n}\n",
+  "validation": {
+    "testCode": "check!(\"min_max\", { eq!(min_max([4, -2, 9, 0, 3]), (-2, 9)); });\ncheck!(\"swap_pair\", { eq!(swap_pair((7, \"seven\".to_string())), (\"seven\".to_string(), 7)); });\ncheck!(\"safe_get\", { eq!(safe_get([1, 2, 3, 4, 5], 2), 3); eq!(safe_get([1, 2, 3, 4, 5], 9), 0); });\ncheck!(\"rotate_left\", { eq!(rotate_left([1, 2, 3, 4, 5]), [2, 3, 4, 5, 1]); });\n"
+  },
+  "review": [
+    {
+      "id": "tuples-arrays-1",
+      "prompt": "What does this print?",
+      "code": "let t = (1, (2, 3), 4);\nprintln!(\"{}\", t.1 .1 + t.2);",
+      "options": [
+        "7",
+        "5",
+        "6",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "t.1 is (2, 3); its .1 is 3; plus 4.",
+      "checkOutput": true
+    },
+    {
+      "id": "tuples-arrays-2",
+      "prompt": "What does this print?",
+      "code": "let a = [7; 3];\nprintln!(\"{:?} {:?}\", a, a.get(5));",
+      "options": [
+        "[7, 7, 7] None",
+        "[7, 7, 7] 0",
+        "[3, 3, 3] None",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "[value; count]; get returns None out of range.",
+      "checkOutput": true
+    }
+  ]
+}

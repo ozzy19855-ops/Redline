@@ -1,0 +1,51 @@
+{
+  "id": "cte-basics",
+  "moduleId": "sql-ctes",
+  "order": 56,
+  "title": "WITH (CTEs)",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Naming a subquery\n\nA **common table expression** (CTE) gives a subquery a name at the top, so the main query reads like a story:\n\n```sql\nWITH order_totals AS (\n  SELECT order_id, SUM(qty * unit_price) AS total\n  FROM order_items\n  GROUP BY order_id\n)\nSELECT AVG(total) AS avg_order, MAX(total) AS biggest\nFROM order_totals;\n```\n\nCTEs exist only for that one statement. They make complex queries much easier to read than nested subqueries.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `players` | id, handle, region, joined |\n| `matches` | id, played_on, mode |\n| `scores` | match_id, player_id, points, kills, won |\n",
+  "taskDescription": "Using a CTE called `totals` (one row per player: `handle`, `points`, `wins`), return `handle`, `points` and `wins` for players whose points are above the average of all players' totals, most points first.\n",
+  "checklist": [
+    "CTE totals",
+    "Above average",
+    "Ordering"
+  ],
+  "starterCode": "WITH totals AS (\n  -- per-player totals\n)\nSELECT * FROM totals;\n",
+  "hints": [
+    "`WITH totals AS (SELECT p.handle, SUM(s.points) AS points, SUM(s.won) AS wins FROM players p JOIN scores s ON s.player_id = p.id GROUP BY p.id)`",
+    "`WHERE points > (SELECT AVG(points) FROM totals)`"
+  ],
+  "solutionCode": "WITH totals AS (\n  SELECT p.handle, SUM(s.points) AS points, SUM(s.won) AS wins\n  FROM players p\n  JOIN scores s ON s.player_id = p.id\n  GROUP BY p.id\n)\nSELECT handle, points, wins\nFROM totals\nWHERE points > (SELECT AVG(points) FROM totals)\nORDER BY points DESC;\n",
+  "validation": {
+    "testCode": "test(\"Above average\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"handle\",\"points\",\"wins\"], \"Column names\"); eq(s.rows, [[\"pixel\",6200,3],[\"byte\",4750,4],[\"nova\",4400,2]]); });\ntest(\"CTE\", () => assert(/WITH\\s+totals\\s+AS/i.test(source), \"Use a CTE named totals.\"));\n",
+    "setup": "CREATE TABLE players (id INTEGER PRIMARY KEY, handle TEXT NOT NULL UNIQUE, region TEXT, joined TEXT);\nCREATE TABLE matches (id INTEGER PRIMARY KEY, played_on TEXT, mode TEXT);\nCREATE TABLE scores (match_id INTEGER REFERENCES matches(id), player_id INTEGER REFERENCES players(id), points INTEGER, kills INTEGER, won INTEGER);\nINSERT INTO players VALUES (1,'pixel','EU','2024-01-02'),(2,'nova','NA','2024-01-05'),(3,'byte','EU','2024-01-20'),(4,'echo','AS','2024-02-11'),(5,'zen','NA','2024-03-01'),(6,'drift','EU','2024-03-15');\nINSERT INTO matches VALUES (1,'2024-04-01','duel'),(2,'2024-04-01','squad'),(3,'2024-04-02','duel'),(4,'2024-04-03','squad'),(5,'2024-04-05','duel'),(6,'2024-04-06','squad'),(7,'2024-04-08','duel'),(8,'2024-04-09','squad');\nINSERT INTO scores VALUES\n (1,1,1200,8,1),(1,2,900,5,0),\n (2,1,800,4,1),(2,3,1500,11,1),(2,4,700,3,0),(2,5,650,2,0),\n (3,2,1300,9,1),(3,6,1100,7,0),\n (4,1,950,6,0),(4,2,1400,10,1),(4,5,1250,8,1),(4,6,600,2,0),\n (5,3,1000,6,1),(5,4,1000,6,0),\n (6,1,1700,12,1),(6,3,900,5,1),(6,4,1100,7,0),(6,6,500,1,0),\n (7,5,1600,11,1),(7,1,1550,10,0),\n (8,2,800,4,0),(8,3,1350,9,1),(8,4,1200,8,1),(8,5,700,3,0);\n"
+  },
+  "review": [
+    {
+      "id": "cte-basics-1",
+      "prompt": "How long does a CTE exist?",
+      "options": [
+        "Forever",
+        "For the one statement it's part of",
+        "Until COMMIT",
+        "Until DROP"
+      ],
+      "answer": 1,
+      "explanation": "It's scoped to the statement."
+    },
+    {
+      "id": "cte-basics-2",
+      "prompt": "Can the main query refer to a CTE more than once?",
+      "options": [
+        "No",
+        "Yes",
+        "Only twice",
+        "Only with UNION"
+      ],
+      "answer": 1,
+      "explanation": "That's one of its advantages over subqueries."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "arc-mutex",
+  "moduleId": "rust-concurrency",
+  "order": 68,
+  "title": "Arc & Mutex",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Shared state between threads\n\nWhen threads really must share data, use `Arc` (atomic reference counting) to share ownership and `Mutex` to allow one writer at a time:\n\n```rust\nuse std::sync::{Arc, Mutex};\nuse std::thread;\n\nlet counter = Arc::new(Mutex::new(0));\nlet mut handles = vec![];\nfor _ in 0..10 {\n    let c = Arc::clone(&counter);\n    handles.push(thread::spawn(move || {\n        *c.lock().unwrap() += 1;     // the lock is released when the guard is dropped\n    }));\n}\nfor h in handles { h.join().unwrap(); }\nprintln!(\"{}\", *counter.lock().unwrap());   // 10\n```\n\n`RwLock` allows many readers or one writer. Atomics (`AtomicUsize`) are even lighter for simple counters.\n",
+  "taskDescription": "1. `fn count_in_threads(threads: usize, per_thread: usize) -> usize` using `Arc<Mutex<usize>>`\n2. `fn word_freq_parallel(texts: Vec<String>) -> HashMap<String, usize>`: one thread per text, all updating one shared `Arc<Mutex<HashMap<..>>>` (lower-cased words)\n3. `fn atomic_count(threads: usize, per_thread: usize) -> usize` using `Arc<AtomicUsize>` and `fetch_add`\n",
+  "checklist": [
+    "count_in_threads",
+    "word_freq_parallel",
+    "atomic_count"
+  ],
+  "starterCode": "use std::collections::HashMap;\nuse std::sync::atomic::{AtomicUsize, Ordering};\nuse std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn count_in_threads(threads: usize, per_thread: usize) -> usize {\n    todo!()\n}\n\nfn word_freq_parallel(texts: Vec<String>) -> HashMap<String, usize> {\n    todo!()\n}\n\nfn atomic_count(threads: usize, per_thread: usize) -> usize {\n    todo!()\n}\n",
+  "hints": [
+    "Get the final value with `Arc::try_unwrap(shared).unwrap().into_inner().unwrap()`, or just lock it once more.",
+    "atomic: `counter.fetch_add(1, Ordering::Relaxed);` and read it with `load(Ordering::SeqCst)`."
+  ],
+  "solutionCode": "use std::collections::HashMap;\nuse std::sync::atomic::{AtomicUsize, Ordering};\nuse std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn count_in_threads(threads: usize, per_thread: usize) -> usize {\n    let counter = Arc::new(Mutex::new(0usize));\n    let handles: Vec<_> = (0..threads)\n        .map(|_| {\n            let c = Arc::clone(&counter);\n            thread::spawn(move || {\n                for _ in 0..per_thread {\n                    *c.lock().unwrap() += 1;\n                }\n            })\n        })\n        .collect();\n    for h in handles {\n        h.join().unwrap();\n    }\n    let total = *counter.lock().unwrap();\n    total\n}\n\nfn word_freq_parallel(texts: Vec<String>) -> HashMap<String, usize> {\n    let shared = Arc::new(Mutex::new(HashMap::new()));\n    let handles: Vec<_> = texts\n        .into_iter()\n        .map(|text| {\n            let map = Arc::clone(&shared);\n            thread::spawn(move || {\n                for w in text.split_whitespace() {\n                    *map.lock().unwrap().entry(w.to_lowercase()).or_insert(0) += 1;\n                }\n            })\n        })\n        .collect();\n    for h in handles {\n        h.join().unwrap();\n    }\n    let result = shared.lock().unwrap().clone();\n    result\n}\n\nfn atomic_count(threads: usize, per_thread: usize) -> usize {\n    let counter = Arc::new(AtomicUsize::new(0));\n    let handles: Vec<_> = (0..threads)\n        .map(|_| {\n            let c = Arc::clone(&counter);\n            thread::spawn(move || {\n                for _ in 0..per_thread {\n                    c.fetch_add(1, Ordering::Relaxed);\n                }\n            })\n        })\n        .collect();\n    for h in handles {\n        h.join().unwrap();\n    }\n    counter.load(Ordering::SeqCst)\n}\n",
+  "validation": {
+    "testCode": "check!(\"count_in_threads\", { eq!(count_in_threads(8, 1000), 8000); expect!(has!(\"Mutex\"), \"Use a Mutex.\"); });\ncheck!(\"word_freq_parallel\", { let m = word_freq_parallel(vec![\"the cat\".into(), \"The dog\".into(), \"a cat\".into()]); eq!(m.get(\"the\"), Some(&2)); eq!(m.get(\"cat\"), Some(&2)); eq!(m.len(), 4); });\ncheck!(\"atomic_count\", { eq!(atomic_count(4, 2500), 10000); expect!(has!(\"fetch_add\"), \"Use fetch_add.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "arc-mutex-1",
+      "prompt": "Why Arc instead of Rc for threads?",
+      "options": [
+        "Arc is faster",
+        "Arc's reference count is updated atomically, so it's safe across threads",
+        "Rc can't hold Mutex",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Rc isn't Send."
+    },
+    {
+      "id": "arc-mutex-2",
+      "prompt": "When is a Mutex lock released?",
+      "options": [
+        "Manually with unlock()",
+        "When the guard returned by lock() is dropped",
+        "Never",
+        "After one second"
+      ],
+      "answer": 1,
+      "explanation": "RAII again."
+    }
+  ]
+}

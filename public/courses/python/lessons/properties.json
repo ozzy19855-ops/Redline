@@ -1,0 +1,53 @@
+{
+  "id": "properties",
+  "moduleId": "advanced-oop",
+  "order": 211,
+  "title": "Properties",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Attributes with rules\n\nA **property** looks like a normal attribute but runs code when you read or set it:\n\n```python\nclass Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius          # goes through the setter below\n\n    @property\n    def celsius(self):\n        return self._celsius\n\n    @celsius.setter\n    def celsius(self, value):\n        if value < -273.15:\n            raise ValueError(\"below absolute zero\")\n        self._celsius = value\n\n    @property\n    def fahrenheit(self):               # computed, read-only\n        return self._celsius * 9 / 5 + 32\n```\n\nCallers write `t.celsius = 20` and `t.fahrenheit` (no `get_`/`set_` methods) while the class still validates every change. Start with plain attributes and switch to a property later without changing any calling code.\n",
+  "taskDescription": "Write `class Rectangle`:\n\n- `width` and `height` properties that reject values ≤ 0 with `ValueError(\"must be positive\")` (the constructor uses them too)\n- read-only `area` and `perimeter` properties\n- an `is_square` read-only property\n- a `size` property returning `(width, height)` whose setter accepts a tuple and sets both (validated)\n",
+  "checklist": [
+    "Validated width/height",
+    "area and perimeter",
+    "is_square",
+    "size getter and setter"
+  ],
+  "starterCode": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n",
+  "hints": [
+    "Store the real values in `self._width` and `self._height`.",
+    "`@size.setter\ndef size(self, value): self.width, self.height = value`"
+  ],
+  "solutionCode": "class Rectangle:\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    @property\n    def width(self):\n        return self._width\n\n    @width.setter\n    def width(self, value):\n        if value <= 0:\n            raise ValueError(\"must be positive\")\n        self._width = value\n\n    @property\n    def height(self):\n        return self._height\n\n    @height.setter\n    def height(self, value):\n        if value <= 0:\n            raise ValueError(\"must be positive\")\n        self._height = value\n\n    @property\n    def area(self):\n        return self._width * self._height\n\n    @property\n    def perimeter(self):\n        return 2 * (self._width + self._height)\n\n    @property\n    def is_square(self):\n        return self._width == self._height\n\n    @property\n    def size(self):\n        return (self._width, self._height)\n\n    @size.setter\n    def size(self, value):\n        self.width, self.height = value\n",
+  "validation": {
+    "testCode": "def _bad(fn):\n    try:\n        fn()\n    except ValueError:\n        return True\n    return False\n\ndef test_validation():\n    \"\"\"Validated width/height\"\"\"\n    r = Rectangle(2, 3)\n    assert _bad(lambda: setattr(r, \"width\", 0))\n    assert _bad(lambda: Rectangle(-1, 2))\n    assert r.width == 2\n\ndef test_area():\n    \"\"\"area and perimeter\"\"\"\n    r = Rectangle(2, 3)\n    assert r.area == 6 and r.perimeter == 10\n    r.width = 4\n    assert r.area == 12\n    assert _readonly(r, \"area\")\n\ndef _readonly(obj, name):\n    try:\n        setattr(obj, name, 1)\n    except AttributeError:\n        return True\n    return False\n\ndef test_square():\n    \"\"\"is_square\"\"\"\n    assert Rectangle(5, 5).is_square and not Rectangle(5, 4).is_square\n\ndef test_size():\n    \"\"\"size getter and setter\"\"\"\n    r = Rectangle(1, 1)\n    r.size = (7, 8)\n    assert r.size == (7, 8) and r.area == 56\n    assert _bad(lambda: setattr(r, \"size\", (0, 2)))\n"
+  },
+  "review": [
+    {
+      "id": "properties-1",
+      "prompt": "What does this print?",
+      "code": "class C:\n    @property\n    def double(self):\n        return 21 * 2\nprint(C().double)",
+      "options": [
+        "42",
+        "<bound method>",
+        "double",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "A property is accessed like an attribute, without brackets.",
+      "checkOutput": true
+    },
+    {
+      "id": "properties-2",
+      "prompt": "What happens when you assign to a property with no setter?",
+      "options": [
+        "It's stored",
+        "AttributeError",
+        "It's ignored",
+        "The getter changes"
+      ],
+      "answer": 1,
+      "explanation": "Read-only properties reject assignment."
+    }
+  ]
+}

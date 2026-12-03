@@ -1,0 +1,54 @@
+{
+  "id": "proxies",
+  "moduleId": "js-advanced",
+  "order": 144,
+  "title": "Proxy & Reflect",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Intercepting objects\n\nA **Proxy** wraps an object and lets you intercept operations on it, such as reading, writing and deleting:\n\n```js\nconst target = { name: \"Ada\" };\nconst logged = new Proxy(target, {\n  get(obj, prop, receiver) {\n    console.log(`read ${String(prop)}`);\n    return Reflect.get(obj, prop, receiver);   // do the normal thing\n  },\n  set(obj, prop, value) {\n    if (prop === \"age\" && !Number.isInteger(value)) throw new TypeError(\"age must be an integer\");\n    obj[prop] = value;\n    return true;                               // say it worked\n  },\n});\n```\n\nOther traps: `has` (for `in`), `deleteProperty`, `ownKeys`, `apply` (for function calls).\n\n`Reflect` provides the default behaviour for each trap. Frameworks like Vue use proxies to notice when your data changes and re-render automatically.\n",
+  "taskDescription": "1. `withDefault(obj, fallback)`: reading a missing property gives `fallback` instead of `undefined`. Existing values, even `0`, are returned as they are.\n2. `readOnly(obj)`: any write or delete throws `TypeError(\"Read-only\")`\n3. `observable(obj, onChange)`: calls `onChange(prop, oldValue, newValue)` whenever a property is set to a **different** value\n4. `typed(schema)`: an empty object where `schema = { name: \"string\", age: \"number\" }`. Setting a property throws `TypeError(\"<prop> must be <type>\")` if `typeof value` is wrong, and `TypeError(\"Unknown property <prop>\")` if it's not in the schema.\n",
+  "checklist": [
+    "withDefault",
+    "readOnly",
+    "observable",
+    "typed"
+  ],
+  "starterCode": "function withDefault(obj, fallback) {\n\n}\n\nfunction readOnly(obj) {\n\n}\n\nfunction observable(obj, onChange) {\n\n}\n\nfunction typed(schema) {\n\n}\n",
+  "hints": [
+    "withDefault: `get: (o, p) => (p in o ? o[p] : fallback)`",
+    "readOnly: traps for `set` and `deleteProperty` that throw.",
+    "observable: in `set`, compare `o[p]` with the new value before calling onChange, then assign and `return true`."
+  ],
+  "solutionCode": "function withDefault(obj, fallback) {\n  return new Proxy(obj, { get: (o, p, r) => (p in o ? Reflect.get(o, p, r) : fallback) });\n}\n\nfunction readOnly(obj) {\n  const fail = () => {\n    throw new TypeError(\"Read-only\");\n  };\n  return new Proxy(obj, { set: fail, deleteProperty: fail, defineProperty: fail });\n}\n\nfunction observable(obj, onChange) {\n  return new Proxy(obj, {\n    set(o, p, value) {\n      const old = o[p];\n      o[p] = value;\n      if (old !== value) onChange(p, old, value);\n      return true;\n    },\n  });\n}\n\nfunction typed(schema) {\n  return new Proxy({}, {\n    set(o, p, value) {\n      if (!(p in schema)) throw new TypeError(`Unknown property ${String(p)}`);\n      if (typeof value !== schema[p]) throw new TypeError(`${String(p)} must be ${schema[p]}`);\n      o[p] = value;\n      return true;\n    },\n  });\n}\n",
+  "validation": {
+    "testCode": "const errorOf = (fn) => { try { fn(); } catch (e) { return `${e.name}: ${e.message}`; } return \"no error\"; };\ntest(\"withDefault\", () => { const o = withDefault({ a: 0 }, \"?\"); eq([o.a, o.zzz], [0, \"?\"]); });\ntest(\"readOnly\", () => { const o = readOnly({ a: 1 }); eq(errorOf(() => { o.a = 2; }), \"TypeError: Read-only\"); eq(errorOf(() => { delete o.a; }), \"TypeError: Read-only\"); eq(o.a, 1); });\ntest(\"observable\", () => { const log = []; const o = observable({ n: 1 }, (...a) => log.push(a)); o.n = 2; o.n = 2; o.m = \"x\"; eq(log, [[\"n\", 1, 2], [\"m\", undefined, \"x\"]]); eq(o.n, 2); });\ntest(\"typed\", () => { const t = typed({ name: \"string\", age: \"number\" }); t.name = \"Ada\"; eq(t.name, \"Ada\"); eq(errorOf(() => { t.age = \"36\"; }), \"TypeError: age must be number\"); eq(errorOf(() => { t.email = \"x\"; }), \"TypeError: Unknown property email\"); });\ntest(\"Uses Proxy\", () => assert((source.match(/new Proxy/g) ?? []).length >= 4, \"Use new Proxy in each function.\"));\n"
+  },
+  "review": [
+    {
+      "id": "proxies-1",
+      "prompt": "What does this print?",
+      "code": "const p = new Proxy({}, { get: (o, prop) => prop.toUpperCase() });\nconsole.log(p.hello);",
+      "options": [
+        "HELLO",
+        "undefined",
+        "hello",
+        "TypeError"
+      ],
+      "answer": 0,
+      "explanation": "The get trap answers every property read.",
+      "checkOutput": true
+    },
+    {
+      "id": "proxies-2",
+      "prompt": "What is Reflect mainly used for inside a Proxy trap?",
+      "options": [
+        "Logging",
+        "Doing the default behaviour for that operation",
+        "Making copies",
+        "Freezing objects"
+      ],
+      "answer": 1,
+      "explanation": "Reflect.get, Reflect.set and the rest perform the normal operation."
+    }
+  ]
+}

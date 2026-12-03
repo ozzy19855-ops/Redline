@@ -1,0 +1,50 @@
+{
+  "id": "recursive-counting",
+  "moduleId": "sql-ctes",
+  "order": 58,
+  "title": "Recursive CTEs",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Queries that loop\n\nA **recursive** CTE refers to itself. It has two parts joined by `UNION ALL`:\n\n```sql\nWITH RECURSIVE numbers(n) AS (\n  SELECT 1                       -- start (anchor)\n  UNION ALL\n  SELECT n + 1 FROM numbers      -- step\n  WHERE n < 5                    -- stop condition!\n)\nSELECT n FROM numbers;   -- 1, 2, 3, 4, 5\n```\n\nThe step runs repeatedly on the rows produced last time, until it produces none.\n\nThis makes sequences, calendars and gap-filling possible:\n\n```sql\nWITH RECURSIVE days(d) AS (\n  SELECT '2024-06-01'\n  UNION ALL\n  SELECT date(d, '+1 day') FROM days WHERE d < '2024-06-07'\n)\nSELECT d FROM days;\n```\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `artists` | id, name, country, formed |\n| `albums` | id, artist_id, title, released |\n| `tracks` | id, album_id, title, seconds, genre |\n| `plays` | track_id, listener, played_at |\n",
+  "taskDescription": "Write **two** queries:\n\n1. The first 10 powers of two: `n` from 0 to 9 and `power` = 2ⁿ, using a recursive CTE\n2. For every day from `'2024-06-01'` to `'2024-06-07'`, `day` and `plays` (count of plays that day, **0** for days with none), by day\n",
+  "checklist": [
+    "Powers of two",
+    "Every day, including empty ones"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`WITH RECURSIVE p(n, power) AS (SELECT 0, 1 UNION ALL SELECT n + 1, power * 2 FROM p WHERE n < 9) SELECT n, power FROM p;`",
+    "Generate days, then `LEFT JOIN plays ON date(played_at) = d` and `COUNT(plays.track_id)`."
+  ],
+  "solutionCode": "WITH RECURSIVE p(n, power) AS (\n  SELECT 0, 1\n  UNION ALL\n  SELECT n + 1, power * 2 FROM p WHERE n < 9\n)\nSELECT n, power FROM p;\nWITH RECURSIVE days(day) AS (\n  SELECT '2024-06-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM days WHERE day < '2024-06-07'\n)\nSELECT days.day, COUNT(plays.track_id) AS plays\nFROM days\nLEFT JOIN plays ON date(plays.played_at) = days.day\nGROUP BY days.day\nORDER BY days.day;\n",
+  "validation": {
+    "testCode": "test(\"Powers\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"n\",\"power\"], \"Column names\"); eq(s.rows, [[0,1],[1,2],[2,4],[3,8],[4,16],[5,32],[6,64],[7,128],[8,256],[9,512]]); });\ntest(\"Daily plays\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"day\",\"plays\"], \"Column names\"); eq(s.rows, [[\"2024-06-01\",4],[\"2024-06-02\",6],[\"2024-06-03\",3],[\"2024-06-04\",3],[\"2024-06-05\",3],[\"2024-06-06\",0],[\"2024-06-07\",0]]); });\ntest(\"Recursive\", () => assert(/WITH\\s+RECURSIVE/i.test(source), \"Use WITH RECURSIVE.\"));\n",
+    "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+  },
+  "review": [
+    {
+      "id": "recursive-counting-1",
+      "prompt": "What stops a recursive CTE?",
+      "options": [
+        "LIMIT only",
+        "The step producing no new rows",
+        "COMMIT",
+        "It never stops"
+      ],
+      "answer": 1,
+      "explanation": "A WHERE in the step ends it."
+    },
+    {
+      "id": "recursive-counting-2",
+      "prompt": "What joins the anchor and the recursive step?",
+      "options": [
+        "JOIN",
+        "UNION ALL (or UNION)",
+        "WITH",
+        "AND"
+      ],
+      "answer": 1,
+      "explanation": "Anchor UNION ALL step."
+    }
+  ]
+}

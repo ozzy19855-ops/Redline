@@ -1,0 +1,53 @@
+{
+  "id": "durations",
+  "moduleId": "dates-deep",
+  "order": 182,
+  "title": "Durations & Timestamps",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Measuring time spans\n\n`timedelta` stores days, seconds and microseconds. Useful bits:\n\n```python\nfrom datetime import timedelta\nt = timedelta(hours=2, minutes=30)\nt.total_seconds()    # 9000.0\nstr(t)               # '2:30:00'\nt * 2, t / 3         # you can do maths with them\n```\n\n**Timestamps** count seconds since 1 January 1970 (UTC). They're handy for storing times as plain numbers:\n\n```python\nfrom datetime import datetime, timezone\ndatetime(2024, 1, 1, tzinfo=timezone.utc).timestamp()   # 1704067200.0\ndatetime.fromtimestamp(1704067200, timezone.utc)\n```\n",
+  "taskDescription": "1. `format_duration(seconds)` returns e.g. `\"1h 2m 5s\"`, leaving out zero parts (`\"0s\"` for 0, `\"3m\"` for 180)\n2. `total_time(laps)` takes strings like `\"1:30\"` (minutes:seconds) and returns the total as a `timedelta`\n3. `to_timestamp(dt)` and `from_timestamp(ts)` convert UTC datetimes to and from whole-number timestamps\n",
+  "checklist": [
+    "format_duration",
+    "total_time",
+    "Timestamps"
+  ],
+  "starterCode": "from datetime import datetime, timedelta, timezone\n",
+  "hints": [
+    "`h, rest = divmod(seconds, 3600); m, s = divmod(rest, 60)`",
+    "`timedelta(minutes=int(m), seconds=int(s))` for each lap, added together with `sum(..., timedelta())`",
+    "`int(dt.timestamp())` and `datetime.fromtimestamp(ts, timezone.utc)`"
+  ],
+  "solutionCode": "from datetime import datetime, timedelta, timezone\n\ndef format_duration(seconds):\n    h, rest = divmod(int(seconds), 3600)\n    m, s = divmod(rest, 60)\n    parts = [f\"{v}{u}\" for v, u in ((h, \"h\"), (m, \"m\"), (s, \"s\")) if v]\n    return \" \".join(parts) or \"0s\"\n\ndef total_time(laps):\n    total = timedelta()\n    for lap in laps:\n        m, s = lap.split(\":\")\n        total += timedelta(minutes=int(m), seconds=int(s))\n    return total\n\ndef to_timestamp(dt):\n    return int(dt.timestamp())\n\ndef from_timestamp(ts):\n    return datetime.fromtimestamp(ts, timezone.utc)\n",
+  "validation": {
+    "testCode": "from datetime import datetime as DT, timedelta as TD, timezone as TZ\n\ndef test_format():\n    \"\"\"format_duration\"\"\"\n    assert [format_duration(s) for s in (3725, 0, 180, 3600, 59)] == [\"1h 2m 5s\", \"0s\", \"3m\", \"1h\", \"59s\"]\n\ndef test_total():\n    \"\"\"total_time\"\"\"\n    assert total_time([\"1:30\", \"2:45\"]) == TD(minutes=4, seconds=15) and total_time([]) == TD()\n\ndef test_timestamps():\n    \"\"\"Timestamps\"\"\"\n    dt = DT(2024, 1, 1, tzinfo=TZ.utc)\n    assert to_timestamp(dt) == 1704067200 and from_timestamp(1704067200) == dt\n"
+  },
+  "review": [
+    {
+      "id": "durations-1",
+      "prompt": "What does this print?",
+      "code": "from datetime import timedelta\nprint(timedelta(minutes=90))",
+      "options": [
+        "1:30:00",
+        "90:00",
+        "1h 30m",
+        "0:90:00"
+      ],
+      "answer": 0,
+      "explanation": "str() shows h:mm:ss.",
+      "checkOutput": true
+    },
+    {
+      "id": "durations-2",
+      "prompt": "What does a Unix timestamp count?",
+      "options": [
+        "Days since 2000",
+        "Seconds since 1 Jan 1970 UTC",
+        "Milliseconds since boot",
+        "Hours since midnight"
+      ],
+      "answer": 1,
+      "explanation": "The Unix epoch."
+    }
+  ]
+}

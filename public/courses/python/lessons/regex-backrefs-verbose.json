@@ -1,0 +1,53 @@
+{
+  "id": "regex-backrefs-verbose",
+  "moduleId": "regex-deep",
+  "order": 159,
+  "title": "Backreferences & Verbose Patterns",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Matching repeats and writing readable regex\n\nA **backreference** matches the same text a group matched earlier: `\\1` is group 1.\n\n```python\nre.findall(r\"\\b(\\w+) \\1\\b\", \"this is is a test test\")   # ['is', 'test']  doubled words\nre.sub(r\"(\\w+)@(\\w+)\", r\"\\2 at \\1\", \"ada@home\")        # 'home at ada'\n```\n\n`re.VERBOSE` lets you spread a pattern over lines with comments:\n\n```python\nDATE = re.compile(r\"\"\"\n    (?P<year>\\d{4}) -   # year\n    (?P<month>\\d{2}) -  # month\n    (?P<day>\\d{2})      # day\n\"\"\", re.VERBOSE)\n```\n",
+  "taskDescription": "1. `doubled_words(text)` returns words that appear twice in a row (case-insensitive), lower-cased, in order\n2. `swap_names(text)` turns every `\"Lastname, Firstname\"` into `\"Firstname Lastname\"` using groups in `re.sub`\n3. `DATE` is a compiled `re.VERBOSE` pattern with named groups `year`, `month`, `day`, and `to_uk(text)` rewrites every `YYYY-MM-DD` as `DD/MM/YYYY`\n",
+  "checklist": [
+    "doubled_words",
+    "swap_names",
+    "DATE and to_uk"
+  ],
+  "starterCode": "import re\n",
+  "hints": [
+    "`re.findall(r\"\\b(\\w+)\\s+\\1\\b\", text, re.IGNORECASE)`",
+    "`re.sub(r\"(\\w+), (\\w+)\", r\"\\2 \\1\", text)`",
+    "`DATE.sub(r\"\\g<day>/\\g<month>/\\g<year>\", text)`"
+  ],
+  "solutionCode": "import re\n\ndef doubled_words(text):\n    return [w.lower() for w in re.findall(r\"\\b(\\w+)\\s+\\1\\b\", text, re.IGNORECASE)]\n\ndef swap_names(text):\n    return re.sub(r\"(\\w+), (\\w+)\", r\"\\2 \\1\", text)\n\nDATE = re.compile(r\"\"\"\n    (?P<year>\\d{4}) -\n    (?P<month>\\d{2}) -\n    (?P<day>\\d{2})\n\"\"\", re.VERBOSE)\n\ndef to_uk(text):\n    return DATE.sub(r\"\\g<day>/\\g<month>/\\g<year>\", text)\n",
+  "validation": {
+    "testCode": "def test_doubled():\n    \"\"\"doubled_words\"\"\"\n    assert doubled_words(\"This is is a test Test of the the end\") == [\"is\", \"test\", \"the\"]\n\ndef test_swap():\n    \"\"\"swap_names\"\"\"\n    assert swap_names(\"Lovelace, Ada and Hopper, Grace\") == \"Ada Lovelace and Grace Hopper\"\n\ndef test_dates():\n    \"\"\"DATE and to_uk\"\"\"\n    assert to_uk(\"From 2024-06-01 to 2024-12-25.\") == \"From 01/06/2024 to 25/12/2024.\"\n    assert DATE.flags & re.VERBOSE and set(DATE.groupindex) == {\"year\", \"month\", \"day\"}\n"
+  },
+  "review": [
+    {
+      "id": "regex-backrefs-verbose-1",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(re.sub(r'(a)(b)', r'\\2\\1', 'abab'))",
+      "options": [
+        "baba",
+        "abab",
+        "bbaa",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Swap the two groups each time.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-backrefs-verbose-2",
+      "prompt": "What does re.VERBOSE allow?",
+      "options": [
+        "Faster matching",
+        "Whitespace and comments inside the pattern",
+        "Case-insensitive matching",
+        "Multiline strings"
+      ],
+      "answer": 1,
+      "explanation": "Readable patterns."
+    }
+  ]
+}

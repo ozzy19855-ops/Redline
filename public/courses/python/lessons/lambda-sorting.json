@@ -1,0 +1,56 @@
+{
+  "id": "lambda-sorting",
+  "moduleId": "comprehensions",
+  "order": 68,
+  "title": "Lambdas & Custom Sorting",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Small throwaway functions\n\nA **lambda** is a tiny function written in one expression:\n\n```python\ndouble = lambda n: n * 2\ndouble(5)   # 10\n```\n\nThey're mostly used as **arguments** to other functions, especially as a sort key.\n\n## Sorting by a key\n\n`sorted()` and `.sort()` accept `key=`, a function that says *what to sort by*:\n\n```python\nwords = [\"banana\", \"kiwi\", \"apple\"]\nsorted(words, key=len)                 # ['kiwi', 'apple', 'banana']\n\nplayers = [(\"Ana\", 91), (\"Ben\", 42), (\"Cleo\", 77)]\nsorted(players, key=lambda p: p[1])                 # lowest score first\nsorted(players, key=lambda p: p[1], reverse=True)   # highest first\n```\n\n`max()` and `min()` take `key=` too:\n\n```python\nmax(players, key=lambda p: p[1])   # ('Ana', 91)\n```\n",
+  "taskDescription": "Using `sorted`, `max` and lambdas with `key=`:\n\n1. `by_price`: `products` sorted from cheapest to most expensive\n2. `by_name`: `products` sorted alphabetically by name, ignoring capital letters\n3. `top_rated`: the product with the highest rating\n4. `cheap_names`: names of products under £20, sorted by price (a comprehension over a sorted list works well)\n",
+  "checklist": [
+    "`by_price` sorts by price",
+    "`by_name` ignores case",
+    "`top_rated` uses `max` with a key",
+    "`cheap_names` filters and sorts"
+  ],
+  "starterCode": "products = [\n    {\"name\": \"lamp\", \"price\": 24.0, \"rating\": 4.1},\n    {\"name\": \"Mug\", \"price\": 8.5, \"rating\": 4.7},\n    {\"name\": \"desk\", \"price\": 120.0, \"rating\": 4.3},\n    {\"name\": \"Cable\", \"price\": 6.0, \"rating\": 3.9},\n]\n\n# Build by_price, by_name, top_rated and cheap_names\n",
+  "hints": [
+    "`sorted(products, key=lambda p: p[\"price\"])`",
+    "Lowercase inside the key: `key=lambda p: p[\"name\"].lower()`.",
+    "`top_rated = max(products, key=lambda p: p[\"rating\"])` and `[p[\"name\"] for p in by_price if p[\"price\"] < 20]`."
+  ],
+  "solutionCode": "products = [\n    {\"name\": \"lamp\", \"price\": 24.0, \"rating\": 4.1},\n    {\"name\": \"Mug\", \"price\": 8.5, \"rating\": 4.7},\n    {\"name\": \"desk\", \"price\": 120.0, \"rating\": 4.3},\n    {\"name\": \"Cable\", \"price\": 6.0, \"rating\": 3.9},\n]\n\nby_price = sorted(products, key=lambda p: p[\"price\"])\nby_name = sorted(products, key=lambda p: p[\"name\"].lower())\ntop_rated = max(products, key=lambda p: p[\"rating\"])\ncheap_names = [p[\"name\"] for p in by_price if p[\"price\"] < 20]\n",
+  "validation": {
+    "testCode": "names = lambda items: [p[\"name\"] for p in items]\n\ndef test_by_price():\n    \"\"\"by_price\"\"\"\n    assert names(by_price) == [\"Cable\", \"Mug\", \"lamp\", \"desk\"], f\"Got {names(by_price)!r}.\"\n\ndef test_by_name():\n    \"\"\"by_name ignores case\"\"\"\n    assert names(by_name) == [\"Cable\", \"desk\", \"lamp\", \"Mug\"], f\"Got {names(by_name)!r}.\"\n\ndef test_top_rated():\n    \"\"\"top_rated\"\"\"\n    assert top_rated[\"name\"] == \"Mug\", f\"Got {top_rated!r}.\"\n    assert \"max(\" in CODE, \"Use max() with key=.\"\n\ndef test_cheap_names():\n    \"\"\"cheap_names\"\"\"\n    assert cheap_names == [\"Cable\", \"Mug\"], f\"Got {cheap_names!r}.\"\n\ndef test_lambda():\n    \"\"\"Uses lambdas\"\"\"\n    assert CODE.count(\"lambda\") >= 3, \"Use lambda functions as your sort keys.\"\n"
+  },
+  "review": [
+    {
+      "id": "lambda-sorting-1",
+      "prompt": "What does this print?",
+      "code": "print(sorted([\"bb\", \"a\", \"ccc\"], key=len, reverse=True))",
+      "options": [
+        "['ccc', 'bb', 'a']",
+        "['a', 'bb', 'ccc']",
+        "['bb', 'a', 'ccc']",
+        "['ccc', 'a', 'bb']"
+      ],
+      "answer": 0,
+      "explanation": "Sorted by length, longest first.",
+      "checkOutput": true
+    },
+    {
+      "id": "lambda-sorting-2",
+      "prompt": "What does this print?",
+      "code": "pairs = [(1, 'b'), (2, 'a')]\nprint(min(pairs, key=lambda p: p[1]))",
+      "options": [
+        "(2, 'a')",
+        "(1, 'b')",
+        "'a'",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "The key compares the letters, and 'a' is smallest.",
+      "checkOutput": true
+    }
+  ]
+}

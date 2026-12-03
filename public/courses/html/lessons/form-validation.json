@@ -1,0 +1,51 @@
+{
+  "id": "form-validation",
+  "moduleId": "html-forms",
+  "order": 14,
+  "title": "Built-in Validation",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Checking input without JavaScript\n\nBrowsers can validate forms for you:\n\n```html\n<input name=\"username\" required minlength=\"3\" maxlength=\"16\" pattern=\"[a-z0-9_]+\">\n<input name=\"age\" type=\"number\" min=\"13\" max=\"120\">\n<input name=\"email\" type=\"email\" required>\n<input name=\"site\" type=\"url\">\n```\n\n| Attribute | Rule |\n|---|---|\n| `required` | must not be empty |\n| `minlength` / `maxlength` | text length |\n| `min` / `max` / `step` | number and date ranges |\n| `pattern` | a regular expression the whole value must match |\n| `type=\"email\"` / `\"url\"` | must look like an email / URL |\n\nThe form won't submit while anything is invalid. CSS can style the states with `:invalid`, `:valid` and `:user-invalid`.\n\nAlways validate on the **server** too: browser checks are easy to bypass.\n",
+  "taskDescription": "Add validation to the starter form:\n\n- **username**: required, 3–16 characters, only lower-case letters, digits and `_` (use `pattern`)\n- **email**: required, a real email type\n- **age**: a number from 13 to 120\n- **postcode**: required, and matching the pattern `[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}`\n",
+  "checklist": [
+    "username rules",
+    "email",
+    "age range",
+    "postcode pattern"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Register</title>\n  </head>\n  <body>\n    <h1>Register</h1>\n    <form>\n      <label for=\"username\">Username</label>\n      <input id=\"username\" name=\"username\">\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\">\n      <label for=\"age\">Age</label>\n      <input id=\"age\" name=\"age\">\n      <label for=\"postcode\">Postcode</label>\n      <input id=\"postcode\" name=\"postcode\">\n      <button>Register</button>\n    </form>\n  </body>\n</html>\n",
+  "hints": [
+    "`<input id=\"username\" name=\"username\" required minlength=\"3\" maxlength=\"16\" pattern=\"[a-z0-9_]+\">`",
+    "`<input id=\"age\" name=\"age\" type=\"number\" min=\"13\" max=\"120\">`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Register</title>\n  </head>\n  <body>\n    <h1>Register</h1>\n    <form>\n      <label for=\"username\">Username</label>\n      <input id=\"username\" name=\"username\" required minlength=\"3\" maxlength=\"16\" pattern=\"[a-z0-9_]+\">\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\" type=\"email\" required>\n      <label for=\"age\">Age</label>\n      <input id=\"age\" name=\"age\" type=\"number\" min=\"13\" max=\"120\">\n      <label for=\"postcode\">Postcode</label>\n      <input id=\"postcode\" name=\"postcode\" required pattern=\"[A-Z]{1,2}[0-9][A-Z0-9]? [0-9][A-Z]{2}\">\n      <button>Register</button>\n    </form>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const valid = (name, value) => { const i = $(`[name=${name}]`); i.value = value; return i.checkValidity(); };\ntest(\"username\", () => { eq(valid(\"username\", \"\"), false, \"empty\"); eq($(\"[name=username]\").minLength, 3, \"minlength\"); eq(valid(\"username\", \"Nova!\"), false, \"bad characters\"); eq(valid(\"username\", \"nova_99\"), true, \"nova_99\"); assert($(\"[name=username]\").maxLength === 16, \"Add maxlength=\\\"16\\\".\"); });\ntest(\"email\", () => { eq(valid(\"email\", \"\"), false, \"empty\"); eq(valid(\"email\", \"nope\"), false, \"nope\"); eq(valid(\"email\", \"a@b.co\"), true, \"a@b.co\"); });\ntest(\"age\", () => { eq(valid(\"age\", \"12\"), false, \"12\"); eq(valid(\"age\", \"121\"), false, \"121\"); eq(valid(\"age\", \"40\"), true, \"40\"); });\ntest(\"postcode\", () => { eq(valid(\"postcode\", \"SW1A 1AA\"), true, \"SW1A 1AA\"); eq(valid(\"postcode\", \"sw1a 1aa\"), false, \"lower case\"); eq(valid(\"postcode\", \"\"), false, \"empty\"); });\n"
+  },
+  "review": [
+    {
+      "id": "form-validation-1",
+      "prompt": "Why must you also validate on the server?",
+      "options": [
+        "Browsers can't validate",
+        "Browser checks can be bypassed",
+        "It's faster",
+        "Servers can't receive invalid data"
+      ],
+      "answer": 1,
+      "explanation": "Anyone can send requests without your form."
+    },
+    {
+      "id": "form-validation-2",
+      "prompt": "What does pattern check?",
+      "options": [
+        "Part of the value",
+        "That the whole value matches the regex",
+        "Only numbers",
+        "The length"
+      ],
+      "answer": 1,
+      "explanation": "pattern must match the entire value."
+    }
+  ]
+}

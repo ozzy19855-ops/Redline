@@ -1,0 +1,52 @@
+{
+  "id": "entities-meta",
+  "moduleId": "html-structure",
+  "order": 10,
+  "title": "Entities, Comments & Meta Tags",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# The finishing details\n\n**Character entities** write characters that HTML would otherwise treat as code:\n\n| Write | Get |\n|---|---|\n| `&lt;` `&gt;` | `<` `>` |\n| `&amp;` | `&` |\n| `&quot;` | `\"` |\n| `&copy;` | © |\n| `&nbsp;` | a non-breaking space |\n\n**Comments** `<!-- like this -->` are invisible notes.\n\nThe `<head>` holds important **meta** information:\n\n```html\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <meta name=\"description\" content=\"Recipes for busy students\">\n  <title>Quick Recipes</title>\n  <link rel=\"icon\" href=\"favicon.svg\">\n</head>\n```\n\nThe **viewport** tag makes pages display properly on phones. Every modern page needs it.\n",
+  "taskDescription": "1. Add the **viewport** meta tag and a **description** meta tag (any description of at least 10 characters)\n2. Make the visible paragraph read exactly: `Use <h1> for the main heading & <p> for text.` You'll need entities so the tags show as text.\n3. Add a footer with `© 2026 Nova`, written with `&copy;`\n4. Leave a comment somewhere: `<!-- TODO: add more tips -->`\n",
+  "checklist": [
+    "viewport meta",
+    "description meta",
+    "Entities show tags as text",
+    "Copyright entity",
+    "A comment"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Tips</title>\n  </head>\n  <body>\n    <h1>HTML tips</h1>\n    <p>Use <h1> for the main heading & <p> for text.</p>\n  </body>\n</html>\n",
+  "hints": [
+    "`<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">`",
+    "Write `&lt;h1&gt;` to show `<h1>` as text."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Tips</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"description\" content=\"Handy HTML tips for beginners\">\n  </head>\n  <body>\n    <h1>HTML tips</h1>\n    <!-- TODO: add more tips -->\n    <p>Use &lt;h1&gt; for the main heading &amp; &lt;p&gt; for text.</p>\n    <footer>&copy; 2026 Nova</footer>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Viewport meta\", () => { const m = $(\"meta[name=viewport]\"); assert(m && /width=device-width/.test(m.content), \"Add the viewport meta tag.\"); });\ntest(\"Description meta\", () => { const m = $(\"meta[name=description]\"); assert(m && m.content.trim().length >= 10, \"Add a description meta tag.\"); });\ntest(\"Tags shown as text\", () => { eq($$(\"p\").map((p) => p.textContent.trim()).find((t) => t.startsWith(\"Use\")), \"Use <h1> for the main heading & <p> for text.\"); eq($$(\"h1\").length, 1, \"Number of real h1 elements\"); });\ntest(\"Copyright\", () => assert(has(\"footer\") && $(\"footer\").textContent.includes(\"© 2026 Nova\"), \"Add a footer with &copy; 2026 Nova.\"));\ntest(\"Comment\", () => assert(/<!--\\s*TODO: add more tips\\s*-->/.test(source), \"Add the comment.\"));\n"
+  },
+  "review": [
+    {
+      "id": "entities-meta-1",
+      "prompt": "How do you show a literal < on the page?",
+      "options": [
+        "\\<",
+        "&lt;",
+        "<<",
+        "%3C"
+      ],
+      "answer": 1,
+      "explanation": "&lt; is the entity for <."
+    },
+    {
+      "id": "entities-meta-2",
+      "prompt": "What does the viewport meta tag do?",
+      "options": [
+        "Adds a scroll bar",
+        "Makes the page size itself to the device screen",
+        "Sets the title",
+        "Loads CSS"
+      ],
+      "answer": 1,
+      "explanation": "It's essential for phones."
+    }
+  ]
+}

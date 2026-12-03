@@ -1,0 +1,50 @@
+{
+  "id": "inheritance-cpp",
+  "moduleId": "cpp-inheritance",
+  "order": 56,
+  "title": "Inheritance",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Building on a base class\n\nA **derived** class inherits the members of its **base**:\n\n```cpp\nclass Animal {\npublic:\n    Animal(std::string name) : name(std::move(name)) {}\n    std::string getName() const { return name; }\nprotected:            // visible to derived classes, hidden from everyone else\n    std::string name;\n};\n\nclass Dog : public Animal {\npublic:\n    Dog(std::string name, std::string breed) : Animal(std::move(name)), breed(std::move(breed)) {}\n    std::string describe() const { return name + \" the \" + breed; }\nprivate:\n    std::string breed;\n};\n```\n\nThe derived constructor calls the base constructor in its initialiser list. A `Dog` **is an** `Animal`, so it can be used wherever an `Animal&` is expected.\n",
+  "taskDescription": "1. `class Account` with a `protected` balance, `Account(std::string owner, double balance)`, `deposit(double)`, `double getBalance() const` and `std::string getOwner() const`\n2. `class SavingsAccount : public Account` adding `double rate` and `void addInterest()` (balance grows by `rate` percent)\n3. `class CheckingAccount : public Account` adding an overdraft limit and `bool withdraw(double)` which allows going negative down to `-limit`\n",
+  "checklist": [
+    "Account basics",
+    "SavingsAccount::addInterest",
+    "CheckingAccount::withdraw",
+    "Derived classes use the base"
+  ],
+  "starterCode": "#include <string>\n\nclass Account {\npublic:\n\nprotected:\n    std::string owner;\n    double balance;\n};\n",
+  "hints": [
+    "`SavingsAccount(std::string owner, double balance, double rate) : Account(std::move(owner), balance), rate(rate) {}`"
+  ],
+  "solutionCode": "#include <string>\n#include <utility>\n\nclass Account {\npublic:\n    Account(std::string owner, double balance) : owner(std::move(owner)), balance(balance) {}\n    void deposit(double amount) { if (amount > 0) balance += amount; }\n    double getBalance() const { return balance; }\n    std::string getOwner() const { return owner; }\n\nprotected:\n    std::string owner;\n    double balance;\n};\n\nclass SavingsAccount : public Account {\npublic:\n    SavingsAccount(std::string owner, double balance, double rate) : Account(std::move(owner), balance), rate(rate) {}\n    void addInterest() { balance += balance * rate / 100; }\n\nprivate:\n    double rate;\n};\n\nclass CheckingAccount : public Account {\npublic:\n    CheckingAccount(std::string owner, double balance, double limit) : Account(std::move(owner), balance), limit(limit) {}\n    bool withdraw(double amount) {\n        if (amount <= 0 || balance - amount < -limit) return false;\n        balance -= amount;\n        return true;\n    }\n\nprivate:\n    double limit;\n};\n",
+  "validation": {
+    "testCode": "double total(const Account& a) { return a.getBalance(); }\nTEST(\"Account\") { Account a(\"Ada\", 10); a.deposit(5); a.deposit(-3); EQ(a.getBalance(), 15.0); EQ(a.getOwner(), \"Ada\"); }\nTEST(\"Savings\") { SavingsAccount s(\"Bo\", 200, 5); s.addInterest(); NEAR(s.getBalance(), 210); s.deposit(10); NEAR(s.getBalance(), 220); }\nTEST(\"Checking\") { CheckingAccount c(\"Cy\", 50, 100); EQ(c.withdraw(120), true); NEAR(c.getBalance(), -70); EQ(c.withdraw(40), false); NEAR(c.getBalance(), -70); }\nTEST(\"Is-an Account\") { SavingsAccount s(\"Di\", 30, 1); NEAR(total(s), 30); }\n"
+  },
+  "review": [
+    {
+      "id": "inheritance-cpp-1",
+      "prompt": "Who can access protected members?",
+      "options": [
+        "Everyone",
+        "The class and its derived classes",
+        "Only the class",
+        "Only friends"
+      ],
+      "answer": 1,
+      "explanation": "protected sits between public and private."
+    },
+    {
+      "id": "inheritance-cpp-2",
+      "prompt": "What does `class Dog : public Animal` mean?",
+      "options": [
+        "Dog contains an Animal",
+        "Dog is an Animal and inherits its public interface",
+        "Animal inherits from Dog",
+        "They're unrelated"
+      ],
+      "answer": 1,
+      "explanation": "Public inheritance models is-a."
+    }
+  ]
+}

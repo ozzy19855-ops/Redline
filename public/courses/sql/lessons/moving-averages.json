@@ -1,0 +1,51 @@
+{
+  "id": "moving-averages",
+  "moduleId": "sql-windows-advanced",
+  "order": 67,
+  "title": "Moving Averages",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Smoothing noisy data\n\nDaily numbers jump around. A **moving average** smooths them:\n\n```sql\nWITH daily AS (\n  SELECT date(played_at) AS day, COUNT(*) AS plays\n  FROM plays GROUP BY day\n)\nSELECT day, plays,\n       ROUND(AVG(plays) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS avg_3day\nFROM daily;\n```\n\nWatch for **missing days**: if a day has no rows, \"2 preceding rows\" isn't \"2 preceding days\". Generate a full calendar with a recursive CTE first when that matters.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `customers` | id, name, email, city, joined |\n| `products` | id, name, category, price, stock |\n| `orders` | id, customer_id, ordered, status |\n| `order_items` | order_id, product_id, qty, unit_price |\n",
+  "taskDescription": "Daily revenue report for **2024-04-01 to 2024-04-21** (every day, including days with no orders, which count as 0 revenue):\n\n`day`, `revenue` (sum of qty × unit_price for non-cancelled orders that day, rounded to 2 places) and `avg_7day` (average revenue of this day and the 6 before it, rounded to 2 places), by day.\n",
+  "checklist": [
+    "Every day",
+    "Daily revenue",
+    "7-day average"
+  ],
+  "starterCode": "WITH RECURSIVE days(day) AS (\n  SELECT '2024-04-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM days WHERE day < '2024-04-21'\n)\nSELECT day FROM days;\n",
+  "hints": [
+    "CTE 2: revenue per order date. Then `LEFT JOIN` it to days with `COALESCE(revenue, 0)`.",
+    "`ROUND(AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 2)`"
+  ],
+  "solutionCode": "WITH RECURSIVE days(day) AS (\n  SELECT '2024-04-01'\n  UNION ALL\n  SELECT date(day, '+1 day') FROM days WHERE day < '2024-04-21'\n),\ndaily AS (\n  SELECT o.ordered AS day, SUM(i.qty * i.unit_price) AS revenue\n  FROM orders o JOIN order_items i ON i.order_id = o.id\n  WHERE o.status <> 'cancelled'\n  GROUP BY o.ordered\n),\nfilled AS (\n  SELECT days.day, COALESCE(daily.revenue, 0) AS revenue\n  FROM days LEFT JOIN daily ON daily.day = days.day\n)\nSELECT day, ROUND(revenue, 2) AS revenue,\n       ROUND(AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW), 2) AS avg_7day\nFROM filled\nORDER BY day;\n",
+  "validation": {
+    "testCode": "test(\"Daily revenue\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"day\",\"revenue\",\"avg_7day\"], \"Column names\"); eq(s.rows, [[\"2024-04-01\",0,0],[\"2024-04-02\",0,0],[\"2024-04-03\",106.5,35.5],[\"2024-04-04\",0,26.63],[\"2024-04-05\",0,21.3],[\"2024-04-06\",0,17.75],[\"2024-04-07\",0,15.21],[\"2024-04-08\",0,15.21],[\"2024-04-09\",0,15.21],[\"2024-04-10\",0,0],[\"2024-04-11\",329,47],[\"2024-04-12\",0,47],[\"2024-04-13\",0,47],[\"2024-04-14\",0,47],[\"2024-04-15\",0,47],[\"2024-04-16\",0,47],[\"2024-04-17\",0,47],[\"2024-04-18\",0,0],[\"2024-04-19\",0,0],[\"2024-04-20\",72.5,10.36],[\"2024-04-21\",0,10.36]]); });\n",
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+  },
+  "review": [
+    {
+      "id": "moving-averages-1",
+      "prompt": "Why fill in missing days before a moving average?",
+      "options": [
+        "Style",
+        "Otherwise 'N preceding rows' isn't 'N preceding days'",
+        "Speed",
+        "AVG ignores gaps"
+      ],
+      "answer": 1,
+      "explanation": "Gaps distort the window."
+    },
+    {
+      "id": "moving-averages-2",
+      "prompt": "A 7-day moving average uses which frame?",
+      "options": [
+        "7 PRECEDING",
+        "6 PRECEDING AND CURRENT ROW",
+        "UNBOUNDED",
+        "7 FOLLOWING"
+      ],
+      "answer": 1,
+      "explanation": "Six before plus today."
+    }
+  ]
+}

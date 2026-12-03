@@ -1,0 +1,688 @@
+{
+  "id": "python",
+  "title": "Python",
+  "language": "python",
+  "runnerType": "pyodide",
+  "icon": "python",
+  "accentColor": "#DC2626",
+  "fileName": "main.py",
+  "description": "From your first print() to typing, async, algorithms and a full software project. Python 3.14, offline.",
+  "modules": [
+    {
+      "id": "foundations",
+      "title": "Python Foundations",
+      "description": "Printing, comments, variables and arithmetic.",
+      "badge": "First Steps",
+      "lessons": [
+        "hello-print",
+        "comments",
+        "variables",
+        "arithmetic"
+      ]
+    },
+    {
+      "id": "types-strings",
+      "title": "Data Types & Strings",
+      "description": "Numbers, text, booleans, casting and string tools.",
+      "badge": "Type Wrangler",
+      "lessons": [
+        "data-types",
+        "type-casting",
+        "f-strings",
+        "string-slicing"
+      ]
+    },
+    {
+      "id": "numbers",
+      "title": "Numbers in Depth",
+      "description": "Float precision, // and %, rounding, number formatting and built-ins.",
+      "badge": "Number Cruncher",
+      "lessons": [
+        "float-precision",
+        "floor-division-modulo",
+        "rounding",
+        "format-spec",
+        "number-builtins"
+      ]
+    },
+    {
+      "id": "strings-deep",
+      "title": "Strings in Depth",
+      "description": "Escapes, string methods, split and join, checks and alignment.",
+      "badge": "Text Wrangler",
+      "lessons": [
+        "escapes-raw-strings",
+        "string-methods",
+        "split-join",
+        "string-checks",
+        "padding-alignment"
+      ]
+    },
+    {
+      "id": "logic",
+      "title": "Logic & Conditionals",
+      "description": "Comparisons, if / elif / else and truthiness.",
+      "badge": "Decision Maker",
+      "lessons": [
+        "comparisons",
+        "if-elif-else",
+        "nested-decisions",
+        "truthiness"
+      ]
+    },
+    {
+      "id": "decisions-deep",
+      "title": "Decisions in Depth",
+      "description": "Chained comparisons, one-line if, and/or values, in, and None.",
+      "badge": "Logician",
+      "lessons": [
+        "chained-comparisons",
+        "conditional-expressions",
+        "short-circuit",
+        "membership",
+        "none-identity"
+      ]
+    },
+    {
+      "id": "loops",
+      "title": "Loops & Iteration",
+      "description": "while, for, range, break, continue and accumulators.",
+      "badge": "Loop Master",
+      "lessons": [
+        "while-loops",
+        "for-range",
+        "break-continue",
+        "accumulators"
+      ]
+    },
+    {
+      "id": "loops-deep",
+      "title": "Loops in Depth",
+      "description": "range steps, nested loops, for-else, input loops and number puzzles.",
+      "badge": "Looper",
+      "lessons": [
+        "range-steps",
+        "nested-loops",
+        "loop-else",
+        "input-loops",
+        "digit-loops"
+      ]
+    },
+    {
+      "id": "collections",
+      "title": "Collections",
+      "description": "Lists, tuples, dictionaries and sets.",
+      "badge": "Collector",
+      "lessons": [
+        "lists",
+        "tuples",
+        "dictionaries",
+        "sets"
+      ]
+    },
+    {
+      "id": "lists-deep",
+      "title": "Lists in Depth",
+      "description": "List methods, slices and copies, sorting, grids and statistics.",
+      "badge": "List Keeper",
+      "lessons": [
+        "list-methods",
+        "list-slicing-copying",
+        "sorting-lists",
+        "grids",
+        "list-practice"
+      ]
+    },
+    {
+      "id": "dicts-sets-deep",
+      "title": "Dictionaries & Sets in Depth",
+      "description": "dict methods, looping, nested data, set maths and removing duplicates.",
+      "badge": "Dictionary Pro",
+      "lessons": [
+        "dict-methods",
+        "looping-dicts",
+        "nested-dicts",
+        "set-operations",
+        "dedupe-frozenset"
+      ]
+    },
+    {
+      "id": "functions",
+      "title": "Functions & Error Handling",
+      "description": "Functions, return values, scope, exceptions and a capstone.",
+      "badge": "Function Builder",
+      "lessons": [
+        "functions",
+        "return-and-scope",
+        "try-except",
+        "capstone-calculator"
+      ]
+    },
+    {
+      "id": "functions-deep",
+      "title": "Functions in Depth",
+      "description": "Docstrings, keyword-only and positional-only arguments, mutable defaults, multiple returns and scope.",
+      "badge": "Function Pro",
+      "lessons": [
+        "docstrings-help",
+        "keyword-positional-only",
+        "mutable-defaults",
+        "returning-many",
+        "global-scope"
+      ]
+    },
+    {
+      "id": "text-games",
+      "title": "Project: Text Games",
+      "description": "Guess the number, rock paper scissors, hangman, a quiz and a mini adventure.",
+      "badge": "Game Maker",
+      "lessons": [
+        "game-guess",
+        "game-rps",
+        "game-hangman",
+        "game-quiz",
+        "game-adventure"
+      ]
+    },
+    {
+      "id": "comprehensions",
+      "title": "Comprehensions & Flexible Functions",
+      "description": "Comprehensions, zip, enumerate, *args, **kwargs and lambdas.",
+      "badge": "One-Liner",
+      "lessons": [
+        "list-comprehensions",
+        "dict-set-comprehensions",
+        "args-kwargs",
+        "lambda-sorting"
+      ]
+    },
+    {
+      "id": "comprehensions-deep",
+      "title": "Comprehensions in Depth",
+      "description": "Nested comprehensions, conditions, dict and set comprehensions and generator expressions.",
+      "badge": "Comprehension Pro",
+      "lessons": [
+        "nested-comprehensions",
+        "comprehension-conditions",
+        "dict-comprehension-tricks",
+        "set-generator-comprehensions",
+        "comprehension-practice"
+      ]
+    },
+    {
+      "id": "iteration-tools",
+      "title": "Unpacking & Iteration Tools",
+      "description": "Star unpacking, zip and enumerate, min/max with key, the walrus operator and built-ins.",
+      "badge": "Iterator",
+      "lessons": [
+        "extended-unpacking",
+        "zip-enumerate-deep",
+        "min-max-key",
+        "walrus",
+        "any-all-sum-tricks"
+      ]
+    },
+    {
+      "id": "oop",
+      "title": "Object-Oriented Python",
+      "description": "Classes, methods, inheritance, special methods and dataclasses.",
+      "badge": "Architect",
+      "lessons": [
+        "classes",
+        "methods",
+        "inheritance",
+        "special-methods"
+      ]
+    },
+    {
+      "id": "classes-deep",
+      "title": "Classes in Depth",
+      "description": "Class attributes, __str__ and __repr__, composition, super() and dataclass options.",
+      "badge": "Class Builder",
+      "lessons": [
+        "class-attributes",
+        "str-repr",
+        "composition",
+        "super-overriding",
+        "dataclass-fields"
+      ]
+    },
+    {
+      "id": "files-modules",
+      "title": "Files, Data & Modules",
+      "description": "Files, JSON, the standard library and custom exceptions.",
+      "badge": "Data Keeper",
+      "lessons": [
+        "files",
+        "json-data",
+        "modules-imports",
+        "custom-exceptions"
+      ]
+    },
+    {
+      "id": "modules-packages",
+      "title": "Modules & Packages",
+      "description": "__name__ == \"__main__\", your own modules, packages, __all__, reload and plugin loading.",
+      "badge": "Packager",
+      "lessons": [
+        "name-main",
+        "own-modules",
+        "packages-init",
+        "all-and-reload",
+        "modules-practice"
+      ]
+    },
+    {
+      "id": "files-deep",
+      "title": "Files & Data in Depth",
+      "description": "File modes, CSV, pathlib, bytes and encodings, and JSON options.",
+      "badge": "File Handler",
+      "lessons": [
+        "file-modes",
+        "csv-module",
+        "pathlib-paths",
+        "bytes-encoding",
+        "json-deep"
+      ]
+    },
+    {
+      "id": "exceptions-deep",
+      "title": "Exceptions in Depth",
+      "description": "else and finally, the exception hierarchy, exception groups, EAFP and custom exception families.",
+      "badge": "Error Handler",
+      "lessons": [
+        "try-else-finally",
+        "exception-hierarchy",
+        "exception-groups",
+        "eafp-lbyl",
+        "custom-exception-tree"
+      ]
+    },
+    {
+      "id": "project-expenses",
+      "title": "Project: Expense Tracker",
+      "description": "Build an expense tracker in five parts: model, ledger, budgets, saving and a command line.",
+      "badge": "Bookkeeper",
+      "lessons": [
+        "expenses-model",
+        "expenses-ledger",
+        "expenses-budgets",
+        "expenses-storage",
+        "expenses-cli"
+      ]
+    },
+    {
+      "id": "advanced",
+      "title": "Generators & Decorators",
+      "description": "Generators, lazy expressions, decorators and a task manager project.",
+      "badge": "Pythonista",
+      "lessons": [
+        "generators",
+        "generator-expressions",
+        "decorators",
+        "capstone-tasks"
+      ]
+    },
+    {
+      "id": "generators-deep",
+      "title": "Generators in Depth",
+      "description": "yield from, send, generator lifecycle, lazy file reading and infinite generators.",
+      "badge": "Generator Pro",
+      "lessons": [
+        "yield-from",
+        "generator-send",
+        "generator-lifecycle",
+        "lazy-files",
+        "infinite-generators"
+      ]
+    },
+    {
+      "id": "decorators-deep",
+      "title": "Decorators in Depth",
+      "description": "functools.wraps, decorators with arguments, stateful and class decorators, and timing.",
+      "badge": "Decorator Pro",
+      "lessons": [
+        "functools-wraps",
+        "decorator-arguments",
+        "stateful-decorators",
+        "class-decorators",
+        "timing-decorator"
+      ]
+    },
+    {
+      "id": "data-structures",
+      "title": "Advanced Data Structures",
+      "description": "Counter, defaultdict, deque, namedtuple, heapq and ChainMap.",
+      "badge": "Data Wrangler",
+      "lessons": [
+        "counter",
+        "defaultdict",
+        "deque",
+        "namedtuple",
+        "heapq",
+        "merging-dicts",
+        "sales-report"
+      ]
+    },
+    {
+      "id": "data-processing",
+      "title": "Working with Data",
+      "description": "Cleaning messy data, grouping and totals, joins, pivot tables and a report pipeline.",
+      "badge": "Data Cruncher",
+      "lessons": [
+        "cleaning-data",
+        "grouping-aggregating",
+        "joining-data",
+        "pivot-reports",
+        "data-report-project"
+      ]
+    },
+    {
+      "id": "functional",
+      "title": "Functional Programming & Iterators",
+      "description": "map, filter, closures, partial, caching, itertools and pipelines.",
+      "badge": "Pipeline Pro",
+      "lessons": [
+        "first-class-functions",
+        "closures",
+        "partial-reduce",
+        "caching",
+        "itertools-basics",
+        "itertools-combinatorics",
+        "generator-pipelines"
+      ]
+    },
+    {
+      "id": "functools-more",
+      "title": "More functools & itertools",
+      "description": "lru_cache, total_ordering, singledispatch, operator and more itertools.",
+      "badge": "Tool User",
+      "lessons": [
+        "lru-cache",
+        "total-ordering-singledispatch",
+        "operator-module",
+        "itertools-more",
+        "partial-practice"
+      ]
+    },
+    {
+      "id": "regex",
+      "title": "Regular Expressions & Text",
+      "description": "Patterns, groups, substitution, splitting and parsing logs.",
+      "badge": "Pattern Hunter",
+      "lessons": [
+        "regex-basics",
+        "regex-classes",
+        "regex-findall",
+        "regex-groups",
+        "regex-sub",
+        "text-processing",
+        "log-parser"
+      ]
+    },
+    {
+      "id": "regex-deep",
+      "title": "Regular Expressions in Depth",
+      "description": "Greedy and lazy, lookarounds, backreferences, verbose patterns, tokenising and validation.",
+      "badge": "Regex Pro",
+      "lessons": [
+        "regex-greedy",
+        "regex-lookaround",
+        "regex-backrefs-verbose",
+        "regex-compile-scan",
+        "regex-validation-practice"
+      ]
+    },
+    {
+      "id": "algorithms",
+      "title": "Dates, Maths & Algorithms",
+      "description": "datetime, statistics, seeded randomness, recursion, searching and sorting.",
+      "badge": "Algorithmist",
+      "lessons": [
+        "datetime",
+        "math-statistics",
+        "random-seeds",
+        "recursion",
+        "binary-search",
+        "sorting-algorithms",
+        "efficient-lookups"
+      ]
+    },
+    {
+      "id": "recursion-deep",
+      "title": "Recursion in Depth",
+      "description": "Nested data, generating combinations, recursion limits, divide and conquer and flood fill.",
+      "badge": "Recursion Pro",
+      "lessons": [
+        "recursion-nested",
+        "permutations-subsets",
+        "recursion-limits",
+        "divide-conquer",
+        "flood-fill"
+      ]
+    },
+    {
+      "id": "stdlib-tour",
+      "title": "Standard Library Tour",
+      "description": "decimal, fractions, textwrap, bisect, hashlib and base64.",
+      "badge": "Librarian",
+      "lessons": [
+        "decimal-money",
+        "fractions-module",
+        "textwrap-module",
+        "bisect-module",
+        "hashing-base64"
+      ]
+    },
+    {
+      "id": "dates-deep",
+      "title": "Dates & Times in Depth",
+      "description": "Date arithmetic, formatting and parsing, the calendar module, durations and booking clashes.",
+      "badge": "Timekeeper",
+      "lessons": [
+        "timedelta-arithmetic",
+        "strftime-strptime",
+        "calendar-module",
+        "durations",
+        "schedule-practice"
+      ]
+    },
+    {
+      "id": "modern",
+      "title": "Modern Python 3.14 & Typing",
+      "description": "Type hints, aliases, generics, protocols, match/case and asyncio.",
+      "badge": "Modern Pythonista",
+      "lessons": [
+        "type-hints",
+        "type-aliases-generics",
+        "protocols-typeddict",
+        "match-basics",
+        "structural-matching",
+        "async-basics",
+        "async-gather"
+      ]
+    },
+    {
+      "id": "typing-deep",
+      "title": "Typing in Depth",
+      "description": "Optional and union types, Callable, generic classes, Literal and Final, and protocols.",
+      "badge": "Type Checker",
+      "lessons": [
+        "optional-union-types",
+        "callable-types",
+        "generic-classes-typevar",
+        "literal-final",
+        "protocols-structural"
+      ]
+    },
+    {
+      "id": "async-deep",
+      "title": "Async in Depth",
+      "description": "Queues, semaphores, async generators, timeouts and cancellation, and a rate-limited crawler.",
+      "badge": "Async Pro",
+      "lessons": [
+        "async-queue",
+        "async-semaphore",
+        "async-generators",
+        "async-cancellation",
+        "async-practice"
+      ]
+    },
+    {
+      "id": "testing",
+      "title": "Testing & Debugging",
+      "description": "Assertions, unittest, doctests, logging and exception chaining.",
+      "badge": "Bug Hunter",
+      "lessons": [
+        "assertions-invariants",
+        "unittest-basics",
+        "doctest-docs",
+        "logging-basics",
+        "exception-chaining"
+      ]
+    },
+    {
+      "id": "testing-deep",
+      "title": "Testing in Depth",
+      "description": "Fixtures, subTest, mocks and patching, test-driven development and catching bugs with mutants.",
+      "badge": "Test Pro",
+      "lessons": [
+        "test-fixtures",
+        "test-subtests-parametrize",
+        "mocking",
+        "tdd-cycle",
+        "testing-practice"
+      ]
+    },
+    {
+      "id": "advanced-oop",
+      "title": "Advanced Object-Oriented Python",
+      "description": "Properties, class and static methods, ABCs, context managers and enums.",
+      "badge": "Class Master",
+      "lessons": [
+        "properties",
+        "class-static-methods",
+        "abstract-classes",
+        "context-managers",
+        "enums-python"
+      ]
+    },
+    {
+      "id": "oop-patterns",
+      "title": "Design Patterns",
+      "description": "Strategy, observer, factories and registries, state machines and dependency injection.",
+      "badge": "Pattern Designer",
+      "lessons": [
+        "strategy-pattern",
+        "observer-pattern",
+        "factory-registry",
+        "state-machine",
+        "dependency-injection"
+      ]
+    },
+    {
+      "id": "project-bank",
+      "title": "Project: Bank",
+      "description": "Build a bank in five parts: accounts, savings, the bank, statements and a command line.",
+      "badge": "Banker",
+      "lessons": [
+        "bank-account",
+        "bank-savings",
+        "bank-manager",
+        "bank-statements",
+        "bank-cli"
+      ]
+    },
+    {
+      "id": "internals",
+      "title": "Python Internals & Protocols",
+      "description": "Identity and copying, container and iterator protocols, hashing and dynamic attributes.",
+      "badge": "Internals Expert",
+      "lessons": [
+        "identity-copying",
+        "container-protocol",
+        "hashing-equality",
+        "iterator-protocol",
+        "dynamic-attributes"
+      ]
+    },
+    {
+      "id": "dunder-deep",
+      "title": "Special Methods in Depth",
+      "description": "Operator overloading, reflected and in-place operators, __call__, __format__, __hash__ and a Matrix class.",
+      "badge": "Dunder Pro",
+      "lessons": [
+        "dunder-arithmetic",
+        "dunder-reflected",
+        "dunder-callable-truthy",
+        "dunder-format-hash",
+        "dunder-practice"
+      ]
+    },
+    {
+      "id": "bits-bytes",
+      "title": "Bits & Bytes",
+      "description": "Binary and hex, bitwise operators, bit flags, bytes and packing data.",
+      "badge": "Bit Twiddler",
+      "lessons": [
+        "binary-hex",
+        "bitwise-operators",
+        "bit-flags",
+        "bytes-bytearray",
+        "bits-practice"
+      ]
+    },
+    {
+      "id": "algorithms-2",
+      "title": "Algorithms & Problem Solving",
+      "description": "Graphs, Dijkstra, dynamic programming, backtracking and sliding windows.",
+      "badge": "Problem Solver",
+      "lessons": [
+        "graphs-bfs-python",
+        "dijkstra-python",
+        "dynamic-programming-python",
+        "backtracking",
+        "sliding-window"
+      ]
+    },
+    {
+      "id": "ds-from-scratch",
+      "title": "Data Structures from Scratch",
+      "description": "Linked lists, stacks and queues, binary search trees, hash tables and an LRU cache.",
+      "badge": "Structure Builder",
+      "lessons": [
+        "linked-list",
+        "stack-queue-deque",
+        "binary-search-tree",
+        "hash-table",
+        "lru-cache-build"
+      ]
+    },
+    {
+      "id": "interview",
+      "title": "Interview Problems",
+      "description": "Hash lookups, anagrams, sliding windows, intervals and a mixed problem set.",
+      "badge": "Interviewer",
+      "lessons": [
+        "two-sum-hashing",
+        "anagrams-grouping",
+        "window-problems",
+        "intervals",
+        "interview-practice"
+      ]
+    },
+    {
+      "id": "capstone",
+      "title": "Software Architecture Capstone",
+      "description": "Build a layered inventory & analytics engine with a CLI.",
+      "badge": "Software Engineer",
+      "lessons": [
+        "engine-models",
+        "engine-inventory",
+        "engine-persistence",
+        "engine-analytics",
+        "engine-cli"
+      ]
+    }
+  ]
+}

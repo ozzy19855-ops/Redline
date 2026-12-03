@@ -1,0 +1,57 @@
+{
+  "id": "js-guess-number",
+  "moduleId": "js-games",
+  "order": 76,
+  "title": "Project: Guess the Number",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Project: text games\n\nOver five lessons you'll build small games that read input with `prompt()`. Games are great practice: loops, conditions, input checks and keeping score all at once.\n\nTo make games testable, the **secret** comes from a function we can control. Here the secret is passed in, so tests can choose it.\n",
+  "taskDescription": "Write `playGuess(secret, maxTries)`:\n\n- keep asking `Guess: ` until the player gets it or runs out of tries (or input runs out)\n- print `Too low` or `Too high` after a wrong guess, and `Not a number` for bad input (bad input doesn't use a try)\n- on a correct guess print `Correct! You took N tries` and return `true`\n- if out of tries print `Out of tries! It was SECRET` and return `false`\n\nThen call `playGuess(42, 5)`.\n",
+  "checklist": [
+    "Hints",
+    "Win message",
+    "Bad input",
+    "Out of tries"
+  ],
+  "starterCode": "function playGuess(secret, maxTries) {\n\n}\n\nplayGuess(42, 5);\n",
+  "hints": [
+    "`let tries = 0; while (tries < maxTries) { const line = prompt(\"Guess: \"); if (line === null) break; ... }`",
+    "Check `Number.isInteger(Number(line))` before counting a try."
+  ],
+  "solutionCode": "function playGuess(secret, maxTries) {\n  let tries = 0;\n  while (tries < maxTries) {\n    const line = prompt(\"Guess: \");\n    if (line === null) break;\n    const guess = Number(line);\n    if (line.trim() === \"\" || !Number.isInteger(guess)) {\n      console.log(\"Not a number\");\n      continue;\n    }\n    tries++;\n    if (guess === secret) {\n      console.log(`Correct! You took ${tries} tries`);\n      return true;\n    }\n    console.log(guess < secret ? \"Too low\" : \"Too high\");\n  }\n  console.log(`Out of tries! It was ${secret}`);\n  return false;\n}\n\nplayGuess(42, 5);\n",
+  "validation": {
+    "testCode": "test(\"Hints\", () => assert(output().includes(\"Too low\") && output().includes(\"Too high\")));\ntest(\"Win message\", () => assert(output().includes(\"Correct! You took 3 tries\")));\ntest(\"Bad input\", () => assert(output().includes(\"Not a number\")));\ntest(\"Out of tries\", async () => {\n  const out = await run([\"1\", \"2\", \"3\", \"4\", \"5\"]);\n  assert(out.includes(\"Out of tries! It was 42\"));\n});\n",
+    "stdin": [
+      "10",
+      "abc",
+      "90",
+      "42"
+    ]
+  },
+  "review": [
+    {
+      "id": "js-guess-number-1",
+      "prompt": "Why pass the secret in instead of choosing it inside?",
+      "options": [
+        "Speed",
+        "So tests (and you) can control it",
+        "Math.random is broken",
+        "Required"
+      ],
+      "answer": 1,
+      "explanation": "Makes the game testable."
+    },
+    {
+      "id": "js-guess-number-2",
+      "prompt": "Why doesn't bad input use up a try?",
+      "options": [
+        "It's fairer and the loop just continues",
+        "It crashes otherwise",
+        "Tries must be numbers",
+        "No reason"
+      ],
+      "answer": 0,
+      "explanation": "continue skips the count."
+    }
+  ]
+}

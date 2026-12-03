@@ -1,0 +1,40 @@
+{
+  "id": "engine-analytics",
+  "moduleId": "capstone",
+  "order": 259,
+  "title": "Capstone 4: Sales Analytics",
+  "xpReward": 45,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Turning records into answers\n\nAnalytics code **reads** data and summarises it. Keeping it in its own class means reporting can never accidentally change stock, except through the inventory's own rules.\n\n```python\nclass Analytics:\n    def __init__(self, inventory):\n        self.inventory = inventory\n        self.sales = []          # (day, sku, amount, revenue)\n```\n\nReuse what you know: `Counter` for top sellers, `defaultdict(float)` for totals per day, `round(..., 2)` for money.\n\nThis is **composition**: `Analytics` *has an* `Inventory`, rather than *being* one.\n",
+  "taskDescription": "`Product` and `Inventory` are provided. Write class `Analytics(inventory)` with `self.sales = []` and:\n\n- `record(day, sku, amount)`: sell through the inventory, append `(day, sku, amount, revenue)` and return the revenue\n- `total_revenue()`: total of all revenue, 2 d.p.\n- `top_products(n=3)`: skus ordered by units sold, most first\n- `revenue_by_day()`: a plain dict of day → revenue, 2 d.p.\n",
+  "checklist": [
+    "record sells through the inventory",
+    "total_revenue",
+    "top_products with Counter",
+    "revenue_by_day"
+  ],
+  "starterCode": "from collections import Counter, defaultdict\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Product:\n    sku: str\n    name: str\n    price: float\n    qty: int = 0\n\n    def __post_init__(self):\n        if not self.sku.strip():\n            raise ValueError(\"sku required\")\n        if self.price < 0:\n            raise ValueError(\"price can't be negative\")\n        if self.qty < 0:\n            raise ValueError(\"qty can't be negative\")\n\n    @property\n    def value(self):\n        return round(self.price * self.qty, 2)\n\n\nclass InventoryError(Exception):\n    pass\n\n\nclass UnknownProduct(InventoryError):\n    pass\n\n\nclass OutOfStock(InventoryError):\n    pass\n\n\nclass Inventory:\n    def __init__(self):\n        self.products = {}\n\n    def add(self, product):\n        if product.sku in self.products:\n            raise InventoryError(f\"duplicate sku {product.sku}\")\n        self.products[product.sku] = product\n\n    def get(self, sku):\n        try:\n            return self.products[sku]\n        except KeyError:\n            raise UnknownProduct(sku) from None\n\n    def restock(self, sku, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        product = self.get(sku)\n        product.qty += amount\n        return product.qty\n\n    def sell(self, sku, amount):\n        product = self.get(sku)\n        if amount > product.qty:\n            raise OutOfStock(f\"only {product.qty} {product.name} left\")\n        product.qty -= amount\n        return round(product.price * amount, 2)\n\n    def low_stock(self, threshold=5):\n        return sorted(p.sku for p in self.products.values() if p.qty <= threshold)\n\n    def total_value(self):\n        return round(sum(p.value for p in self.products.values()), 2)\n\n\n# Write the Analytics class\n",
+  "hints": [
+    "`revenue = self.inventory.sell(sku, amount)` keeps the stock rules in one place.",
+    "`Counter` keyed by sku, adding `amount` for each sale, then `most_common(n)`.",
+    "`defaultdict(float)` for days, then `return dict(days)`."
+  ],
+  "solutionCode": "from collections import Counter, defaultdict\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Product:\n    sku: str\n    name: str\n    price: float\n    qty: int = 0\n\n    def __post_init__(self):\n        if not self.sku.strip():\n            raise ValueError(\"sku required\")\n        if self.price < 0:\n            raise ValueError(\"price can't be negative\")\n        if self.qty < 0:\n            raise ValueError(\"qty can't be negative\")\n\n    @property\n    def value(self):\n        return round(self.price * self.qty, 2)\n\n\nclass InventoryError(Exception):\n    pass\n\n\nclass UnknownProduct(InventoryError):\n    pass\n\n\nclass OutOfStock(InventoryError):\n    pass\n\n\nclass Inventory:\n    def __init__(self):\n        self.products = {}\n\n    def add(self, product):\n        if product.sku in self.products:\n            raise InventoryError(f\"duplicate sku {product.sku}\")\n        self.products[product.sku] = product\n\n    def get(self, sku):\n        try:\n            return self.products[sku]\n        except KeyError:\n            raise UnknownProduct(sku) from None\n\n    def restock(self, sku, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        product = self.get(sku)\n        product.qty += amount\n        return product.qty\n\n    def sell(self, sku, amount):\n        product = self.get(sku)\n        if amount > product.qty:\n            raise OutOfStock(f\"only {product.qty} {product.name} left\")\n        product.qty -= amount\n        return round(product.price * amount, 2)\n\n    def low_stock(self, threshold=5):\n        return sorted(p.sku for p in self.products.values() if p.qty <= threshold)\n\n    def total_value(self):\n        return round(sum(p.value for p in self.products.values()), 2)\n\n\nclass Analytics:\n    def __init__(self, inventory):\n        self.inventory = inventory\n        self.sales = []\n\n    def record(self, day, sku, amount):\n        revenue = self.inventory.sell(sku, amount)\n        self.sales.append((day, sku, amount, revenue))\n        return revenue\n\n    def total_revenue(self):\n        return round(sum(s[3] for s in self.sales), 2)\n\n    def top_products(self, n=3):\n        units = Counter()\n        for _, sku, amount, _ in self.sales:\n            units[sku] += amount\n        return [sku for sku, _ in units.most_common(n)]\n\n    def revenue_by_day(self):\n        days = defaultdict(float)\n        for day, _, _, revenue in self.sales:\n            days[day] = round(days[day] + revenue, 2)\n        return dict(days)\n",
+  "validation": {
+    "testCode": "def setup():\n    inv = Inventory()\n    inv.add(Product(\"T1\", \"Tea\", 2.5, 50))\n    inv.add(Product(\"C1\", \"Cake\", 4.0, 20))\n    inv.add(Product(\"J1\", \"Juice\", 1.75, 30))\n    a = Analytics(inv)\n    a.record(\"mon\", \"T1\", 4)\n    a.record(\"mon\", \"C1\", 2)\n    a.record(\"tue\", \"J1\", 10)\n    a.record(\"tue\", \"T1\", 3)\n    return inv, a\n\ndef test_record():\n    \"\"\"record sells and logs\"\"\"\n    inv, a = setup()\n    assert inv.get(\"T1\").qty == 43 and len(a.sales) == 4 and a.sales[0] == (\"mon\", \"T1\", 4, 10.0)\n\ndef test_totals():\n    \"\"\"total_revenue and revenue_by_day\"\"\"\n    _, a = setup()\n    assert a.total_revenue() == 43.0, f\"Got {a.total_revenue()!r}.\"\n    assert a.revenue_by_day() == {\"mon\": 18.0, \"tue\": 25.0}, f\"Got {a.revenue_by_day()!r}.\"\n\ndef test_top():\n    \"\"\"top_products\"\"\"\n    _, a = setup()\n    assert a.top_products() == [\"J1\", \"T1\", \"C1\"] and a.top_products(1) == [\"J1\"]\n\ndef test_rules_still_apply():\n    \"\"\"Stock rules still apply\"\"\"\n    inv, a = setup()\n    try:\n        a.record(\"wed\", \"C1\", 99)\n        raise AssertionError(\"Overselling should raise OutOfStock.\")\n    except OutOfStock:\n        assert len(a.sales) == 4, \"A failed sale shouldn't be recorded.\"\n"
+  },
+  "review": [
+    {
+      "id": "engine-analytics-1",
+      "prompt": "Why does Analytics sell through the inventory instead of changing qty itself?",
+      "options": [
+        "It's shorter",
+        "So the stock rules live in one place",
+        "Analytics can't see products",
+        "It's required by Python"
+      ],
+      "answer": 1,
+      "explanation": "One owner for each rule means it can't be bypassed."
+    }
+  ]
+}

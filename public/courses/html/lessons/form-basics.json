@@ -1,0 +1,51 @@
+{
+  "id": "form-basics",
+  "moduleId": "html-forms",
+  "order": 11,
+  "title": "Forms & Labels",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Collecting input\n\n```html\n<form action=\"/subscribe\" method=\"post\">\n  <label for=\"name\">Your name</label>\n  <input id=\"name\" name=\"name\" type=\"text\" placeholder=\"Ada\">\n\n  <label>\n    Email <input name=\"email\" type=\"email\">     <!-- or wrap the input in its label -->\n  </label>\n\n  <button type=\"submit\">Subscribe</button>\n</form>\n```\n\n- Every input needs a **`<label>`**. Clicking the label focuses the input, and screen readers read it out. Connect them with `for` = the input's `id`, or by wrapping.\n- `name` is the key the value is sent under.\n- `placeholder` is a hint, **not** a replacement for a label.\n- A `<button>` inside a form submits it. Use `type=\"button\"` for buttons that shouldn't submit.\n",
+  "taskDescription": "Build a sign-up form:\n\n- a `<form>` with `method=\"post\"`\n- a text input `id=\"username\"`, `name=\"username\"`, with a `<label for=\"username\">Username</label>`\n- a password input (`type=\"password\"`, `id=\"password\"`, `name=\"password\"`), labelled `Password`\n- a submit button saying `Create account`\n",
+  "checklist": [
+    "form method post",
+    "Username with label",
+    "Password input with label",
+    "Submit button"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Sign up</title>\n  </head>\n  <body>\n    <h1>Join</h1>\n  </body>\n</html>\n",
+  "hints": [
+    "`<label for=\"username\">Username</label> <input id=\"username\" name=\"username\" type=\"text\">`",
+    "`<button type=\"submit\">Create account</button>`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Sign up</title>\n  </head>\n  <body>\n    <h1>Join</h1>\n    <form method=\"post\">\n      <label for=\"username\">Username</label>\n      <input id=\"username\" name=\"username\" type=\"text\">\n      <label for=\"password\">Password</label>\n      <input id=\"password\" name=\"password\" type=\"password\">\n      <button type=\"submit\">Create account</button>\n    </form>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Form posts\", () => assert(has(\"form\") && $(\"form\").method === \"post\", \"Add <form method=\\\"post\\\">.\"));\ntest(\"Username\", () => { const i = $(\"form input#username\"); assert(i && i.name === \"username\" && i.type === \"text\", \"Add the username input.\"); assert(i.labels.length && same(i.labels[0].textContent, \"Username\"), \"Label it Username.\"); });\ntest(\"Password\", () => { const i = $(\"form input#password\"); assert(i && i.type === \"password\" && i.name === \"password\", \"Add the password input.\"); assert(i.labels.length && same(i.labels[0].textContent, \"Password\"), \"Label it Password.\"); });\ntest(\"Submit button\", () => { const b = $(\"form button\"); assert(b && b.type === \"submit\" && same(b.textContent, \"Create account\"), \"Add a submit button.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "form-basics-1",
+      "prompt": "How is a label connected to its input?",
+      "options": [
+        "Same class",
+        "for on the label matches id on the input (or wrapping)",
+        "Same name",
+        "Putting them next to each other"
+      ],
+      "answer": 1,
+      "explanation": "for/id links them."
+    },
+    {
+      "id": "form-basics-2",
+      "prompt": "Why isn't a placeholder enough on its own?",
+      "options": [
+        "It's not sent to the server",
+        "It disappears when you type and isn't a reliable label",
+        "It's invisible",
+        "It only works in Chrome"
+      ],
+      "answer": 1,
+      "explanation": "Always use a real label."
+    }
+  ]
+}

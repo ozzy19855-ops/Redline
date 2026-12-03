@@ -1,0 +1,55 @@
+{
+  "id": "strings-cpp",
+  "moduleId": "cpp-types",
+  "order": 7,
+  "title": "std::string",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Working with text\n\n```cpp\n#include <string>\nstd::string s = \"Hello\";\ns.size();            // 5 (also s.length())\ns[0];                // 'H'\ns + \" world\";        // joining\ns += \"!\";            // \"Hello!\"\ns.substr(1, 3);      // \"ell\" (start, length)\ns.find(\"lo\");        // 3, or std::string::npos if missing\ns.empty();           // false\nstd::to_string(42);  // \"42\"\nstd::stoi(\"42\");     // 42\n```\n\nStrings are **mutable**: `s[0] = 'J';` changes the string to `\"Jello\"`.\n",
+  "taskDescription": "1. `std::string initials(std::string first, std::string last)` → `\"A.L.\"`\n2. `std::string domain(std::string email)` returns everything after `@`, or `\"\"` if there's no `@`\n3. `std::string shout(std::string s)` returns the string upper-cased with `\"!\"` on the end (use `std::toupper` on each character)\n",
+  "checklist": [
+    "initials",
+    "domain",
+    "shout"
+  ],
+  "starterCode": "#include <string>\n\nstd::string initials(std::string first, std::string last) {\n    return \"\";\n}\n\nstd::string domain(std::string email) {\n    return \"\";\n}\n\nstd::string shout(std::string s) {\n    return s;\n}\n",
+  "hints": [
+    "`std::string(1, first[0]) + \".\" + ...`",
+    "`auto at = email.find('@'); if (at == std::string::npos) return \"\";`",
+    "`for (char& c : s) c = std::toupper(c);`"
+  ],
+  "solutionCode": "#include <cctype>\n#include <string>\n\nstd::string initials(std::string first, std::string last) {\n    return std::string(1, first[0]) + \".\" + last[0] + \".\";\n}\n\nstd::string domain(std::string email) {\n    auto at = email.find('@');\n    if (at == std::string::npos) return \"\";\n    return email.substr(at + 1);\n}\n\nstd::string shout(std::string s) {\n    for (char& c : s) c = std::toupper(c);\n    return s + \"!\";\n}\n",
+  "validation": {
+    "testCode": "TEST(\"initials\") { EQ(initials(\"Ada\", \"Lovelace\"), \"A.L.\"); }\nTEST(\"domain\") { EQ(domain(\"ada@example.com\"), \"example.com\"); EQ(domain(\"nope\"), \"\"); }\nTEST(\"shout\") { EQ(shout(\"hi there\"), \"HI THERE!\"); }\n"
+  },
+  "review": [
+    {
+      "id": "strings-cpp-1",
+      "prompt": "What does this print?",
+      "code": "std::string s = \"planet\";\nstd::cout << s.substr(2, 3) << s.size();",
+      "options": [
+        "ane6",
+        "lan6",
+        "ane5",
+        "anet6"
+      ],
+      "answer": 0,
+      "explanation": "substr(2, 3) starts at index 2, takes 3 characters.",
+      "checkOutput": true
+    },
+    {
+      "id": "strings-cpp-2",
+      "prompt": "What does this print?",
+      "code": "std::string s = \"abc\";\ns[1] = 'X';\nstd::cout << s;",
+      "options": [
+        "aXc",
+        "abc",
+        "Xbc",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "std::string can be changed in place.",
+      "checkOutput": true
+    }
+  ]
+}

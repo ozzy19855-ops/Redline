@@ -1,0 +1,56 @@
+{
+  "id": "integer-maths",
+  "moduleId": "js-numbers-deep",
+  "order": 14,
+  "title": "Whole-Number Maths",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Remainders and digits\n\n`%` gives the remainder, which powers lots of tricks:\n\n```js\n17 % 5;          // 2\nn % 2 === 0;     // even?\n-7 % 3;          // -1  (keeps the sign of the left side!)\n((n % m) + m) % m;   // always positive\n```\n\nPull digits off a number with `% 10` and `Math.floor(n / 10)`:\n\n```js\nlet n = 472, total = 0;\nwhile (n > 0) { total += n % 10; n = Math.floor(n / 10); }\n// total is 13\n```\n",
+  "taskDescription": "1. `digitSum(n)` adds the digits of a non-negative whole number using `%` and division (not strings)\n2. `isPrime(n)` checks divisors up to the square root\n3. `gcd(a, b)` uses Euclid's method: `gcd(a, b) = gcd(b, a % b)` until `b` is 0\n4. `wrapIndex(i, length)` returns a valid index for any whole `i`, including negatives (`wrapIndex(-1, 5)` is 4)\n",
+  "checklist": [
+    "digitSum",
+    "isPrime",
+    "gcd",
+    "wrapIndex"
+  ],
+  "starterCode": "function digitSum(n) {\n\n}\n",
+  "hints": [
+    "isPrime: return false below 2, then loop `for (let d = 2; d * d <= n; d++)`",
+    "gcd: `while (b) [a, b] = [b, a % b]; return a;`",
+    "wrapIndex: `((i % length) + length) % length`"
+  ],
+  "solutionCode": "function digitSum(n) {\n  let total = 0;\n  while (n > 0) {\n    total += n % 10;\n    n = Math.floor(n / 10);\n  }\n  return total;\n}\n\nfunction isPrime(n) {\n  if (n < 2) return false;\n  for (let d = 2; d * d <= n; d++) {\n    if (n % d === 0) return false;\n  }\n  return true;\n}\n\nfunction gcd(a, b) {\n  while (b) [a, b] = [b, a % b];\n  return a;\n}\n\nfunction wrapIndex(i, length) {\n  return ((i % length) + length) % length;\n}\n",
+  "validation": {
+    "testCode": "test(\"digitSum\", () => {\n  eq(digitSum(472), 13); eq(digitSum(0), 0); eq(digitSum(99999), 45);\n  assert(!/String\\(|toString|split/.test(source), \"Use % and division, not strings.\");\n});\ntest(\"isPrime\", () => eq([1, 2, 9, 17, 25, 97].map(isPrime), [false, true, false, true, false, true]));\ntest(\"gcd\", () => { eq(gcd(48, 18), 6); eq(gcd(17, 5), 1); });\ntest(\"wrapIndex\", () => { eq(wrapIndex(-1, 5), 4); eq(wrapIndex(7, 5), 2); eq(wrapIndex(-11, 5), 4); });\n"
+  },
+  "review": [
+    {
+      "id": "integer-maths-1",
+      "prompt": "What does this print?",
+      "code": "console.log(-7 % 3);",
+      "options": [
+        "-1",
+        "2",
+        "1",
+        "-2"
+      ],
+      "answer": 0,
+      "explanation": "% keeps the sign of the left side.",
+      "checkOutput": true
+    },
+    {
+      "id": "integer-maths-2",
+      "prompt": "What does this print?",
+      "code": "console.log(Math.floor(472 / 10));",
+      "options": [
+        "47",
+        "47.2",
+        "2",
+        "48"
+      ],
+      "answer": 0,
+      "explanation": "Drops the last digit.",
+      "checkOutput": true
+    }
+  ]
+}

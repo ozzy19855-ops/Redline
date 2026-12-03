@@ -1,0 +1,52 @@
+{
+  "id": "promise-allsettled-any",
+  "moduleId": "js-async-deep",
+  "order": 126,
+  "title": "allSettled, any & race",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Waiting for groups of promises\n\n| Method | Resolves when | Rejects when |\n|---|---|---|\n| `Promise.all` | all succeed | any fails (first error) |\n| `Promise.allSettled` | all finish, success or not | never |\n| `Promise.any` | the first succeeds | all fail (`AggregateError`) |\n| `Promise.race` | the first finishes | the first finishes with an error |\n\n```js\nconst results = await Promise.allSettled([a(), b()]);\n// [{ status: \"fulfilled\", value: 1 }, { status: \"rejected\", reason: Error }]\n```\n",
+  "taskDescription": "Using the provided `load(name, ms, ok)` (resolves with name after ms, or rejects):\n\n1. `loadAll(jobs)` uses `allSettled` and returns `{ ok: [names], failed: [error messages] }`\n2. `fastest(jobs)` uses `Promise.any` and returns the first successful name, or `\"all failed\"`\n3. `withDeadline(promise, ms)` uses `race` with a timer: returns the promise's value or rejects with `Error(\"timeout\")`\n",
+  "checklist": [
+    "loadAll",
+    "fastest",
+    "fastest when all fail",
+    "withDeadline"
+  ],
+  "starterCode": "const load = (name, ms, ok = true) =>\n  new Promise((resolve, reject) => setTimeout(() => (ok ? resolve(name) : reject(new Error(`${name} failed`))), ms));\n\nasync function loadAll(jobs) {\n\n}\n",
+  "hints": [
+    "`const results = await Promise.allSettled(jobs.map(([n, ms, ok]) => load(n, ms, ok)));`",
+    "fastest: `try { return await Promise.any(...); } catch { return \"all failed\"; }`",
+    "withDeadline: `Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(\"timeout\")), ms))])`"
+  ],
+  "solutionCode": "const load = (name, ms, ok = true) =>\n  new Promise((resolve, reject) => setTimeout(() => (ok ? resolve(name) : reject(new Error(`${name} failed`))), ms));\n\nasync function loadAll(jobs) {\n  const results = await Promise.allSettled(jobs.map(([n, ms, ok]) => load(n, ms, ok)));\n  return {\n    ok: results.filter((r) => r.status === \"fulfilled\").map((r) => r.value),\n    failed: results.filter((r) => r.status === \"rejected\").map((r) => r.reason.message),\n  };\n}\n\nasync function fastest(jobs) {\n  try {\n    return await Promise.any(jobs.map(([n, ms, ok]) => load(n, ms, ok)));\n  } catch {\n    return \"all failed\";\n  }\n}\n\nfunction withDeadline(promise, ms) {\n  return Promise.race([promise, new Promise((_, reject) => setTimeout(() => reject(new Error(\"timeout\")), ms))]);\n}\n",
+  "validation": {
+    "testCode": "test(\"loadAll\", async () => eq(await loadAll([[\"a\", 100, true], [\"b\", 50, false], [\"c\", 10, true]]), { ok: [\"a\", \"c\"], failed: [\"b failed\"] }));\ntest(\"fastest\", async () => eq(await fastest([[\"slow\", 300, true], [\"broken\", 10, false], [\"quick\", 100, true]]), \"quick\"));\ntest(\"fastest when all fail\", async () => eq(await fastest([[\"x\", 10, false], [\"y\", 20, false]]), \"all failed\"));\ntest(\"withDeadline\", async () => {\n  eq(await withDeadline(load(\"ok\", 100), 500), \"ok\");\n  const e = await throwsError(() => withDeadline(load(\"slow\", 1000), 200));\n  eq(e?.message, \"timeout\");\n});\n"
+  },
+  "review": [
+    {
+      "id": "promise-allsettled-any-1",
+      "prompt": "Which never rejects?",
+      "options": [
+        "Promise.all",
+        "Promise.allSettled",
+        "Promise.any",
+        "Promise.race"
+      ],
+      "answer": 1,
+      "explanation": "It reports every outcome."
+    },
+    {
+      "id": "promise-allsettled-any-2",
+      "prompt": "What does Promise.any reject with when all fail?",
+      "options": [
+        "The first error",
+        "An AggregateError",
+        "undefined",
+        "It never rejects"
+      ],
+      "answer": 1,
+      "explanation": "It collects all the errors."
+    }
+  ]
+}

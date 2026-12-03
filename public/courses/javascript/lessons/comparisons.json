@@ -1,0 +1,57 @@
+{
+  "id": "comparisons",
+  "moduleId": "js-logic",
+  "order": 21,
+  "title": "Comparisons",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Comparing values\n\n| Operator | Meaning |\n|---|---|\n| `===` | strictly equal (same type **and** value) |\n| `!==` | not strictly equal |\n| `<` `>` `<=` `>=` | less / greater |\n| `==` `!=` | loose equality: converts types first. **Avoid it.** |\n\n```js\n5 === 5;      // true\n5 === \"5\";    // false   different types\n5 == \"5\";     // true    \"5\" was converted. Surprising!\n\"apple\" < \"banana\";   // true  (dictionary order)\n\"Zebra\" < \"apple\";    // true  (capitals sort before lowercase!)\nNaN === NaN;          // false (use Number.isNaN)\n```\n\nAlways use `===` and `!==` unless you have a very good reason.\n",
+  "taskDescription": "Read a guess with `prompt` (the secret number is `7`) and print:\n\n- `Correct!` if the guess equals 7\n- `Too low` if it's less\n- `Too high` if it's more\n\nRemember: `prompt` gives you a string, and you must compare with `===`.\n",
+  "checklist": [
+    "Convert the guess",
+    "Use === for equality",
+    "Too low / Too high"
+  ],
+  "starterCode": "const secret = 7;\nconst guess = prompt(\"Guess the number\");\n\nif (guess == secret) {\n  console.log(\"Correct!\");\n}\n",
+  "hints": [
+    "Convert with `Number(prompt(...))`.",
+    "Add `else if (guess < secret)` and an `else`."
+  ],
+  "solutionCode": "const secret = 7;\nconst guess = Number(prompt(\"Guess the number\"));\n\nif (guess === secret) {\n  console.log(\"Correct!\");\n} else if (guess < secret) {\n  console.log(\"Too low\");\n} else {\n  console.log(\"Too high\");\n}\n",
+  "validation": {
+    "testCode": "test(\"Uses === not ==\", () => assert(source.includes(\"===\") && !/[^=!]==[^=]/.test(source), \"Compare with === only.\"));\ntest(\"Correct guess\", async () => assert((await run([\"7\"])).includes(\"Correct\")));\ntest(\"Low guess\", async () => assert((await run([\"3\"])).includes(\"Too low\"), \"3 should be too low.\"));\ntest(\"High guess\", async () => assert((await run([\"9\"])).includes(\"Too high\"), \"9 should be too high.\"));\n",
+    "stdin": [
+      "7"
+    ]
+  },
+  "review": [
+    {
+      "id": "comparisons-1",
+      "prompt": "What does this print?",
+      "code": "console.log(5 === \"5\", 5 == \"5\");",
+      "options": [
+        "false true",
+        "true true",
+        "false false",
+        "true false"
+      ],
+      "answer": 0,
+      "explanation": "=== checks type too; == converts \"5\" to 5 first.",
+      "checkOutput": true
+    },
+    {
+      "id": "comparisons-2",
+      "prompt": "What does this print?",
+      "code": "console.log(NaN === NaN);",
+      "options": [
+        "true",
+        "false",
+        "NaN",
+        "undefined"
+      ],
+      "answer": 1,
+      "explanation": "NaN is never equal to anything, even itself.",
+      "checkOutput": true
+    }
+  ]
+}

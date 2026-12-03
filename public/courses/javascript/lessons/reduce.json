@@ -1,0 +1,57 @@
+{
+  "id": "reduce",
+  "moduleId": "js-array-methods",
+  "order": 73,
+  "title": "reduce",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Boiling an array down to one value\n\n`reduce` carries an **accumulator** through the array:\n\n```js\nconst total = [5, 10, 20].reduce((sum, n) => sum + n, 0);   // 35\n//                                 ^acc  ^item         ^starting value\n```\n\nThe accumulator can be anything: a number, a string, an object or an array.\n\n```js\nconst byCategory = items.reduce((groups, item) => {\n  (groups[item.category] ??= []).push(item.name);\n  return groups;               // always return the accumulator!\n}, {});\n```\n\nAlways pass a starting value. Without one, `reduce` on an empty array throws a `TypeError`.\n",
+  "taskDescription": "1. `sum(nums)`: the total, using `reduce`\n2. `longest(words)`: the longest word (the first one wins a tie), or `\"\"` for an empty array\n3. `groupBy(items, key)`: groups objects by a property. `groupBy(pets, \"type\")` → `{ cat: [...], dog: [...] }`\n4. `tally(votes)`: `[\"yes\", \"no\", \"yes\"]` → `{ yes: 2, no: 1 }`\n\nUse `reduce` for all four.\n",
+  "checklist": [
+    "sum",
+    "longest",
+    "groupBy",
+    "tally",
+    "All use reduce"
+  ],
+  "starterCode": "function sum(nums) {\n\n}\n\nfunction longest(words) {\n\n}\n\nfunction groupBy(items, key) {\n\n}\n\nfunction tally(votes) {\n\n}\n",
+  "hints": [
+    "`nums.reduce((a, b) => a + b, 0)`",
+    "longest: `words.reduce((best, w) => (w.length > best.length ? w : best), \"\")`",
+    "groupBy: `(acc[item[key]] ??= []).push(item); return acc;`"
+  ],
+  "solutionCode": "function sum(nums) {\n  return nums.reduce((a, b) => a + b, 0);\n}\n\nfunction longest(words) {\n  return words.reduce((best, w) => (w.length > best.length ? w : best), \"\");\n}\n\nfunction groupBy(items, key) {\n  return items.reduce((acc, item) => {\n    (acc[item[key]] ??= []).push(item);\n    return acc;\n  }, {});\n}\n\nfunction tally(votes) {\n  return votes.reduce((acc, v) => {\n    acc[v] = (acc[v] ?? 0) + 1;\n    return acc;\n  }, {});\n}\n",
+  "validation": {
+    "testCode": "test(\"sum\", () => { eq(sum([1, 2, 3.5]), 6.5); eq(sum([]), 0); });\ntest(\"longest\", () => { eq(longest([\"hi\", \"hello\", \"howdy\"]), \"hello\"); eq(longest([]), \"\"); });\ntest(\"groupBy\", () => { const pets = [{ n: \"Tom\", type: \"cat\" }, { n: \"Rex\", type: \"dog\" }, { n: \"Kit\", type: \"cat\" }]; eq(groupBy(pets, \"type\"), { cat: [pets[0], pets[2]], dog: [pets[1]] }); });\ntest(\"tally\", () => eq(tally([\"yes\", \"no\", \"yes\"]), { yes: 2, no: 1 }));\ntest(\"Uses reduce\", () => assert((source.match(/\\.reduce\\(/g) ?? []).length >= 4, \"Use reduce in every function.\"));\n"
+  },
+  "review": [
+    {
+      "id": "reduce-1",
+      "prompt": "What does this print?",
+      "code": "console.log([1, 2, 3].reduce((acc, n) => acc + n, 10));",
+      "options": [
+        "16",
+        "6",
+        "10",
+        "123"
+      ],
+      "answer": 0,
+      "explanation": "Starting at 10, add 1, 2 and 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "reduce-2",
+      "prompt": "What does this print?",
+      "code": "console.log([\"a\", \"b\", \"c\"].reduce((acc, s) => s + acc, \"\"));",
+      "options": [
+        "cba",
+        "abc",
+        "a",
+        "c"
+      ],
+      "answer": 0,
+      "explanation": "Each letter goes in front: the string reverses.",
+      "checkOutput": true
+    }
+  ]
+}

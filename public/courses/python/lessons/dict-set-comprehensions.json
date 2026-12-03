@@ -1,0 +1,57 @@
+{
+  "id": "dict-set-comprehensions",
+  "moduleId": "comprehensions",
+  "order": 66,
+  "title": "Dict & Set Comprehensions, zip & enumerate",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# More one-line builders\n\nThe same idea works for dictionaries and sets:\n\n```python\nlengths = {word: len(word) for word in [\"hi\", \"hello\"]}   # {'hi': 2, 'hello': 5}\nfirst_letters = {word[0] for word in [\"apple\", \"avocado\", \"banana\"]}   # {'a', 'b'}\n```\n\n## Two helpful loop tools\n\n`enumerate()` gives you the position **and** the item:\n\n```python\nfor i, name in enumerate([\"Ana\", \"Ben\"], start=1):\n    print(i, name)      # 1 Ana, 2 Ben\n```\n\n`zip()` walks through two sequences side by side:\n\n```python\nnames = [\"Ana\", \"Ben\"]\nscores = [91, 78]\nfor name, score in zip(names, scores):\n    print(name, score)\n\nresults = dict(zip(names, scores))   # {'Ana': 91, 'Ben': 78}\n```\n",
+  "taskDescription": "1. `scoreboard`: a dict mapping each name in `names` to the matching score in `scores` (use `zip`)\n2. `passed`: a dict comprehension of only the players in `scoreboard` with a score of 50 or more\n3. `initials`: a **set** of the first letter of each name\n4. Print a numbered list using `enumerate`, starting at 1: `1. Ana`, `2. Ben`, …\n",
+  "checklist": [
+    "`scoreboard` uses `zip`",
+    "`passed` is a dict comprehension",
+    "`initials` is a set",
+    "Numbered list uses `enumerate`"
+  ],
+  "starterCode": "names = [\"Ana\", \"Ben\", \"Cleo\", \"Dev\", \"Bea\"]\nscores = [91, 42, 77, 50, 38]\n\n# Build scoreboard, passed and initials, then print the numbered list\n",
+  "hints": [
+    "`scoreboard = dict(zip(names, scores))`",
+    "`{name: s for name, s in scoreboard.items() if s >= 50}`",
+    "`for i, name in enumerate(names, start=1): print(f\"{i}. {name}\")`"
+  ],
+  "solutionCode": "names = [\"Ana\", \"Ben\", \"Cleo\", \"Dev\", \"Bea\"]\nscores = [91, 42, 77, 50, 38]\n\nscoreboard = dict(zip(names, scores))\npassed = {name: s for name, s in scoreboard.items() if s >= 50}\ninitials = {name[0] for name in names}\n\nfor i, name in enumerate(names, start=1):\n    print(f\"{i}. {name}\")\n",
+  "validation": {
+    "expectedStdout": "1. Ana\n2. Ben\n3. Cleo\n4. Dev\n5. Bea\n",
+    "testCode": "def test_scoreboard():\n    \"\"\"scoreboard pairs names with scores\"\"\"\n    assert scoreboard == {\"Ana\": 91, \"Ben\": 42, \"Cleo\": 77, \"Dev\": 50, \"Bea\": 38}, f\"Got {scoreboard!r}.\"\n    assert \"zip(\" in CODE, \"Use zip() to pair the lists.\"\n\ndef test_passed():\n    \"\"\"passed keeps scores of 50+\"\"\"\n    assert passed == {\"Ana\": 91, \"Cleo\": 77, \"Dev\": 50}, f\"Got {passed!r}.\"\n\ndef test_initials():\n    \"\"\"initials is a set\"\"\"\n    assert initials == {\"A\", \"B\", \"C\", \"D\"} and isinstance(initials, set), f\"Got {initials!r}.\"\n\ndef test_enumerate():\n    \"\"\"Uses enumerate\"\"\"\n    assert \"enumerate(\" in CODE, \"Number the list with enumerate().\"\n"
+  },
+  "review": [
+    {
+      "id": "dict-set-comprehensions-1",
+      "prompt": "What does this print?",
+      "code": "print(dict(zip([\"a\", \"b\"], [1, 2])))",
+      "options": [
+        "{'a': 1, 'b': 2}",
+        "[('a', 1), ('b', 2)]",
+        "{'a': 'b'}",
+        "{1: 'a', 2: 'b'}"
+      ],
+      "answer": 0,
+      "explanation": "zip pairs the items; dict turns pairs into key-value entries.",
+      "checkOutput": true
+    },
+    {
+      "id": "dict-set-comprehensions-2",
+      "prompt": "What does this print?",
+      "code": "for i, c in enumerate(\"xy\", start=1):\n    print(i, c)",
+      "options": [
+        "1 x\n2 y",
+        "0 x\n1 y",
+        "x 1\ny 2",
+        "1 xy"
+      ],
+      "answer": 0,
+      "explanation": "enumerate gives (position, item) pairs, starting at 1 here.",
+      "checkOutput": true
+    }
+  ]
+}

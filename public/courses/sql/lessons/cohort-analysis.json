@@ -1,0 +1,53 @@
+{
+  "id": "cohort-analysis",
+  "moduleId": "sql-analytics",
+  "order": 74,
+  "title": "Cohorts & Retention",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Do people come back?\n\nA **cohort** is a group that started at the same time (e.g. players who joined in January). Retention asks: what share of each cohort was still active later?\n\n```sql\nWITH firsts AS (\n  SELECT user, MIN(day) AS first_day FROM activity GROUP BY user\n)\nSELECT strftime('%Y-%m', first_day) AS cohort,\n       COUNT(DISTINCT f.user) AS users,\n       COUNT(DISTINCT CASE WHEN a.day >= date(f.first_day, '+7 days') THEN a.user END) AS came_back\nFROM firsts f JOIN activity a ON a.user = f.user\nGROUP BY cohort;\n```\n\n`COUNT(DISTINCT CASE ... THEN x END)` counts only the rows that match.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `players` | id, handle, region, joined |\n| `matches` | id, played_on, mode |\n| `scores` | match_id, player_id, points, kills, won |\n",
+  "taskDescription": "Cohorts by the month players **joined** (`strftime('%Y-%m', joined)`):\n\n`cohort`, `players` (who joined that month), `played` (how many of them played at least one match), `won` (how many have at least one win) and `win_rate` (total wins ÷ total matches played by that cohort, as a percentage rounded to 1 place). Order by cohort.\n",
+  "checklist": [
+    "Cohorts",
+    "played",
+    "won",
+    "win_rate"
+  ],
+  "starterCode": "SELECT strftime('%Y-%m', joined) AS cohort, COUNT(*) AS players\nFROM players\nGROUP BY cohort\nORDER BY cohort;\n",
+  "hints": [
+    "`LEFT JOIN scores` so players with no matches still count.",
+    "`COUNT(DISTINCT CASE WHEN s.won = 1 THEN p.id END) AS won`",
+    "`ROUND(100.0 * SUM(s.won) / COUNT(s.match_id), 1) AS win_rate`"
+  ],
+  "solutionCode": "SELECT strftime('%Y-%m', p.joined) AS cohort,\n       COUNT(DISTINCT p.id) AS players,\n       COUNT(DISTINCT s.player_id) AS played,\n       COUNT(DISTINCT CASE WHEN s.won = 1 THEN p.id END) AS won,\n       ROUND(100.0 * SUM(s.won) / COUNT(s.match_id), 1) AS win_rate\nFROM players p\nLEFT JOIN scores s ON s.player_id = p.id\nGROUP BY cohort\nORDER BY cohort;\n",
+  "validation": {
+    "testCode": "test(\"Cohorts\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"cohort\",\"players\",\"played\",\"won\",\"win_rate\"], \"Column names\"); eq(s.rows, [[\"2024-01\",3,3,3,69.2],[\"2024-02\",1,1,1,25],[\"2024-03\",2,2,1,28.6]]); });\n",
+    "setup": "CREATE TABLE players (id INTEGER PRIMARY KEY, handle TEXT NOT NULL UNIQUE, region TEXT, joined TEXT);\nCREATE TABLE matches (id INTEGER PRIMARY KEY, played_on TEXT, mode TEXT);\nCREATE TABLE scores (match_id INTEGER REFERENCES matches(id), player_id INTEGER REFERENCES players(id), points INTEGER, kills INTEGER, won INTEGER);\nINSERT INTO players VALUES (1,'pixel','EU','2024-01-02'),(2,'nova','NA','2024-01-05'),(3,'byte','EU','2024-01-20'),(4,'echo','AS','2024-02-11'),(5,'zen','NA','2024-03-01'),(6,'drift','EU','2024-03-15');\nINSERT INTO matches VALUES (1,'2024-04-01','duel'),(2,'2024-04-01','squad'),(3,'2024-04-02','duel'),(4,'2024-04-03','squad'),(5,'2024-04-05','duel'),(6,'2024-04-06','squad'),(7,'2024-04-08','duel'),(8,'2024-04-09','squad');\nINSERT INTO scores VALUES\n (1,1,1200,8,1),(1,2,900,5,0),\n (2,1,800,4,1),(2,3,1500,11,1),(2,4,700,3,0),(2,5,650,2,0),\n (3,2,1300,9,1),(3,6,1100,7,0),\n (4,1,950,6,0),(4,2,1400,10,1),(4,5,1250,8,1),(4,6,600,2,0),\n (5,3,1000,6,1),(5,4,1000,6,0),\n (6,1,1700,12,1),(6,3,900,5,1),(6,4,1100,7,0),(6,6,500,1,0),\n (7,5,1600,11,1),(7,1,1550,10,0),\n (8,2,800,4,0),(8,3,1350,9,1),(8,4,1200,8,1),(8,5,700,3,0);\n"
+  },
+  "review": [
+    {
+      "id": "cohort-analysis-1",
+      "prompt": "What is a cohort?",
+      "options": [
+        "A table",
+        "A group of users who started in the same period",
+        "A type of join",
+        "An index"
+      ],
+      "answer": 1,
+      "explanation": "Grouped by start date."
+    },
+    {
+      "id": "cohort-analysis-2",
+      "prompt": "Why `COUNT(DISTINCT ...)` after joining to many matches?",
+      "options": [
+        "Speed",
+        "Each player appears once per match, so plain COUNT overcounts",
+        "Style",
+        "To include NULLs"
+      ],
+      "answer": 1,
+      "explanation": "Joins multiply rows."
+    }
+  ]
+}

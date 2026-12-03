@@ -1,0 +1,55 @@
+{
+  "id": "dictionaries",
+  "moduleId": "collections",
+  "order": 39,
+  "title": "Dictionaries",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Looking things up by key\n\nA **dictionary** maps **keys** to **values**:\n\n```python\nstock = {\"apple\": 5, \"banana\": 0}\nprint(stock[\"apple\"])    # 5\nstock[\"cherry\"] = 12     # add a new key\nstock[\"apple\"] += 3      # update a value\n```\n\nAsking for a missing key with `[]` raises a `KeyError`. Use `.get()` with a default instead:\n\n```python\nstock.get(\"kiwi\", 0)     # 0\n```\n\n## Looping\n\n```python\nfor fruit, amount in stock.items():\n    print(fruit, amount)\n```\n\n`.keys()` and `.values()` give just one side. `\"apple\" in stock` checks whether a key exists.\n",
+  "taskDescription": "Using the `stock` dictionary:\n\n1. Add `\"date\"` with a value of `7`\n2. Increase `\"apple\"` by `3`\n3. Set `kiwi_count` using `.get()` with a default of `0`\n4. Loop over the items and print `fruit: amount` for every fruit that has **more than 0** in stock\n",
+  "checklist": [
+    "Add `date`",
+    "Update `apple`",
+    "Use `.get()` for kiwi",
+    "Print only fruit in stock"
+  ],
+  "starterCode": "stock = {\"apple\": 5, \"banana\": 0, \"cherry\": 12}\n\n# Update stock, read kiwi_count and print what is in stock\n",
+  "hints": [
+    "`stock[\"date\"] = 7` and `stock[\"apple\"] += 3`.",
+    "`kiwi_count = stock.get(\"kiwi\", 0)`",
+    "`for fruit, amount in stock.items():` then `if amount > 0: print(f\"{fruit}: {amount}\")`."
+  ],
+  "solutionCode": "stock = {\"apple\": 5, \"banana\": 0, \"cherry\": 12}\n\nstock[\"date\"] = 7\nstock[\"apple\"] += 3\nkiwi_count = stock.get(\"kiwi\", 0)\n\nfor fruit, amount in stock.items():\n    if amount > 0:\n        print(f\"{fruit}: {amount}\")\n",
+  "validation": {
+    "expectedStdout": "apple: 8\ncherry: 12\ndate: 7\n",
+    "testCode": "def test_stock():\n    \"\"\"stock is updated\"\"\"\n    assert stock == {\"apple\": 8, \"banana\": 0, \"cherry\": 12, \"date\": 7}, f\"Got {stock!r}.\"\n\ndef test_kiwi():\n    \"\"\"kiwi_count uses .get()\"\"\"\n    assert kiwi_count == 0 and \".get(\" in CODE, \"Use stock.get(\\\"kiwi\\\", 0).\"\n\ndef test_loop():\n    \"\"\"Prints with a loop\"\"\"\n    assert \"for\" in CODE and \".items()\" in CODE, \"Loop over stock.items().\"\n"
+  },
+  "review": [
+    {
+      "id": "dictionaries-1",
+      "prompt": "What does this print?",
+      "code": "stock = {\"a\": 1}\nstock[\"b\"] = 2\nstock[\"a\"] += 5\nprint(stock.get(\"c\", 0), stock[\"a\"])",
+      "options": [
+        "0 6",
+        "None 6",
+        "0 1",
+        "KeyError"
+      ],
+      "answer": 0,
+      "explanation": ".get returns the default for missing keys.",
+      "checkOutput": true
+    },
+    {
+      "id": "dictionaries-2",
+      "prompt": "What does d[\"missing\"] do if the key doesn't exist?",
+      "options": [
+        "Returns None",
+        "Returns 0",
+        "Raises KeyError",
+        "Adds the key"
+      ],
+      "answer": 2,
+      "explanation": "Use .get() to avoid a KeyError."
+    }
+  ]
+}

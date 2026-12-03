@@ -1,0 +1,50 @@
+{
+  "id": "theming",
+  "moduleId": "css-modern",
+  "order": 53,
+  "title": "Themes & Dark Mode",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Light and dark\n\nBuild themes from **variables**, then swap the values:\n\n```css\n:root {\n  --bg: #ffffff;\n  --text: #111827;\n  color-scheme: light dark;          /* lets form controls and scroll bars follow the theme */\n}\n\n@media (prefers-color-scheme: dark) {     /* follow the OS setting */\n  :root { --bg: #0b0b0f; --text: #f5f5f5; }\n}\n\n[data-theme=\"dark\"] {                      /* or a manual toggle */\n  --bg: #0b0b0f;\n  --text: #f5f5f5;\n}\n\nbody { background: var(--bg); color: var(--text); }\n```\n\nA toggle button just flips the attribute:\n\n```js\ndocument.documentElement.dataset.theme = \"dark\";\n```\n",
+  "taskDescription": "1. On `:root`, define `--bg: #ffffff`, `--text: #111111` and `--accent: crimson`\n2. `[data-theme=\"dark\"]` overrides them to `--bg: #111111`, `--text: #eeeeee` and `--accent: #f87171`\n3. `body` uses `var(--bg)` and `var(--text)`. `a` uses `var(--accent)`.\n4. Add a `<script>` so clicking `#toggle` switches `data-theme` on `<html>` between `\"dark\"` and `\"light\"`\n",
+  "checklist": [
+    "Light variables",
+    "Dark overrides",
+    "Body and links use variables",
+    "Toggle button"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Themes</title>\n  </head>\n  <body>\n    <button id=\"toggle\">Toggle theme</button>\n    <p>Read the <a href=\"#\">docs</a>.</p>\n  </body>\n</html>\n",
+  "hints": [
+    "`document.getElementById(\"toggle\").addEventListener(\"click\", () => { const root = document.documentElement; root.dataset.theme = root.dataset.theme === \"dark\" ? \"light\" : \"dark\"; });`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Themes</title>\n    <style>\n      :root {\n        --bg: #ffffff;\n        --text: #111111;\n        --accent: crimson;\n      }\n\n      [data-theme=\"dark\"] {\n        --bg: #111111;\n        --text: #eeeeee;\n        --accent: #f87171;\n      }\n\n      body {\n        background: var(--bg);\n        color: var(--text);\n      }\n\n      a {\n        color: var(--accent);\n      }\n    </style>\n  </head>\n  <body>\n    <button id=\"toggle\">Toggle theme</button>\n    <p>Read the <a href=\"#\">docs</a>.</p>\n    <script>\n      document.getElementById(\"toggle\").addEventListener(\"click\", () => {\n        const root = document.documentElement;\n        root.dataset.theme = root.dataset.theme === \"dark\" ? \"light\" : \"dark\";\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Light theme\", () => { eq(css(\"body\", \"background-color\"), rgb(\"#ffffff\")); eq(css(\"body\", \"color\"), rgb(\"#111111\")); eq(css(\"a\", \"color\"), rgb(\"crimson\")); });\ntest(\"Toggle to dark\", () => { click(\"#toggle\"); eq(document.documentElement.dataset.theme, \"dark\"); eq(css(\"body\", \"background-color\"), rgb(\"#111111\")); eq(css(\"body\", \"color\"), rgb(\"#eeeeee\")); eq(css(\"a\", \"color\"), rgb(\"#f87171\")); });\ntest(\"And back\", () => { click(\"#toggle\"); eq(document.documentElement.dataset.theme, \"light\"); eq(css(\"body\", \"background-color\"), rgb(\"#ffffff\")); });\n"
+  },
+  "review": [
+    {
+      "id": "theming-1",
+      "prompt": "Which media query follows the user's OS dark-mode setting?",
+      "options": [
+        "(dark-mode: on)",
+        "(prefers-color-scheme: dark)",
+        "(theme: dark)",
+        "(color: dark)"
+      ],
+      "answer": 1,
+      "explanation": "prefers-color-scheme."
+    },
+    {
+      "id": "theming-2",
+      "prompt": "Why build themes with CSS variables?",
+      "options": [
+        "They're required",
+        "You only swap the values, and every rule using them updates",
+        "They're faster to type",
+        "Browsers need them for dark mode"
+      ],
+      "answer": 1,
+      "explanation": "One change updates everything."
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "debugging",
+  "moduleId": "js-errors",
+  "order": 84,
+  "title": "Debugging Practice",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Finding and fixing bugs\n\nA debugging routine:\n\n1. **Read the error message.** It names the type, the problem and the line.\n2. **Reproduce it** with the smallest input that fails.\n3. **Print** intermediate values with `console.log`. (Also try `console.table` for arrays of objects.)\n4. **Question assumptions.** Is that really a number? Is the index off by one?\n5. **Fix one thing at a time**, then rerun.\n\nClassic JavaScript bugs:\n\n| Bug | Example |\n|---|---|\n| Off-by-one | `i <= arr.length` reads one past the end |\n| Text vs number | `\"2\" + 1` is `\"21\"` |\n| Assigning instead of comparing | `if (x = 5)` |\n| Sorting numbers as text | `[10, 9].sort()` |\n| Changing data you didn't mean to | `const b = a; b.push(1)` changes `a` too |\n| Forgotten `return` | `arr.map((x) => { x * 2 })` |\n",
+  "taskDescription": "This shopping-basket code has **five bugs**. Fix them all, so that:\n\n- `itemCount(basket)` returns the total quantity\n- `mostExpensive(basket)` returns the name of the priciest item\n- `addItem(basket, item)` returns a **new** basket without changing the old one\n- `priceList(basket)` returns prices **sorted** from cheapest to most expensive\n- `applyCode(total, code)` takes 10% off for `\"SAVE10\"`, and nothing otherwise\n",
+  "checklist": [
+    "itemCount",
+    "mostExpensive",
+    "addItem doesn't mutate",
+    "priceList sorts numerically",
+    "applyCode"
+  ],
+  "starterCode": "function itemCount(basket) {\n  let count = 0;\n  for (let i = 0; i <= basket.length; i++) {\n    count += basket[i]?.qty ?? 0;\n  }\n  return count + \"\";\n}\n\nfunction mostExpensive(basket) {\n  let best = basket[0];\n  for (const item of basket) {\n    if (item.price < best.price) best = item;\n  }\n  return best.name;\n}\n\nfunction addItem(basket, item) {\n  const copy = basket;\n  copy.push(item);\n  return copy;\n}\n\nfunction priceList(basket) {\n  return basket.map((item) => { item.price; }).sort((a, b) => a - b);\n}\n\nfunction applyCode(total, code) {\n  if (code = \"SAVE10\") return total * 0.9;\n  return total;\n}\n",
+  "hints": [
+    "itemCount returns a string. Remove `+ \"\"`.",
+    "mostExpensive keeps the cheapest: flip the `<`.",
+    "`const copy = basket` doesn't copy. Use `[...basket]`.",
+    "The map callback has braces but no return.",
+    "`code = \"SAVE10\"` assigns. Use `===`."
+  ],
+  "solutionCode": "function itemCount(basket) {\n  let count = 0;\n  for (let i = 0; i < basket.length; i++) {\n    count += basket[i].qty;\n  }\n  return count;\n}\n\nfunction mostExpensive(basket) {\n  let best = basket[0];\n  for (const item of basket) {\n    if (item.price > best.price) best = item;\n  }\n  return best.name;\n}\n\nfunction addItem(basket, item) {\n  return [...basket, item];\n}\n\nfunction priceList(basket) {\n  return basket.map((item) => item.price).sort((a, b) => a - b);\n}\n\nfunction applyCode(total, code) {\n  if (code === \"SAVE10\") return total * 0.9;\n  return total;\n}\n",
+  "validation": {
+    "testCode": "const basket = [{ name: \"Tea\", price: 3, qty: 2 }, { name: \"Cake\", price: 12, qty: 1 }, { name: \"Jam\", price: 4.5, qty: 3 }];\ntest(\"itemCount\", () => eq(itemCount(basket), 6));\ntest(\"mostExpensive\", () => eq(mostExpensive(basket), \"Cake\"));\ntest(\"addItem\", () => { const b = [...basket]; const next = addItem(b, { name: \"Pie\", price: 5, qty: 1 }); eq(next.length, 4); eq(b.length, 3, \"The original basket's length\"); });\ntest(\"priceList\", () => eq(priceList(basket), [3, 4.5, 12]));\ntest(\"applyCode\", () => { eq(applyCode(100, \"SAVE10\"), 90); eq(applyCode(100, \"NOPE\"), 100); });\n"
+  },
+  "review": [
+    {
+      "id": "debugging-1",
+      "prompt": "What does this print?",
+      "code": "const a = [1, 2];\nconst b = a;\nb.push(3);\nconsole.log(a.length);",
+      "options": [
+        "3",
+        "2",
+        "1",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "b and a are the same array.",
+      "checkOutput": true
+    },
+    {
+      "id": "debugging-2",
+      "prompt": "What does this print?",
+      "code": "let x = 0;\nif (x = 5) console.log(\"yes\", x);\nelse console.log(\"no\", x);",
+      "options": [
+        "yes 5",
+        "no 0",
+        "no 5",
+        "yes 0"
+      ],
+      "answer": 0,
+      "explanation": "x = 5 assigns 5, which is truthy.",
+      "checkOutput": true
+    }
+  ]
+}

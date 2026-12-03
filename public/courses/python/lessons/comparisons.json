@@ -1,0 +1,60 @@
+{
+  "id": "comparisons",
+  "moduleId": "logic",
+  "order": 19,
+  "title": "Comparison & Logical Operators",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Asking yes/no questions\n\nComparison operators produce a `bool`, `True` or `False`:\n\n| Operator | Meaning |\n|---|---|\n| `==` | equal to |\n| `!=` | not equal to |\n| `<` `>` | less / greater than |\n| `<=` `>=` | less / greater than or equal |\n\n```python\nage = 15\nprint(age >= 13)   # True\nprint(age == 18)   # False\n```\n\nWatch out: `=` **assigns**, `==` **compares**.\n\n## Combining conditions\n\n- `and`: both sides must be `True`\n- `or`: at least one side must be `True`\n- `not`: flips `True` ↔ `False`\n\n```python\nhas_ticket = True\nprint(has_ticket and age >= 12)   # True\n```\n\nPython lets you chain comparisons: `13 <= age <= 19`.\n",
+  "taskDescription": "Given `age` and `has_ticket`, create these booleans **using comparisons** (not by typing `True`/`False`):\n\n1. `is_teen`: age is from 13 to 19 inclusive\n2. `can_enter`: they have a ticket **and** are at least 12\n3. `free_entry`: age is under 5 **or** 65 and over\n4. `needs_ticket`: the opposite of `has_ticket`\n",
+  "checklist": [
+    "`is_teen` uses a comparison",
+    "`can_enter` uses `and`",
+    "`free_entry` uses `or`",
+    "`needs_ticket` uses `not`"
+  ],
+  "starterCode": "age = 15\nhas_ticket = True\n\n# Create is_teen, can_enter, free_entry and needs_ticket\n",
+  "hints": [
+    "`is_teen = 13 <= age <= 19`",
+    "`can_enter = has_ticket and age >= 12`",
+    "`free_entry = age < 5 or age >= 65` and `needs_ticket = not has_ticket`."
+  ],
+  "solutionCode": "age = 15\nhas_ticket = True\n\nis_teen = 13 <= age <= 19\ncan_enter = has_ticket and age >= 12\nfree_entry = age < 5 or age >= 65\nneeds_ticket = not has_ticket\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "^\\s*(is_teen|can_enter|free_entry|needs_ticket)\\s*=\\s*(True|False)\\s*$",
+        "message": "Work each value out with comparisons instead of typing True or False."
+      }
+    ],
+    "testCode": "def test_values():\n    \"\"\"All four values are correct for age 15\"\"\"\n    assert is_teen is True, \"is_teen should be True for age 15.\"\n    assert can_enter is True, \"can_enter should be True.\"\n    assert free_entry is False, \"free_entry should be False for age 15.\"\n    assert needs_ticket is False, \"needs_ticket should be False when has_ticket is True.\"\n\ndef test_operators():\n    \"\"\"Uses and, or and not\"\"\"\n    for word in (\"and\", \"or\", \"not\"):\n        assert f\" {word} \" in f\" {CODE} \".replace(\"\\n\", \" \"), f\"Use the {word} operator.\"\n\ndef test_other_ages():\n    \"\"\"Logic works for other ages\"\"\"\n    for test_age, teen, free in [(4, False, True), (19, True, False), (70, False, True), (12, False, False)]:\n        ns = {}\n        exec(CODE.replace(\"age = 15\", f\"age = {test_age}\", 1), ns)\n        assert ns[\"is_teen\"] is teen, f\"is_teen is wrong when age = {test_age}.\"\n        assert ns[\"free_entry\"] is free, f\"free_entry is wrong when age = {test_age}.\"\n"
+  },
+  "review": [
+    {
+      "id": "comparisons-1",
+      "prompt": "What does this print?",
+      "code": "age = 15\nprint(13 <= age <= 19 and not age == 16)",
+      "options": [
+        "True",
+        "False",
+        "15",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "15 is in range and isn't 16, so both sides are True.",
+      "checkOutput": true
+    },
+    {
+      "id": "comparisons-2",
+      "prompt": "What's the difference between = and ==?",
+      "options": [
+        "None",
+        "= compares, == assigns",
+        "= assigns, == compares",
+        "== is only for strings"
+      ],
+      "answer": 2,
+      "explanation": "= stores a value; == asks whether two values are equal."
+    }
+  ]
+}

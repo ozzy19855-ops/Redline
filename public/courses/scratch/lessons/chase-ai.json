@@ -1,0 +1,39 @@
+{
+  "id": "chase-ai",
+  "moduleId": "physics",
+  "order": 54,
+  "title": "Chasing the Mouse",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Simple enemy AI\n\nAn enemy that chases a target just needs two steps, repeated:\n\n```\nforever\n  point towards [mouse-pointer]\n  move (3) steps\nend\n```\n\nAdd a check with `distance to [mouse-pointer]` to know when it has caught up. Move your mouse over the stage to play!\n",
+  "taskDescription": "On the flag: go to x: −200, y: −150. Repeat until the distance to the mouse-pointer is less than 10: point towards the mouse-pointer and move 4 steps. Then say `Caught you!`.\n",
+  "checklist": [
+    "Point towards the mouse",
+    "Move each pass",
+    "Stop when close"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`point towards [mouse-pointer]` is in Motion.",
+    "`distance to [mouse-pointer]` is in Sensing.",
+    "Repeat until the distance is less than 10."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -200}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -150}}}}, \"next\": {\"block\": {\"type\": \"control_repeat_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_lt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"sensing_distanceto\", \"fields\": {\"TARGET\": \"_mouse_\"}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 10}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_pointtowards\", \"fields\": {\"TARGET\": \"_mouse_\"}, \"next\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 4}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_say\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Caught you!\"}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "const chase = run({ events: [{ time: 0, mouse: { x: 150, y: 100 } }] });\ntest(\"Catches the mouse\", () => assert(chase.said.includes(\"Caught you!\"), \"Say Caught you! when close.\"));\ntest(\"Ends near the mouse\", () => assert(Math.hypot(chase.sprite.x - 150, chase.sprite.y - 100) < 10, `Robot ended at ${Math.round(chase.sprite.x)}, ${Math.round(chase.sprite.y)}.`));\ntest(\"Uses pointing\", () => assert(uses(\"motion_pointtowards\") && uses(\"sensing_distanceto\"), \"Point towards and use distance to the mouse-pointer.\"));\n"
+  },
+  "review": [
+    {
+      "id": "chase-ai-1",
+      "prompt": "Which two blocks make a simple chaser?",
+      "options": [
+        "say and wait",
+        "point towards and move",
+        "hide and show",
+        "clone and delete"
+      ],
+      "answer": 1,
+      "explanation": "Face the target, then step forward, repeatedly."
+    }
+  ]
+}

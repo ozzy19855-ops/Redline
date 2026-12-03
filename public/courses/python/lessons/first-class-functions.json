@@ -1,0 +1,56 @@
+{
+  "id": "first-class-functions",
+  "moduleId": "functional",
+  "order": 138,
+  "title": "Functions as Values: map & filter",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions are objects\n\nYou can store a function in a variable, put it in a list, or pass it to another function:\n\n```python\ndef shout(text):\n    return text.upper()\n\nspeak = shout\nspeak(\"hi\")                   # 'HI'\nsteps = [str.strip, str.lower]\n```\n\n## map and filter\n\n- `map(func, items)` applies `func` to every item\n- `filter(func, items)` keeps items where `func` returns something truthy\n\n```python\nlist(map(len, [\"a\", \"abc\"]))                       # [1, 3]\nlist(filter(lambda n: n % 2, [1, 2, 3, 4]))        # [1, 3]\n```\n\nBoth return **lazy iterators**, wrap them in `list()` to see the values. Comprehensions often read better, but `map`/`filter` shine when you already have a named function.\n",
+  "taskDescription": "1. Write `apply_all(funcs, value)` that passes `value` through each function in `funcs`, in order, and returns the result.\n2. `cleaned`: `apply_all([str.strip, str.lower, str.title], \"  hELLO wORLD \")`\n3. `lengths`: a list made with `map(len, names)`\n4. `long_names`: a list made with `filter` keeping names longer than 4 letters\n",
+  "checklist": [
+    "`apply_all` chains functions",
+    "`cleaned` uses apply_all",
+    "`lengths` uses map",
+    "`long_names` uses filter"
+  ],
+  "starterCode": "names = [\"Ada\", \"Grace\", \"Linus\", \"Guido\", \"Tim\"]\n\n\ndef apply_all(funcs, value):\n    pass\n",
+  "hints": [
+    "Loop: `for func in funcs: value = func(value)` then return it.",
+    "`list(map(len, names))`",
+    "`list(filter(lambda n: len(n) > 4, names))`"
+  ],
+  "solutionCode": "names = [\"Ada\", \"Grace\", \"Linus\", \"Guido\", \"Tim\"]\n\n\ndef apply_all(funcs, value):\n    for func in funcs:\n        value = func(value)\n    return value\n\n\ncleaned = apply_all([str.strip, str.lower, str.title], \"  hELLO wORLD \")\nlengths = list(map(len, names))\nlong_names = list(filter(lambda n: len(n) > 4, names))\n",
+  "validation": {
+    "testCode": "def test_apply_all():\n    \"\"\"apply_all chains functions\"\"\"\n    assert apply_all([abs, str], -5) == \"5\", \"apply_all([abs, str], -5) should be '5'.\"\n    assert apply_all([], 7) == 7, \"With no functions, return the value unchanged.\"\n\ndef test_cleaned():\n    \"\"\"cleaned\"\"\"\n    assert cleaned == \"Hello World\", f\"Got {cleaned!r}.\"\n\ndef test_map_filter():\n    \"\"\"lengths and long_names\"\"\"\n    assert lengths == [3, 5, 5, 5, 3] and \"map(\" in CODE, \"Use map(len, names).\"\n    assert long_names == [\"Grace\", \"Linus\", \"Guido\"] and \"filter(\" in CODE, \"Use filter.\"\n"
+  },
+  "review": [
+    {
+      "id": "first-class-functions-1",
+      "prompt": "What does this print?",
+      "code": "print(list(map(str.upper, ['a', 'b'])))",
+      "options": [
+        "['A', 'B']",
+        "['a', 'b']",
+        "AB",
+        "<map object>"
+      ],
+      "answer": 0,
+      "explanation": "map applies the function to each item; list() collects them.",
+      "checkOutput": true
+    },
+    {
+      "id": "first-class-functions-2",
+      "prompt": "What does this print?",
+      "code": "print(list(filter(None, [0, 1, '', 'x', []])))",
+      "options": [
+        "[1, 'x']",
+        "[0, '', []]",
+        "[]",
+        "[0, 1, '', 'x', []]"
+      ],
+      "answer": 0,
+      "explanation": "filter(None, ...) keeps only truthy items.",
+      "checkOutput": true
+    }
+  ]
+}

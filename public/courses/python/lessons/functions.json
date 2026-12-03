@@ -1,0 +1,53 @@
+{
+  "id": "functions",
+  "moduleId": "functions",
+  "order": 51,
+  "title": "Functions, Parameters & Defaults",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Reusable blocks of code\n\nA **function** is a named block of code you can run whenever you need it. Define it with `def`:\n\n```python\ndef greet(name):\n    return f\"Hello, {name}!\"\n\nprint(greet(\"Mo\"))     # Hello, Mo!\n```\n\n`name` is a **parameter**, a variable that receives the value you pass in (the **argument**).\n\n## Default values\n\nGive a parameter a default and callers can leave it out:\n\n```python\ndef greet(name, greeting=\"Hello\"):\n    return f\"{greeting}, {name}!\"\n\ngreet(\"Mo\")              # Hello, Mo!\ngreet(\"Mo\", \"Hey\")       # Hey, Mo!\ngreet(\"Mo\", greeting=\"Yo\")\n```\n\nParameters with defaults must come **after** those without.\n",
+  "taskDescription": "Write two functions:\n\n1. `greet(name, greeting=\"Hello\")`: returns `\"<greeting>, <name>!\"`\n2. `rectangle_area(width, height=None)`: returns `width * height`, or `width * width` (a square) when no height is given\n",
+  "checklist": [
+    "`greet` returns the message",
+    "`greeting` defaults to `Hello`",
+    "`rectangle_area` handles squares"
+  ],
+  "starterCode": "def greet(name, greeting=\"Hello\"):\n    pass\n\n\ndef rectangle_area(width, height=None):\n    pass\n",
+  "hints": [
+    "Replace `pass` with a `return` statement.",
+    "`return f\"{greeting}, {name}!\"`",
+    "In `rectangle_area`, check `if height is None:` and use `width` instead."
+  ],
+  "solutionCode": "def greet(name, greeting=\"Hello\"):\n    return f\"{greeting}, {name}!\"\n\n\ndef rectangle_area(width, height=None):\n    if height is None:\n        height = width\n    return width * height\n",
+  "validation": {
+    "testCode": "def test_greet_default():\n    \"\"\"greet uses Hello by default\"\"\"\n    assert greet(\"Mo\") == \"Hello, Mo!\", f\"greet('Mo') returned {greet('Mo')!r}.\"\n\ndef test_greet_custom():\n    \"\"\"greet accepts a custom greeting\"\"\"\n    assert greet(\"Ava\", \"Hey\") == \"Hey, Ava!\", f\"Got {greet('Ava', 'Hey')!r}.\"\n    assert greet(\"Ava\", greeting=\"Yo\") == \"Yo, Ava!\", \"Keyword arguments should work too.\"\n\ndef test_rectangle():\n    \"\"\"rectangle_area with both sides\"\"\"\n    assert rectangle_area(3, 5) == 15, f\"rectangle_area(3, 5) returned {rectangle_area(3, 5)!r}.\"\n\ndef test_square():\n    \"\"\"rectangle_area makes a square by default\"\"\"\n    assert rectangle_area(4) == 16, f\"rectangle_area(4) returned {rectangle_area(4)!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "functions-1",
+      "prompt": "What does this print?",
+      "code": "def greet(name, greeting=\"Hi\"):\n    return f\"{greeting} {name}\"\nprint(greet(\"Al\", greeting=\"Yo\"))",
+      "options": [
+        "Hi Al",
+        "Yo Al",
+        "Al Yo",
+        "greeting Al"
+      ],
+      "answer": 1,
+      "explanation": "Keyword arguments override defaults.",
+      "checkOutput": true
+    },
+    {
+      "id": "functions-2",
+      "prompt": "Where must parameters with default values go?",
+      "options": [
+        "First",
+        "After parameters without defaults",
+        "Anywhere",
+        "They can't be mixed"
+      ],
+      "answer": 1,
+      "explanation": "def f(a, b=1) is fine; def f(a=1, b) is a SyntaxError."
+    }
+  ]
+}

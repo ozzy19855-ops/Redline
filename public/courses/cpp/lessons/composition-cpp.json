@@ -1,0 +1,53 @@
+{
+  "id": "composition-cpp",
+  "moduleId": "cpp-inheritance",
+  "order": 59,
+  "title": "Composition over Inheritance",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Has-a beats is-a\n\nInheritance couples classes tightly. Often it's better for an object to **contain** other objects:\n\n```cpp\nclass Engine { public: int power() const { return 150; } };\nclass Car {\npublic:\n    int horsepower() const { return engine.power(); }   // delegate\nprivate:\n    Engine engine;      // a Car HAS an Engine\n};\n```\n\nGame engines often use **components**: an entity holds optional pieces (health, position, AI) instead of a deep inheritance tree like `FlyingShootingEnemy`.\n\nRule of thumb: use inheritance for genuine *is-a* relationships with shared behaviour; use composition for everything else.\n",
+  "taskDescription": "Build a small entity-component setup:\n\n- `struct Health { int hp; int max; }`, `struct Position { double x, y; }`\n- `class Entity` with a `std::string name` and **optional** components: `std::optional<Health> health;` and `std::optional<Position> position;`\n- `void damageAll(std::vector<Entity>& es, int amount)`: lower hp (minimum 0) for entities that **have** health\n- `std::vector<std::string> nearby(const std::vector<Entity>& es, double x, double y, double radius)`: names of entities with a position within radius\n- `std::vector<std::string> defeated(const std::vector<Entity>& es)`: names with health at 0\n",
+  "checklist": [
+    "Optional components",
+    "damageAll",
+    "nearby",
+    "defeated"
+  ],
+  "starterCode": "#include <optional>\n#include <string>\n#include <vector>\n",
+  "hints": [
+    "`if (e.health) e.health->hp = std::max(0, e.health->hp - amount);`",
+    "nearby: `std::hypot(p.x - x, p.y - y) <= radius`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <cmath>\n#include <optional>\n#include <string>\n#include <vector>\n\nstruct Health {\n    int hp;\n    int max;\n};\n\nstruct Position {\n    double x, y;\n};\n\nclass Entity {\npublic:\n    std::string name;\n    std::optional<Health> health;\n    std::optional<Position> position;\n};\n\nvoid damageAll(std::vector<Entity>& es, int amount) {\n    for (auto& e : es) {\n        if (e.health) e.health->hp = std::max(0, e.health->hp - amount);\n    }\n}\n\nstd::vector<std::string> nearby(const std::vector<Entity>& es, double x, double y, double radius) {\n    std::vector<std::string> out;\n    for (const auto& e : es) {\n        if (e.position && std::hypot(e.position->x - x, e.position->y - y) <= radius) out.push_back(e.name);\n    }\n    return out;\n}\n\nstd::vector<std::string> defeated(const std::vector<Entity>& es) {\n    std::vector<std::string> out;\n    for (const auto& e : es) {\n        if (e.health && e.health->hp == 0) out.push_back(e.name);\n    }\n    return out;\n}\n",
+  "validation": {
+    "testCode": "std::vector<Entity> world() { std::vector<Entity> w(3); w[0].name = \"hero\"; w[0].health = Health{30, 30}; w[0].position = Position{0, 0}; w[1].name = \"slime\"; w[1].health = Health{5, 5}; w[1].position = Position{3, 4}; w[2].name = \"chest\"; w[2].position = Position{10, 0}; return w; }\nTEST(\"Optional components\") { auto w = world(); EXPECT(!w[2].health.has_value(), \"The chest has no health component.\"); }\nTEST(\"damageAll\") { auto w = world(); damageAll(w, 10); EQ(w[0].health->hp, 20); EQ(w[1].health->hp, 0); }\nTEST(\"nearby\") { EQ(nearby(world(), 0, 0, 5), std::vector<std::string>{\"hero\", \"slime\"}); }\nTEST(\"defeated\") { auto w = world(); damageAll(w, 10); EQ(defeated(w), std::vector<std::string>{\"slime\"}); }\n"
+  },
+  "review": [
+    {
+      "id": "composition-cpp-1",
+      "prompt": "Which relationship suits composition?",
+      "options": [
+        "A Square is a Shape",
+        "A Car has an Engine",
+        "A Dog is an Animal",
+        "A Circle is a Shape"
+      ],
+      "answer": 1,
+      "explanation": "has-a means composition."
+    },
+    {
+      "id": "composition-cpp-2",
+      "prompt": "What does this print?",
+      "code": "std::optional<int> a, b = 5;\nstd::cout << a.has_value() << b.value_or(0) << a.value_or(9);",
+      "options": [
+        "059",
+        "159",
+        "009",
+        "055"
+      ],
+      "answer": 0,
+      "explanation": "a is empty, b holds 5.",
+      "checkOutput": true
+    }
+  ]
+}

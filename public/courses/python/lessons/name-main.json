@@ -1,0 +1,50 @@
+{
+  "id": "name-main",
+  "moduleId": "modules-packages",
+  "order": 92,
+  "title": "if __name__ == \"__main__\"",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Scripts that can also be imported\n\nEvery module has a `__name__`. When you **run** a file directly it's `\"__main__\"`; when another file **imports** it, it's the module's name.\n\n```python\ndef greet(name):\n    return f\"Hi {name}\"\n\nif __name__ == \"__main__\":\n    print(greet(\"world\"))   # runs only when this file is run directly\n```\n\nThis lets one file be both a reusable library and a runnable script, and stops demo code from running when someone imports it.\n",
+  "taskDescription": "1. Write `def main()` that prints `Running as a script`\n2. Write `describe()` that returns `\"script\"` if `__name__ == \"__main__\"` and `\"module\"` otherwise\n3. Guard a call to `main()` with `if __name__ == \"__main__\":`\n",
+  "checklist": [
+    "main prints",
+    "describe",
+    "Guarded call"
+  ],
+  "starterCode": "def main():\n    pass\n",
+  "hints": [
+    "Your code runs as the main program here, so `__name__` is `\"__main__\"`.",
+    "`return \"script\" if __name__ == \"__main__\" else \"module\"`"
+  ],
+  "solutionCode": "def main():\n    print(\"Running as a script\")\n\ndef describe():\n    return \"script\" if __name__ == \"__main__\" else \"module\"\n\nif __name__ == \"__main__\":\n    main()\n",
+  "validation": {
+    "testCode": "def test_main():\n    \"\"\"main runs once\"\"\"\n    assert OUTPUT.strip() == \"Running as a script\"\n\ndef test_describe():\n    \"\"\"describe\"\"\"\n    assert describe() == \"script\"\n\ndef test_guard():\n    \"\"\"Guarded call\"\"\"\n    assert 'if __name__ == \"__main__\":' in CODE or \"if __name__ == '__main__':\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "name-main-1",
+      "prompt": "What is __name__ when a file is imported?",
+      "options": [
+        "\"__main__\"",
+        "The module's name",
+        "None",
+        "\"import\""
+      ],
+      "answer": 1,
+      "explanation": "Only the file you run gets __main__."
+    },
+    {
+      "id": "name-main-2",
+      "prompt": "Why use the __main__ guard?",
+      "options": [
+        "Speed",
+        "So demo code doesn't run when someone imports the file",
+        "It's required",
+        "To hide functions"
+      ],
+      "answer": 1,
+      "explanation": "Importable and runnable."
+    }
+  ]
+}

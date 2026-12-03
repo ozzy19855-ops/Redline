@@ -1,0 +1,51 @@
+{
+  "id": "abstract-classes",
+  "moduleId": "advanced-oop",
+  "order": 213,
+  "title": "Abstract Base Classes",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Interfaces in Python\n\nAn **abstract base class** defines methods that subclasses *must* implement. You can't create an instance until they do:\n\n```python\nfrom abc import ABC, abstractmethod\n\nclass Shape(ABC):\n    @abstractmethod\n    def area(self): ...\n\n    def describe(self):                     # normal methods are inherited as usual\n        return f\"{type(self).__name__} with area {self.area():.1f}\"\n\nclass Square(Shape):\n    def __init__(self, side): self.side = side\n    def area(self): return self.side ** 2\n\nShape()          # TypeError: can't instantiate abstract class\nSquare(3).describe()\n```\n\nABCs catch a missing method when the object is **created**, not later when the method is finally called.\n",
+  "taskDescription": "Build a payment system:\n\n1. `class PaymentMethod(ABC)` with abstract `pay(amount)` (returns a receipt string) and abstract property-like method `fee(amount)`, plus a normal method `total(amount)` = amount + fee\n2. `Card(last4)`: fee 2% (rounded to 2 places); receipt `\"card ****1234 charged £10.20\"` (charging the total)\n3. `Voucher(balance)`: no fee; if the amount is more than the balance raise `ValueError(\"voucher balance too low\")`, otherwise reduce the balance and return `\"voucher used, £5.00 left\"`\n4. `checkout(method, amount)`: calls `pay`\n",
+  "checklist": [
+    "Abstract class can't be created",
+    "Card",
+    "Voucher",
+    "total and checkout"
+  ],
+  "starterCode": "from abc import ABC, abstractmethod\n",
+  "hints": [
+    "`round(amount * 0.02, 2)` for the card fee.",
+    "Format money with `f\"£{value:.2f}\"`."
+  ],
+  "solutionCode": "from abc import ABC, abstractmethod\n\n\nclass PaymentMethod(ABC):\n    @abstractmethod\n    def pay(self, amount):\n        ...\n\n    @abstractmethod\n    def fee(self, amount):\n        ...\n\n    def total(self, amount):\n        return round(amount + self.fee(amount), 2)\n\n\nclass Card(PaymentMethod):\n    def __init__(self, last4):\n        self.last4 = last4\n\n    def fee(self, amount):\n        return round(amount * 0.02, 2)\n\n    def pay(self, amount):\n        return f\"card ****{self.last4} charged £{self.total(amount):.2f}\"\n\n\nclass Voucher(PaymentMethod):\n    def __init__(self, balance):\n        self.balance = balance\n\n    def fee(self, amount):\n        return 0\n\n    def pay(self, amount):\n        if amount > self.balance:\n            raise ValueError(\"voucher balance too low\")\n        self.balance -= amount\n        return f\"voucher used, £{self.balance:.2f} left\"\n\n\ndef checkout(method, amount):\n    return method.pay(amount)\n",
+  "validation": {
+    "testCode": "def test_abstract():\n    \"\"\"Abstract class can't be created\"\"\"\n    try:\n        PaymentMethod()\n    except TypeError:\n        pass\n    else:\n        assert False, \"PaymentMethod should be abstract.\"\n    class Half(PaymentMethod):\n        def fee(self, amount): return 0\n    try:\n        Half()\n    except TypeError:\n        return\n    assert False, \"A subclass missing pay() shouldn't be creatable.\"\n\ndef test_card():\n    \"\"\"Card\"\"\"\n    assert checkout(Card(\"1234\"), 10) == \"card ****1234 charged £10.20\"\n\ndef test_voucher():\n    \"\"\"Voucher\"\"\"\n    v = Voucher(15)\n    assert checkout(v, 10) == \"voucher used, £5.00 left\"\n    try:\n        v.pay(6)\n    except ValueError as e:\n        assert str(e) == \"voucher balance too low\"\n    else:\n        assert False, \"Paying more than the balance should fail.\"\n\ndef test_total():\n    \"\"\"total\"\"\"\n    assert Card(\"0000\").total(50) == 51.0 and Voucher(1).total(50) == 50\n"
+  },
+  "review": [
+    {
+      "id": "abstract-classes-1",
+      "prompt": "When does Python report a missing abstract method?",
+      "options": [
+        "Never",
+        "When you try to create an instance",
+        "When the method is called",
+        "At import time"
+      ],
+      "answer": 1,
+      "explanation": "Instantiation fails with a TypeError."
+    },
+    {
+      "id": "abstract-classes-2",
+      "prompt": "Can an abstract base class have normal methods?",
+      "options": [
+        "No",
+        "Yes, and subclasses inherit them",
+        "Only static ones",
+        "Only properties"
+      ],
+      "answer": 1,
+      "explanation": "ABCs can share real behaviour."
+    }
+  ]
+}

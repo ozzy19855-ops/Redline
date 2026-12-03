@@ -1,0 +1,50 @@
+{
+  "id": "grid-placement",
+  "moduleId": "css-grid",
+  "order": 32,
+  "title": "Placing Grid Items",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Spanning and lines\n\nGrid lines are numbered from 1. Items can be placed precisely:\n\n```css\n.wide   { grid-column: span 2; }        /* two columns wide */\n.tall   { grid-row: span 2; }\n.banner { grid-column: 1 / -1; }        /* from the first line to the last */\n.box    { grid-column: 2 / 4; grid-row: 1 / 3; }\n```\n\n`-1` means the last line, so `1 / -1` always spans the full width, however many columns there are.\n\nItems can even overlap: two items placed in the same cell stack on top of each other.\n",
+  "taskDescription": "`.board` has 4 columns of `100px` and rows of `80px` (provided).\n\n1. `.header` spans the **full width** (use `1 / -1`)\n2. `.feature` spans **2 columns and 2 rows**\n3. `.side` sits in **column 4, rows 2 to 3** (exactly, using line numbers)\n",
+  "checklist": [
+    "Full-width header",
+    "2×2 feature",
+    "Placed by line numbers"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Placement</title>\n    <style>\n      .board {\n        display: grid;\n        grid-template-columns: repeat(4, 100px);\n        grid-auto-rows: 80px;\n      }\n\n      .board > div {\n        outline: 1px solid #ccc;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"board\">\n      <div class=\"header\">Header</div>\n      <div class=\"feature\">Feature</div>\n      <div class=\"side\">Side</div>\n      <div>a</div><div>b</div>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.header { grid-column: 1 / -1; }`",
+    "`.side { grid-column: 4; grid-row: 2 / 4; }`. It covers rows 2 and 3, which end at line 4."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Placement</title>\n    <style>\n      .board {\n        display: grid;\n        grid-template-columns: repeat(4, 100px);\n        grid-auto-rows: 80px;\n      }\n\n      .board > div {\n        outline: 1px solid #ccc;\n      }\n\n      .header {\n        grid-column: 1 / -1;\n      }\n\n      .feature {\n        grid-column: span 2;\n        grid-row: span 2;\n      }\n\n      .side {\n        grid-column: 4;\n        grid-row: 2 / 4;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"board\">\n      <div class=\"header\">Header</div>\n      <div class=\"feature\">Feature</div>\n      <div class=\"side\">Side</div>\n      <div>a</div><div>b</div>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Header\", () => eq(Math.round(rect(\".header\").width), 400));\ntest(\"Feature\", () => { const r = rect(\".feature\"); eq([Math.round(r.width), Math.round(r.height)], [200, 160]); });\ntest(\"Side\", () => { const b = rect(\".board\"), s = rect(\".side\"); eq(Math.round(s.left - b.left), 300, \"Left edge (column 4)\"); eq(Math.round(s.top - b.top), 80, \"Top edge (row 2)\"); eq(Math.round(s.height), 160, \"Height (2 rows)\"); });\n"
+  },
+  "review": [
+    {
+      "id": "grid-placement-1",
+      "prompt": "What does grid-column: 1 / -1 do?",
+      "options": [
+        "Spans one column",
+        "Spans from the first line to the last: full width",
+        "Hides the item",
+        "Reverses the grid"
+      ],
+      "answer": 1,
+      "explanation": "-1 is the last grid line."
+    },
+    {
+      "id": "grid-placement-2",
+      "prompt": "grid-row: span 3 means…",
+      "options": [
+        "Start at row 3",
+        "Take up 3 rows",
+        "3px tall",
+        "Row gap 3"
+      ],
+      "answer": 1,
+      "explanation": "span sets how many tracks to cover."
+    }
+  ]
+}

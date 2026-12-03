@@ -1,0 +1,53 @@
+{
+  "id": "recursion-nested",
+  "moduleId": "recursion-deep",
+  "order": 169,
+  "title": "Recursion on Nested Data",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Data inside data\n\nRecursion shines when data has the same shape at every level: folders in folders, comments with replies, JSON in JSON.\n\n```python\ndef count_items(data):\n    if isinstance(data, list):\n        return sum(count_items(x) for x in data)\n    return 1\n```\n\nEvery recursive function needs:\n\n1. a **base case** that stops (here: a non-list)\n2. a **recursive case** that works on a smaller piece\n",
+  "taskDescription": "1. `deep_sum(data)` adds up every number in nested lists\n2. `depth(data)` returns how deeply lists are nested (`5` is 0, `[1]` is 1, `[[1], 2]` is 2, `[]` is 1)\n3. `find_key(data, key)` searches nested dicts and lists and returns every value stored under `key`, in order\n",
+  "checklist": [
+    "deep_sum",
+    "depth",
+    "find_key"
+  ],
+  "starterCode": "def deep_sum(data):\n    pass\n\ndef depth(data):\n    pass\n\ndef find_key(data, key):\n    pass\n",
+  "hints": [
+    "deep_sum: `if isinstance(data, list): return sum(deep_sum(x) for x in data)`",
+    "depth: `1 + max((depth(x) for x in data), default=0)` for lists",
+    "find_key: for dicts check `key in data` and recurse into every value; for lists recurse into every item"
+  ],
+  "solutionCode": "def deep_sum(data):\n    if isinstance(data, list):\n        return sum(deep_sum(x) for x in data)\n    return data\n\ndef depth(data):\n    if not isinstance(data, list):\n        return 0\n    return 1 + max((depth(x) for x in data), default=0)\n\ndef find_key(data, key):\n    found = []\n    if isinstance(data, dict):\n        for k, v in data.items():\n            if k == key:\n                found.append(v)\n            found += find_key(v, key)\n    elif isinstance(data, list):\n        for item in data:\n            found += find_key(item, key)\n    return found\n",
+  "validation": {
+    "testCode": "def test_deep_sum():\n    \"\"\"deep_sum\"\"\"\n    assert deep_sum([1, [2, [3, 4]], [], 5]) == 15 and deep_sum(7) == 7\n\ndef test_depth():\n    \"\"\"depth\"\"\"\n    assert [depth(5), depth([1]), depth([[1], 2]), depth([]), depth([1, [2, [3]]])] == [0, 1, 2, 1, 3]\n\ndef test_find_key():\n    \"\"\"find_key\"\"\"\n    data = {\"id\": 1, \"kids\": [{\"id\": 2, \"kids\": []}, {\"id\": 3, \"kids\": [{\"id\": 4}]}]}\n    assert find_key(data, \"id\") == [1, 2, 3, 4] and find_key(data, \"nope\") == []\n"
+  },
+  "review": [
+    {
+      "id": "recursion-nested-1",
+      "prompt": "What are the two parts every recursive function needs?",
+      "options": [
+        "A loop and a list",
+        "A base case and a recursive case",
+        "A class and a method",
+        "try and except"
+      ],
+      "answer": 1,
+      "explanation": "Stop condition plus a smaller step."
+    },
+    {
+      "id": "recursion-nested-2",
+      "prompt": "What does this print?",
+      "code": "def f(n):\n    return 0 if n == 0 else n + f(n - 1)\nprint(f(4))",
+      "options": [
+        "4",
+        "10",
+        "24",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "4 + 3 + 2 + 1 + 0.",
+      "checkOutput": true
+    }
+  ]
+}

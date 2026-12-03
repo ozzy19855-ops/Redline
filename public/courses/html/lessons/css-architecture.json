@@ -1,0 +1,50 @@
+{
+  "id": "css-architecture",
+  "moduleId": "css-modern",
+  "order": 55,
+  "title": "Organising CSS: BEM & Utilities",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# CSS that scales\n\nBig projects need naming conventions so styles don't clash. **BEM** (Block, Element, Modifier):\n\n```css\n.card { }                 /* block */\n.card__title { }          /* element: part of the block */\n.card__button { }\n.card--featured { }       /* modifier: a variation */\n.card__button--disabled { }\n```\n\n```html\n<article class=\"card card--featured\">\n  <h2 class=\"card__title\">Pro</h2>\n  <button class=\"card__button\">Buy</button>\n</article>\n```\n\nOther approaches you'll meet:\n\n- **Utility classes** (Tailwind's style): `class=\"flex gap-4 p-2 text-sm\"`. These are tiny single-purpose classes.\n- **Cascade layers**: `@layer reset, base, components, utilities;` controls which group of rules wins, whatever their specificity.\n- **Low specificity**: prefer single classes, and avoid ids and deep nesting in your CSS.\n",
+  "taskDescription": "Refactor the HTML and CSS to BEM:\n\n1. The block is `.profile`. Rename its parts `profile__avatar`, `profile__name` and `profile__bio`.\n2. Add a modifier class `profile--compact` to the **second** profile. It sets `padding: 8px` (the normal padding is `24px`).\n3. Use only single-class selectors: no ids, no element selectors, no descendant chains\n\nKeep the visual styles: the name is `bold`, and the bio is `#555`.\n",
+  "checklist": [
+    "BEM element classes",
+    "Modifier class",
+    "Single-class selectors only"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>BEM</title>\n    <style>\n      .profile {\n        padding: 24px;\n      }\n\n      #p1 h3, #p2 h3 {\n        font-weight: bold;\n      }\n\n      div.profile p {\n        color: #555;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"profile\" id=\"p1\">\n      <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E\" alt=\"\">\n      <h3>Ada</h3>\n      <p>Writes code.</p>\n    </div>\n    <div class=\"profile\" id=\"p2\">\n      <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E\" alt=\"\">\n      <h3>Bo</h3>\n      <p>Draws things.</p>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`<h3 class=\"profile__name\">`",
+    "`.profile--compact { padding: 8px; }` comes after `.profile` in the CSS."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>BEM</title>\n    <style>\n      .profile {\n        padding: 24px;\n      }\n\n      .profile--compact {\n        padding: 8px;\n      }\n\n      .profile__avatar {\n        width: 48px;\n      }\n\n      .profile__name {\n        font-weight: bold;\n      }\n\n      .profile__bio {\n        color: #555;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"profile\">\n      <img class=\"profile__avatar\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E\" alt=\"\">\n      <h3 class=\"profile__name\">Ada</h3>\n      <p class=\"profile__bio\">Writes code.</p>\n    </div>\n    <div class=\"profile profile--compact\">\n      <img class=\"profile__avatar\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E\" alt=\"\">\n      <h3 class=\"profile__name\">Bo</h3>\n      <p class=\"profile__bio\">Draws things.</p>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Element classes\", () => { for (const part of [\"avatar\", \"name\", \"bio\"]) eq($$(\".profile__\" + part).length, 2, `.profile__${part} elements`); });\ntest(\"Modifier\", () => { const [a, b] = $$(\".profile\"); eq(css(a, \"padding-top\"), \"24px\"); assert(b.classList.contains(\"profile--compact\"), \"Add profile--compact to the second profile.\"); eq(css(b, \"padding-top\"), \"8px\"); });\ntest(\"Styles kept\", () => { eq(css(\".profile__name\", \"font-weight\"), \"700\"); eq(css(\".profile__bio\", \"color\"), rgb(\"#555\")); });\ntest(\"Single-class selectors\", () => { const sels = rules().map((r) => r.selector); assert(sels.length && sels.every((s) => /^\\.[\\w-]+$/.test(s.trim())), \"Use only single-class selectors like .profile__name.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "css-architecture-1",
+      "prompt": "In BEM, what is card__title?",
+      "options": [
+        "A block",
+        "An element of the card block",
+        "A modifier",
+        "An id"
+      ],
+      "answer": 1,
+      "explanation": "Double underscore marks an element."
+    },
+    {
+      "id": "css-architecture-2",
+      "prompt": "Why keep CSS specificity low?",
+      "options": [
+        "It's faster",
+        "Rules are easier to override and reuse",
+        "Browsers require it",
+        "It saves bandwidth"
+      ],
+      "answer": 1,
+      "explanation": "Low specificity avoids specificity wars."
+    }
+  ]
+}

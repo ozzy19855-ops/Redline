@@ -1,0 +1,52 @@
+{
+  "id": "functions-rust",
+  "moduleId": "rust-functions",
+  "order": 11,
+  "title": "Functions",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Defining functions\n\n```rust\nfn add(a: i32, b: i32) -> i32 {\n    a + b              // no semicolon: this is the return value\n}\n\nfn greet(name: &str) {   // no -> means it returns () (\"unit\": nothing)\n    println!(\"Hi {name}\");\n}\n```\n\nParameter types are always required. The last expression of a block (without a `;`) is its value; `return x;` exits early.\n\nFunctions can be declared in any order, Rust doesn't need prototypes.\n",
+  "taskDescription": "1. `fn celsius_to_f(c: f64) -> f64`\n2. `fn is_even(n: i64) -> bool`\n3. `fn print_box(width: usize)` prints a line of `width` `#` characters\n4. In `main`, call `print_box(5)` and print `celsius_to_f(100.0)`\n",
+  "checklist": [
+    "celsius_to_f",
+    "is_even",
+    "print_box",
+    "main"
+  ],
+  "starterCode": "fn main() {\n\n}\n",
+  "hints": [
+    "`fn print_box(width: usize) { println!(\"{}\", \"#\".repeat(width)); }`"
+  ],
+  "solutionCode": "fn celsius_to_f(c: f64) -> f64 {\n    c * 9.0 / 5.0 + 32.0\n}\n\nfn is_even(n: i64) -> bool {\n    n % 2 == 0\n}\n\nfn print_box(width: usize) {\n    println!(\"{}\", \"#\".repeat(width));\n}\n\nfn main() {\n    print_box(5);\n    println!(\"{}\", celsius_to_f(100.0));\n}\n",
+  "validation": {
+    "testCode": "check!(\"celsius_to_f\", { near!(celsius_to_f(37.0), 98.6); });\ncheck!(\"is_even\", { eq!(is_even(4), true); eq!(is_even(-3), false); });\ncheck!(\"print_box\", { let out = capture!({ print_box(3); }); eq!(out, \"###\\n\"); });\ncheck!(\"main\", { let l = lines!(); expect!(!l.is_empty() && l[0] == \"#####\", \"First print a box of 5.\"); expect!(printed!(\"212\"), \"Then print 212.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "functions-rust-1",
+      "prompt": "What does this print?",
+      "code": "fn f(x: i32) -> i32 { x * 2 }\nfn g(x: i32) -> i32 { f(x) + 1 }\nprintln!(\"{}\", g(f(3)));",
+      "options": [
+        "13",
+        "7",
+        "12",
+        "14"
+      ],
+      "answer": 0,
+      "explanation": "f(3) = 6, g(6) = 13.",
+      "checkOutput": true
+    },
+    {
+      "id": "functions-rust-2",
+      "prompt": "What does a function return if its last line is `x + 1;` (with a semicolon)?",
+      "options": [
+        "x + 1",
+        "() — the semicolon makes it a statement",
+        "0",
+        "It won't compile in any case"
+      ],
+      "answer": 1,
+      "explanation": "Remove the semicolon to return the value."
+    }
+  ]
+}

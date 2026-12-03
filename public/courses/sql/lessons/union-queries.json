@@ -1,0 +1,50 @@
+{
+  "id": "union-queries",
+  "moduleId": "sql-sets-dates",
+  "order": 31,
+  "title": "UNION",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Stacking results\n\n`UNION` puts the rows of two queries one after the other, **removing duplicates**. `UNION ALL` keeps them:\n\n```sql\nSELECT city FROM customers\nUNION\nSELECT 'Remote';\n```\n\nRules:\n\n- Both queries need the **same number of columns** (names come from the first query).\n- `ORDER BY` goes once, at the very end, and sorts the combined result.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `students` | id, name, year, house |\n| `teachers` | id, name, subject |\n| `courses` | id, title, teacher_id, credits |\n| `enrollments` | student_id, course_id, grade |\n",
+  "taskDescription": "Write **two** queries:\n\n1. A directory with `name` and `role` (`'student'` or `'teacher'`) for every student and teacher, ordered by name\n2. Every distinct `grade` value that appears in `enrollments` together with the numbers 0 and 100, using `UNION` (removing duplicates and NULL), highest first. Name the column `grade`\n",
+  "checklist": [
+    "Directory",
+    "Grades with UNION"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`SELECT name, 'student' AS role FROM students UNION ALL SELECT name, 'teacher' FROM teachers ORDER BY name`",
+    "`SELECT grade FROM enrollments WHERE grade IS NOT NULL UNION SELECT 0 UNION SELECT 100 ORDER BY grade DESC`"
+  ],
+  "solutionCode": "SELECT name, 'student' AS role FROM students\nUNION ALL\nSELECT name, 'teacher' FROM teachers\nORDER BY name;\nSELECT grade FROM enrollments WHERE grade IS NOT NULL\nUNION SELECT 0\nUNION SELECT 100\nORDER BY grade DESC;\n",
+  "validation": {
+    "testCode": "test(\"Directory\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"name\",\"role\"], \"Column names\"); eq(s.rows, [[\"Amira\",\"student\"],[\"Ben\",\"student\"],[\"Chloe\",\"student\"],[\"Dev\",\"student\"],[\"Dr Novak\",\"teacher\"],[\"Ella\",\"student\"],[\"Finn\",\"student\"],[\"Gita\",\"student\"],[\"Hugo\",\"student\"],[\"Isla\",\"student\"],[\"Mr Okafor\",\"teacher\"],[\"Mrs Silva\",\"teacher\"],[\"Ms Patel\",\"teacher\"]]); });\ntest(\"Grades\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"grade\"], \"Column names\"); eq(s.rows, [[100],[99],[93],[91],[90],[88],[87],[85],[84],[80],[79],[76],[72],[70],[68],[65],[61],[58],[55],[47],[0]]); });\ntest(\"UNION\", () => assert(/\\bUNION\\b/i.test(source), \"Use UNION.\"));\n",
+    "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+  },
+  "review": [
+    {
+      "id": "union-queries-1",
+      "prompt": "Difference between UNION and UNION ALL?",
+      "options": [
+        "None",
+        "UNION removes duplicates; UNION ALL keeps them",
+        "UNION ALL removes duplicates",
+        "UNION sorts"
+      ],
+      "answer": 1,
+      "explanation": "UNION ALL is faster when you don't need deduplication."
+    },
+    {
+      "id": "union-queries-2",
+      "prompt": "Where do the result's column names come from?",
+      "options": [
+        "The last query",
+        "The first query",
+        "They must match",
+        "Auto-generated"
+      ],
+      "answer": 1,
+      "explanation": "The first SELECT names them."
+    }
+  ]
+}

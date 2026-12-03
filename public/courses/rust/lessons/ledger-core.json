@@ -1,0 +1,50 @@
+{
+  "id": "ledger-core",
+  "moduleId": "rust-capstone",
+  "order": 76,
+  "title": "Capstone 1: The Ledger",
+  "xpReward": 40,
+  "estimatedMinutes": 25,
+  "theoryMarkdown": "# Building a bank ledger\n\nOver five lessons you'll build a small but real bank ledger:\n\n1. **Accounts and transactions** with an error enum\n2. A **parser** that turns text commands into transactions\n3. **Reports** built with iterators\n4. A **script runner** that processes many commands and reports errors by line\n5. A finished **program** that runs a whole day's transactions\n\nMoney is stored as **pence** in a `u64`, never as `f64`, floating point can't represent 0.10 exactly, and banks don't round by accident.\n",
+  "taskDescription": "Write:\n\n- `enum LedgerError { NoAccount(String), Exists(String), Insufficient { name: String, balance: u64, needed: u64 }, Zero }` deriving `Debug, Clone, PartialEq`, with `Display` messages: `\"no account named bob\"`, `\"account bob already exists\"`, `\"bob has 50 but needs 80\"`, `\"amount must be positive\"`\n- `enum Tx { Open(String), Deposit(String, u64), Withdraw(String, u64), Transfer(String, String, u64) }` deriving `Debug, Clone, PartialEq`\n- `#[derive(Default)] struct Ledger { balances: BTreeMap<String, u64>, history: Vec<Tx> }` with `fn balance(&self, name: &str) -> Result<u64, LedgerError>` and `fn apply(&mut self, tx: Tx) -> Result<(), LedgerError>` (successful transactions are appended to `history`; failed ones change nothing)\n",
+  "checklist": [
+    "Display messages",
+    "Open / Deposit / Withdraw",
+    "Transfer",
+    "Failures change nothing"
+  ],
+  "starterCode": "use std::collections::BTreeMap;\nuse std::fmt;\n",
+  "hints": [
+    "In apply, check everything (accounts exist, amount > 0, enough money) before changing any balance."
+  ],
+  "solutionCode": "use std::collections::BTreeMap;\nuse std::fmt;\n\n#[derive(Debug, Clone, PartialEq)]\nenum LedgerError {\n    NoAccount(String),\n    Exists(String),\n    Insufficient { name: String, balance: u64, needed: u64 },\n    Zero,\n}\n\nimpl fmt::Display for LedgerError {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        match self {\n            LedgerError::NoAccount(n) => write!(f, \"no account named {}\", n),\n            LedgerError::Exists(n) => write!(f, \"account {} already exists\", n),\n            LedgerError::Insufficient { name, balance, needed } => write!(f, \"{} has {} but needs {}\", name, balance, needed),\n            LedgerError::Zero => write!(f, \"amount must be positive\"),\n        }\n    }\n}\n\n#[derive(Debug, Clone, PartialEq)]\nenum Tx {\n    Open(String),\n    Deposit(String, u64),\n    Withdraw(String, u64),\n    Transfer(String, String, u64),\n}\n\n#[derive(Default)]\nstruct Ledger {\n    balances: BTreeMap<String, u64>,\n    history: Vec<Tx>,\n}\n\nimpl Ledger {\n    fn balance(&self, name: &str) -> Result<u64, LedgerError> {\n        self.balances.get(name).copied().ok_or_else(|| LedgerError::NoAccount(name.to_string()))\n    }\n\n    fn apply(&mut self, tx: Tx) -> Result<(), LedgerError> {\n        match &tx {\n            Tx::Open(name) => {\n                if self.balances.contains_key(name) {\n                    return Err(LedgerError::Exists(name.clone()));\n                }\n                self.balances.insert(name.clone(), 0);\n            }\n            Tx::Deposit(name, amount) => {\n                if *amount == 0 {\n                    return Err(LedgerError::Zero);\n                }\n                let bal = self.balance(name)?;\n                self.balances.insert(name.clone(), bal + amount);\n            }\n            Tx::Withdraw(name, amount) => {\n                if *amount == 0 {\n                    return Err(LedgerError::Zero);\n                }\n                let bal = self.balance(name)?;\n                if bal < *amount {\n                    return Err(LedgerError::Insufficient { name: name.clone(), balance: bal, needed: *amount });\n                }\n                self.balances.insert(name.clone(), bal - amount);\n            }\n            Tx::Transfer(from, to, amount) => {\n                if *amount == 0 {\n                    return Err(LedgerError::Zero);\n                }\n                let from_bal = self.balance(from)?;\n                let to_bal = self.balance(to)?;\n                if from_bal < *amount {\n                    return Err(LedgerError::Insufficient { name: from.clone(), balance: from_bal, needed: *amount });\n                }\n                self.balances.insert(from.clone(), from_bal - amount);\n                let to_bal = if from == to { from_bal - amount } else { to_bal };\n                self.balances.insert(to.clone(), to_bal + amount);\n            }\n        }\n        self.history.push(tx);\n        Ok(())\n    }\n}\n",
+  "validation": {
+    "testCode": "fn s(x: &str) -> String { x.to_string() }\ncheck!(\"Display\", { eq!(LedgerError::NoAccount(s(\"bob\")).to_string(), \"no account named bob\"); eq!(LedgerError::Insufficient { name: s(\"bob\"), balance: 50, needed: 80 }.to_string(), \"bob has 50 but needs 80\"); eq!(LedgerError::Exists(s(\"a\")).to_string(), \"account a already exists\"); eq!(LedgerError::Zero.to_string(), \"amount must be positive\"); });\ncheck!(\"Basics\", { let mut l = Ledger::default(); eq!(l.apply(Tx::Open(s(\"ann\"))), Ok(())); eq!(l.apply(Tx::Deposit(s(\"ann\"), 500)), Ok(())); eq!(l.apply(Tx::Withdraw(s(\"ann\"), 120)), Ok(())); eq!(l.balance(\"ann\"), Ok(380)); eq!(l.apply(Tx::Open(s(\"ann\"))), Err(LedgerError::Exists(s(\"ann\")))); });\ncheck!(\"Transfer\", { let mut l = Ledger::default(); l.apply(Tx::Open(s(\"a\"))).unwrap(); l.apply(Tx::Open(s(\"b\"))).unwrap(); l.apply(Tx::Deposit(s(\"a\"), 100)).unwrap(); eq!(l.apply(Tx::Transfer(s(\"a\"), s(\"b\"), 60)), Ok(())); eq!((l.balance(\"a\"), l.balance(\"b\")), (Ok(40), Ok(60))); });\ncheck!(\"Failures\", { let mut l = Ledger::default(); l.apply(Tx::Open(s(\"a\"))).unwrap(); l.apply(Tx::Deposit(s(\"a\"), 10)).unwrap(); eq!(l.apply(Tx::Transfer(s(\"a\"), s(\"ghost\"), 5)), Err(LedgerError::NoAccount(s(\"ghost\")))); eq!(l.apply(Tx::Withdraw(s(\"a\"), 50)), Err(LedgerError::Insufficient { name: s(\"a\"), balance: 10, needed: 50 })); eq!(l.apply(Tx::Deposit(s(\"a\"), 0)), Err(LedgerError::Zero)); eq!(l.balance(\"a\"), Ok(10)); eq!(l.history.len(), 2); });\n"
+  },
+  "review": [
+    {
+      "id": "ledger-core-1",
+      "prompt": "Why store money as pence in a u64 instead of pounds in an f64?",
+      "options": [
+        "It's smaller",
+        "Floating point can't represent values like 0.10 exactly, causing rounding errors",
+        "f64 is slow",
+        "Banks require u64"
+      ],
+      "answer": 1,
+      "explanation": "Integers are exact."
+    },
+    {
+      "id": "ledger-core-2",
+      "prompt": "Why check everything before changing balances in apply?",
+      "options": [
+        "Speed",
+        "So a failed transaction leaves the ledger exactly as it was",
+        "It's shorter",
+        "The compiler requires it"
+      ],
+      "answer": 1,
+      "explanation": "All-or-nothing updates."
+    }
+  ]
+}

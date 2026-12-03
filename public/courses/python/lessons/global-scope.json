@@ -1,0 +1,51 @@
+{
+  "id": "global-scope",
+  "moduleId": "functions-deep",
+  "order": 59,
+  "title": "Scope & global",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Where names live\n\nVariables created inside a function are **local**: they vanish when it returns. A function can **read** a global variable, but assigning to it creates a new local one unless you say `global`:\n\n```python\ncount = 0\n\ndef bump():\n    global count\n    count += 1\n```\n\nWithout `global`, `count += 1` raises `UnboundLocalError`.\n\nRule of thumb: avoid `global`. Pass values in and return results instead, which makes functions easier to test. Constants (written in CAPITALS) are the normal exception.\n",
+  "taskDescription": "1. The function `record(score)` should add to the global `total` and return the new total. Make it work with `global`\n2. Then write `record_pure(total, score)`, which does the same **without** globals by taking the total as a parameter and returning the new one\n",
+  "checklist": [
+    "record with global",
+    "record_pure without global"
+  ],
+  "starterCode": "total = 0\n\ndef record(score):\n    total += score\n    return total\n",
+  "hints": [
+    "Add `global total` at the start of `record`.",
+    "`return total + score`"
+  ],
+  "solutionCode": "total = 0\n\ndef record(score):\n    global total\n    total += score\n    return total\n\ndef record_pure(total, score):\n    return total + score\n",
+  "validation": {
+    "testCode": "def test_record():\n    \"\"\"record uses global\"\"\"\n    global total\n    total = 0\n    assert record(5) == 5 and record(3) == 8 and total == 8\n\ndef test_pure():\n    \"\"\"record_pure\"\"\"\n    assert record_pure(10, 5) == 15\n    import inspect\n    assert \"global\" not in inspect.getsource(record_pure), \"No global in record_pure.\"\n"
+  },
+  "review": [
+    {
+      "id": "global-scope-1",
+      "prompt": "What does this print?",
+      "code": "x = 1\ndef f():\n    x = 2\nf()\nprint(x)",
+      "options": [
+        "1",
+        "2",
+        "None",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The x inside f is local.",
+      "checkOutput": true
+    },
+    {
+      "id": "global-scope-2",
+      "prompt": "Why avoid `global`?",
+      "options": [
+        "It's slow",
+        "It makes functions harder to test and reason about",
+        "It's removed in Python 3",
+        "It only works once"
+      ],
+      "answer": 1,
+      "explanation": "Hidden shared state."
+    }
+  ]
+}

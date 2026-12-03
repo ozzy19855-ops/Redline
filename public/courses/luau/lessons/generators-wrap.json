@@ -1,0 +1,52 @@
+{
+  "id": "generators-wrap",
+  "moduleId": "luau-coroutines",
+  "order": 57,
+  "title": "Generators with coroutine.wrap",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Easy generators\n\n`coroutine.wrap` creates a coroutine and returns a **function** that resumes it. Each call gives the next yielded value, which makes it a perfect iterator:\n\n```lua\nlocal function countTo(n)\n  return coroutine.wrap(function()\n    for i = 1, n do coroutine.yield(i) end\n  end)\nend\n\nfor i in countTo(3) do print(i) end   --> 1 2 3\n```\n\nGenerators are **lazy**: they only work out the next value when asked, so they can even be endless.\n",
+  "taskDescription": "1. `fibonacci()` is an endless generator: 0, 1, 1, 2, 3, 5, …\n2. `take(gen, n)` returns a table of the first `n` values from a generator function\n3. `walkTree(node)` is a generator that yields every node's `name` in a tree of `{ name, children }`, parent before children. Use recursion inside the coroutine.\n",
+  "checklist": [
+    "Endless fibonacci",
+    "take",
+    "walkTree"
+  ],
+  "starterCode": "local function fibonacci()\n\nend\n\nlocal function take(gen, n)\n\nend\n\nlocal function walkTree(node)\n\nend\n",
+  "hints": [
+    "`return coroutine.wrap(function() local a, b = 0, 1 while true do coroutine.yield(a) a, b = b, a + b end end)`",
+    "walkTree: inside the wrap, define `local function visit(n) coroutine.yield(n.name) for _, c in n.children or {} do visit(c) end end` and call `visit(node)`."
+  ],
+  "solutionCode": "local function fibonacci()\n  return coroutine.wrap(function()\n    local a, b = 0, 1\n    while true do\n      coroutine.yield(a)\n      a, b = b, a + b\n    end\n  end)\nend\n\nlocal function take(gen, n)\n  local out = {}\n  for _ = 1, n do\n    local v = gen()\n    if v == nil then break end\n    table.insert(out, v)\n  end\n  return out\nend\n\nlocal function walkTree(node)\n  return coroutine.wrap(function()\n    local function visit(n)\n      coroutine.yield(n.name)\n      for _, child in n.children or {} do visit(child) end\n    end\n    visit(node)\n  end)\nend\n",
+  "validation": {
+    "testCode": "test(\"fibonacci\", function() eq(take(fibonacci(), 8), {0, 1, 1, 2, 3, 5, 8, 13}) end)\ntest(\"walkTree\", function()\n  local tree = { name = \"Workspace\", children = { { name = \"Map\", children = { { name = \"Tree\" }, { name = \"Rock\" } } }, { name = \"Spawn\" } } }\n  local names = {}\n  for n in walkTree(tree) do table.insert(names, n) end\n  eq(names, {\"Workspace\", \"Map\", \"Tree\", \"Rock\", \"Spawn\"})\nend)\n"
+  },
+  "review": [
+    {
+      "id": "generators-wrap-1",
+      "prompt": "What does this print?",
+      "code": "local gen = coroutine.wrap(function() coroutine.yield(\"a\") coroutine.yield(\"b\") end)\nprint(gen(), gen())",
+      "options": [
+        "a\tb",
+        "a\ta",
+        "true\ta",
+        "b\ta"
+      ],
+      "answer": 0,
+      "explanation": "Each call resumes and returns the next yielded value.",
+      "checkOutput": true
+    },
+    {
+      "id": "generators-wrap-2",
+      "prompt": "What's the difference between coroutine.wrap and coroutine.create?",
+      "options": [
+        "None",
+        "wrap returns a function that resumes it and returns just the values",
+        "create is faster",
+        "wrap can't yield"
+      ],
+      "answer": 1,
+      "explanation": "wrap is the convenient iterator form."
+    }
+  ]
+}

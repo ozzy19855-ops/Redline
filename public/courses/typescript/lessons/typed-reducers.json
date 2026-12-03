@@ -1,0 +1,51 @@
+{
+  "id": "typed-reducers",
+  "moduleId": "ts-data",
+  "order": 74,
+  "title": "Typed Reducers",
+  "xpReward": 30,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# (state, action) => state\n\nA **reducer** takes the current state and an action, and returns the next state. Discriminated unions make every action type-safe:\n\n```ts\ntype CounterAction = { type: \"inc\"; by: number } | { type: \"reset\" };\n\nfunction counter(state: number, action: CounterAction): number {\n  switch (action.type) {\n    case \"inc\": return state + action.by;\n    case \"reset\": return 0;\n  }\n}\n\nconst actions: CounterAction[] = [{ type: \"inc\", by: 2 }, { type: \"reset\" }];\nactions.reduce(counter, 0);   // replay actions to rebuild state\n```\n",
+  "taskDescription": "Build a shopping cart reducer.\n\n```ts\ntype Line = { sku: string; qty: number; price: number };\ntype CartState = { lines: Line[]; coupon: string | null };\ntype CartAction =\n  | { type: \"add\"; sku: string; price: number }\n  | { type: \"remove\"; sku: string }\n  | { type: \"setQty\"; sku: string; qty: number }\n  | { type: \"applyCoupon\"; code: string };\n```\n\n1. `cart(state, action)`: `add` increases qty if the sku exists; `setQty` with qty ≤ 0 removes the line\n2. `total(state): number`: coupon `\"HALF\"` halves the total, other coupons do nothing\n3. `replay(actions: CartAction[]): CartState` starting from `{ lines: [], coupon: null }`\n",
+  "checklist": [
+    "cart reducer",
+    "setQty removes at 0",
+    "total with coupon",
+    "replay"
+  ],
+  "starterCode": "type Line = { sku: string; qty: number; price: number };\ntype CartState = { lines: Line[]; coupon: string | null };\ntype CartAction =\n  | { type: \"add\"; sku: string; price: number }\n  | { type: \"remove\"; sku: string }\n  | { type: \"setQty\"; sku: string; qty: number }\n  | { type: \"applyCoupon\"; code: string };\n",
+  "hints": [
+    "add: `state.lines.some((l) => l.sku === action.sku)` decides between mapping and appending.",
+    "replay: `actions.reduce(cart, { lines: [], coupon: null })`"
+  ],
+  "solutionCode": "type Line = { sku: string; qty: number; price: number };\ntype CartState = { lines: Line[]; coupon: string | null };\ntype CartAction =\n  | { type: \"add\"; sku: string; price: number }\n  | { type: \"remove\"; sku: string }\n  | { type: \"setQty\"; sku: string; qty: number }\n  | { type: \"applyCoupon\"; code: string };\n\nfunction cart(state: CartState, action: CartAction): CartState {\n  switch (action.type) {\n    case \"add\": {\n      const exists = state.lines.some((l) => l.sku === action.sku);\n      const lines = exists\n        ? state.lines.map((l) => (l.sku === action.sku ? { ...l, qty: l.qty + 1 } : l))\n        : [...state.lines, { sku: action.sku, qty: 1, price: action.price }];\n      return { ...state, lines };\n    }\n    case \"remove\":\n      return { ...state, lines: state.lines.filter((l) => l.sku !== action.sku) };\n    case \"setQty\":\n      if (action.qty <= 0) return cart(state, { type: \"remove\", sku: action.sku });\n      return { ...state, lines: state.lines.map((l) => (l.sku === action.sku ? { ...l, qty: action.qty } : l)) };\n    case \"applyCoupon\":\n      return { ...state, coupon: action.code };\n  }\n}\n\nfunction total(state: CartState): number {\n  const sum = state.lines.reduce((s, l) => s + l.qty * l.price, 0);\n  return state.coupon === \"HALF\" ? sum / 2 : sum;\n}\n\nfunction replay(actions: CartAction[]): CartState {\n  return actions.reduce(cart, { lines: [], coupon: null });\n}\n",
+  "validation": {
+    "testCode": "test(\"add twice\", () => eq(replay([{ type: \"add\", sku: \"pen\", price: 2 }, { type: \"add\", sku: \"pen\", price: 2 }]).lines, [{ sku: \"pen\", qty: 2, price: 2 }]));\ntest(\"setQty and remove\", () => { eq(replay([{ type: \"add\", sku: \"a\", price: 1 }, { type: \"setQty\", sku: \"a\", qty: 5 }]).lines[0].qty, 5); eq(replay([{ type: \"add\", sku: \"a\", price: 1 }, { type: \"setQty\", sku: \"a\", qty: 0 }]).lines, []); eq(replay([{ type: \"add\", sku: \"a\", price: 1 }, { type: \"remove\", sku: \"a\" }]).lines, []); });\ntest(\"total\", () => { const s = replay([{ type: \"add\", sku: \"a\", price: 3 }, { type: \"setQty\", sku: \"a\", qty: 4 }]); eq(total(s), 12); eq(total(cart(s, { type: \"applyCoupon\", code: \"HALF\" })), 6); eq(total(cart(s, { type: \"applyCoupon\", code: \"NOPE\" })), 12); });\nrejects(`cart({ lines: [], coupon: null }, { type: \"add\", sku: \"x\" });`, \"add needs a price\");\n"
+  },
+  "review": [
+    {
+      "id": "typed-reducers-1",
+      "prompt": "What does a reducer return?",
+      "options": [
+        "Nothing",
+        "The next state",
+        "An action",
+        "A promise"
+      ],
+      "answer": 1,
+      "explanation": "(state, action) => newState"
+    },
+    {
+      "id": "typed-reducers-2",
+      "prompt": "Why does `actions.reduce(cart, initial)` work?",
+      "options": [
+        "Magic",
+        "cart has the exact (accumulator, item) => accumulator shape",
+        "reduce is special for carts",
+        "It doesn't"
+      ],
+      "answer": 1,
+      "explanation": "A reducer is literally a reduce callback."
+    }
+  ]
+}

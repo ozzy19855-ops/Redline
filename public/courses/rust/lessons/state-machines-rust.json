@@ -1,0 +1,50 @@
+{
+  "id": "state-machines-rust",
+  "moduleId": "rust-enums",
+  "order": 34,
+  "title": "Enums as State Machines",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Modelling states\n\nEnums are ideal for things that move between states. Each state can carry exactly the data it needs:\n\n```rust\nenum Order {\n    Pending,\n    Paid { amount: u32 },\n    Shipped { amount: u32, tracking: String },\n    Cancelled,\n}\n\nimpl Order {\n    fn ship(self, tracking: &str) -> Order {\n        match self {\n            Order::Paid { amount } => Order::Shipped { amount, tracking: tracking.into() },\n            other => other,   // invalid transitions change nothing\n        }\n    }\n}\n```\n\nImpossible states (like \"shipped but unpaid\") simply can't be represented.\n",
+  "taskDescription": "`#[derive(Debug, Clone, PartialEq)] enum Light { Red, Green, Yellow, Off }` for a traffic light.\n\n1. `fn next(self) -> Light`: Red → Green → Yellow → Red; Off stays Off\n2. `fn duration(&self) -> u32`: Red 30, Green 25, Yellow 5, Off 0\n3. `fn run(start: Light, seconds: u32) -> Light`: starting at the beginning of `start`, which light is showing after `seconds`?\n4. `fn toggle_power(self) -> Light`: Off → Red, anything else → Off\n",
+  "checklist": [
+    "next",
+    "duration",
+    "run",
+    "toggle_power"
+  ],
+  "starterCode": "#[derive(Debug, Clone, PartialEq)]\nenum Light {\n    Red,\n    Green,\n    Yellow,\n    Off,\n}\n\nimpl Light {\n\n}\n\nfn run(start: Light, seconds: u32) -> Light {\n    todo!()\n}\n",
+  "hints": [
+    "run: keep subtracting the current light's duration while seconds >= it, moving to next(); stop if the duration is 0 (Off)."
+  ],
+  "solutionCode": "#[derive(Debug, Clone, PartialEq)]\nenum Light {\n    Red,\n    Green,\n    Yellow,\n    Off,\n}\n\nimpl Light {\n    fn next(self) -> Light {\n        match self {\n            Light::Red => Light::Green,\n            Light::Green => Light::Yellow,\n            Light::Yellow => Light::Red,\n            Light::Off => Light::Off,\n        }\n    }\n\n    fn duration(&self) -> u32 {\n        match self {\n            Light::Red => 30,\n            Light::Green => 25,\n            Light::Yellow => 5,\n            Light::Off => 0,\n        }\n    }\n\n    fn toggle_power(self) -> Light {\n        match self {\n            Light::Off => Light::Red,\n            _ => Light::Off,\n        }\n    }\n}\n\nfn run(start: Light, seconds: u32) -> Light {\n    let mut light = start;\n    let mut left = seconds;\n    while light.duration() > 0 && left >= light.duration() {\n        left -= light.duration();\n        light = light.next();\n    }\n    light\n}\n",
+  "validation": {
+    "testCode": "check!(\"next\", { eq!(Light::Red.next(), Light::Green); eq!(Light::Yellow.next(), Light::Red); eq!(Light::Off.next(), Light::Off); });\ncheck!(\"duration\", { eq!(Light::Green.duration(), 25); });\ncheck!(\"run\", { eq!(run(Light::Red, 29), Light::Red); eq!(run(Light::Red, 30), Light::Green); eq!(run(Light::Red, 60), Light::Red); eq!(run(Light::Red, 6000 + 59), Light::Yellow); eq!(run(Light::Off, 99), Light::Off); });\ncheck!(\"toggle_power\", { eq!(Light::Off.toggle_power(), Light::Red); eq!(Light::Green.toggle_power(), Light::Off); });\n"
+  },
+  "review": [
+    {
+      "id": "state-machines-rust-1",
+      "prompt": "Why are enums good for state machines?",
+      "options": [
+        "They're fast",
+        "Each state carries only its own data, so invalid combinations can't exist",
+        "They can't change",
+        "They're required"
+      ],
+      "answer": 1,
+      "explanation": "Make invalid states unrepresentable."
+    },
+    {
+      "id": "state-machines-rust-2",
+      "prompt": "What does `other => other` do in a match?",
+      "options": [
+        "Panics",
+        "Binds any remaining value and returns it unchanged",
+        "Returns None",
+        "Clones it"
+      ],
+      "answer": 1,
+      "explanation": "A binding pattern catches everything else."
+    }
+  ]
+}

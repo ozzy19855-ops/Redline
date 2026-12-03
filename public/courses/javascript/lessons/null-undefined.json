@@ -1,0 +1,56 @@
+{
+  "id": "null-undefined",
+  "moduleId": "js-types",
+  "order": 10,
+  "title": "null, undefined, ?? and ?.",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Missing values\n\n- **`undefined`** means a value was never set.\n- **`null`** means \"intentionally empty\".\n\n```js\nlet x;\nconsole.log(x);          // undefined\nconst user = { name: \"Ada\", pet: null };\n```\n\n**Nullish coalescing `??`** gives a fallback only for `null` or `undefined`:\n\n```js\nconst volume = 0;\nvolume || 50;   // 50   (|| treats 0 as missing!)\nvolume ?? 50;   // 0    (?? only replaces null/undefined)\n```\n\n**Optional chaining `?.`** stops safely if something is missing:\n\n```js\nconst settings = { theme: { colour: \"red\" } };\nsettings.theme?.colour;     // \"red\"\nsettings.sound?.volume;     // undefined (no error)\nsettings.sound.volume;      // TypeError!\n```\n",
+  "taskDescription": "`saved` holds a player's saved settings. Some are missing.\n\n1. `volume`: the saved volume, or `50` if missing. A saved `0` must stay `0`!\n2. `name`: the saved name, or `\"Player\"`.\n3. `colour`: `saved.theme.colour` if it exists, otherwise `\"crimson\"`. Use `?.`.\n\nPrint `volume=0 name=Player colour=crimson`.\n",
+  "checklist": [
+    "volume with ??",
+    "name with ??",
+    "colour with ?. and ??",
+    "Print the line"
+  ],
+  "starterCode": "const saved = { volume: 0, name: null };\n\nconst volume = saved.volume || 50;\nconst name = saved.name || \"Player\";\nconst colour = saved.theme.colour;\n\nconsole.log(`volume=${volume} name=${name} colour=${colour}`);\n",
+  "hints": [
+    "`saved.volume ?? 50` keeps the 0.",
+    "`saved.theme?.colour ?? \"crimson\"`"
+  ],
+  "solutionCode": "const saved = { volume: 0, name: null };\n\nconst volume = saved.volume ?? 50;\nconst name = saved.name ?? \"Player\";\nconst colour = saved.theme?.colour ?? \"crimson\";\n\nconsole.log(`volume=${volume} name=${name} colour=${colour}`);\n",
+  "validation": {
+    "testCode": "test(\"Uses ??\", () => assert(source.includes(\"??\"), \"Use the ?? operator.\"));\ntest(\"Uses ?.\", () => assert(source.includes(\"?.\"), \"Use optional chaining ?.\"));\ntest(\"Keeps a saved 0\", () => eq(volume, 0, \"volume\"));\n",
+    "expectedStdout": "volume=0 name=Player colour=crimson\n"
+  },
+  "review": [
+    {
+      "id": "null-undefined-1",
+      "prompt": "What does this print?",
+      "code": "const v = 0;\nconsole.log(v || 10, v ?? 10);",
+      "options": [
+        "10 0",
+        "0 10",
+        "10 10",
+        "0 0"
+      ],
+      "answer": 0,
+      "explanation": "|| replaces any falsy value; ?? only null and undefined.",
+      "checkOutput": true
+    },
+    {
+      "id": "null-undefined-2",
+      "prompt": "What does this print?",
+      "code": "const a = {};\nconsole.log(a.b?.c);",
+      "options": [
+        "undefined",
+        "null",
+        "TypeError",
+        "{}"
+      ],
+      "answer": 0,
+      "explanation": "?. stops and returns undefined when a.b is missing.",
+      "checkOutput": true
+    }
+  ]
+}

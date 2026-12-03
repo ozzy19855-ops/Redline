@@ -1,0 +1,39 @@
+{
+  "id": "collectables",
+  "moduleId": "physics",
+  "order": 52,
+  "title": "Collecting Coins",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Hitboxes and scoring\n\nEach sprite has an invisible box around it, its **hitbox**. When two hitboxes overlap, they're touching.\n\nLet the **coins** detect the player and update the score themselves:\n\n```\nwhen I start as a clone\nwait until <touching [another sprite] ?>\nchange [score] by (1)\ndelete this clone\n```\n\nThe player doesn't need to know about the coins at all, each object handles its own collisions.\n",
+  "taskDescription": "Make `score`. On the flag: set score to 0; for x = −150, 0 and 150 make a `coin` clone at y: 0; then become the `standing` robot at x: −220, y: 0, and glide 3 seconds to x: 220, y: 0. Finally say `join [Score: ] (score)`.\n\nCoin clones: wait until touching another sprite, change score by 1, delete this clone.\n",
+  "checklist": [
+    "Three coin clones",
+    "Coins detect the player",
+    "Score 3"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Switch to coin, go to each spot and create a clone.",
+    "`wait until <touching [another sprite] ?>` is the whole collision check.",
+    "Remember to switch back to standing before gliding."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-score\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"coin\"}, \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -150}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_create_clone_of\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_create_clone_of\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 150}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_create_clone_of\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"standing\"}, \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -220}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"motion_glidesecstoxy\", \"inputs\": {\"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 3}}}, \"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 220}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"looks_say\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Score: \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-score\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"control_start_as_clone\", \"next\": {\"block\": {\"type\": \"control_wait_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"sensing_touchingobject\", \"fields\": {\"TARGET\": \"_sprite_\"}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-score\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"control_delete_this_clone\"}}}}}}, \"x\": 380, \"y\": 40}]}, \"variables\": [{\"name\": \"score\", \"id\": \"var-score\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"Collects all coins\", () => assert(Number(result.vars.score) === 3, `score is ${result.vars.score}.`));\ntest(\"Coins disappear\", () => assert(result.clones.length === 0, \"Delete each coin when it's collected.\"));\ntest(\"Says the score\", () => assert(result.said.includes(\"Score: 3\"), `Said: ${result.said.join(\", \")}`));\ntest(\"Coins handle collisions\", () => assert(uses(\"control_wait_until\") && uses(\"control_start_as_clone\"), \"Coins should wait until touching another sprite.\"));\n"
+  },
+  "review": [
+    {
+      "id": "collectables-1",
+      "prompt": "What is a hitbox?",
+      "options": [
+        "A box of items",
+        "The invisible area used to detect collisions",
+        "The stage border",
+        "A custom block"
+      ],
+      "answer": 1,
+      "explanation": "Collisions are checked between hitboxes."
+    }
+  ]
+}

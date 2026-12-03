@@ -1,0 +1,52 @@
+{
+  "id": "flex-grow",
+  "moduleId": "css-flexbox",
+  "order": 29,
+  "title": "Growing & Shrinking",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Sharing space\n\nEach flex item has three properties:\n\n- **`flex-grow`**: how much of the **spare** space it takes (0 = none)\n- **`flex-shrink`**: how much it shrinks when there isn't enough space (0 = never)\n- **`flex-basis`**: its starting size before growing or shrinking\n\n```css\n.sidebar { flex: 0 0 250px; }   /* fixed at 250px */\n.content { flex: 1; }            /* take all the remaining space */\n\n.a { flex: 1; }  .b { flex: 2; }  /* b gets twice as much spare space as a */\n```\n\nThe `flex: 1` shorthand means `flex: 1 1 0`.\n\n`order` changes the visual order without changing the HTML. Use it carefully: keyboard users still follow the HTML order.\n",
+  "taskDescription": "In `.layout` (`900px` wide):\n\n1. `.sidebar` is fixed at `200px`, never growing or shrinking\n2. `.main` takes **all** the remaining space\n3. In `.ratio` (`600px` wide), `.one` and `.two` split the width **1 : 2**\n4. Show `.first` before the others in `.ordered`, using `order`\n",
+  "checklist": [
+    "Fixed sidebar",
+    "Main fills the rest",
+    "1:2 ratio",
+    "order"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>flex-grow</title>\n  </head>\n  <body>\n    <div class=\"layout\" style=\"width: 900px; display: flex\"><aside class=\"sidebar\">Side</aside><main class=\"main\">Main</main></div>\n    <div class=\"ratio\" style=\"width: 600px; display: flex\"><div class=\"one\">1</div><div class=\"two\">2</div></div>\n    <div class=\"ordered\" style=\"display: flex\"><span>B</span><span>C</span><span class=\"first\">A</span></div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.sidebar { flex: 0 0 200px; }` and `.main { flex: 1; }`",
+    "`.one { flex: 1; } .two { flex: 2; }`",
+    "`.first { order: -1; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>flex-grow</title>\n    <style>\n      .sidebar {\n        flex: 0 0 200px;\n      }\n\n      .main {\n        flex: 1;\n      }\n\n      .one {\n        flex: 1;\n      }\n\n      .two {\n        flex: 2;\n      }\n\n      .first {\n        order: -1;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"layout\" style=\"width: 900px; display: flex\"><aside class=\"sidebar\">Side</aside><main class=\"main\">Main</main></div>\n    <div class=\"ratio\" style=\"width: 600px; display: flex\"><div class=\"one\">1</div><div class=\"two\">2</div></div>\n    <div class=\"ordered\" style=\"display: flex\"><span>B</span><span>C</span><span class=\"first\">A</span></div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Sidebar\", () => { eq(Math.round(rect(\".sidebar\").width), 200); eq(css(\".sidebar\", \"flex-shrink\"), \"0\"); eq(css(\".sidebar\", \"flex-grow\"), \"0\"); });\ntest(\"Main fills\", () => eq(Math.round(rect(\".main\").width), 700));\ntest(\"Ratio\", () => { eq(Math.round(rect(\".one\").width), 200); eq(Math.round(rect(\".two\").width), 400); });\ntest(\"order\", () => { const xs = $$(\".ordered span\").map((s) => s.getBoundingClientRect().left); assert(xs[2] < xs[0], \"A should appear first.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "flex-grow-1",
+      "prompt": "What does flex: 1 on one item and flex: 3 on another do?",
+      "options": [
+        "The second is 3px wider",
+        "Spare space is shared 1 : 3",
+        "The second is hidden",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "flex-grow shares the spare space proportionally."
+    },
+    {
+      "id": "flex-grow-2",
+      "prompt": "How do you stop an item from ever shrinking?",
+      "options": [
+        "flex-grow: 0",
+        "flex-shrink: 0",
+        "order: 0",
+        "min-width: auto"
+      ],
+      "answer": 1,
+      "explanation": "flex-shrink: 0."
+    }
+  ]
+}

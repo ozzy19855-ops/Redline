@@ -1,0 +1,57 @@
+{
+  "id": "stl-algorithms",
+  "moduleId": "cpp-algorithms",
+  "order": 48,
+  "title": "<algorithm> & <numeric>",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Don't write loops you don't need\n\n```cpp\nstd::count(v.begin(), v.end(), 3);\nstd::count_if(v.begin(), v.end(), [](int x) { return x > 0; });\nstd::find_if(v.begin(), v.end(), pred);          // iterator or end()\nstd::any_of / std::all_of / std::none_of\nstd::accumulate(v.begin(), v.end(), 0);          // <numeric>: sum\nstd::transform(a.begin(), a.end(), out.begin(), f);\nstd::iota(v.begin(), v.end(), 1);                // 1, 2, 3, ...\nstd::min_element / std::max_element / std::minmax_element\n```\n\nNamed algorithms say **what** you mean, and they're well tested.\n",
+  "taskDescription": "Solve each with standard algorithms (no hand-written `for` loops):\n\n1. `int countPassing(const std::vector<int>& scores, int pass)`\n2. `bool allPositive(const std::vector<int>& v)`\n3. `long long product(const std::vector<int>& v)` with `std::accumulate` (careful: the starting value decides the type, so use `1LL`)\n4. `std::vector<std::string> lengths(const std::vector<std::string>& words)` → each word's length as a string, using `std::transform`\n5. `std::string firstLong(const std::vector<std::string>& words, size_t n)`: the first word longer than n, or `\"\"`\n",
+  "checklist": [
+    "countPassing",
+    "allPositive",
+    "product",
+    "lengths",
+    "firstLong",
+    "No raw for loops"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nint countPassing(const std::vector<int>& scores, int pass) {\n    return 0;\n}\n\nbool allPositive(const std::vector<int>& v) {\n    return false;\n}\n\nlong long product(const std::vector<int>& v) {\n    return 0;\n}\n\nstd::vector<std::string> lengths(const std::vector<std::string>& words) {\n    return {};\n}\n\nstd::string firstLong(const std::vector<std::string>& words, size_t n) {\n    return \"\";\n}\n",
+  "hints": [
+    "`std::accumulate(v.begin(), v.end(), 1LL, std::multiplies<>())`",
+    "lengths: `std::vector<std::string> out(words.size()); std::transform(words.begin(), words.end(), out.begin(), [](const std::string& w) { return std::to_string(w.size()); });`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <functional>\n#include <numeric>\n#include <string>\n#include <vector>\n\nint countPassing(const std::vector<int>& scores, int pass) {\n    return static_cast<int>(std::count_if(scores.begin(), scores.end(), [pass](int s) { return s >= pass; }));\n}\n\nbool allPositive(const std::vector<int>& v) {\n    return std::all_of(v.begin(), v.end(), [](int x) { return x > 0; });\n}\n\nlong long product(const std::vector<int>& v) {\n    return std::accumulate(v.begin(), v.end(), 1LL, std::multiplies<>());\n}\n\nstd::vector<std::string> lengths(const std::vector<std::string>& words) {\n    std::vector<std::string> out(words.size());\n    std::transform(words.begin(), words.end(), out.begin(), [](const std::string& w) { return std::to_string(w.size()); });\n    return out;\n}\n\nstd::string firstLong(const std::vector<std::string>& words, size_t n) {\n    auto it = std::find_if(words.begin(), words.end(), [n](const std::string& w) { return w.size() > n; });\n    return it == words.end() ? \"\" : *it;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"countPassing\") { EQ(countPassing({40, 55, 70, 90}, 50), 3); }\nTEST(\"allPositive\") { EQ(allPositive({1, 2}), true); EQ(allPositive({1, -2}), false); }\nTEST(\"product\") { EQ(product({100000, 100000, 3}), 30000000000LL); }\nTEST(\"lengths\") { EQ(lengths({\"a\", \"four\", \"hello\"}), std::vector<std::string>{\"1\", \"4\", \"5\"}); }\nTEST(\"firstLong\") { EQ(firstLong({\"hi\", \"hey\", \"hello\"}, 2), \"hey\"); EQ(firstLong({\"a\"}, 5), \"\"); }\nTEST(\"No raw loops\") { EXPECT(!HAS(\"for (\") && !HAS(\"for(\") && !HAS(\"while\"), \"Use algorithms instead of for/while loops.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "stl-algorithms-1",
+      "prompt": "What does this print?",
+      "code": "std::vector<int> v = {1, 2, 3, 4};\nstd::cout << std::accumulate(v.begin(), v.end(), 10) << std::count_if(v.begin(), v.end(), [](int x) { return x % 2; });",
+      "options": [
+        "202",
+        "102",
+        "2010",
+        "204"
+      ],
+      "answer": 0,
+      "explanation": "10 + 1 + 2 + 3 + 4 = 20; two odd numbers.",
+      "checkOutput": true
+    },
+    {
+      "id": "stl-algorithms-2",
+      "prompt": "What does this print?",
+      "code": "std::vector<int> v(4);\nstd::iota(v.begin(), v.end(), 5);\nstd::cout << v.back();",
+      "options": [
+        "8",
+        "5",
+        "4",
+        "9"
+      ],
+      "answer": 0,
+      "explanation": "iota fills 5, 6, 7, 8.",
+      "checkOutput": true
+    }
+  ]
+}

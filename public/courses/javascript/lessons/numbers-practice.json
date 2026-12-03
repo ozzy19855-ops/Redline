@@ -1,0 +1,53 @@
+{
+  "id": "numbers-practice",
+  "moduleId": "js-numbers-deep",
+  "order": 15,
+  "title": "Practice: Loan Calculator",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Maths that matters\n\nA loan repayment uses this formula, where `r` is the **monthly** interest rate and `n` the number of months:\n\n```text\npayment = P × r / (1 − (1 + r)^−n)\n```\n\nIf the rate is 0, it's just `P / n`. Money should be rounded to pennies only for display, or at the end of each step in a schedule.\n",
+  "taskDescription": "1. `monthlyPayment(principal, yearlyRatePercent, years)` returns the payment rounded to 2 places\n2. `totalInterest(principal, yearlyRatePercent, years)` returns total paid minus principal, rounded to 2 places (use the rounded payment)\n3. `schedule(principal, yearlyRatePercent, months)` returns the first `months` rows of `{ month, interest, balance }` (interest is this month's interest on the balance, rounded to pennies; balance after paying, rounded to pennies) using the payment for a 1-year loan\n",
+  "checklist": [
+    "monthlyPayment",
+    "Zero interest",
+    "totalInterest",
+    "schedule"
+  ],
+  "starterCode": "function monthlyPayment(principal, yearlyRatePercent, years) {\n\n}\n",
+  "hints": [
+    "`const r = yearlyRatePercent / 100 / 12, n = years * 12;`",
+    "schedule: each month `interest = round(balance * r)`, then `balance = round(balance + interest - payment)`"
+  ],
+  "solutionCode": "const round2 = (x) => Math.round(x * 100) / 100;\n\nfunction monthlyPayment(principal, yearlyRatePercent, years) {\n  const r = yearlyRatePercent / 100 / 12;\n  const n = years * 12;\n  if (r === 0) return round2(principal / n);\n  return round2((principal * r) / (1 - (1 + r) ** -n));\n}\n\nfunction totalInterest(principal, yearlyRatePercent, years) {\n  return round2(monthlyPayment(principal, yearlyRatePercent, years) * years * 12 - principal);\n}\n\nfunction schedule(principal, yearlyRatePercent, months) {\n  const r = yearlyRatePercent / 100 / 12;\n  const payment = monthlyPayment(principal, yearlyRatePercent, 1);\n  const rows = [];\n  let balance = principal;\n  for (let month = 1; month <= months; month++) {\n    const interest = round2(balance * r);\n    balance = round2(balance + interest - payment);\n    rows.push({ month, interest, balance });\n  }\n  return rows;\n}\n",
+  "validation": {
+    "testCode": "test(\"monthlyPayment\", () => { eq(monthlyPayment(10000, 6, 5), 193.33); eq(monthlyPayment(200000, 4.5, 25), 1111.66); });\ntest(\"Zero interest\", () => eq(monthlyPayment(1200, 0, 1), 100));\ntest(\"totalInterest\", () => eq(totalInterest(10000, 6, 5), 1599.8));\ntest(\"schedule\", () => eq(schedule(1200, 12, 2), [{ month: 1, interest: 12, balance: 1105.38 }, { month: 2, interest: 11.05, balance: 1009.81 }]));\n"
+  },
+  "review": [
+    {
+      "id": "numbers-practice-1",
+      "prompt": "What does this print?",
+      "code": "console.log(2 ** -1);",
+      "options": [
+        "0.5",
+        "-2",
+        "2",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "A negative power is one over.",
+      "checkOutput": true
+    },
+    {
+      "id": "numbers-practice-2",
+      "prompt": "When should money be rounded?",
+      "options": [
+        "Before every calculation",
+        "For display, or at the end of each real step like a monthly statement",
+        "Never",
+        "Only for big numbers"
+      ],
+      "answer": 1,
+      "explanation": "Rounding too early adds error."
+    }
+  ]
+}

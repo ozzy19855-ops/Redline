@@ -1,0 +1,52 @@
+{
+  "id": "many-to-many",
+  "moduleId": "sql-design",
+  "order": 47,
+  "title": "Many-to-Many",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Junction tables\n\nA student takes many courses and a course has many students. That's **many-to-many**, which needs a third table linking them:\n\n```sql\nCREATE TABLE enrollments (\n  student_id INTEGER NOT NULL REFERENCES students(id),\n  course_id INTEGER NOT NULL REFERENCES courses(id),\n  PRIMARY KEY (student_id, course_id)\n);\n```\n\nThe composite primary key stops the same pair appearing twice. The junction table can hold facts about the *relationship*, like a grade or a date.\n\nRelationship types:\n\n- **one-to-many**: a foreign key on the \"many\" side (each order has one customer)\n- **many-to-many**: a junction table\n- **one-to-one**: a foreign key that's also `UNIQUE`\n",
+  "taskDescription": "Build tags for tracks:\n\n1. Create `tags(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE)`\n2. Create `track_tags(track_id ... REFERENCES tracks(id), tag_id ... REFERENCES tags(id))` with a composite primary key, both columns required\n3. Add tags `'chill'` (id 1) and `'workout'` (id 2). Tag tracks 3, 9 and 10 as chill, and tracks 1, 4 and 11 as workout. Track 4 is also chill\n4. Finish with `title` and `tags` (the track's tag names joined with `', '` in alphabetical order) for every tagged track, by title\n",
+  "checklist": [
+    "tags",
+    "track_tags with composite key",
+    "Data",
+    "Final query"
+  ],
+  "starterCode": "-- Your statements here\n",
+  "hints": [
+    "`PRIMARY KEY (track_id, tag_id)`",
+    "Final query: join tracks → track_tags → tags, `GROUP_CONCAT(name, ', ')` over a sorted subquery, `GROUP BY` the track."
+  ],
+  "solutionCode": "CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);\nCREATE TABLE track_tags (\n  track_id INTEGER NOT NULL REFERENCES tracks(id),\n  tag_id INTEGER NOT NULL REFERENCES tags(id),\n  PRIMARY KEY (track_id, tag_id)\n);\nINSERT INTO tags (id, name) VALUES (1, 'chill'), (2, 'workout');\nINSERT INTO track_tags (track_id, tag_id) VALUES (3, 1), (9, 1), (10, 1), (4, 1), (1, 2), (4, 2), (11, 2);\nSELECT title, GROUP_CONCAT(name, ', ') AS tags\nFROM (\n  SELECT t.id, t.title, g.name\n  FROM tracks t\n  JOIN track_tags tt ON tt.track_id = t.id\n  JOIN tags g ON g.id = tt.tag_id\n  ORDER BY g.name\n)\nGROUP BY id\nORDER BY title;\n",
+  "validation": {
+    "testCode": "test(\"Tagged tracks\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"title\",\"tags\"], \"Column names\"); eq(s.rows, [[\"Aurora Borealis\",\"chill\"],[\"Moonlit\",\"chill\"],[\"Neon\",\"chill, workout\"],[\"Polar\",\"chill\"],[\"Run\",\"workout\"],[\"Signal\",\"workout\"]]); });\nconst rejects = (sql) => { try { query(sql); return false; } catch { return true; } };\ntest(\"No duplicate pairs\", () => assert(rejects(\"INSERT INTO track_tags (track_id, tag_id) VALUES (3, 1)\"), \"The same track and tag can't be linked twice.\"));\ntest(\"Foreign keys\", () => assert(rejects(\"INSERT INTO track_tags (track_id, tag_id) VALUES (999, 1)\"), \"track_id must reference tracks.\"));\n",
+    "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+  },
+  "review": [
+    {
+      "id": "many-to-many-1",
+      "prompt": "How do you model many-to-many?",
+      "options": [
+        "A foreign key on one side",
+        "A junction table with two foreign keys",
+        "A JSON column",
+        "Two primary keys"
+      ],
+      "answer": 1,
+      "explanation": "A linking table."
+    },
+    {
+      "id": "many-to-many-2",
+      "prompt": "What stops the same student enrolling twice in a course?",
+      "options": [
+        "An index",
+        "A composite primary key (student_id, course_id)",
+        "A CHECK",
+        "Nothing can"
+      ],
+      "answer": 1,
+      "explanation": "The pair must be unique."
+    }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "classes",
+  "moduleId": "oop",
+  "order": 79,
+  "title": "Classes & Objects",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Making your own types\n\nA **class** is a blueprint. Each **object** (or *instance*) made from it has its own data:\n\n```python\nclass Dog:\n    def __init__(self, name, age):\n        self.name = name\n        self.age = age\n\nrex = Dog(\"Rex\", 3)\nprint(rex.name)   # Rex\n```\n\n- `__init__` runs automatically when you create an object. It sets up the starting data.\n- `self` is the object being created or used. `self.name = name` stores the value **on that object**.\n- Values stored on `self` are called **attributes**.\n\nEvery object is separate:\n\n```python\nfido = Dog(\"Fido\", 7)\nprint(rex.age, fido.age)   # 3 7\n```\n\nClass names use **CapitalisedWords** by convention.\n",
+  "taskDescription": "1. Create a class `Book` whose `__init__` takes `title`, `author` and `pages` and stores each as an attribute. Also set an attribute `is_read` to `False`.\n2. Create two books:\n   - `first`: *Dune* by *Frank Herbert*, 412 pages\n   - `second`: *Matilda* by *Roald Dahl*, 240 pages\n3. Set `total_pages` to the two books' pages added together (use the attributes).\n",
+  "checklist": [
+    "`Book` stores title, author, pages",
+    "`is_read` starts as `False`",
+    "Two books created",
+    "`total_pages` uses attributes"
+  ],
+  "starterCode": "# Define the Book class here\n\n\n# Create first and second, then total_pages\n",
+  "hints": [
+    "Start with `class Book:` and an indented `def __init__(self, title, author, pages):`.",
+    "Inside, `self.title = title` and so on, plus `self.is_read = False`.",
+    "`first = Book(\"Dune\", \"Frank Herbert\", 412)` and `total_pages = first.pages + second.pages`."
+  ],
+  "solutionCode": "class Book:\n    def __init__(self, title, author, pages):\n        self.title = title\n        self.author = author\n        self.pages = pages\n        self.is_read = False\n\n\nfirst = Book(\"Dune\", \"Frank Herbert\", 412)\nsecond = Book(\"Matilda\", \"Roald Dahl\", 240)\ntotal_pages = first.pages + second.pages\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "total_pages\\s*=\\s*652",
+        "message": "Add the pages attributes instead of typing 652."
+      }
+    ],
+    "testCode": "def test_class():\n    \"\"\"Book is a class\"\"\"\n    assert isinstance(Book, type), \"Define Book with the class keyword.\"\n\ndef test_attributes():\n    \"\"\"Books store their data\"\"\"\n    b = Book(\"A\", \"B\", 10)\n    assert (b.title, b.author, b.pages) == (\"A\", \"B\", 10), \"Store title, author and pages on self.\"\n    assert b.is_read is False, \"is_read should start as False.\"\n\ndef test_objects():\n    \"\"\"first and second exist\"\"\"\n    assert isinstance(first, Book) and first.title == \"Dune\" and first.author == \"Frank Herbert\"\n    assert isinstance(second, Book) and second.title == \"Matilda\" and second.pages == 240\n\ndef test_total():\n    \"\"\"total_pages is 652\"\"\"\n    assert total_pages == 652, f\"Got {total_pages!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "classes-1",
+      "prompt": "What does this print?",
+      "code": "class Dog:\n    def __init__(self, name):\n        self.name = name\na = Dog(\"Rex\")\nb = Dog(\"Fido\")\nprint(a.name, b.name)",
+      "options": [
+        "Rex Fido",
+        "Fido Fido",
+        "Rex Rex",
+        "name name"
+      ],
+      "answer": 0,
+      "explanation": "Each object stores its own attributes.",
+      "checkOutput": true
+    },
+    {
+      "id": "classes-2",
+      "prompt": "What is self inside a method?",
+      "options": [
+        "The class itself",
+        "The object the method was called on",
+        "A global variable",
+        "The first argument you pass"
+      ],
+      "answer": 1,
+      "explanation": "self refers to the particular instance."
+    }
+  ]
+}

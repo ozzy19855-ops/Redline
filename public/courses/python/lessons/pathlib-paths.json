@@ -1,0 +1,55 @@
+{
+  "id": "pathlib-paths",
+  "moduleId": "files-deep",
+  "order": 99,
+  "title": "pathlib",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Paths as objects\n\n`pathlib` makes file paths easy and works on every operating system:\n\n```python\nfrom pathlib import Path\n\np = Path(\"reports\") / \"2024\" / \"june.txt\"   # join with /\np.name        # 'june.txt'\np.stem        # 'june'\np.suffix      # '.txt'\np.parent      # Path('reports/2024')\np.exists()\np.parent.mkdir(parents=True, exist_ok=True)\np.write_text(\"hello\")\np.read_text()\nlist(Path(\"reports\").glob(\"**/*.txt\"))   # find files\n```\n",
+  "taskDescription": "1. `save(folder, name, text)` creates `folder` (and parents) if needed, writes `text` to `folder/name` and returns the `Path`\n2. `rename_ext(path_str, new_ext)` returns the path as a string with a new extension: `\"a/b.txt\"`, `\".md\"` gives `\"a/b.md\"`\n3. `text_files(folder)` returns the sorted **names** of all `.txt` files anywhere inside the folder\n",
+  "checklist": [
+    "save",
+    "rename_ext",
+    "text_files"
+  ],
+  "starterCode": "from pathlib import Path\n",
+  "hints": [
+    "`p = Path(folder); p.mkdir(parents=True, exist_ok=True)`",
+    "`str(Path(path_str).with_suffix(new_ext))`",
+    "`sorted(p.name for p in Path(folder).glob(\"**/*.txt\"))`"
+  ],
+  "solutionCode": "from pathlib import Path\n\ndef save(folder, name, text):\n    folder_path = Path(folder)\n    folder_path.mkdir(parents=True, exist_ok=True)\n    path = folder_path / name\n    path.write_text(text)\n    return path\n\ndef rename_ext(path_str, new_ext):\n    return str(Path(path_str).with_suffix(new_ext))\n\ndef text_files(folder):\n    return sorted(p.name for p in Path(folder).glob(\"**/*.txt\"))\n",
+  "validation": {
+    "testCode": "def test_save():\n    \"\"\"save\"\"\"\n    p = save(\"out/deep/er\", \"note.txt\", \"hi\")\n    assert isinstance(p, Path) and p.read_text() == \"hi\"\n\ndef test_rename():\n    \"\"\"rename_ext\"\"\"\n    assert rename_ext(\"a/b.txt\", \".md\") == str(Path(\"a/b.md\"))\n\ndef test_text_files():\n    \"\"\"text_files\"\"\"\n    save(\"tree\", \"a.txt\", \"1\")\n    save(\"tree/sub\", \"b.txt\", \"2\")\n    save(\"tree/sub\", \"c.csv\", \"3\")\n    assert text_files(\"tree\") == [\"a.txt\", \"b.txt\"]\n"
+  },
+  "review": [
+    {
+      "id": "pathlib-paths-1",
+      "prompt": "What does this print?",
+      "code": "from pathlib import Path\nprint(Path('docs/report.final.pdf').suffix)",
+      "options": [
+        ".pdf",
+        ".final.pdf",
+        "pdf",
+        "report"
+      ],
+      "answer": 0,
+      "explanation": "Only the last extension.",
+      "checkOutput": true
+    },
+    {
+      "id": "pathlib-paths-2",
+      "prompt": "What does this print?",
+      "code": "from pathlib import Path\nprint(Path('a') / 'b')",
+      "options": [
+        "a/b",
+        "ab",
+        "a\\b",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "/ joins path parts (on Linux it shows a/b).",
+      "checkOutput": true
+    }
+  ]
+}

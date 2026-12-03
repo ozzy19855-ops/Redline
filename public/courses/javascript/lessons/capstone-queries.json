@@ -1,0 +1,55 @@
+{
+  "id": "capstone-queries",
+  "moduleId": "js-capstone",
+  "order": 158,
+  "title": "Capstone 3: Search & Statistics",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Asking questions of your data\n\nWith the store in place, add **query functions** that don't change anything. They take the library and return new data.\n\nUse **options objects** with defaults for flexible queries:\n\n```js\nfunction search(library, { text = \"\", tag, availableOnly = false, sort = \"title\" } = {}) { ... }\nsearch(lib, { tag: \"sci-fi\", sort: \"year\" });\n```\n\nKeeping queries separate from the store keeps both simpler: the store enforces the rules, and the queries only read.\n",
+  "taskDescription": "Add two functions:\n\n1. `search(library, options)`, where `options` can have:\n   - `text`: case-insensitive match in the title **or** author\n   - `tag`: the book must have this tag\n   - `availableOnly`\n   - `sort`: `\"title\"` (the default), `\"author\"` or `\"year\"`\n\n   It returns an array of `Book`s. With no options, it returns every book sorted by title.\n2. `stats(library)` returns `{ books, onLoan, loans, tagCounts, mostBorrowed }`:\n   - `loans`: the total number of loans ever made\n   - `tagCounts`: an object counting each tag\n   - `mostBorrowed`: the title with the most loans (the first one wins a tie), or `null` if there have been no loans\n",
+  "checklist": [
+    "search by text",
+    "tag & availableOnly filters",
+    "Sorting",
+    "stats"
+  ],
+  "starterCode": "class Book {\n  constructor({ isbn, title, author, year, tags = [] }) {\n    if (!/^\\d{13}$/.test(String(isbn))) throw new Error(\"Invalid ISBN\");\n    if (!title || !author) throw new Error(\"Title and author are required\");\n    this.isbn = String(isbn);\n    this.title = title;\n    this.author = author;\n    this.year = year;\n    this.tags = [...tags];\n    this.loans = [];\n  }\n\n  get available() {\n    return this.loans.every((loan) => loan.returned);\n  }\n\n  toJSON() {\n    return { isbn: this.isbn, title: this.title, author: this.author, year: this.year, tags: this.tags, loans: this.loans };\n  }\n\n  toString() {\n    return `${this.title} by ${this.author} (${this.year})`;\n  }\n}\nclass Library {\n  #books = new Map();\n\n  add(data) {\n    const book = data instanceof Book ? data : new Book(data);\n    if (this.#books.has(book.isbn)) throw new Error(\"Duplicate ISBN\");\n    this.#books.set(book.isbn, book);\n    return book;\n  }\n\n  get(isbn) {\n    const book = this.#books.get(String(isbn));\n    if (!book) throw new Error(`No book ${isbn}`);\n    return book;\n  }\n\n  get size() {\n    return this.#books.size;\n  }\n\n  all() {\n    return [...this.#books.values()];\n  }\n\n  checkout(isbn, member, day) {\n    const book = this.get(isbn);\n    if (!book.available) throw new Error(\"Already on loan\");\n    book.loans.push({ member, day, returned: false });\n  }\n\n  checkin(isbn) {\n    const loan = this.get(isbn).loans.find((l) => !l.returned);\n    if (!loan) throw new Error(\"Not on loan\");\n    loan.returned = true;\n  }\n\n  save() {\n    return JSON.stringify(this.all());\n  }\n\n  static load(json) {\n    const library = new Library();\n    for (const data of JSON.parse(json)) {\n      const book = library.add(data);\n      book.loans = data.loans ?? [];\n    }\n    return library;\n  }\n}\nfunction search(library, options) {\n\n}\n\nfunction stats(library) {\n\n}\n",
+  "hints": [
+    "Destructure with defaults: `{ text = \"\", tag, availableOnly = false, sort = \"title\" } = {}`.",
+    "Sort with a key function, comparing with `<` and `>` so it works for both strings and numbers."
+  ],
+  "solutionCode": "class Book {\n  constructor({ isbn, title, author, year, tags = [] }) {\n    if (!/^\\d{13}$/.test(String(isbn))) throw new Error(\"Invalid ISBN\");\n    if (!title || !author) throw new Error(\"Title and author are required\");\n    this.isbn = String(isbn);\n    this.title = title;\n    this.author = author;\n    this.year = year;\n    this.tags = [...tags];\n    this.loans = [];\n  }\n\n  get available() {\n    return this.loans.every((loan) => loan.returned);\n  }\n\n  toJSON() {\n    return { isbn: this.isbn, title: this.title, author: this.author, year: this.year, tags: this.tags, loans: this.loans };\n  }\n\n  toString() {\n    return `${this.title} by ${this.author} (${this.year})`;\n  }\n}\nclass Library {\n  #books = new Map();\n\n  add(data) {\n    const book = data instanceof Book ? data : new Book(data);\n    if (this.#books.has(book.isbn)) throw new Error(\"Duplicate ISBN\");\n    this.#books.set(book.isbn, book);\n    return book;\n  }\n\n  get(isbn) {\n    const book = this.#books.get(String(isbn));\n    if (!book) throw new Error(`No book ${isbn}`);\n    return book;\n  }\n\n  get size() {\n    return this.#books.size;\n  }\n\n  all() {\n    return [...this.#books.values()];\n  }\n\n  checkout(isbn, member, day) {\n    const book = this.get(isbn);\n    if (!book.available) throw new Error(\"Already on loan\");\n    book.loans.push({ member, day, returned: false });\n  }\n\n  checkin(isbn) {\n    const loan = this.get(isbn).loans.find((l) => !l.returned);\n    if (!loan) throw new Error(\"Not on loan\");\n    loan.returned = true;\n  }\n\n  save() {\n    return JSON.stringify(this.all());\n  }\n\n  static load(json) {\n    const library = new Library();\n    for (const data of JSON.parse(json)) {\n      const book = library.add(data);\n      book.loans = data.loans ?? [];\n    }\n    return library;\n  }\n}\nfunction search(library, { text = \"\", tag, availableOnly = false, sort = \"title\" } = {}) {\n  const needle = text.trim().toLowerCase();\n  const results = library.all().filter((b) =>\n    (!needle || `${b.title} ${b.author}`.toLowerCase().includes(needle)) &&\n    (!tag || b.tags.includes(tag)) &&\n    (!availableOnly || b.available));\n  const keys = { title: (b) => b.title, author: (b) => b.author, year: (b) => b.year };\n  const key = keys[sort] ?? keys.title;\n  return results.toSorted((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));\n}\n\nfunction stats(library) {\n  const books = library.all();\n  const tagCounts = books.flatMap((b) => b.tags).reduce((acc, t) => ((acc[t] = (acc[t] ?? 0) + 1), acc), {});\n  const loans = books.reduce((n, b) => n + b.loans.length, 0);\n  const popular = books.reduce((best, b) => (!best || b.loans.length > best.loans.length ? b : best), null);\n  return { books: books.length, onLoan: books.filter((b) => !b.available).length, loans, tagCounts, mostBorrowed: popular && popular.loans.length ? popular.title : null };\n}\n",
+  "validation": {
+    "testCode": "const make = () => {\n  const lib = new Library();\n  lib.add({ isbn: \"9780000000003\", title: \"Neuromancer\", author: \"William Gibson\", year: 1984, tags: [\"sci-fi\", \"cyberpunk\"] });\n  lib.add({ isbn: \"9780000000001\", title: \"Dune\", author: \"Frank Herbert\", year: 1965, tags: [\"sci-fi\"] });\n  lib.add({ isbn: \"9780000000002\", title: \"Emma\", author: \"Jane Austen\", year: 1815, tags: [\"classic\"] });\n  return lib;\n};\nconst titles = (books) => books.map((b) => b.title);\ntest(\"Default search\", () => eq(titles(search(make())), [\"Dune\", \"Emma\", \"Neuromancer\"]));\ntest(\"Text search\", () => { eq(titles(search(make(), { text: \"GIBSON\" })), [\"Neuromancer\"]); eq(titles(search(make(), { text: \"e\" })), [\"Dune\", \"Emma\", \"Neuromancer\"]); });\ntest(\"Filters and sorting\", () => {\n  const lib = make(); lib.checkout(\"9780000000001\", \"ada\", 1);\n  eq(titles(search(lib, { tag: \"sci-fi\", sort: \"year\" })), [\"Dune\", \"Neuromancer\"]);\n  eq(titles(search(lib, { availableOnly: true, sort: \"author\" })), [\"Emma\", \"Neuromancer\"]);\n});\ntest(\"stats\", () => {\n  const lib = make();\n  eq(stats(lib), { books: 3, onLoan: 0, loans: 0, tagCounts: { \"sci-fi\": 2, cyberpunk: 1, classic: 1 }, mostBorrowed: null });\n  lib.checkout(\"9780000000002\", \"a\", 1); lib.checkin(\"9780000000002\"); lib.checkout(\"9780000000002\", \"b\", 2); lib.checkout(\"9780000000001\", \"c\", 2);\n  const s = stats(lib); eq([s.onLoan, s.loans, s.mostBorrowed], [2, 3, \"Emma\"]);\n});\n"
+  },
+  "review": [
+    {
+      "id": "capstone-queries-1",
+      "prompt": "What does this print?",
+      "code": "function f({ a = 1, b = 2 } = {}) {\n  return a + b;\n}\nconsole.log(f(), f({ b: 10 }));",
+      "options": [
+        "3 11",
+        "NaN 11",
+        "3 12",
+        "TypeError"
+      ],
+      "answer": 0,
+      "explanation": "The = {} default lets you call f() with nothing at all.",
+      "checkOutput": true
+    },
+    {
+      "id": "capstone-queries-2",
+      "prompt": "What does this print?",
+      "code": "console.log([\"b\", \"a\"] < [\"c\"], 1984 < 2001);",
+      "options": [
+        "true true",
+        "false true",
+        "true false",
+        "TypeError"
+      ],
+      "answer": 0,
+      "explanation": "< on arrays compares them as strings: \"b,a\" < \"c\".",
+      "checkOutput": true
+    }
+  ]
+}

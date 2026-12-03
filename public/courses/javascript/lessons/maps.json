@@ -1,0 +1,56 @@
+{
+  "id": "maps",
+  "moduleId": "js-collections",
+  "order": 96,
+  "title": "Map",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Proper key–value collections\n\n`Map` is like an object, but built for lookups:\n\n```js\nconst ages = new Map();\nages.set(\"Ada\", 36).set(\"Bo\", 29);\nages.get(\"Ada\");      // 36\nages.has(\"Cy\");       // false\nages.size;            // 2\nages.delete(\"Bo\");\n\nfor (const [name, age] of ages) console.log(name, age);   // keeps insertion order\n[...ages.keys()];     // [\"Ada\"]\nnew Map(Object.entries({ a: 1 }));   // from an object\nObject.fromEntries(ages);            // back to an object\n```\n\nWhy use a Map rather than an object?\n\n- Keys can be **any type**: numbers, objects, even functions.\n- It has a built-in `size`, and is easy to loop over in insertion order.\n- There are no inherited keys to trip over.\n",
+  "taskDescription": "Write `class Inventory` backed by a `Map`:\n\n- `add(item, qty = 1)`: adds to the existing quantity\n- `remove(item, qty = 1)`: takes away. If the quantity drops to 0 or below, delete the item. Return `false` if the item wasn't there, otherwise `true`.\n- `count(item)`: the quantity, or 0\n- `get total()`: the sum of all quantities\n- `toObject()`: a plain object, sorted by item name\n",
+  "checklist": [
+    "add",
+    "remove deletes at 0",
+    "count",
+    "total getter",
+    "toObject sorted"
+  ],
+  "starterCode": "class Inventory {\n  constructor() {\n    this.items = new Map();\n  }\n}\n",
+  "hints": [
+    "`this.items.set(item, this.count(item) + qty);`",
+    "`Object.fromEntries([...this.items].sort((a, b) => a[0].localeCompare(b[0])))`"
+  ],
+  "solutionCode": "class Inventory {\n  constructor() {\n    this.items = new Map();\n  }\n\n  add(item, qty = 1) {\n    this.items.set(item, this.count(item) + qty);\n  }\n\n  remove(item, qty = 1) {\n    if (!this.items.has(item)) return false;\n    const left = this.count(item) - qty;\n    if (left <= 0) this.items.delete(item);\n    else this.items.set(item, left);\n    return true;\n  }\n\n  count(item) {\n    return this.items.get(item) ?? 0;\n  }\n\n  get total() {\n    let t = 0;\n    for (const qty of this.items.values()) t += qty;\n    return t;\n  }\n\n  toObject() {\n    return Object.fromEntries([...this.items].sort((a, b) => a[0].localeCompare(b[0])));\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"add and count\", () => { const inv = new Inventory(); inv.add(\"sword\"); inv.add(\"potion\", 3); inv.add(\"potion\", 2); eq(inv.count(\"potion\"), 5); eq(inv.count(\"shield\"), 0); assert(inv.items instanceof Map, \"Keep using a Map.\"); });\ntest(\"remove\", () => { const inv = new Inventory(); inv.add(\"arrow\", 3); eq(inv.remove(\"arrow\", 2), true); eq(inv.count(\"arrow\"), 1); inv.remove(\"arrow\", 5); eq(inv.items.has(\"arrow\"), false); eq(inv.remove(\"arrow\"), false); });\ntest(\"total and toObject\", () => { const inv = new Inventory(); inv.add(\"wand\", 1); inv.add(\"apple\", 4); eq(inv.total, 5); eq(Object.keys(inv.toObject()), [\"apple\", \"wand\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "maps-1",
+      "prompt": "What does this print?",
+      "code": "const m = new Map([[1, \"one\"]]);\nm.set(\"1\", \"text one\");\nconsole.log(m.size, m.get(1));",
+      "options": [
+        "2 one",
+        "1 text one",
+        "1 one",
+        "2 text one"
+      ],
+      "answer": 0,
+      "explanation": "1 and \"1\" are different keys in a Map.",
+      "checkOutput": true
+    },
+    {
+      "id": "maps-2",
+      "prompt": "What does this print?",
+      "code": "const m = new Map();\nm.set(\"a\", 1).set(\"b\", 2);\nconsole.log(m);",
+      "options": [
+        "Map(2) { 'a' => 1, 'b' => 2 }",
+        "{ a: 1, b: 2 }",
+        "Map { a: 1, b: 2 }",
+        "[ [ 'a', 1 ], [ 'b', 2 ] ]"
+      ],
+      "answer": 0,
+      "explanation": "Maps print as Map(size) { key => value }.",
+      "checkOutput": true
+    }
+  ]
+}

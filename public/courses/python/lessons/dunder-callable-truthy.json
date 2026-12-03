@@ -1,0 +1,51 @@
+{
+  "id": "dunder-callable-truthy",
+  "moduleId": "dunder-deep",
+  "order": 233,
+  "title": "__call__, __bool__ & __len__",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Objects that act like functions and containers\n\n- `__call__` lets you call an object: `counter()`. Handy for objects that remember state between calls.\n- `__len__` powers `len(obj)`.\n- `__bool__` decides truthiness for `if obj:`. Without it, Python uses `__len__` (0 is falsy), and without either, every object is truthy.\n- `__contains__` powers `x in obj`.\n- `__getitem__` powers `obj[i]` (and makes `for` loops work too).\n",
+  "taskDescription": "1. `class Counter` where calling it (`c()`) adds 1 and returns the new count, and `c(5)` adds 5\n2. `class Playlist(songs)` with `len`, `in`, indexing with `[i]` (including slices returning a new Playlist), and truthiness that's `False` when empty\n3. `class Validator(min_len)` whose instances are callable and return `True` if a string is at least `min_len` long, so it can be used with `filter`\n",
+  "checklist": [
+    "Counter callable",
+    "Playlist len, in, []",
+    "Playlist truthiness",
+    "Validator with filter"
+  ],
+  "starterCode": "class Counter:\n    pass\n\nclass Playlist:\n    pass\n\nclass Validator:\n    pass\n",
+  "hints": [
+    "`def __call__(self, step=1): self.count += step; return self.count`",
+    "`__getitem__`: `result = self.songs[i]; return Playlist(result) if isinstance(i, slice) else result`"
+  ],
+  "solutionCode": "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def __call__(self, step=1):\n        self.count += step\n        return self.count\n\nclass Playlist:\n    def __init__(self, songs):\n        self.songs = list(songs)\n\n    def __len__(self):\n        return len(self.songs)\n\n    def __contains__(self, song):\n        return song in self.songs\n\n    def __getitem__(self, i):\n        result = self.songs[i]\n        return Playlist(result) if isinstance(i, slice) else result\n\n    def __bool__(self):\n        return bool(self.songs)\n\nclass Validator:\n    def __init__(self, min_len):\n        self.min_len = min_len\n\n    def __call__(self, text):\n        return len(text) >= self.min_len\n",
+  "validation": {
+    "testCode": "def test_counter():\n    \"\"\"Counter\"\"\"\n    c = Counter()\n    assert c() == 1 and c() == 2 and c(5) == 7 and callable(c)\n\ndef test_playlist():\n    \"\"\"Playlist len, in, []\"\"\"\n    p = Playlist([\"a\", \"b\", \"c\"])\n    assert len(p) == 3 and \"b\" in p and \"z\" not in p and p[0] == \"a\" and p[-1] == \"c\"\n    s = p[1:]\n    assert isinstance(s, Playlist) and s.songs == [\"b\", \"c\"] and list(p) == [\"a\", \"b\", \"c\"]\n\ndef test_truthy():\n    \"\"\"Truthiness\"\"\"\n    assert Playlist([\"x\"]) and not Playlist([])\n\ndef test_validator():\n    \"\"\"Validator\"\"\"\n    assert list(filter(Validator(3), [\"hi\", \"hey\", \"hello\", \"\"])) == [\"hey\", \"hello\"]\n"
+  },
+  "review": [
+    {
+      "id": "dunder-callable-truthy-1",
+      "prompt": "Without __bool__, what decides if an object is truthy?",
+      "options": [
+        "Always False",
+        "__len__ if it exists, otherwise always True",
+        "__eq__",
+        "__repr__"
+      ],
+      "answer": 1,
+      "explanation": "len 0 means falsy."
+    },
+    {
+      "id": "dunder-callable-truthy-2",
+      "prompt": "Which method makes `obj()` work?",
+      "options": [
+        "__init__",
+        "__call__",
+        "__run__",
+        "__new__"
+      ],
+      "answer": 1,
+      "explanation": "Callable objects."
+    }
+  ]
+}

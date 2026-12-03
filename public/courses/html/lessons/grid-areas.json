@@ -1,0 +1,50 @@
+{
+  "id": "grid-areas",
+  "moduleId": "css-grid",
+  "order": 33,
+  "title": "Named Grid Areas",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Drawing your layout\n\n`grid-template-areas` lets you **draw** a layout with names:\n\n```css\n.page {\n  display: grid;\n  grid-template-columns: 200px 1fr;\n  grid-template-rows: auto 1fr auto;\n  grid-template-areas:\n    \"header header\"\n    \"sidebar main\"\n    \"footer footer\";\n  min-height: 100vh;\n}\n.page > header { grid-area: header; }\n.page > aside  { grid-area: sidebar; }\n.page > main   { grid-area: main; }\n.page > footer { grid-area: footer; }\n```\n\n- Each string is a row, and each word is a cell.\n- `.` leaves a cell empty.\n- Areas must be rectangles.\n",
+  "taskDescription": "Build a classic page layout on `.page` (`800px` wide, `500px` tall) with areas:\n\n```\nheader header header\nnav    main   ads\nfooter footer footer\n```\n\n- columns: `150px 1fr 150px`\n- rows: `60px 1fr 40px`\n- assign each child to its area with `grid-area`\n",
+  "checklist": [
+    "grid-template-areas",
+    "Columns and rows",
+    "Every child in its area"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Areas</title>\n  </head>\n  <body>\n    <div class=\"page\" style=\"width: 800px; height: 500px\">\n      <header>Header</header>\n      <nav>Nav</nav>\n      <main>Main</main>\n      <aside>Ads</aside>\n      <footer>Footer</footer>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`grid-template-areas: \"header header header\" \"nav main ads\" \"footer footer footer\";`",
+    "`.page aside { grid-area: ads; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Areas</title>\n    <style>\n      .page {\n        display: grid;\n        grid-template-columns: 150px 1fr 150px;\n        grid-template-rows: 60px 1fr 40px;\n        grid-template-areas:\n          \"header header header\"\n          \"nav main ads\"\n          \"footer footer footer\";\n      }\n\n      .page header { grid-area: header; }\n      .page nav { grid-area: nav; }\n      .page main { grid-area: main; }\n      .page aside { grid-area: ads; }\n      .page footer { grid-area: footer; }\n    </style>\n  </head>\n  <body>\n    <div class=\"page\" style=\"width: 800px; height: 500px\">\n      <header>Header</header>\n      <nav>Nav</nav>\n      <main>Main</main>\n      <aside>Ads</aside>\n      <footer>Footer</footer>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const box = (sel) => { const p = rect(\".page\"), r = rect(sel); return [r.left - p.left, r.top - p.top, r.width, r.height].map(Math.round); };\ntest(\"Uses areas\", () => assert(/grid-template-areas/.test(source), \"Use grid-template-areas.\"));\ntest(\"Header and footer\", () => { eq(box(\".page header\"), [0, 0, 800, 60]); eq(box(\".page footer\"), [0, 460, 800, 40]); });\ntest(\"Middle row\", () => { eq(box(\".page nav\"), [0, 60, 150, 400]); eq(box(\".page main\"), [150, 60, 500, 400]); eq(box(\".page aside\"), [650, 60, 150, 400]); });\n"
+  },
+  "review": [
+    {
+      "id": "grid-areas-1",
+      "prompt": "What does a . mean in grid-template-areas?",
+      "options": [
+        "A full stop in the text",
+        "An empty cell",
+        "The current element",
+        "A gap"
+      ],
+      "answer": 1,
+      "explanation": "Dots leave cells empty."
+    },
+    {
+      "id": "grid-areas-2",
+      "prompt": "Which shape must a named area be?",
+      "options": [
+        "Any shape",
+        "A rectangle",
+        "A square",
+        "An L-shape"
+      ],
+      "answer": 1,
+      "explanation": "Areas have to be rectangular."
+    }
+  ]
+}

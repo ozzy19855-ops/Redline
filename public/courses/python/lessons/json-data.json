@@ -1,0 +1,54 @@
+{
+  "id": "json-data",
+  "moduleId": "files-modules",
+  "order": 89,
+  "title": "Working with JSON",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Saving structured data\n\n**JSON** is a text format for lists and dictionaries that almost every language and website understands. Python's built-in `json` module converts both ways:\n\n```python\nimport json\n\nplayer = {\"name\": \"Ana\", \"level\": 3, \"items\": [\"sword\", \"map\"]}\n\ntext = json.dumps(player)           # dict → JSON string\nback = json.loads(text)             # JSON string → dict\n```\n\nTo save and load files, use `dump` and `load` (no \"s\"):\n\n```python\nwith open(\"save.json\", \"w\") as f:\n    json.dump(player, f, indent=2)\n\nwith open(\"save.json\") as f:\n    loaded = json.load(f)\n```\n\nJSON keys are always strings, and Python's `True`/`False`/`None` become `true`/`false`/`null`.\n",
+  "taskDescription": "1. Save `settings` to `settings.json` using `json.dump` with `indent=2`.\n2. Load it back into a variable `loaded`.\n3. Change `loaded[\"volume\"]` to `30` and add `loaded[\"theme\"] = \"dark\"`, then save it again.\n4. Set `as_text` to `json.dumps(loaded, sort_keys=True)`.\n",
+  "checklist": [
+    "Save with `json.dump`",
+    "Load with `json.load`",
+    "Update and save again",
+    "`as_text` uses `json.dumps`"
+  ],
+  "starterCode": "import json\n\nsettings = {\"volume\": 70, \"muted\": False, \"keys\": [\"W\", \"A\", \"S\", \"D\"]}\n\n# Save, load, change and save again\n",
+  "hints": [
+    "`with open(\"settings.json\", \"w\") as f: json.dump(settings, f, indent=2)`",
+    "`with open(\"settings.json\") as f: loaded = json.load(f)`",
+    "Update `loaded`, then repeat the first step with `loaded` instead of `settings`."
+  ],
+  "solutionCode": "import json\n\nsettings = {\"volume\": 70, \"muted\": False, \"keys\": [\"W\", \"A\", \"S\", \"D\"]}\n\nwith open(\"settings.json\", \"w\") as f:\n    json.dump(settings, f, indent=2)\n\nwith open(\"settings.json\") as f:\n    loaded = json.load(f)\n\nloaded[\"volume\"] = 30\nloaded[\"theme\"] = \"dark\"\n\nwith open(\"settings.json\", \"w\") as f:\n    json.dump(loaded, f, indent=2)\n\nas_text = json.dumps(loaded, sort_keys=True)\n",
+  "validation": {
+    "testCode": "import json as _json\n\ndef test_saved_file():\n    \"\"\"settings.json holds the updated settings\"\"\"\n    with open(\"settings.json\") as f:\n        data = _json.load(f)\n    assert data == {\"volume\": 30, \"muted\": False, \"keys\": [\"W\", \"A\", \"S\", \"D\"], \"theme\": \"dark\"}, f\"settings.json contains {data!r}.\"\n\ndef test_indented():\n    \"\"\"Saved with indent=2\"\"\"\n    with open(\"settings.json\") as f:\n        assert '\\n  \"volume\"' in f.read(), \"Pass indent=2 to json.dump.\"\n\ndef test_loaded():\n    \"\"\"loaded came from the file\"\"\"\n    assert loaded[\"volume\"] == 30 and loaded[\"theme\"] == \"dark\"\n    assert \"json.load(\" in CODE, \"Read the file back with json.load().\"\n\ndef test_as_text():\n    \"\"\"as_text\"\"\"\n    assert as_text == '{\"keys\": [\"W\", \"A\", \"S\", \"D\"], \"muted\": false, \"theme\": \"dark\", \"volume\": 30}', f\"Got {as_text!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "json-data-1",
+      "prompt": "What does this print?",
+      "code": "import json\nprint(json.dumps({\"ok\": True, \"v\": None}))",
+      "options": [
+        "{\"ok\": true, \"v\": null}",
+        "{'ok': True, 'v': None}",
+        "{\"ok\": True, \"v\": None}",
+        "{ok: true, v: null}"
+      ],
+      "answer": 0,
+      "explanation": "JSON uses double quotes, true/false and null.",
+      "checkOutput": true
+    },
+    {
+      "id": "json-data-2",
+      "prompt": "What's the difference between json.dump and json.dumps?",
+      "options": [
+        "None",
+        "dump writes to a file, dumps returns a string",
+        "dumps writes to a file, dump returns a string",
+        "dumps is for lists only"
+      ],
+      "answer": 1,
+      "explanation": "The s stands for string."
+    }
+  ]
+}

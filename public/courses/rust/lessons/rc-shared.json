@@ -1,0 +1,53 @@
+{
+  "id": "rc-shared",
+  "moduleId": "rust-smart-pointers",
+  "order": 62,
+  "title": "Rc: Shared Ownership",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Several owners\n\n`Rc<T>` (reference counted) lets several parts of a program **share** read-only data. The value is freed when the last `Rc` goes away:\n\n```rust\nuse std::rc::Rc;\nlet texture = Rc::new(String::from(\"grass.png\"));\nlet a = Rc::clone(&texture);     // cheap: just bumps the count\nlet b = Rc::clone(&texture);\nRc::strong_count(&texture);      // 3\n```\n\n`Rc::clone` doesn't copy the data. `Rc` is single-threaded; its thread-safe twin is `Arc` (next module). Data inside an `Rc` is immutable, combine it with `RefCell` (next lesson) to mutate.\n",
+  "taskDescription": "Model a playlist library where songs are shared between playlists:\n\n- `struct Song { title: String, secs: u32 }`\n- `struct Playlist { name: String, songs: Vec<Rc<Song>> }` with `fn add(&mut self, song: &Rc<Song>)` and `fn duration(&self) -> u32`\n- `fn shared_count(song: &Rc<Song>) -> usize` returns how many owners it has\n- `fn format_duration(secs: u32) -> String` → `\"3:07\"`\n",
+  "checklist": [
+    "Playlist::add shares the song",
+    "duration",
+    "shared_count",
+    "format_duration"
+  ],
+  "starterCode": "use std::rc::Rc;\n\nstruct Song {\n    title: String,\n    secs: u32,\n}\n\nstruct Playlist {\n    name: String,\n    songs: Vec<Rc<Song>>,\n}\n",
+  "hints": [
+    "`fn add(&mut self, song: &Rc<Song>) { self.songs.push(Rc::clone(song)); }`",
+    "`format!(\"{}:{:02}\", secs / 60, secs % 60)`"
+  ],
+  "solutionCode": "use std::rc::Rc;\n\nstruct Song {\n    title: String,\n    secs: u32,\n}\n\nstruct Playlist {\n    name: String,\n    songs: Vec<Rc<Song>>,\n}\n\nimpl Playlist {\n    fn add(&mut self, song: &Rc<Song>) {\n        self.songs.push(Rc::clone(song));\n    }\n\n    fn duration(&self) -> u32 {\n        self.songs.iter().map(|s| s.secs).sum()\n    }\n}\n\nfn shared_count(song: &Rc<Song>) -> usize {\n    Rc::strong_count(song)\n}\n\nfn format_duration(secs: u32) -> String {\n    format!(\"{}:{:02}\", secs / 60, secs % 60)\n}\n",
+  "validation": {
+    "testCode": "check!(\"add shares\", { let s = Rc::new(Song { title: \"Intro\".into(), secs: 90 }); let mut a = Playlist { name: \"A\".into(), songs: vec![] }; let mut b = Playlist { name: \"B\".into(), songs: vec![] }; a.add(&s); b.add(&s); eq!(shared_count(&s), 3); expect!(Rc::ptr_eq(&a.songs[0], &b.songs[0]), \"Both playlists should point at the same song.\"); });\ncheck!(\"duration\", { let mut p = Playlist { name: \"P\".into(), songs: vec![] }; p.add(&Rc::new(Song { title: \"x\".into(), secs: 100 })); p.add(&Rc::new(Song { title: \"y\".into(), secs: 87 })); eq!(p.duration(), 187); eq!(format_duration(p.duration()), \"3:07\"); });\ncheck!(\"Dropping\", { let s = Rc::new(Song { title: \"z\".into(), secs: 1 }); { let mut p = Playlist { name: \"tmp\".into(), songs: vec![] }; p.add(&s); eq!(shared_count(&s), 2); } eq!(shared_count(&s), 1); });\n"
+  },
+  "review": [
+    {
+      "id": "rc-shared-1",
+      "prompt": "What does this print?",
+      "code": "use std::rc::Rc;\nlet a = Rc::new(5);\nlet b = Rc::clone(&a);\n{\n    let _c = Rc::clone(&a);\n    print!(\"{} \", Rc::strong_count(&a));\n}\nprintln!(\"{}\", Rc::strong_count(&b));",
+      "options": [
+        "3 2",
+        "2 2",
+        "3 3",
+        "1 1"
+      ],
+      "answer": 0,
+      "explanation": "The inner clone is dropped at the end of the block.",
+      "checkOutput": true
+    },
+    {
+      "id": "rc-shared-2",
+      "prompt": "Does Rc::clone copy the underlying data?",
+      "options": [
+        "Yes",
+        "No, it just increases the reference count",
+        "Only for Strings",
+        "Only the first time"
+      ],
+      "answer": 1,
+      "explanation": "Cheap pointer copies."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "optional-union-types",
+  "moduleId": "typing-deep",
+  "order": 191,
+  "title": "Optional & Union Types",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Saying \"this or that\"\n\n```python\ndef find(name: str) -> dict | None:   # might return nothing\n    ...\n\ndef parse(value: int | str) -> int:   # accepts either\n    ...\n```\n\n`X | None` is the same as the older `Optional[X]`. Type hints don't change how code runs, but editors and type checkers (like mypy) use them to catch bugs before you run anything.\n\nWhen something can be `None`, check it before using it:\n\n```python\nuser = find(\"ada\")\nif user is not None:\n    print(user[\"name\"])\n```\n",
+  "taskDescription": "Add type hints and implement:\n\n1. `def lookup(users: dict[str, int], name: str) -> int | None` returns the age, or `None`\n2. `def to_int(value: int | str) -> int` converts strings (stripping spaces), passes ints through\n3. `def describe_age(age: int | None) -> str` returns `\"unknown\"` for `None`, else `\"N years\"`\n",
+  "checklist": [
+    "lookup",
+    "to_int",
+    "describe_age",
+    "Type hints"
+  ],
+  "starterCode": "def lookup(users, name):\n    pass\n\ndef to_int(value):\n    pass\n\ndef describe_age(age):\n    pass\n",
+  "hints": [
+    "`return users.get(name)`",
+    "`return value if isinstance(value, int) else int(value.strip())`"
+  ],
+  "solutionCode": "def lookup(users: dict[str, int], name: str) -> int | None:\n    return users.get(name)\n\ndef to_int(value: int | str) -> int:\n    return value if isinstance(value, int) else int(value.strip())\n\ndef describe_age(age: int | None) -> str:\n    return \"unknown\" if age is None else f\"{age} years\"\n",
+  "validation": {
+    "testCode": "def test_lookup():\n    \"\"\"lookup\"\"\"\n    assert lookup({\"ada\": 36}, \"ada\") == 36 and lookup({}, \"x\") is None\n\ndef test_to_int():\n    \"\"\"to_int\"\"\"\n    assert to_int(5) == 5 and to_int(\" 12 \") == 12\n\ndef test_describe():\n    \"\"\"describe_age\"\"\"\n    assert describe_age(None) == \"unknown\" and describe_age(3) == \"3 years\"\n\ndef test_hints():\n    \"\"\"Type hints\"\"\"\n    import typing\n    hints = typing.get_type_hints(lookup)\n    assert hints.get(\"return\") == (int | None), \"lookup should return int | None\"\n    assert typing.get_type_hints(to_int).get(\"value\") == (int | str)\n    assert typing.get_type_hints(describe_age).get(\"return\") is str\n"
+  },
+  "review": [
+    {
+      "id": "optional-union-types-1",
+      "prompt": "What does `-> str | None` mean?",
+      "options": [
+        "Returns a string and None",
+        "Returns a string or None",
+        "Takes a string",
+        "Raises if None"
+      ],
+      "answer": 1,
+      "explanation": "Either type."
+    },
+    {
+      "id": "optional-union-types-2",
+      "prompt": "Do type hints change how the program runs?",
+      "options": [
+        "Yes, they convert values",
+        "No, they're for tools and readers",
+        "Only in strict mode",
+        "They make it faster"
+      ],
+      "answer": 1,
+      "explanation": "Python ignores them at runtime."
+    }
+  ]
+}

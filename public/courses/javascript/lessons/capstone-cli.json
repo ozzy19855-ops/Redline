@@ -1,0 +1,60 @@
+{
+  "id": "capstone-cli",
+  "moduleId": "js-capstone",
+  "order": 160,
+  "title": "Capstone 5: The Command Line",
+  "xpReward": 50,
+  "estimatedMinutes": 25,
+  "theoryMarkdown": "# Tying it together\n\nThe last layer is the **interface**. A command loop reads a line, works out which command it is, runs it, and prints the result:\n\n```js\nwhile (true) {\n  const line = prompt(\"> \");\n  if (line === null || line === \"quit\") break;\n  console.log(runCommand(library, line));\n}\n```\n\nKeep `runCommand` **pure**: it takes a line and returns a string. That makes it easy to test without typing anything, and lets you reuse it later, for example in a web page.\n\nCongratulations: when this passes you've built a layered application with a model, a store, queries, async I/O and a UI, the same structure that professional apps use.\n",
+  "taskDescription": "Write `runCommand(library, line)`, which **returns** a string:\n\n| Command | Result |\n|---|---|\n| `add 9781234567897 1999 The Title \\| Author Name` | `Added The Title by Author Name (1999)` |\n| `out <isbn> <member> <day>` | `<title> is now on loan to <member>` |\n| `in <isbn>` | `<title> returned` |\n| `find <text>` | each match as `- <book>` on its own line, or `No matches` |\n| `stats` | `3 books, 1 on loan, 4 loans in total` |\n| `help` | `Commands: add, out, in, find, stats, help, quit` |\n| anything else | `Unknown command: <word>` |\n\nCommands are case-insensitive. Any error becomes `Error: <message>`.\n\n`main()` is written for you. Once your function works, run the program and try it!\n",
+  "checklist": [
+    "add",
+    "out / in",
+    "find",
+    "stats & help",
+    "Errors and unknown commands"
+  ],
+  "starterCode": "class Book {\n  constructor({ isbn, title, author, year, tags = [] }) {\n    if (!/^\\d{13}$/.test(String(isbn))) throw new Error(\"Invalid ISBN\");\n    if (!title || !author) throw new Error(\"Title and author are required\");\n    this.isbn = String(isbn);\n    this.title = title;\n    this.author = author;\n    this.year = year;\n    this.tags = [...tags];\n    this.loans = [];\n  }\n\n  get available() {\n    return this.loans.every((loan) => loan.returned);\n  }\n\n  toJSON() {\n    return { isbn: this.isbn, title: this.title, author: this.author, year: this.year, tags: this.tags, loans: this.loans };\n  }\n\n  toString() {\n    return `${this.title} by ${this.author} (${this.year})`;\n  }\n}\nclass Library {\n  #books = new Map();\n\n  add(data) {\n    const book = data instanceof Book ? data : new Book(data);\n    if (this.#books.has(book.isbn)) throw new Error(\"Duplicate ISBN\");\n    this.#books.set(book.isbn, book);\n    return book;\n  }\n\n  get(isbn) {\n    const book = this.#books.get(String(isbn));\n    if (!book) throw new Error(`No book ${isbn}`);\n    return book;\n  }\n\n  get size() {\n    return this.#books.size;\n  }\n\n  all() {\n    return [...this.#books.values()];\n  }\n\n  checkout(isbn, member, day) {\n    const book = this.get(isbn);\n    if (!book.available) throw new Error(\"Already on loan\");\n    book.loans.push({ member, day, returned: false });\n  }\n\n  checkin(isbn) {\n    const loan = this.get(isbn).loans.find((l) => !l.returned);\n    if (!loan) throw new Error(\"Not on loan\");\n    loan.returned = true;\n  }\n\n  save() {\n    return JSON.stringify(this.all());\n  }\n\n  static load(json) {\n    const library = new Library();\n    for (const data of JSON.parse(json)) {\n      const book = library.add(data);\n      book.loans = data.loans ?? [];\n    }\n    return library;\n  }\n}\nfunction search(library, { text = \"\", tag, availableOnly = false, sort = \"title\" } = {}) {\n  const needle = text.trim().toLowerCase();\n  const results = library.all().filter((b) =>\n    (!needle || `${b.title} ${b.author}`.toLowerCase().includes(needle)) &&\n    (!tag || b.tags.includes(tag)) &&\n    (!availableOnly || b.available));\n  const keys = { title: (b) => b.title, author: (b) => b.author, year: (b) => b.year };\n  const key = keys[sort] ?? keys.title;\n  return results.toSorted((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));\n}\n\nfunction stats(library) {\n  const books = library.all();\n  const tagCounts = books.flatMap((b) => b.tags).reduce((acc, t) => ((acc[t] = (acc[t] ?? 0) + 1), acc), {});\n  const loans = books.reduce((n, b) => n + b.loans.length, 0);\n  const popular = books.reduce((best, b) => (!best || b.loans.length > best.loans.length ? b : best), null);\n  return { books: books.length, onLoan: books.filter((b) => !b.available).length, loans, tagCounts, mostBorrowed: popular && popular.loans.length ? popular.title : null };\n}\nfunction runCommand(library, line) {\n\n}\n\nfunction main() {\n  const library = new Library();\n  console.log(\"Library ready. Type help.\");\n  while (true) {\n    const line = prompt(\"> \");\n    if (line === null || line.trim().toLowerCase() === \"quit\") break;\n    if (!line.trim()) continue;\n    console.log(runCommand(library, line));\n  }\n  console.log(`Goodbye! ${library.size} books saved.`);\n}\n\nmain();\n",
+  "hints": [
+    "`const [cmd, ...args] = line.trim().split(/\\s+/);` then `switch (cmd.toLowerCase())`.",
+    "add: `const [isbn, year, ...rest] = args; const [title, author] = rest.join(\" \").split(\"|\").map((s) => s.trim());`",
+    "Wrap the whole switch in try / catch and return `Error: ${err.message}`."
+  ],
+  "solutionCode": "class Book {\n  constructor({ isbn, title, author, year, tags = [] }) {\n    if (!/^\\d{13}$/.test(String(isbn))) throw new Error(\"Invalid ISBN\");\n    if (!title || !author) throw new Error(\"Title and author are required\");\n    this.isbn = String(isbn);\n    this.title = title;\n    this.author = author;\n    this.year = year;\n    this.tags = [...tags];\n    this.loans = [];\n  }\n\n  get available() {\n    return this.loans.every((loan) => loan.returned);\n  }\n\n  toJSON() {\n    return { isbn: this.isbn, title: this.title, author: this.author, year: this.year, tags: this.tags, loans: this.loans };\n  }\n\n  toString() {\n    return `${this.title} by ${this.author} (${this.year})`;\n  }\n}\nclass Library {\n  #books = new Map();\n\n  add(data) {\n    const book = data instanceof Book ? data : new Book(data);\n    if (this.#books.has(book.isbn)) throw new Error(\"Duplicate ISBN\");\n    this.#books.set(book.isbn, book);\n    return book;\n  }\n\n  get(isbn) {\n    const book = this.#books.get(String(isbn));\n    if (!book) throw new Error(`No book ${isbn}`);\n    return book;\n  }\n\n  get size() {\n    return this.#books.size;\n  }\n\n  all() {\n    return [...this.#books.values()];\n  }\n\n  checkout(isbn, member, day) {\n    const book = this.get(isbn);\n    if (!book.available) throw new Error(\"Already on loan\");\n    book.loans.push({ member, day, returned: false });\n  }\n\n  checkin(isbn) {\n    const loan = this.get(isbn).loans.find((l) => !l.returned);\n    if (!loan) throw new Error(\"Not on loan\");\n    loan.returned = true;\n  }\n\n  save() {\n    return JSON.stringify(this.all());\n  }\n\n  static load(json) {\n    const library = new Library();\n    for (const data of JSON.parse(json)) {\n      const book = library.add(data);\n      book.loans = data.loans ?? [];\n    }\n    return library;\n  }\n}\nfunction search(library, { text = \"\", tag, availableOnly = false, sort = \"title\" } = {}) {\n  const needle = text.trim().toLowerCase();\n  const results = library.all().filter((b) =>\n    (!needle || `${b.title} ${b.author}`.toLowerCase().includes(needle)) &&\n    (!tag || b.tags.includes(tag)) &&\n    (!availableOnly || b.available));\n  const keys = { title: (b) => b.title, author: (b) => b.author, year: (b) => b.year };\n  const key = keys[sort] ?? keys.title;\n  return results.toSorted((a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0));\n}\n\nfunction stats(library) {\n  const books = library.all();\n  const tagCounts = books.flatMap((b) => b.tags).reduce((acc, t) => ((acc[t] = (acc[t] ?? 0) + 1), acc), {});\n  const loans = books.reduce((n, b) => n + b.loans.length, 0);\n  const popular = books.reduce((best, b) => (!best || b.loans.length > best.loans.length ? b : best), null);\n  return { books: books.length, onLoan: books.filter((b) => !b.available).length, loans, tagCounts, mostBorrowed: popular && popular.loans.length ? popular.title : null };\n}\nfunction runCommand(library, line) {\n  const [cmd, ...args] = line.trim().split(/\\s+/);\n  try {\n    switch (cmd?.toLowerCase()) {\n      case \"add\": {\n        const [isbn, year, ...rest] = args;\n        const [title, author] = rest.join(\" \").split(\"|\").map((s) => s.trim());\n        return `Added ${library.add({ isbn, year: Number(year), title, author })}`;\n      }\n      case \"out\":\n        library.checkout(args[0], args[1], Number(args[2] ?? 0));\n        return `${library.get(args[0]).title} is now on loan to ${args[1]}`;\n      case \"in\":\n        library.checkin(args[0]);\n        return `${library.get(args[0]).title} returned`;\n      case \"find\": {\n        const found = search(library, { text: args.join(\" \") });\n        return found.length ? found.map((b) => `- ${b}`).join(\"\\n\") : \"No matches\";\n      }\n      case \"stats\": {\n        const s = stats(library);\n        return `${s.books} books, ${s.onLoan} on loan, ${s.loans} loans in total`;\n      }\n      case \"help\":\n        return \"Commands: add, out, in, find, stats, help, quit\";\n      default:\n        return `Unknown command: ${cmd ?? \"\"}`;\n    }\n  } catch (err) {\n    return `Error: ${err.message}`;\n  }\n}\n\nfunction main() {\n  const library = new Library();\n  console.log(\"Library ready. Type help.\");\n  while (true) {\n    const line = prompt(\"> \");\n    if (line === null || line.trim().toLowerCase() === \"quit\") break;\n    if (!line.trim()) continue;\n    console.log(runCommand(library, line));\n  }\n  console.log(`Goodbye! ${library.size} books saved.`);\n}\n\nmain();\n",
+  "validation": {
+    "testCode": "const lib = new Library();\nconst run1 = (line) => runCommand(lib, line);\ntest(\"add\", () => eq(run1(\"add 9781234567897 1999 The Title | Author Name\"), \"Added The Title by Author Name (1999)\"));\ntest(\"out and in\", () => { eq(run1(\"OUT 9781234567897 ada 4\"), \"The Title is now on loan to ada\"); eq(run1(\"out 9781234567897 bo 5\"), \"Error: Already on loan\"); eq(run1(\"in 9781234567897\"), \"The Title returned\"); });\ntest(\"find\", () => { run1(\"add 9780000000001 1965 Dune | Frank Herbert\"); eq(run1(\"find dune\"), \"- Dune by Frank Herbert (1965)\"); eq(run1(\"find zzz\"), \"No matches\"); });\ntest(\"stats, help, unknown\", () => { eq(run1(\"stats\"), \"2 books, 0 on loan, 1 loans in total\"); eq(run1(\"help\"), \"Commands: add, out, in, find, stats, help, quit\"); eq(run1(\"dance\"), \"Unknown command: dance\"); eq(run1(\"add 123 2000 X | Y\"), \"Error: Invalid ISBN\"); });\ntest(\"The full program\", async () => { const out = await run([\"help\", \"add 9780000000001 1965 Dune | Frank Herbert\", \"quit\"]); assert(out.includes(\"Added Dune by Frank Herbert (1965)\") && out.includes(\"Goodbye! 1 books saved.\"), \"Run the whole program with some commands.\"); });\n",
+    "stdin": [
+      "help",
+      "stats",
+      "quit"
+    ]
+  },
+  "review": [
+    {
+      "id": "capstone-cli-1",
+      "prompt": "What does this print?",
+      "code": "const [cmd, ...args] = \"  add  a b \".trim().split(/\\s+/);\nconsole.log(cmd, args);",
+      "options": [
+        "add [ 'a', 'b' ]",
+        "add [ '', 'a', 'b' ]",
+        "  add [ 'a', 'b' ]",
+        "add a b"
+      ],
+      "answer": 0,
+      "explanation": "trim, then split on runs of whitespace.",
+      "checkOutput": true
+    },
+    {
+      "id": "capstone-cli-2",
+      "prompt": "Why make runCommand return a string instead of printing?",
+      "options": [
+        "Strings are faster",
+        "It can be tested and reused without a console",
+        "console.log is slow",
+        "prompt needs it"
+      ],
+      "answer": 1,
+      "explanation": "Pure functions are easy to test and reuse."
+    }
+  ]
+}

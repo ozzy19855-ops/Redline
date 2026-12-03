@@ -1,0 +1,53 @@
+{
+  "id": "capstone-queries",
+  "moduleId": "ts-capstone",
+  "order": 78,
+  "title": "Capstone 3: Queries",
+  "xpReward": 30,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Asking questions of your data\n\nA **query** object describes what you want. Every field is optional:\n\n```ts\ntype Query = {\n  status?: Status;\n  priority?: Priority;\n  tag?: string;\n  search?: string;          // in the title, case-insensitive\n  sortBy?: \"priority\" | \"due\" | \"title\";\n};\n```\n\nWrite it as one function that applies each filter only when given. Sorting by priority means high → medium → low; tasks without a due date go **last** when sorting by due.\n",
+  "taskDescription": "Keep the model and store, then write `query(tasks: Task[], q: Query): Task[]`:\n\n- filters for each field that's present\n- `sortBy` orders as described above (ties keep id order)\n- returns a new array\n",
+  "checklist": [
+    "Query type",
+    "Filters",
+    "Sort by priority",
+    "Sort by due",
+    "Sort by title"
+  ],
+  "starterCode": "type Priority = \"low\" | \"medium\" | \"high\";\ntype Status = \"todo\" | \"doing\" | \"done\";\n\ninterface Task {\n  readonly id: number;\n  title: string;\n  priority: Priority;\n  status: Status;\n  tags: string[];\n  due?: string;\n}\n\ntype Query = {\n  status?: Status;\n  priority?: Priority;\n  tag?: string;\n  search?: string;\n  sortBy?: \"priority\" | \"due\" | \"title\";\n};\n",
+  "hints": [
+    "`const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };`",
+    "Due: compare `a.due ?? \"9999\"` so missing dates go last.",
+    "`Array.prototype.sort` is stable, so ties keep their order."
+  ],
+  "solutionCode": "type Priority = \"low\" | \"medium\" | \"high\";\ntype Status = \"todo\" | \"doing\" | \"done\";\n\ninterface Task {\n  readonly id: number;\n  title: string;\n  priority: Priority;\n  status: Status;\n  tags: string[];\n  due?: string;\n}\n\ntype Query = {\n  status?: Status;\n  priority?: Priority;\n  tag?: string;\n  search?: string;\n  sortBy?: \"priority\" | \"due\" | \"title\";\n};\n\nconst RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2 };\n\nfunction query(tasks: Task[], q: Query): Task[] {\n  let out = tasks.filter(\n    (t) =>\n      (q.status === undefined || t.status === q.status) &&\n      (q.priority === undefined || t.priority === q.priority) &&\n      (q.tag === undefined || t.tags.includes(q.tag.toLowerCase())) &&\n      (q.search === undefined || t.title.toLowerCase().includes(q.search.toLowerCase())),\n  );\n  out = [...out].sort((a, b) => a.id - b.id);\n  if (q.sortBy === \"priority\") out.sort((a, b) => RANK[a.priority] - RANK[b.priority]);\n  if (q.sortBy === \"due\") out.sort((a, b) => (a.due ?? \"9999\").localeCompare(b.due ?? \"9999\"));\n  if (q.sortBy === \"title\") out.sort((a, b) => a.title.localeCompare(b.title));\n  return out;\n}\n",
+  "validation": {
+    "testCode": "const T = (id, title, priority, status, tags, due) => ({ id, title, priority, status, tags, ...(due ? { due } : {}) });\nconst tasks = [T(1, \"Write docs\", \"low\", \"todo\", [\"work\"]), T(2, \"Fix bug\", \"high\", \"doing\", [\"work\", \"urgent\"], \"2025-02-01\"), T(3, \"Buy milk\", \"medium\", \"todo\", [\"home\"], \"2025-01-15\"), T(4, \"Plan trip\", \"high\", \"done\", [\"home\"])];\ntest(\"filters\", () => { eq(query(tasks, { status: \"todo\" }).map((t) => t.id), [1, 3]); eq(query(tasks, { tag: \"WORK\", priority: \"high\" }).map((t) => t.id), [2]); eq(query(tasks, { search: \"BU\" }).map((t) => t.id), [2, 3]); eq(query(tasks, {}).length, 4); });\ntest(\"sortBy priority\", () => eq(query(tasks, { sortBy: \"priority\" }).map((t) => t.id), [2, 4, 3, 1]));\ntest(\"sortBy due\", () => eq(query(tasks, { sortBy: \"due\" }).map((t) => t.id), [3, 2, 1, 4]));\ntest(\"sortBy title\", () => eq(query(tasks, { sortBy: \"title\" }).map((t) => t.title), [\"Buy milk\", \"Fix bug\", \"Plan trip\", \"Write docs\"]));\ntest(\"new array\", () => assert(query(tasks, {}) !== tasks, \"Return a new array\"));\nrejects(`query([], { sortBy: \"id\" });`, \"sortBy only allows priority, due or title\");\n"
+  },
+  "review": [
+    {
+      "id": "capstone-queries-1",
+      "prompt": "Why is every Query field optional?",
+      "options": [
+        "To allow any combination of filters",
+        "TypeScript requires it",
+        "For speed",
+        "So sorting works"
+      ],
+      "answer": 0,
+      "explanation": "Callers pass only what they need."
+    },
+    {
+      "id": "capstone-queries-2",
+      "prompt": "Is `Array.prototype.sort` stable in modern JavaScript?",
+      "options": [
+        "Yes",
+        "No",
+        "Only for numbers",
+        "Only in Node"
+      ],
+      "answer": 0,
+      "explanation": "Equal items keep their relative order."
+    }
+  ]
+}

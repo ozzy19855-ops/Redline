@@ -1,0 +1,54 @@
+{
+  "id": "string-compare-unicode",
+  "moduleId": "js-strings-deep",
+  "order": 19,
+  "title": "Comparing Strings & Characters",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Comparing and counting characters\n\nStrings compare by character codes, so capitals come before lower case: `\"Zebra\" < \"apple\"` is `true`. For human sorting use `localeCompare`:\n\n```js\n[\"b\", \"a\", \"C\"].sort();                               // [\"C\", \"a\", \"b\"]\n[\"b\", \"a\", \"C\"].sort((x, y) => x.localeCompare(y));   // [\"a\", \"b\", \"C\"]\n```\n\nEach character has a code:\n\n```js\n\"A\".charCodeAt(0);         // 65\nString.fromCharCode(66);   // \"B\"\n```\n\nEmoji and some symbols take **two** code units, so `\"😀\".length` is 2. `[...\"😀\"]` splits by real characters instead.\n",
+  "taskDescription": "1. `sortNames(names)` returns a new array sorted alphabetically ignoring case (use `localeCompare`)\n2. `caesar(text, shift)` shifts each letter `a-z` and `A-Z` by `shift` places, wrapping around (`\"xyz\"` shifted 3 is `\"abc\"`); other characters stay the same\n3. `charLength(text)` returns the number of real characters (so `\"hi😀\"` is 3)\n",
+  "checklist": [
+    "sortNames",
+    "caesar",
+    "charLength"
+  ],
+  "starterCode": "function sortNames(names) {\n\n}\n",
+  "hints": [
+    "`[...names].sort((a, b) => a.localeCompare(b, undefined, { sensitivity: \"base\" }))`",
+    "caesar: for each character, find its base (65 or 97), then `String.fromCharCode((code - base + shift) % 26 + base)`"
+  ],
+  "solutionCode": "function sortNames(names) {\n  return [...names].sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));\n}\n\nfunction caesar(text, shift) {\n  return [...text].map((ch) => {\n    const code = ch.charCodeAt(0);\n    let base = null;\n    if (code >= 65 && code <= 90) base = 65;\n    if (code >= 97 && code <= 122) base = 97;\n    if (base === null) return ch;\n    return String.fromCharCode(((code - base + shift) % 26 + 26) % 26 + base);\n  }).join(\"\");\n}\n\nfunction charLength(text) {\n  return [...text].length;\n}\n",
+  "validation": {
+    "testCode": "test(\"sortNames\", () => {\n  const names = [\"bo\", \"Ada\", \"cy\", \"Bea\"];\n  eq(sortNames(names), [\"Ada\", \"Bea\", \"bo\", \"cy\"]);\n  eq(names, [\"bo\", \"Ada\", \"cy\", \"Bea\"], \"Don't change the original array\");\n});\ntest(\"caesar\", () => { eq(caesar(\"xyz\", 3), \"abc\"); eq(caesar(\"Hello, World!\", 1), \"Ifmmp, Xpsme!\"); eq(caesar(\"abc\", -1), \"zab\"); });\ntest(\"charLength\", () => { eq(charLength(\"hi😀\"), 3); eq(charLength(\"\"), 0); });\n"
+  },
+  "review": [
+    {
+      "id": "string-compare-unicode-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"Zebra\" < \"apple\");",
+      "options": [
+        "true",
+        "false",
+        "undefined",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Capitals have lower codes.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-compare-unicode-2",
+      "prompt": "What does this print?",
+      "code": "console.log(\"😀\".length);",
+      "options": [
+        "2",
+        "1",
+        "4",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "Two code units.",
+      "checkOutput": true
+    }
+  ]
+}

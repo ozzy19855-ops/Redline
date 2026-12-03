@@ -1,0 +1,50 @@
+{
+  "id": "hello-sql",
+  "moduleId": "sql-basics",
+  "order": 1,
+  "title": "Hello, SQL",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# Talking to a database\n\n**SQL** (Structured Query Language) is how programs ask databases for data. Almost every app you use (banking, games, shops) stores its data in tables and talks to them with SQL.\n\nA table looks like a spreadsheet: **columns** are the fields, **rows** are the records.\n\nThe most important command is `SELECT`. It can even work without a table:\n\n```sql\nSELECT 'Hello, SQL!';\nSELECT 6 * 7 AS answer;\n```\n\n- Text goes in **single quotes**: `'like this'`.\n- `AS` gives a column a name.\n- Each statement ends with a semicolon `;`.\n- Keywords aren't case-sensitive, but writing them in CAPITALS is the convention.\n\nPress **Run** to see each result as a table.\n",
+  "taskDescription": "Write **two** queries:\n\n1. Select the text `Hello, SQL!` with the column name `greeting`\n2. Select `365 * 24` with the column name `hours_in_year`\n",
+  "checklist": [
+    "Greeting query",
+    "Hours query"
+  ],
+  "starterCode": "-- Write your two SELECT statements here\n",
+  "hints": [
+    "`SELECT 'Hello, SQL!' AS greeting;`",
+    "`SELECT 365 * 24 AS hours_in_year;`"
+  ],
+  "solutionCode": "SELECT 'Hello, SQL!' AS greeting;\nSELECT 365 * 24 AS hours_in_year;\n",
+  "validation": {
+    "testCode": "test(\"Greeting\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"greeting\"], \"Column names\"); eq(s.rows, [[\"Hello, SQL!\"]]); });\ntest(\"Hours in a year\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"hours_in_year\"], \"Column names\"); eq(s.rows, [[8760]]); });\n",
+    "setup": "-- no tables\n"
+  },
+  "review": [
+    {
+      "id": "hello-sql-1",
+      "prompt": "How do you write text in SQL?",
+      "options": [
+        "\"Hello\"",
+        "'Hello'",
+        "`Hello`",
+        "Hello"
+      ],
+      "answer": 1,
+      "explanation": "Standard SQL uses single quotes for text."
+    },
+    {
+      "id": "hello-sql-2",
+      "prompt": "What does `AS` do in `SELECT 2 + 2 AS total;`?",
+      "options": [
+        "Adds the numbers",
+        "Names the result column",
+        "Creates a table",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "AS gives the column an alias."
+    }
+  ]
+}

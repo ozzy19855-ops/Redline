@@ -1,0 +1,40 @@
+{
+  "id": "costumes",
+  "moduleId": "looks",
+  "order": 5,
+  "title": "Costumes",
+  "xpReward": 10,
+  "estimatedMinutes": 6,
+  "theoryMarkdown": "# Changing how a sprite looks\n\nA **costume** is one picture of a sprite. Switching costumes quickly makes animation.\n\nThe robot has two costumes: **standing** and **waving**.\n\n- `switch costume to [standing]`\n- `next costume`: moves to the next one (and loops back)\n\n```\nswitch costume to [standing]\nwait (0.5) seconds\nnext costume\n```\n",
+  "taskDescription": "1. Switch to the `standing` costume\n2. Wait 0.5 seconds\n3. Use `next costume` so the robot waves\n4. Say `Hi there!` for 1 second\n",
+  "checklist": [
+    "Switch to standing",
+    "Wait 0.5 seconds",
+    "Next costume",
+    "Say Hi there!"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`wait` is in the orange **Control** category.",
+    "`next costume` is in **Looks**.",
+    "standing → waving is one `next costume`."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"standing\"}, \"next\": {\"block\": {\"type\": \"control_wait\", \"inputs\": {\"DURATION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0.5}}}}, \"next\": {\"block\": {\"type\": \"looks_nextcostume\", \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Hi there!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Ends waving\", () => assert(result.sprite.costume === 1, \"The robot should finish on the waving costume.\"));\ntest(\"Uses next costume\", () => assert(uses(\"looks_nextcostume\") && uses(\"looks_switchcostumeto\"), \"Use switch costume and next costume.\"));\ntest(\"Waits\", () => assert(uses(\"control_wait\"), \"Add a wait block (orange Control category).\"));\ntest(\"Says Hi there!\", () => assert(result.said.includes(\"Hi there!\"), \"Say Hi there!\"));\n"
+  },
+  "review": [
+    {
+      "id": "costumes-1",
+      "prompt": "The robot is on its last costume. What does next costume do?",
+      "options": [
+        "Nothing",
+        "Loops back to the first costume",
+        "Hides the sprite",
+        "Errors"
+      ],
+      "answer": 1,
+      "explanation": "next costume wraps around to the first one."
+    }
+  ]
+}

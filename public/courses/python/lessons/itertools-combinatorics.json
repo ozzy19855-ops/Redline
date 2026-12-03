@@ -1,0 +1,54 @@
+{
+  "id": "itertools-combinatorics",
+  "moduleId": "functional",
+  "order": 143,
+  "title": "itertools: Combinations & groupby",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Every possibility\n\n```python\nfrom itertools import product, permutations, combinations\n\nlist(product(\"AB\", [1, 2]))       # [('A', 1), ('A', 2), ('B', 1), ('B', 2)]\nlist(permutations(\"abc\", 2))      # ordered pairs: ab, ac, ba, bc, ca, cb\nlist(combinations(\"abc\", 2))      # unordered pairs: ab, ac, bc\n```\n\n- **product**: every combination across several lists (like nested loops)\n- **permutations**: order matters\n- **combinations**: order doesn't matter\n\n## groupby\n\n`groupby` groups **consecutive** items with the same key, so sort first:\n\n```python\nfrom itertools import groupby\nwords = sorted([\"bat\", \"ant\", \"bee\", \"ape\"], key=lambda w: w[0])\n{k: list(g) for k, g in groupby(words, key=lambda w: w[0])}\n# {'a': ['ant', 'ape'], 'b': ['bat', 'bee']}\n```\n",
+  "taskDescription": "1. `outfits`: every `(top, bottom)` pair from `tops` and `bottoms` using `product`\n2. `podiums`: how many different 1st/2nd/3rd orders `runners` can finish in, using `permutations`\n3. `matches`: every pair of `teams` that must play each other once, using `combinations`\n4. `by_length`: a dict mapping word length to the list of `words` with that length, using `groupby` on the words sorted by length\n",
+  "checklist": [
+    "product",
+    "permutations",
+    "combinations",
+    "sorted + groupby"
+  ],
+  "starterCode": "from itertools import combinations, groupby, permutations, product\n\ntops = [\"tee\", \"shirt\"]\nbottoms = [\"jeans\", \"shorts\", \"skirt\"]\nrunners = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nteams = [\"red\", \"blue\", \"green\", \"gold\"]\nwords = [\"sky\", \"tree\", \"sun\", \"lake\", \"cloud\", \"rain\"]\n\n# Build outfits, podiums, matches and by_length\n",
+  "hints": [
+    "`list(product(tops, bottoms))`",
+    "`len(list(permutations(runners, 3)))`",
+    "`sorted_words = sorted(words, key=len)` then `{k: list(g) for k, g in groupby(sorted_words, key=len)}`."
+  ],
+  "solutionCode": "from itertools import combinations, groupby, permutations, product\n\ntops = [\"tee\", \"shirt\"]\nbottoms = [\"jeans\", \"shorts\", \"skirt\"]\nrunners = [\"A\", \"B\", \"C\", \"D\", \"E\"]\nteams = [\"red\", \"blue\", \"green\", \"gold\"]\nwords = [\"sky\", \"tree\", \"sun\", \"lake\", \"cloud\", \"rain\"]\n\noutfits = list(product(tops, bottoms))\npodiums = len(list(permutations(runners, 3)))\nmatches = list(combinations(teams, 2))\nsorted_words = sorted(words, key=len)\nby_length = {length: list(group) for length, group in groupby(sorted_words, key=len)}\n",
+  "validation": {
+    "testCode": "def test_outfits():\n    \"\"\"outfits\"\"\"\n    assert len(outfits) == 6 and (\"shirt\", \"skirt\") in outfits, f\"Got {outfits!r}.\"\n\ndef test_podiums():\n    \"\"\"podiums\"\"\"\n    assert podiums == 60, f\"podiums should be 60, got {podiums!r}.\"\n\ndef test_matches():\n    \"\"\"matches\"\"\"\n    assert len(matches) == 6 and (\"red\", \"gold\") in matches and (\"gold\", \"red\") not in matches, f\"Got {matches!r}.\"\n\ndef test_by_length():\n    \"\"\"by_length\"\"\"\n    assert by_length == {3: [\"sky\", \"sun\"], 4: [\"tree\", \"lake\", \"rain\"], 5: [\"cloud\"]}, f\"Got {by_length!r}.\"\n    assert \"groupby(\" in CODE, \"Use groupby.\"\n"
+  },
+  "review": [
+    {
+      "id": "itertools-combinatorics-1",
+      "prompt": "What does this print?",
+      "code": "from itertools import combinations, permutations\nprint(len(list(combinations('abcd', 2))), len(list(permutations('abcd', 2))))",
+      "options": [
+        "6 12",
+        "12 6",
+        "6 6",
+        "4 8"
+      ],
+      "answer": 0,
+      "explanation": "Order doesn't matter for combinations, so there are half as many.",
+      "checkOutput": true
+    },
+    {
+      "id": "itertools-combinatorics-2",
+      "prompt": "Why sort before groupby?",
+      "options": [
+        "groupby only groups consecutive equal keys",
+        "It's faster",
+        "groupby requires numbers",
+        "It isn't needed"
+      ],
+      "answer": 0,
+      "explanation": "Unsorted data splits the same key into several groups."
+    }
+  ]
+}

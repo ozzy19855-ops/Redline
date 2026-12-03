@@ -1,0 +1,56 @@
+{
+  "id": "dates",
+  "moduleId": "js-advanced",
+  "order": 141,
+  "title": "Dates & Times",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# The Date object\n\n```js\nconst now = new Date();                          // the current moment\nconst launch = new Date(Date.UTC(2027, 7, 1));   // months start at 0! 7 = August\nlaunch.toISOString();      // \"2027-08-01T00:00:00.000Z\"\nlaunch.getUTCFullYear();   // 2027\nlaunch.getUTCDay();        // 0 = Sunday … 6 = Saturday\nDate.parse(\"2026-12-02\");  // milliseconds since 1 Jan 1970 (UTC)\n```\n\nDates are stored as **milliseconds since 1970**, so arithmetic is just maths:\n\n```js\nconst DAY = 24 * 60 * 60 * 1000;\nconst days = Math.round((b - a) / DAY);\nconst nextWeek = new Date(a.getTime() + 7 * DAY);\n```\n\nTime zones are a huge source of bugs. Store and calculate in **UTC**, and only convert to local time to display it, using `toLocaleDateString` or `Intl.DateTimeFormat`.\n",
+  "taskDescription": "Work in **UTC** throughout (use `Date.UTC`, `getUTC…` and `setUTC…`):\n\n1. `daysBetween(a, b)`: whole days from ISO date string `a` to `b` (`\"2026-12-02\"` → `\"2027-08-01\"` is 242)\n2. `addDays(iso, n)`: returns a new ISO date string (`\"YYYY-MM-DD\"`). Use `toISOString().slice(0, 10)`.\n3. `weekday(iso)`: the English day name, like `\"Wednesday\"`\n4. `age(birthIso, todayIso)`: completed years\n",
+  "checklist": [
+    "daysBetween",
+    "addDays",
+    "weekday",
+    "age"
+  ],
+  "starterCode": "const DAY = 24 * 60 * 60 * 1000;\n\nfunction daysBetween(a, b) {\n\n}\n\nfunction addDays(iso, n) {\n\n}\n\nfunction weekday(iso) {\n\n}\n\nfunction age(birthIso, todayIso) {\n\n}\n",
+  "hints": [
+    "`new Date(\"2026-12-02\")` is parsed as UTC midnight, so `(new Date(b) - new Date(a)) / DAY` works.",
+    "Names: `[\"Sunday\", \"Monday\", …][new Date(iso).getUTCDay()]`",
+    "age: subtract the years, then take 1 off if this year's birthday hasn't happened yet (compare the month, then the day)."
+  ],
+  "solutionCode": "const DAY = 24 * 60 * 60 * 1000;\nconst DAYS = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"];\n\nfunction daysBetween(a, b) {\n  return Math.round((new Date(b) - new Date(a)) / DAY);\n}\n\nfunction addDays(iso, n) {\n  return new Date(new Date(iso).getTime() + n * DAY).toISOString().slice(0, 10);\n}\n\nfunction weekday(iso) {\n  return DAYS[new Date(iso).getUTCDay()];\n}\n\nfunction age(birthIso, todayIso) {\n  const b = new Date(birthIso);\n  const t = new Date(todayIso);\n  let years = t.getUTCFullYear() - b.getUTCFullYear();\n  const beforeBirthday = t.getUTCMonth() < b.getUTCMonth() || (t.getUTCMonth() === b.getUTCMonth() && t.getUTCDate() < b.getUTCDate());\n  if (beforeBirthday) years--;\n  return years;\n}\n",
+  "validation": {
+    "testCode": "test(\"daysBetween\", () => { eq(daysBetween(\"2026-12-02\", \"2027-08-01\"), 242); eq(daysBetween(\"2024-02-28\", \"2024-03-01\"), 2, \"Leap year\"); });\ntest(\"addDays\", () => { eq(addDays(\"2026-12-25\", 10), \"2027-01-04\"); eq(addDays(\"2026-03-01\", -1), \"2026-02-28\"); });\ntest(\"weekday\", () => { eq(weekday(\"2026-12-02\"), \"Wednesday\"); eq(weekday(\"2000-01-01\"), \"Saturday\"); });\ntest(\"age\", () => { eq(age(\"2010-06-15\", \"2026-06-14\"), 15); eq(age(\"2010-06-15\", \"2026-06-15\"), 16); eq(age(\"2010-12-31\", \"2026-01-01\"), 15); });\n"
+  },
+  "review": [
+    {
+      "id": "dates-1",
+      "prompt": "What does this print?",
+      "code": "const d = new Date(Date.UTC(2026, 0, 31));\nconsole.log(d.getUTCMonth(), d.toISOString().slice(0, 10));",
+      "options": [
+        "0 2026-01-31",
+        "1 2026-01-31",
+        "0 2026-00-31",
+        "1 2026-02-31"
+      ],
+      "answer": 0,
+      "explanation": "Months are counted from 0, so January is 0.",
+      "checkOutput": true
+    },
+    {
+      "id": "dates-2",
+      "prompt": "What does this print?",
+      "code": "const a = new Date(\"2026-01-01\");\nconst b = new Date(\"2026-01-02\");\nconsole.log(b - a);",
+      "options": [
+        "86400000",
+        "1",
+        "24",
+        "NaN"
+      ],
+      "answer": 0,
+      "explanation": "Subtracting dates gives milliseconds: one day is 86,400,000.",
+      "checkOutput": true
+    }
+  ]
+}

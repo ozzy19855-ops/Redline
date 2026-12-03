@@ -1,0 +1,53 @@
+{
+  "id": "parsing-text",
+  "moduleId": "rust-strings",
+  "order": 24,
+  "title": "Parsing Text",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# From text to numbers\n\n`parse` converts text to other types and returns a `Result`, because it can fail:\n\n```rust\nlet n: i32 = \"42\".parse().unwrap();\nlet maybe = \"abc\".parse::<i32>();     // Err(...)\nmatch \"3.5\".parse::<f64>() {\n    Ok(x) => println!(\"got {x}\"),\n    Err(e) => println!(\"bad number: {e}\"),\n}\n```\n\n`.ok()` turns a `Result` into an `Option`, which is often all you need. `split_once` is handy for `key=value` text.\n",
+  "taskDescription": "1. `fn parse_age(s: &str) -> Option<u32>` (trim first; `None` if invalid)\n2. `fn sum_numbers(s: &str) -> i64`: add every whitespace-separated token that parses as an integer, skipping the rest\n3. `fn parse_point(s: &str) -> Option<(i32, i32)>` for `\"(3, -4)\"` style input\n4. `fn parse_pairs(s: &str) -> Vec<(String, i32)>` for `\"hp=100; mp=30\"`, skipping malformed pairs\n",
+  "checklist": [
+    "parse_age",
+    "sum_numbers",
+    "parse_point",
+    "parse_pairs"
+  ],
+  "starterCode": "fn parse_age(s: &str) -> Option<u32> {\n    todo!()\n}\n\nfn sum_numbers(s: &str) -> i64 {\n    todo!()\n}\n\nfn parse_point(s: &str) -> Option<(i32, i32)> {\n    todo!()\n}\n\nfn parse_pairs(s: &str) -> Vec<(String, i32)> {\n    todo!()\n}\n",
+  "hints": [
+    "parse_point: `let inner = s.trim().strip_prefix('(')?.strip_suffix(')')?; let (a, b) = inner.split_once(',')?; Some((a.trim().parse().ok()?, b.trim().parse().ok()?))`, the `?` returns None early.",
+    "parse_pairs: split on ';', then `split_once('=')` and parse the value."
+  ],
+  "solutionCode": "fn parse_age(s: &str) -> Option<u32> {\n    s.trim().parse().ok()\n}\n\nfn sum_numbers(s: &str) -> i64 {\n    s.split_whitespace().filter_map(|t| t.parse::<i64>().ok()).sum()\n}\n\nfn parse_point(s: &str) -> Option<(i32, i32)> {\n    let inner = s.trim().strip_prefix('(')?.strip_suffix(')')?;\n    let (a, b) = inner.split_once(',')?;\n    Some((a.trim().parse().ok()?, b.trim().parse().ok()?))\n}\n\nfn parse_pairs(s: &str) -> Vec<(String, i32)> {\n    let mut out = Vec::new();\n    for part in s.split(';') {\n        if let Some((k, v)) = part.split_once('=') {\n            if let Ok(n) = v.trim().parse() {\n                out.push((k.trim().to_string(), n));\n            }\n        }\n    }\n    out\n}\n",
+  "validation": {
+    "testCode": "check!(\"parse_age\", { eq!(parse_age(\" 36 \"), Some(36)); eq!(parse_age(\"-1\"), None); eq!(parse_age(\"old\"), None); });\ncheck!(\"sum_numbers\", { eq!(sum_numbers(\"10 apples and 5 pears, -3 lost\"), 12); });\ncheck!(\"parse_point\", { eq!(parse_point(\"(3, -4)\"), Some((3, -4))); eq!(parse_point(\"3, 4\"), None); eq!(parse_point(\"(a, 4)\"), None); });\ncheck!(\"parse_pairs\", { eq!(parse_pairs(\"hp=100; mp=30; junk; xp=lots\"), vec![(\"hp\".to_string(), 100), (\"mp\".to_string(), 30)]); });\n"
+  },
+  "review": [
+    {
+      "id": "parsing-text-1",
+      "prompt": "What does this print?",
+      "code": "let a: Result<i32, _> = \"12\".parse();\nlet b = \"1.5\".parse::<i32>().is_err();\nprintln!(\"{:?} {}\", a, b);",
+      "options": [
+        "Ok(12) true",
+        "12 true",
+        "Ok(12) false",
+        "Some(12) true"
+      ],
+      "answer": 0,
+      "explanation": "\"1.5\" isn't a valid i32.",
+      "checkOutput": true
+    },
+    {
+      "id": "parsing-text-2",
+      "prompt": "What does `?` do inside a function returning Option?",
+      "options": [
+        "Prints the value",
+        "Returns None early if the value is None",
+        "Panics",
+        "Converts to a string"
+      ],
+      "answer": 1,
+      "explanation": "It unwraps Some or returns None."
+    }
+  ]
+}

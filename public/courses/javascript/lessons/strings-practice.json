@@ -1,0 +1,53 @@
+{
+  "id": "strings-practice",
+  "moduleId": "js-strings-deep",
+  "order": 20,
+  "title": "Practice: Text Formatter",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Formatting text for display\n\nReal apps need text that fits: shortening long titles, wrapping paragraphs, lining up columns. You now have every tool needed: `slice`, `split`, `join`, `padEnd` and `padStart`.\n",
+  "taskDescription": "1. `truncate(text, max)` returns the text unchanged if it fits, otherwise cuts it so the result including `\"...\"` is exactly `max` characters\n2. `wrap(text, width)` returns an array of lines, breaking only between words, with no line longer than `width` (a single word longer than width gets its own line)\n3. `table(rows)` takes `[name, price]` pairs and returns lines where names are left-aligned to the longest name and prices are right-aligned with 2 decimals in a 8-character column\n",
+  "checklist": [
+    "truncate",
+    "wrap",
+    "table"
+  ],
+  "starterCode": "function truncate(text, max) {\n\n}\n",
+  "hints": [
+    "truncate: `text.slice(0, max - 3) + \"...\"`",
+    "wrap: build the current line word by word; if adding the next word makes it too long, push the line and start a new one",
+    "table: `const w = Math.max(...rows.map(([n]) => n.length))`"
+  ],
+  "solutionCode": "function truncate(text, max) {\n  return text.length <= max ? text : text.slice(0, max - 3) + \"...\";\n}\n\nfunction wrap(text, width) {\n  const lines = [];\n  let line = \"\";\n  for (const word of text.split(/\\s+/).filter(Boolean)) {\n    if (line && (line + \" \" + word).length > width) {\n      lines.push(line);\n      line = word;\n    } else {\n      line = line ? line + \" \" + word : word;\n    }\n  }\n  if (line) lines.push(line);\n  return lines;\n}\n\nfunction table(rows) {\n  const w = Math.max(...rows.map(([name]) => name.length));\n  return rows.map(([name, price]) => name.padEnd(w) + price.toFixed(2).padStart(8));\n}\n",
+  "validation": {
+    "testCode": "test(\"truncate\", () => { eq(truncate(\"Hello world\", 20), \"Hello world\"); eq(truncate(\"Hello world\", 8), \"Hello...\"); });\ntest(\"wrap\", () => {\n  eq(wrap(\"the quick brown fox jumps over the lazy dog\", 10), [\"the quick\", \"brown fox\", \"jumps over\", \"the lazy\", \"dog\"]);\n  eq(wrap(\"supercalifragilistic is long\", 6), [\"supercalifragilistic\", \"is\", \"long\"]);\n});\ntest(\"table\", () => eq(table([[\"Tea\", 1.5], [\"Cake\", 12.25]]), [\"Tea     1.50\", \"Cake   12.25\"]));\n"
+  },
+  "review": [
+    {
+      "id": "strings-practice-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"ab\".padEnd(4, \".\") + \"|\");",
+      "options": [
+        "ab..|",
+        "..ab|",
+        "ab|",
+        "ab  |"
+      ],
+      "answer": 0,
+      "explanation": "Pads on the right.",
+      "checkOutput": true
+    },
+    {
+      "id": "strings-practice-2",
+      "prompt": "Why build wrapped lines word by word?",
+      "options": [
+        "Speed",
+        "So lines only break between words",
+        "Strings can't be sliced",
+        "To count words"
+      ],
+      "answer": 1,
+      "explanation": "Never split a word in half."
+    }
+  ]
+}

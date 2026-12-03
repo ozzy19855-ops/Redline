@@ -1,0 +1,50 @@
+{
+  "id": "trait-objects",
+  "moduleId": "rust-traits",
+  "order": 50,
+  "title": "Trait Objects (dyn)",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Mixing different types\n\nGenerics pick one concrete type at compile time. To store **different** types together, use a **trait object**:\n\n```rust\nlet shapes: Vec<Box<dyn Area>> = vec![\n    Box::new(Circle { r: 1.0 }),\n    Box::new(Rect { w: 2.0, h: 3.0 }),\n];\nlet total: f64 = shapes.iter().map(|s| s.area()).sum();\n```\n\n`dyn Area` means \"some type implementing Area, decided at runtime\". Calls go through a small lookup table (dynamic dispatch). `Box` owns it on the heap because different types have different sizes.\n\nRule of thumb: generics for speed when the type is known; `dyn` for flexibility when types are mixed.\n",
+  "taskDescription": "Build a plugin-style pipeline:\n\n1. `trait Filter { fn apply(&self, text: &str) -> String; fn name(&self) -> &str; }`\n2. `Upper` (upper-cases, name `\"upper\"`), `Trim` (trims, `\"trim\"`), `Replace { from: String, to: String }` (`\"replace\"`)\n3. `fn run_pipeline(text: &str, filters: &[Box<dyn Filter>]) -> String` applies each in order\n4. `fn names(filters: &[Box<dyn Filter>]) -> String` → `\"trim > upper\"`\n",
+  "checklist": [
+    "Filter trait",
+    "Three filters",
+    "run_pipeline",
+    "names"
+  ],
+  "starterCode": "trait Filter {\n    fn apply(&self, text: &str) -> String;\n    fn name(&self) -> &str;\n}\n",
+  "hints": [
+    "`filters.iter().fold(text.to_string(), |acc, f| f.apply(&acc))`"
+  ],
+  "solutionCode": "trait Filter {\n    fn apply(&self, text: &str) -> String;\n    fn name(&self) -> &str;\n}\n\nstruct Upper;\nstruct Trim;\nstruct Replace {\n    from: String,\n    to: String,\n}\n\nimpl Filter for Upper {\n    fn apply(&self, text: &str) -> String {\n        text.to_uppercase()\n    }\n    fn name(&self) -> &str {\n        \"upper\"\n    }\n}\n\nimpl Filter for Trim {\n    fn apply(&self, text: &str) -> String {\n        text.trim().to_string()\n    }\n    fn name(&self) -> &str {\n        \"trim\"\n    }\n}\n\nimpl Filter for Replace {\n    fn apply(&self, text: &str) -> String {\n        text.replace(&self.from, &self.to)\n    }\n    fn name(&self) -> &str {\n        \"replace\"\n    }\n}\n\nfn run_pipeline(text: &str, filters: &[Box<dyn Filter>]) -> String {\n    filters.iter().fold(text.to_string(), |acc, f| f.apply(&acc))\n}\n\nfn names(filters: &[Box<dyn Filter>]) -> String {\n    filters.iter().map(|f| f.name()).collect::<Vec<_>>().join(\" > \")\n}\n",
+  "validation": {
+    "testCode": "fn pipeline() -> Vec<Box<dyn Filter>> { vec![Box::new(Trim), Box::new(Replace { from: \"cat\".into(), to: \"dog\".into() }), Box::new(Upper)] }\ncheck!(\"Filters\", { eq!(Upper.apply(\"hi\"), \"HI\"); eq!(Trim.apply(\"  x \"), \"x\"); });\ncheck!(\"run_pipeline\", { eq!(run_pipeline(\"  the cat sat  \", &pipeline()), \"THE DOG SAT\"); eq!(run_pipeline(\"same\", &[]), \"same\"); });\ncheck!(\"names\", { eq!(names(&pipeline()), \"trim > replace > upper\"); });\n"
+  },
+  "review": [
+    {
+      "id": "trait-objects-1",
+      "prompt": "Why do trait objects usually live in a Box?",
+      "options": [
+        "Style",
+        "Different types have different sizes, so they're stored behind a pointer",
+        "Box is faster",
+        "dyn requires unsafe"
+      ],
+      "answer": 1,
+      "explanation": "A Box has a fixed size."
+    },
+    {
+      "id": "trait-objects-2",
+      "prompt": "When would you choose dyn Trait over generics?",
+      "options": [
+        "Always",
+        "When you need a collection mixing different types",
+        "For speed",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "Generics need one concrete type."
+    }
+  ]
+}

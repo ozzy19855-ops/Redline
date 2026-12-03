@@ -1,0 +1,40 @@
+{
+  "id": "bubble-sort",
+  "moduleId": "block-algorithms",
+  "order": 62,
+  "title": "Bubble Sort",
+  "xpReward": 40,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Sorting by swapping\n\n**Bubble sort** walks through the list comparing neighbours, swapping them when they're in the wrong order. Each pass \"bubbles\" the biggest remaining number to the end:\n\n```\nrepeat ((length of [nums]) - (1))\n  set [i] to (1)\n  repeat ((length of [nums]) - (1))\n    if <(item (i) of [nums]) > (item ((i) + (1)) of [nums])> then\n      set [temp] to (item (i) of [nums])\n      replace item (i) of [nums] with (item ((i) + (1)) of [nums])\n      replace item ((i) + (1)) of [nums] with (temp)\n    end\n    change [i] by (1)\n  end\nend\n```\n\nSwapping needs a `temp` variable, otherwise the first replace would overwrite the value you still need.\n",
+  "taskDescription": "Fill a list `nums` with `5, 2, 9, 1, 7, 3`, sort it with bubble sort (using `replace item` and a `temp` variable), then say `Sorted!` for 1 second.\n",
+  "checklist": [
+    "Fill the list",
+    "Nested loops",
+    "Swap with temp",
+    "Sorted result"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "The outer loop runs length − 1 times; set i to 1 at the start of each pass.",
+    "Store item i in temp before replacing it.",
+    "`replace item` is in the orange Variables section, under the list blocks."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_deletealloflist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 5}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 9}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 7}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 3}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}}}}, \"OPERAND2\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"operator_add\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-temp\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_replaceitemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"ITEM\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"operator_add\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_replaceitemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-nums\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"operator_add\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"ITEM\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-temp\"}}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Sorted!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"i\", \"id\": \"var-i\", \"type\": \"\"}, {\"name\": \"temp\", \"id\": \"var-temp\", \"type\": \"\"}, {\"name\": \"nums\", \"id\": \"list-nums\", \"type\": \"list\"}]}",
+  "validation": {
+    "testCode": "test(\"Sorts the list\", () => assert(JSON.stringify(result.lists.nums.map(Number)) === JSON.stringify([1, 2, 3, 5, 7, 9]), `nums is ${JSON.stringify(result.lists.nums)}`));\ntest(\"Says Sorted!\", () => assert(result.said.includes(\"Sorted!\"), \"Say Sorted! at the end.\"));\ntest(\"Swaps with replace\", () => assert(count(\"data_replaceitemoflist\") >= 2 && count(\"control_repeat\") >= 2, \"Use two nested repeat loops and two replace item blocks.\"));\n"
+  },
+  "review": [
+    {
+      "id": "bubble-sort-1",
+      "prompt": "Why does swapping need a temp variable?",
+      "options": [
+        "Speed",
+        "The first replace overwrites a value you still need",
+        "Lists require it",
+        "It doesn't"
+      ],
+      "answer": 1,
+      "explanation": "Save one value before overwriting it."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "arrow-functions",
+  "moduleId": "js-functions",
+  "order": 42,
+  "title": "Arrow Functions & Function Values",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions are values\n\nFunctions can be stored in variables, passed around and returned, just like numbers.\n\n```js\nconst double = function (n) { return n * 2; };   // function expression\n\nconst triple = (n) => n * 3;          // arrow function, implicit return\nconst add = (a, b) => a + b;\nconst shout = (s) => {\n  const loud = s.toUpperCase();\n  return loud + \"!\";                  // braces need an explicit return\n};\nconst makeUser = (name) => ({ name });   // wrap an object literal in ()\n```\n\nArrow functions are short and are the usual choice for small helpers and callbacks. (They also handle `this` differently, which you'll meet in the Classes module.)\n",
+  "taskDescription": "Create these as **arrow functions** stored in `const`s:\n\n1. `toCelsius(f)` returns `(f - 32) * 5 / 9`, rounded to 1 decimal place **as a number**\n2. `initials(name)` takes `\"grace brewster hopper\"` and returns `\"GBH\"`\n3. `point(x, y)` returns an object `{ x, y }`\n4. `applyTwice(fn, value)` returns `fn(fn(value))`\n",
+  "checklist": [
+    "toCelsius",
+    "initials",
+    "point returns an object",
+    "applyTwice takes a function"
+  ],
+  "starterCode": "// Write your arrow functions here\n",
+  "hints": [
+    "`Math.round(c * 10) / 10` rounds to one decimal place.",
+    "`name.split(\" \").map((w) => w[0].toUpperCase()).join(\"\")`. You'll learn map properly soon!",
+    "`const point = (x, y) => ({ x, y });`"
+  ],
+  "solutionCode": "const toCelsius = (f) => Math.round(((f - 32) * 5) / 9 * 10) / 10;\nconst initials = (name) => name.split(\" \").map((w) => w[0].toUpperCase()).join(\"\");\nconst point = (x, y) => ({ x, y });\nconst applyTwice = (fn, value) => fn(fn(value));\n",
+  "validation": {
+    "testCode": "test(\"Arrow functions\", () => assert((source.match(/=>/g) ?? []).length >= 4, \"Write all four as arrow functions.\"));\ntest(\"toCelsius\", () => { eq(toCelsius(212), 100); eq(toCelsius(100), 37.8); });\ntest(\"initials\", () => eq(initials(\"grace brewster hopper\"), \"GBH\"));\ntest(\"point\", () => eq(point(2, 3), { x: 2, y: 3 }));\ntest(\"applyTwice\", () => { eq(applyTwice((n) => n + 3, 1), 7); eq(applyTwice((s) => s + \"!\", \"hi\"), \"hi!!\"); });\n"
+  },
+  "review": [
+    {
+      "id": "arrow-functions-1",
+      "prompt": "What does this print?",
+      "code": "const f = (a, b) => a * b;\nconsole.log(f(3, 4));",
+      "options": [
+        "12",
+        "7",
+        "34",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Single-expression arrows return automatically.",
+      "checkOutput": true
+    },
+    {
+      "id": "arrow-functions-2",
+      "prompt": "What does this print?",
+      "code": "const g = (x) => { x * 2; };\nconsole.log(g(5));",
+      "options": [
+        "undefined",
+        "10",
+        "5",
+        "x * 2"
+      ],
+      "answer": 0,
+      "explanation": "With braces you need an explicit return.",
+      "checkOutput": true
+    }
+  ]
+}

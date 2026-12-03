@@ -1,0 +1,53 @@
+{
+  "id": "typed-array-methods",
+  "moduleId": "ts-arrays",
+  "order": 14,
+  "title": "Typed Array Methods",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Types flow through methods\n\n```ts\nconst words = [\"apple\", \"kiwi\", \"banana\"];\nconst lengths = words.map((w) => w.length);        // number[]\nconst long = words.filter((w) => w.length > 4);    // string[]\nconst first = words.find((w) => w.startsWith(\"k\")); // string | undefined\nconst total = lengths.reduce((sum, n) => sum + n, 0); // number\n```\n\nWatch out: `find` may not find anything, so its result includes `undefined`. TypeScript makes you handle it:\n\n```ts\nfirst.toUpperCase();          // error: 'first' is possibly 'undefined'\nfirst?.toUpperCase();         // ok: undefined if missing\n(first ?? \"none\").length;     // ok: fallback\n```\n",
+  "taskDescription": "1. `initials(names: string[]): string` returns the first letters joined, e.g. `[\"ada\", \"bob\"]` → `\"AB\"`\n2. `firstLong(words: string[], min: number): string` returns the first word with at least `min` letters, or `\"none\"`\n3. `totalLength(words: string[]): number` uses `reduce`\n",
+  "checklist": [
+    "initials",
+    "firstLong handles undefined",
+    "totalLength with reduce"
+  ],
+  "starterCode": "function initials(names: string[]): string {\n\n}\n\nfunction firstLong(words: string[], min: number): string {\n\n}\n\nfunction totalLength(words: string[]): number {\n\n}\n",
+  "hints": [
+    "`names.map((n) => n[0].toUpperCase()).join(\"\")`",
+    "`words.find(...) ?? \"none\"`",
+    "`words.reduce((sum, w) => sum + w.length, 0)`"
+  ],
+  "solutionCode": "function initials(names: string[]): string {\n  return names.map((n) => n[0].toUpperCase()).join(\"\");\n}\n\nfunction firstLong(words: string[], min: number): string {\n  return words.find((w) => w.length >= min) ?? \"none\";\n}\n\nfunction totalLength(words: string[]): number {\n  return words.reduce((sum, w) => sum + w.length, 0);\n}\n",
+  "validation": {
+    "testCode": "test(\"initials\", () => eq(initials([\"ada\", \"bob\", \"cy\"]), \"ABC\"));\ntest(\"firstLong\", () => eq([firstLong([\"a\", \"abcd\", \"abcdef\"], 4), firstLong([\"a\"], 3)], [\"abcd\", \"none\"]));\ntest(\"totalLength\", () => { eq(totalLength([\"ab\", \"cde\"]), 5); assert(source.includes(\".reduce(\"), \"Use reduce.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "typed-array-methods-1",
+      "prompt": "What type does `[1, 2].find(n => n > 1)` have?",
+      "options": [
+        "number",
+        "number | undefined",
+        "number[]",
+        "boolean"
+      ],
+      "answer": 1,
+      "explanation": "find might not find anything."
+    },
+    {
+      "id": "typed-array-methods-2",
+      "prompt": "What does this print?",
+      "code": "const xs = [\"a\", \"bb\", \"ccc\"];\nconsole.log(xs.map((x) => x.length).reduce((a, b) => a + b, 0));",
+      "options": [
+        "6",
+        "3",
+        "abbccc",
+        "ERR"
+      ],
+      "answer": 0,
+      "explanation": "1 + 2 + 3",
+      "checkOutput": true
+    }
+  ]
+}

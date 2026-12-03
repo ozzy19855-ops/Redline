@@ -1,0 +1,60 @@
+{
+  "id": "js-quiz-game",
+  "moduleId": "js-games",
+  "order": 79,
+  "title": "Project: Quiz Game",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Questions as data\n\nKeep questions in an array of objects, then loop over them. Adding a question means adding data, not code:\n\n```js\nconst QUESTIONS = [\n  { q: \"2 + 2?\", options: [\"3\", \"4\", \"5\"], answer: 1 },\n];\n```\n\nShow options numbered from 1 for people, but remember arrays start at 0.\n",
+  "taskDescription": "Write `runQuiz(questions)`:\n\n- for each question print the question, then each option as `1) text`\n- ask `Answer: ` until the input is a valid option number (print `Pick 1-N` otherwise)\n- print `Correct!` or `Wrong, it was TEXT`\n- at the end print `You scored S/T (P%)` with the percentage rounded to a whole number, and return the score\n\nCall it with the `QUESTIONS` provided.\n",
+  "checklist": [
+    "Shows options",
+    "Marks answers",
+    "Rejects bad numbers",
+    "Final score"
+  ],
+  "starterCode": "const QUESTIONS = [\n  { q: \"Capital of France?\", options: [\"Paris\", \"Rome\", \"Madrid\"], answer: 0 },\n  { q: \"5 * 6?\", options: [\"11\", \"30\", \"56\"], answer: 1 },\n  { q: \"Largest planet?\", options: [\"Earth\", \"Mars\", \"Saturn\", \"Jupiter\"], answer: 3 },\n];\n",
+  "hints": [
+    "`question.options.forEach((opt, i) => console.log(`${i + 1}) ${opt}`));`",
+    "Valid pick: `Number.isInteger(n) && n >= 1 && n <= options.length`"
+  ],
+  "solutionCode": "const QUESTIONS = [\n  { q: \"Capital of France?\", options: [\"Paris\", \"Rome\", \"Madrid\"], answer: 0 },\n  { q: \"5 * 6?\", options: [\"11\", \"30\", \"56\"], answer: 1 },\n  { q: \"Largest planet?\", options: [\"Earth\", \"Mars\", \"Saturn\", \"Jupiter\"], answer: 3 },\n];\n\nfunction runQuiz(questions) {\n  let score = 0;\n  for (const question of questions) {\n    console.log(question.q);\n    question.options.forEach((opt, i) => console.log(`${i + 1}) ${opt}`));\n    let pick = null;\n    while (pick === null) {\n      const line = prompt(\"Answer: \");\n      if (line === null) break;\n      const n = Number(line);\n      if (Number.isInteger(n) && n >= 1 && n <= question.options.length) pick = n - 1;\n      else console.log(`Pick 1-${question.options.length}`);\n    }\n    if (pick === question.answer) {\n      score++;\n      console.log(\"Correct!\");\n    } else {\n      console.log(`Wrong, it was ${question.options[question.answer]}`);\n    }\n  }\n  console.log(`You scored ${score}/${questions.length} (${Math.round((score / questions.length) * 100)}%)`);\n  return score;\n}\n\nrunQuiz(QUESTIONS);\n",
+  "validation": {
+    "testCode": "test(\"Shows options\", () => assert(output().includes(\"1) Paris\") && output().includes(\"4) Jupiter\")));\ntest(\"Marks answers\", () => assert(output().count(\"Correct!\") === 2 && output().includes(\"Wrong, it was 30\")));\ntest(\"Rejects bad numbers\", () => assert(output().includes(\"Pick 1-3\") && output().includes(\"Pick 1-4\")));\ntest(\"Final score\", () => assert(output().includes(\"You scored 2/3 (67%)\")));\n",
+    "stdin": [
+      "1",
+      "9",
+      "3",
+      "x",
+      "4"
+    ]
+  },
+  "review": [
+    {
+      "id": "js-quiz-game-1",
+      "prompt": "Why show options from 1 but store answers from 0?",
+      "options": [
+        "Bug",
+        "People count from 1, arrays from 0",
+        "Required by prompt",
+        "Style"
+      ],
+      "answer": 1,
+      "explanation": "Convert with n - 1."
+    },
+    {
+      "id": "js-quiz-game-2",
+      "prompt": "What does this print?",
+      "code": "console.log(Math.round(2 / 3 * 100));",
+      "options": [
+        "67",
+        "66",
+        "66.7",
+        "0.67"
+      ],
+      "answer": 0,
+      "explanation": "66.66... rounds to 67.",
+      "checkOutput": true
+    }
+  ]
+}

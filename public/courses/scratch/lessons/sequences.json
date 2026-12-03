@@ -1,0 +1,39 @@
+{
+  "id": "sequences",
+  "moduleId": "getting-started",
+  "order": 3,
+  "title": "Sequences",
+  "xpReward": 10,
+  "estimatedMinutes": 6,
+  "theoryMarkdown": "# Order matters\n\nBlocks in a stack run **one after another**. A block that takes time, like `say [] for (1) seconds`, finishes before the next one starts.\n\n```\nwhen ▶ clicked\nsay [Ready] for (1) seconds\nsay [Set] for (1) seconds\nsay [Go!] for (1) seconds\n```\n\nChange the order and the program changes. That's a **sequence**, the most basic idea in all programming.\n",
+  "taskDescription": "Make the robot say `Ready`, then `Set`, then `Go!`, each for 1 second.\n",
+  "checklist": [
+    "Three say blocks",
+    "In the right order",
+    "1 second each"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Use `say [] for () seconds` three times.",
+    "Right-click a block and choose Duplicate to copy it.",
+    "The order should be Ready, Set, Go!"
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Ready\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Set\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Go!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Says all three\", () => assert([\"Ready\", \"Set\", \"Go!\"].every((w) => result.said.includes(w)), \"Say Ready, Set and Go!\"));\ntest(\"In order\", () => assert(same(result.said.join(\",\"), \"Ready,Set,Go!\"), `The robot said: ${result.said.join(\", \")}`));\ntest(\"Takes about 3 seconds\", () => assert(result.time >= 2.9, \"Each word should show for 1 second.\"));\n"
+  },
+  "review": [
+    {
+      "id": "sequences-1",
+      "prompt": "Two say-for-1-second blocks are stacked. What happens?",
+      "options": [
+        "Both appear at once",
+        "The first shows, then the second",
+        "Only the second shows",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Blocks in a stack run one after another."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "trig-circle",
+  "moduleId": "pen-maths",
+  "order": 37,
+  "title": "Circles with sin & cos",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Points on a circle\n\nFor an angle measured from the right, the point on a circle of radius **r** is:\n\n```\nx = r × cos(angle)\ny = r × sin(angle)\n```\n\nFind `sin`, `cos` and more in the green `[abs] of ()` block, click its dropdown. Angles are in degrees, like the rest of the stage.\n\nStep the angle round in small jumps and draw between the points:\n\n```\nset [angle] to (0)\ngo to x: ((100) * ([cos] of (angle))) y: ((100) * ([sin] of (angle)))\npen down\nrepeat (36)\n  change [angle] by (10)\n  go to x: … y: …\nend\n```\n",
+  "taskDescription": "Make a variable `angle`. Draw a circle of radius **100** centred on 0, 0 by stepping `angle` by **10** degrees 36 times (pen down after jumping to the first point).\n",
+  "checklist": [
+    "Use cos for x",
+    "Use sin for y",
+    "36 steps of 10°"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "The `[abs] of ()` block's dropdown has sin and cos.",
+    "Put pen down *after* jumping to the first point.",
+    "x uses cos, y uses sin."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"pen_clear\", \"next\": {\"block\": {\"type\": \"pen_penup\", \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-angle\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"block\": {\"type\": \"operator_multiply\", \"inputs\": {\"NUM1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}, \"NUM2\": {\"block\": {\"type\": \"operator_mathop\", \"fields\": {\"OPERATOR\": \"cos\"}, \"inputs\": {\"NUM\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-angle\"}}}}}}}}}}, \"Y\": {\"block\": {\"type\": \"operator_multiply\", \"inputs\": {\"NUM1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}, \"NUM2\": {\"block\": {\"type\": \"operator_mathop\", \"fields\": {\"OPERATOR\": \"sin\"}, \"inputs\": {\"NUM\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-angle\"}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"pen_pendown\", \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 36}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-angle\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 10}}}}, \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"block\": {\"type\": \"operator_multiply\", \"inputs\": {\"NUM1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}, \"NUM2\": {\"block\": {\"type\": \"operator_mathop\", \"fields\": {\"OPERATOR\": \"cos\"}, \"inputs\": {\"NUM\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-angle\"}}}}}}}}}}, \"Y\": {\"block\": {\"type\": \"operator_multiply\", \"inputs\": {\"NUM1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}, \"NUM2\": {\"block\": {\"type\": \"operator_mathop\", \"fields\": {\"OPERATOR\": \"sin\"}, \"inputs\": {\"NUM\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-angle\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"angle\", \"id\": \"var-angle\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"36 segments\", () => assert(result.lines.length === 36, `Drew ${result.lines.length} lines.`));\ntest(\"Radius 100\", () => assert(result.lines.every((l) => near(Math.hypot(l.x2, l.y2), 100, 0.5)), \"Every point should be 100 from the centre.\"));\ntest(\"Closes the circle\", () => assert(near(result.lines.at(-1).x2, 100, 0.5) && near(result.lines.at(-1).y2, 0, 0.5), \"End where you started.\"));\ntest(\"Uses sin and cos\", () => assert(count(\"operator_mathop\") >= 2, \"Use the [sin] of and [cos] of blocks.\"));\n"
+  },
+  "review": [
+    {
+      "id": "trig-circle-1",
+      "prompt": "For angle 90 on a circle of radius 100, what is y = 100 × sin(90)?",
+      "options": [
+        "0",
+        "100",
+        "90",
+        "-100"
+      ],
+      "answer": 1,
+      "explanation": "sin(90) is 1."
+    }
+  ]
+}

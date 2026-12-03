@@ -1,0 +1,51 @@
+{
+  "id": "ownership-move",
+  "moduleId": "rust-ownership",
+  "order": 16,
+  "title": "Ownership & Moves",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Rust's big idea\n\nEvery value has exactly **one owner**. When the owner goes out of scope, the value is dropped (freed). No garbage collector, no manual `free`.\n\nAssigning or passing a heap value like `String` **moves** it:\n\n```rust\nlet a = String::from(\"hello\");\nlet b = a;              // ownership moves to b\n// println!(\"{a}\");     // error: a was moved\nprintln!(\"{b}\");\n\nfn consume(s: String) { }   // takes ownership\nconsume(b);                  // b is gone now\n```\n\nFunctions can give ownership back by returning the value. This is how Rust prevents use-after-free and double-free bugs **at compile time**.\n",
+  "taskDescription": "The starter doesn't compile because of moves. Fix it **without** cloning:\n\n1. `fn shout(s: String) -> String` takes ownership and returns it upper-cased with `!`\n2. In `main`, create `let greeting = String::from(\"hello\");`, pass it to `shout`, store the result, and print it: `HELLO!`\n3. `fn take_and_give(v: Vec<i32>) -> Vec<i32>` pushes 4 onto the vector and gives it back\n",
+  "checklist": [
+    "shout",
+    "main prints HELLO!",
+    "take_and_give",
+    "No clone"
+  ],
+  "starterCode": "fn shout(s: String) -> String {\n    s.to_uppercase() + \"!\"\n}\n\nfn take_and_give(v: Vec<i32>) -> Vec<i32> {\n    v.push(4);\n}\n\nfn main() {\n    let greeting = String::from(\"hello\");\n    shout(greeting);\n    println!(\"{}\", greeting);\n}\n",
+  "hints": [
+    "main: `let loud = shout(greeting); println!(\"{}\", loud);`",
+    "take_and_give: the parameter must be `mut v`, and return `v` at the end."
+  ],
+  "solutionCode": "fn shout(s: String) -> String {\n    s.to_uppercase() + \"!\"\n}\n\nfn take_and_give(mut v: Vec<i32>) -> Vec<i32> {\n    v.push(4);\n    v\n}\n\nfn main() {\n    let greeting = String::from(\"hello\");\n    let loud = shout(greeting);\n    println!(\"{}\", loud);\n}\n",
+  "validation": {
+    "testCode": "check!(\"shout\", { eq!(shout(\"hi\".to_string()), \"HI!\"); });\ncheck!(\"main\", { expect!(printed!(\"HELLO!\"), \"Print HELLO!\"); });\ncheck!(\"take_and_give\", { eq!(take_and_give(vec![1, 2, 3]), vec![1, 2, 3, 4]); });\ncheck!(\"No clone\", { expect!(!has!(\".clone()\"), \"Fix it by passing ownership around, not by cloning.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "ownership-move-1",
+      "prompt": "After `let b = a;` where a is a String, what happens to a?",
+      "options": [
+        "It's copied",
+        "It's moved: a can't be used any more",
+        "It becomes empty but usable",
+        "Both share it"
+      ],
+      "answer": 1,
+      "explanation": "Strings move; the compiler stops you using a."
+    },
+    {
+      "id": "ownership-move-2",
+      "prompt": "When is a String's memory freed?",
+      "options": [
+        "When the garbage collector runs",
+        "When its owner goes out of scope",
+        "Never",
+        "When you call free"
+      ],
+      "answer": 1,
+      "explanation": "Ownership decides lifetime."
+    }
+  ]
+}

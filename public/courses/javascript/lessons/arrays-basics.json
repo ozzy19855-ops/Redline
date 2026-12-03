@@ -1,0 +1,56 @@
+{
+  "id": "arrays-basics",
+  "moduleId": "js-arrays",
+  "order": 51,
+  "title": "Arrays",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Lists of values\n\n```js\nconst fruits = [\"apple\", \"banana\", \"cherry\"];\nfruits[0];          // \"apple\"   (indexes start at 0)\nfruits.length;      // 3\nfruits.at(-1);      // \"cherry\"  (negative counts from the end)\nfruits[1] = \"kiwi\"; // replace an item\n\nfruits.push(\"date\");      // add to the end\nfruits.pop();             // remove from the end (and return it)\nfruits.unshift(\"fig\");    // add to the start\nfruits.shift();           // remove from the start\n```\n\nA `const` array can still be **changed**. `const` only stops you replacing the whole array with a new one.\n\nPrinting an array shows its contents: `console.log([1, 2])` prints `[ 1, 2 ]`.\n",
+  "taskDescription": "Write `managePlaylist(songs)`. It **changes** the `songs` array it is given:\n\n1. Add `\"Intro\"` to the **start**\n2. Add `\"Outro\"` to the **end**\n3. Remove the **second song from the end**, before the Outro you just added\n4. Replace the **second** item (index 1) with `\"Remix\"`\n\nReturn the removed song.\n\nFor `[\"A\", \"B\", \"C\"]`, songs becomes `[\"Intro\", \"Remix\", \"B\", \"Outro\"]` and `\"C\"` is returned.\n",
+  "checklist": [
+    "unshift",
+    "push",
+    "Remove the right song",
+    "Replace index 1",
+    "Return the removed song"
+  ],
+  "starterCode": "function managePlaylist(songs) {\n\n}\n",
+  "hints": [
+    "Remove it with `songs.splice(songs.length - 2, 1)`. splice returns an array of the removed items.",
+    "Or: `const outro = songs.pop(); const removed = songs.pop(); songs.push(outro);`"
+  ],
+  "solutionCode": "function managePlaylist(songs) {\n  songs.unshift(\"Intro\");\n  songs.push(\"Outro\");\n  const [removed] = songs.splice(songs.length - 2, 1);\n  songs[1] = \"Remix\";\n  return removed;\n}\n",
+  "validation": {
+    "testCode": "test(\"Example\", () => { const s = [\"A\", \"B\", \"C\"]; eq(managePlaylist(s), \"C\"); eq(s, [\"Intro\", \"Remix\", \"B\", \"Outro\"]); });\ntest(\"Longer list\", () => { const s = [\"one\", \"two\", \"three\", \"four\"]; eq(managePlaylist(s), \"four\"); eq(s, [\"Intro\", \"Remix\", \"two\", \"three\", \"Outro\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "arrays-basics-1",
+      "prompt": "What does this print?",
+      "code": "const a = [10, 20, 30];\na.push(40);\nconsole.log(a.length, a.at(-1));",
+      "options": [
+        "4 40",
+        "3 30",
+        "4 30",
+        "40 4"
+      ],
+      "answer": 0,
+      "explanation": "push adds 40 to the end.",
+      "checkOutput": true
+    },
+    {
+      "id": "arrays-basics-2",
+      "prompt": "What does this print?",
+      "code": "const a = [\"x\", \"y\"];\nconsole.log(a.shift(), a);",
+      "options": [
+        "x [ 'y' ]",
+        "y [ 'x' ]",
+        "x [ 'x', 'y' ]",
+        "[ 'y' ] x"
+      ],
+      "answer": 0,
+      "explanation": "shift removes and returns the first item.",
+      "checkOutput": true
+    }
+  ]
+}

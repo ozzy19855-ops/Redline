@@ -1,0 +1,51 @@
+{
+  "id": "cpp-comments",
+  "moduleId": "cpp-foundations",
+  "order": 2,
+  "title": "Comments",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# Notes for humans\n\n```cpp\n// A single-line comment\n\n/* A comment\n   over several lines */\n\nint lives = 3; // comments can follow code\n```\n\nThe compiler ignores comments. Use them to explain **why** code does something, not what each line does.\n\nYou can also \"comment out\" code to switch it off without deleting it.\n",
+  "taskDescription": "The program prints three lines, but the middle one is a mistake. **Comment out** the line that prints `DELETE ME`, and add a `//` comment anywhere explaining what the program does.\n",
+  "checklist": [
+    "DELETE ME no longer prints",
+    "The other two lines still print",
+    "Add a // comment"
+  ],
+  "starterCode": "#include <iostream>\n\nint main() {\n    std::cout << \"Start\\n\";\n    std::cout << \"DELETE ME\\n\";\n    std::cout << \"End\\n\";\n    return 0;\n}\n",
+  "hints": [
+    "Put `//` at the start of the line you want to switch off."
+  ],
+  "solutionCode": "#include <iostream>\n\n// Prints the start and end messages.\nint main() {\n    std::cout << \"Start\\n\";\n    // std::cout << \"DELETE ME\\n\";\n    std::cout << \"End\\n\";\n    return 0;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"Output\") { EQ(LINES(), std::vector<std::string>{\"Start\", \"End\"}); }\nTEST(\"Comments\") { EXPECT(redline::occurrences(RAW_SOURCE, \"//\") >= 2, \"Comment out the DELETE ME line and add a // comment explaining the program.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "cpp-comments-1",
+      "prompt": "What does the compiler do with comments?",
+      "options": [
+        "Runs them",
+        "Ignores them",
+        "Prints them",
+        "Saves them"
+      ],
+      "answer": 1,
+      "explanation": "Comments are for people only."
+    },
+    {
+      "id": "cpp-comments-2",
+      "prompt": "What does this print?",
+      "code": "std::cout << \"1\"; // << \"2\";\nstd::cout << \"3\";",
+      "options": [
+        "13",
+        "123",
+        "1",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "Everything after // on that line is ignored.",
+      "checkOutput": true
+    }
+  ]
+}

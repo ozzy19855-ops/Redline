@@ -1,0 +1,64 @@
+{
+  "id": "recursion-intro",
+  "moduleId": "js-functions",
+  "order": 45,
+  "title": "Recursion",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Functions that call themselves\n\nA **recursive** function solves a problem by calling itself on a smaller version of it. Every recursive function needs:\n\n1. a **base case** that stops it\n2. a **recursive case** that moves towards the base case\n\n```js\nfunction factorial(n) {\n  if (n <= 1) return 1;          // base case\n  return n * factorial(n - 1);   // recursive case\n}\nfactorial(5);   // 5 * 4 * 3 * 2 * 1 = 120\n```\n\nWithout a base case you get `RangeError: Maximum call stack size exceeded`.\n\nRecursion shines on **nested** data, such as folders inside folders, comments with replies, or arrays inside arrays.\n",
+  "taskDescription": "1. `sumTo(n)` returns `1 + 2 + … + n`, recursively\n2. `reverse(str)` returns the string backwards, recursively\n3. `countDown(n)` returns an array `[n, n-1, …, 1]`, recursively (`countDown(0)` is `[]`)\n4. `flatten(arr)` turns nested arrays like `[1, [2, [3, 4]], 5]` into `[1, 2, 3, 4, 5]`\n\nDon't use `.flat()` or `.reverse()`.\n",
+  "checklist": [
+    "sumTo",
+    "reverse",
+    "countDown",
+    "flatten nested arrays"
+  ],
+  "starterCode": "function sumTo(n) {\n\n}\n\nfunction reverse(str) {\n\n}\n\nfunction countDown(n) {\n\n}\n\nfunction flatten(arr) {\n\n}\n",
+  "hints": [
+    "sumTo: base case `n <= 0` returns 0.",
+    "reverse: `return reverse(str.slice(1)) + str[0];`",
+    "flatten: loop over items; if `Array.isArray(item)`, push everything from `flatten(item)`."
+  ],
+  "solutionCode": "function sumTo(n) {\n  if (n <= 0) return 0;\n  return n + sumTo(n - 1);\n}\n\nfunction reverse(str) {\n  if (str === \"\") return \"\";\n  return reverse(str.slice(1)) + str[0];\n}\n\nfunction countDown(n) {\n  if (n <= 0) return [];\n  return [n, ...countDown(n - 1)];\n}\n\nfunction flatten(arr) {\n  const out = [];\n  for (const item of arr) {\n    if (Array.isArray(item)) out.push(...flatten(item));\n    else out.push(item);\n  }\n  return out;\n}\n",
+  "validation": {
+    "testCode": "test(\"sumTo\", () => { eq(sumTo(4), 10); eq(sumTo(100), 5050); eq(sumTo(0), 0); });\ntest(\"reverse\", () => { eq(reverse(\"abc\"), \"cba\"); eq(reverse(\"\"), \"\"); });\ntest(\"countDown\", () => { eq(countDown(3), [3, 2, 1]); eq(countDown(0), []); });\ntest(\"flatten\", () => { eq(flatten([1, [2, [3, 4]], 5]), [1, 2, 3, 4, 5]); eq(flatten([[[[\"deep\"]]]]), [\"deep\"]); });\ntest(\"Really recursive\", () => {\n  for (const fn of [sumTo, reverse, countDown, flatten]) assert(fn.toString().split(fn.name + \"(\").length > 2, `${fn.name} should call itself.`);\n});\n",
+    "forbiddenPatterns": [
+      {
+        "pattern": "\\.flat\\(",
+        "message": "Write flatten yourself, without .flat()."
+      },
+      {
+        "pattern": "\\.reverse\\(",
+        "message": "Reverse the string recursively, without .reverse()."
+      }
+    ]
+  },
+  "review": [
+    {
+      "id": "recursion-intro-1",
+      "prompt": "What does this print?",
+      "code": "function f(n) {\n  if (n === 0) return \"\";\n  return f(n - 1) + n;\n}\nconsole.log(f(3));",
+      "options": [
+        "123",
+        "321",
+        "6",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "f(3) = f(2) + 3 = (f(1) + 2) + 3 = \"123\".",
+      "checkOutput": true
+    },
+    {
+      "id": "recursion-intro-2",
+      "prompt": "What does every recursive function need so it stops?",
+      "options": [
+        "A loop",
+        "A base case",
+        "A global variable",
+        "A return of undefined"
+      ],
+      "answer": 1,
+      "explanation": "The base case returns without recursing."
+    }
+  ]
+}

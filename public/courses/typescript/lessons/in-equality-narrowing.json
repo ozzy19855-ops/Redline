@@ -1,0 +1,51 @@
+{
+  "id": "in-equality-narrowing",
+  "moduleId": "ts-unions",
+  "order": 29,
+  "title": "in, Equality & Truthiness",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# More ways to narrow\n\n**`in`** checks for a property, which narrows object unions:\n\n```ts\ntype Fish = { swim(): void };\ntype Bird = { fly(): void };\n\nfunction move(a: Fish | Bird) {\n  if (\"swim\" in a) a.swim();   // a: Fish\n  else a.fly();                // a: Bird\n}\n```\n\n**Equality** narrows both sides:\n\n```ts\nfunction same(a: string | number, b: string | boolean) {\n  if (a === b) {\n    a.toUpperCase();   // both must be string here\n  }\n}\n```\n\n**`== null`** catches both `null` and `undefined` at once.\n",
+  "taskDescription": "```ts\ntype Card = { number: string; expiry: string };\ntype Paypal = { email: string };\ntype Payment = Card | Paypal;\n```\n\n1. Define the types\n2. `describePayment(p: Payment): string` returns `\"Card ending 4242\"` (last 4 digits) or `\"PayPal: a@b.com\"`\n3. `displayName(name: string | null | undefined): string` returns the name, or `\"Anonymous\"` using `== null`\n",
+  "checklist": [
+    "Types",
+    "describePayment uses in",
+    "displayName"
+  ],
+  "starterCode": "// types here\n",
+  "hints": [
+    "`if (\"number\" in p)`",
+    "`p.number.slice(-4)`",
+    "`if (name == null) return \"Anonymous\";`"
+  ],
+  "solutionCode": "type Card = { number: string; expiry: string };\ntype Paypal = { email: string };\ntype Payment = Card | Paypal;\n\nfunction describePayment(p: Payment): string {\n  if (\"number\" in p) return `Card ending ${p.number.slice(-4)}`;\n  return `PayPal: ${p.email}`;\n}\n\nfunction displayName(name: string | null | undefined): string {\n  if (name == null) return \"Anonymous\";\n  return name;\n}\n",
+  "validation": {
+    "testCode": "test(\"describePayment\", () => eq([describePayment({ number: \"4000123412344242\", expiry: \"01/30\" }), describePayment({ email: \"a@b.com\" })], [\"Card ending 4242\", \"PayPal: a@b.com\"]));\ntest(\"displayName\", () => eq([displayName(\"Ada\"), displayName(null), displayName(undefined), displayName(\"\")], [\"Ada\", \"Anonymous\", \"Anonymous\", \"\"]));\ntest(\"Uses in\", () => assert(/\"number\"\\s+in\\s+p/.test(source), \"Narrow with the in operator.\"));\n"
+  },
+  "review": [
+    {
+      "id": "in-equality-narrowing-1",
+      "prompt": "What does `x == null` match?",
+      "options": [
+        "Only null",
+        "null and undefined",
+        "null, undefined and 0",
+        "Falsy values"
+      ],
+      "answer": 1,
+      "explanation": "Loose equality treats null and undefined as equal."
+    },
+    {
+      "id": "in-equality-narrowing-2",
+      "prompt": "What does `\"fly\" in a` check?",
+      "options": [
+        "The value of fly",
+        "Whether a has a fly property",
+        "Whether a is a Bird class",
+        "The type of fly"
+      ],
+      "answer": 1,
+      "explanation": "in checks property existence."
+    }
+  ]
+}

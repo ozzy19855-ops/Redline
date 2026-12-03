@@ -1,0 +1,51 @@
+{
+  "id": "implements",
+  "moduleId": "ts-classes",
+  "order": 39,
+  "title": "implements",
+  "xpReward": 20,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Classes that fulfil a contract\n\n`implements` checks a class against an interface:\n\n```ts\ninterface Storage {\n  get(key: string): string | undefined;\n  set(key: string, value: string): void;\n}\n\nclass MemoryStorage implements Storage {\n  private data = new Map<string, string>();\n  get(key: string) { return this.data.get(key); }\n  set(key: string, value: string) { this.data.set(key, value); }\n}\n```\n\nForget a method and you get an error at the class. Code that only needs *a* `Storage` can now accept any implementation:\n\n```ts\nfunction remember(store: Storage) { store.set(\"seen\", \"yes\"); }\n```\n",
+  "taskDescription": "```ts\ninterface Logger {\n  log(message: string): void;\n  history(): string[];\n}\n```\n\n1. `class ConsoleLogger implements Logger` prints each message and remembers it\n2. `class PrefixLogger implements Logger` with `constructor(private prefix: string)`: stores `\"[prefix] message\"` without printing\n3. `logAll(logger: Logger, messages: string[]): number` logs each message and returns the history length\n",
+  "checklist": [
+    "Logger",
+    "ConsoleLogger",
+    "PrefixLogger",
+    "logAll"
+  ],
+  "starterCode": "interface Logger {\n  log(message: string): void;\n  history(): string[];\n}\n",
+  "hints": [
+    "Keep a `private lines: string[] = [];`",
+    "Return a copy from history: `[...this.lines]`"
+  ],
+  "solutionCode": "interface Logger {\n  log(message: string): void;\n  history(): string[];\n}\n\nclass ConsoleLogger implements Logger {\n  private lines: string[] = [];\n  log(message: string): void {\n    console.log(message);\n    this.lines.push(message);\n  }\n  history(): string[] {\n    return [...this.lines];\n  }\n}\n\nclass PrefixLogger implements Logger {\n  private lines: string[] = [];\n  constructor(private prefix: string) {}\n  log(message: string): void {\n    this.lines.push(`[${this.prefix}] ${message}`);\n  }\n  history(): string[] {\n    return [...this.lines];\n  }\n}\n\nfunction logAll(logger: Logger, messages: string[]): number {\n  for (const m of messages) logger.log(m);\n  return logger.history().length;\n}\n",
+  "validation": {
+    "testCode": "test(\"ConsoleLogger\", async () => { const l = new ConsoleLogger(); eq(String(await capture(() => { l.log(\"a\"); l.log(\"b\"); })), \"a\\nb\\n\"); eq(l.history(), [\"a\", \"b\"]); });\ntest(\"PrefixLogger\", async () => { const l = new PrefixLogger(\"db\"); eq(String(await capture(() => l.log(\"up\"))), \"\"); eq(l.history(), [\"[db] up\"]); });\ntest(\"logAll\", () => { const l = new PrefixLogger(\"x\"); eq(logAll(l, [\"1\", \"2\", \"3\"]), 3); });\ntest(\"implements\", () => assert((source.match(/implements\\s+Logger/g) ?? []).length === 2, \"Both classes should implement Logger.\"));\n"
+  },
+  "review": [
+    {
+      "id": "implements-1",
+      "prompt": "What does `implements` add at runtime?",
+      "options": [
+        "Inheritance",
+        "Nothing, it's only a check",
+        "A prototype link",
+        "Interface methods"
+      ],
+      "answer": 1,
+      "explanation": "It only checks the class shape."
+    },
+    {
+      "id": "implements-2",
+      "prompt": "Can a class implement several interfaces?",
+      "options": [
+        "No",
+        "Yes, separated by commas",
+        "Only two",
+        "Only with extends"
+      ],
+      "answer": 1,
+      "explanation": "class A implements B, C {}"
+    }
+  ]
+}

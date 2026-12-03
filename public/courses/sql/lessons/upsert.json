@@ -1,0 +1,51 @@
+{
+  "id": "upsert",
+  "moduleId": "sql-dml",
+  "order": 45,
+  "title": "Upserts",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Insert, or update if it exists\n\nAn **upsert** inserts a row, but if it would clash with a unique key, updates the existing row instead:\n\n```sql\nINSERT INTO inventory (sku, qty) VALUES ('pen', 5)\nON CONFLICT (sku) DO UPDATE SET qty = qty + excluded.qty;\n```\n\n`excluded` refers to the row you *tried* to insert.\n\nOther options:\n\n```sql\nINSERT INTO tags (name) VALUES ('sql') ON CONFLICT DO NOTHING;   -- skip duplicates\nINSERT OR REPLACE INTO settings (key, value) VALUES ('theme', 'dark');   -- delete + insert\n```\n",
+  "taskDescription": "A table `stats(player TEXT PRIMARY KEY, games INTEGER NOT NULL, best INTEGER NOT NULL)` already has a row for `'nova'`.\n\nRecord three results with upserts. Each result adds 1 to `games` and keeps the higher `best` score (`MAX(best, excluded.best)`):\n\n1. `'nova'` scored 900\n2. `'pixel'` scored 1200 (new player: games 1, best 1200)\n3. `'nova'` scored 1500\n\nFinish with `SELECT player, games, best FROM stats ORDER BY player;`\n",
+  "checklist": [
+    "Upsert nova",
+    "New player",
+    "nova again",
+    "Final select"
+  ],
+  "starterCode": "-- INSERT INTO stats (player, games, best) VALUES (...) ON CONFLICT ...\n",
+  "hints": [
+    "`INSERT INTO stats (player, games, best) VALUES ('nova', 1, 900) ON CONFLICT (player) DO UPDATE SET games = games + 1, best = MAX(best, excluded.best);`"
+  ],
+  "solutionCode": "INSERT INTO stats (player, games, best) VALUES ('nova', 1, 900)\nON CONFLICT (player) DO UPDATE SET games = games + 1, best = MAX(best, excluded.best);\nINSERT INTO stats (player, games, best) VALUES ('pixel', 1, 1200)\nON CONFLICT (player) DO UPDATE SET games = games + 1, best = MAX(best, excluded.best);\nINSERT INTO stats (player, games, best) VALUES ('nova', 1, 1500)\nON CONFLICT (player) DO UPDATE SET games = games + 1, best = MAX(best, excluded.best);\nSELECT player, games, best FROM stats ORDER BY player;\n",
+  "validation": {
+    "testCode": "test(\"Stats\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"player\",\"games\",\"best\"], \"Column names\"); eq(s.rows, [[\"nova\",6,1500],[\"pixel\",1,1200]]); });\ntest(\"Upsert\", () => assert(/ON\\s+CONFLICT/i.test(source), \"Use ON CONFLICT.\"));\n",
+    "setup": "CREATE TABLE stats (player TEXT PRIMARY KEY, games INTEGER NOT NULL, best INTEGER NOT NULL);\nINSERT INTO stats VALUES ('nova', 4, 1100);\n"
+  },
+  "review": [
+    {
+      "id": "upsert-1",
+      "prompt": "What is `excluded` in ON CONFLICT DO UPDATE?",
+      "options": [
+        "The deleted row",
+        "The row you tried to insert",
+        "The old row",
+        "A table"
+      ],
+      "answer": 1,
+      "explanation": "The proposed new values."
+    },
+    {
+      "id": "upsert-2",
+      "prompt": "What does `ON CONFLICT DO NOTHING` do with a duplicate?",
+      "options": [
+        "Errors",
+        "Skips it silently",
+        "Replaces it",
+        "Updates it"
+      ],
+      "answer": 1,
+      "explanation": "The insert is ignored."
+    }
+  ]
+}

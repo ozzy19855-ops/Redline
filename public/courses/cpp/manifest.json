@@ -1,0 +1,220 @@
+{
+  "id": "cpp",
+  "title": "C++",
+  "language": "cpp",
+  "runnerType": "cpp",
+  "icon": "cpp",
+  "accentColor": "#60A5FA",
+  "fileName": "main.cpp",
+  "description": "Modern C++23 from your first std::cout to classes, templates, smart pointers and the STL, finishing with a working mini database. The compiler downloads once (27 MB), then works offline.",
+  "modules": [
+    {
+      "id": "cpp-foundations",
+      "title": "C++ Foundations",
+      "description": "main, std::cout, comments, variables, arithmetic and reading input.",
+      "badge": "First Steps",
+      "lessons": [
+        "hello-cpp",
+        "cpp-comments",
+        "variables-cpp",
+        "arithmetic-cpp",
+        "input-cin"
+      ]
+    },
+    {
+      "id": "cpp-types",
+      "title": "Types & Strings",
+      "description": "Fundamental types, std::string, formatting output and const / constexpr.",
+      "badge": "Type Expert",
+      "lessons": [
+        "fundamental-types",
+        "strings-cpp",
+        "string-algorithms",
+        "formatting-output",
+        "const-constexpr"
+      ]
+    },
+    {
+      "id": "cpp-logic",
+      "title": "Logic & Decisions",
+      "description": "Comparisons, if / else, logical operators, switch and the ternary operator.",
+      "badge": "Decision Maker",
+      "lessons": [
+        "comparisons-cpp",
+        "if-else-cpp",
+        "logical-ops-cpp",
+        "switch-cpp",
+        "ternary-cpp"
+      ]
+    },
+    {
+      "id": "cpp-loops",
+      "title": "Loops",
+      "description": "while, for, do-while, break, continue and nested loops.",
+      "badge": "Loop Master",
+      "lessons": [
+        "while-loops-cpp",
+        "for-loops-cpp",
+        "do-while-cpp",
+        "break-continue-cpp",
+        "nested-loops-cpp"
+      ]
+    },
+    {
+      "id": "cpp-functions",
+      "title": "Functions",
+      "description": "Parameters, references, const references, overloading, defaults and recursion.",
+      "badge": "Function Builder",
+      "lessons": [
+        "functions-cpp",
+        "references-params",
+        "overloading-defaults",
+        "recursion-cpp",
+        "scope-headers"
+      ]
+    },
+    {
+      "id": "cpp-vectors",
+      "title": "Arrays & Vectors",
+      "description": "std::array, std::vector, range-for, classic algorithms and grids.",
+      "badge": "Collector",
+      "lessons": [
+        "arrays-cpp",
+        "vectors-cpp",
+        "range-for-cpp",
+        "vector-algorithms",
+        "grids-cpp"
+      ]
+    },
+    {
+      "id": "cpp-pointers",
+      "title": "Pointers & References",
+      "description": "Addresses, pointers, pointer arithmetic, nullptr and dynamic memory.",
+      "badge": "Pointer Pilot",
+      "lessons": [
+        "pointers-basics",
+        "pointer-arithmetic",
+        "nullptr-const",
+        "dynamic-memory",
+        "references-deep"
+      ]
+    },
+    {
+      "id": "cpp-classes",
+      "title": "Structs & Classes",
+      "description": "struct, class, constructors, const member functions and operator overloading.",
+      "badge": "Class Act",
+      "lessons": [
+        "structs-cpp",
+        "classes-cpp",
+        "constructors-cpp",
+        "operator-overloading",
+        "static-members"
+      ]
+    },
+    {
+      "id": "cpp-stl",
+      "title": "STL Containers",
+      "description": "map, unordered_map, set, pair and tuple, stack, queue and deque.",
+      "badge": "Container Captain",
+      "lessons": [
+        "maps-cpp",
+        "unordered-set",
+        "pairs-tuples",
+        "stack-queue-deque",
+        "iterators-cpp"
+      ]
+    },
+    {
+      "id": "cpp-algorithms",
+      "title": "Lambdas & Algorithms",
+      "description": "Lambdas, captures, <algorithm>, the erase-remove idiom and ranges.",
+      "badge": "Algorithm Ace",
+      "lessons": [
+        "lambdas-cpp",
+        "sorting-cpp",
+        "stl-algorithms",
+        "erase-remove",
+        "ranges-views"
+      ]
+    },
+    {
+      "id": "cpp-memory",
+      "title": "Memory & RAII",
+      "description": "Destructors, unique_ptr, shared_ptr, copying, moving and the rule of five.",
+      "badge": "Memory Keeper",
+      "lessons": [
+        "raii-destructors",
+        "unique-ptr",
+        "shared-ptr",
+        "copy-move",
+        "value-semantics"
+      ]
+    },
+    {
+      "id": "cpp-inheritance",
+      "title": "Inheritance & Polymorphism",
+      "description": "Base and derived classes, virtual functions, abstract classes and composition.",
+      "badge": "Architect",
+      "lessons": [
+        "inheritance-cpp",
+        "virtual-functions",
+        "abstract-interfaces",
+        "composition-cpp",
+        "polymorphism-patterns"
+      ]
+    },
+    {
+      "id": "cpp-templates",
+      "title": "Templates & Generics",
+      "description": "Function and class templates, concepts, variadic templates, optional and variant.",
+      "badge": "Generic Genius",
+      "lessons": [
+        "function-templates",
+        "class-templates",
+        "concepts-cpp",
+        "variadic-templates",
+        "variant-visit"
+      ]
+    },
+    {
+      "id": "cpp-errors",
+      "title": "Error Handling",
+      "description": "Exceptions explained, std::optional, std::expected, assertions and validation.",
+      "badge": "Bug Hunter",
+      "lessons": [
+        "exceptions-explained",
+        "optional-results",
+        "expected-results",
+        "assertions-invariants",
+        "error-codes"
+      ]
+    },
+    {
+      "id": "cpp-dsa",
+      "title": "Data Structures & Algorithms",
+      "description": "Linked lists, binary search, sorting, graphs and dynamic programming.",
+      "badge": "Algorithmist",
+      "lessons": [
+        "binary-search-cpp",
+        "merge-sort-cpp",
+        "graphs-bfs",
+        "dijkstra-cpp",
+        "dynamic-programming-cpp"
+      ]
+    },
+    {
+      "id": "cpp-capstone",
+      "title": "Capstone: Mini Database",
+      "description": "Build records, a command parser, queries, indexes and an interactive shell.",
+      "badge": "C++ Engineer",
+      "lessons": [
+        "db-table",
+        "db-parser",
+        "db-queries",
+        "db-index",
+        "db-shell"
+      ]
+    }
+  ]
+}

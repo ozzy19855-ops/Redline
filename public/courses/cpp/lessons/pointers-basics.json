@@ -1,0 +1,53 @@
+{
+  "id": "pointers-basics",
+  "moduleId": "cpp-pointers",
+  "order": 31,
+  "title": "Pointers",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Addresses in memory\n\nEvery variable lives at a memory **address**. A **pointer** stores an address:\n\n```cpp\nint score = 42;\nint* p = &score;     // & gets the address; p \"points to\" score\nstd::cout << *p;     // * dereferences: 42\n*p = 100;            // changes score through the pointer\n```\n\n| | Meaning |\n|---|---|\n| `int* p` | p is a pointer to an int |\n| `&x` | the address of x |\n| `*p` | the value p points to |\n| `p->field` | shorthand for `(*p).field` |\n\nReferences (`int&`) are like pointers that can't be null and can't be re-pointed, prefer them when you can.\n",
+  "taskDescription": "1. `void tripleViaPointer(int* p)` triples the value `p` points to\n2. `void swapPtr(int* a, int* b)` swaps the two values\n3. `int* larger(int* a, int* b)` returns the pointer to the bigger value (either one on a tie)\n4. `void setIfNotNull(int* p, int value)` sets `*p` only if `p` isn't `nullptr`\n",
+  "checklist": [
+    "tripleViaPointer",
+    "swapPtr",
+    "larger",
+    "setIfNotNull"
+  ],
+  "starterCode": "void tripleViaPointer(int* p) {\n}\n\nvoid swapPtr(int* a, int* b) {\n}\n\nint* larger(int* a, int* b) {\n    return nullptr;\n}\n\nvoid setIfNotNull(int* p, int value) {\n}\n",
+  "hints": [
+    "`*p *= 3;`",
+    "larger: `return (*a >= *b) ? a : b;`"
+  ],
+  "solutionCode": "void tripleViaPointer(int* p) {\n    *p *= 3;\n}\n\nvoid swapPtr(int* a, int* b) {\n    int temp = *a;\n    *a = *b;\n    *b = temp;\n}\n\nint* larger(int* a, int* b) {\n    return (*a >= *b) ? a : b;\n}\n\nvoid setIfNotNull(int* p, int value) {\n    if (p != nullptr) *p = value;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"tripleViaPointer\") { int x = 7; tripleViaPointer(&x); EQ(x, 21); }\nTEST(\"swapPtr\") { int a = 1, b = 2; swapPtr(&a, &b); EQ(a, 2); EQ(b, 1); }\nTEST(\"larger\") { int a = 3, b = 9; EXPECT(larger(&a, &b) == &b, \"Return the pointer to the bigger value.\"); *larger(&a, &b) = 0; EQ(b, 0); }\nTEST(\"setIfNotNull\") { int x = 1; setIfNotNull(&x, 5); EQ(x, 5); setIfNotNull(nullptr, 5); }\n"
+  },
+  "review": [
+    {
+      "id": "pointers-basics-1",
+      "prompt": "What does this print?",
+      "code": "int a = 5;\nint* p = &a;\n*p += 10;\nstd::cout << a << *p;",
+      "options": [
+        "1515",
+        "515",
+        "155",
+        "1010"
+      ],
+      "answer": 0,
+      "explanation": "Changing *p changes a.",
+      "checkOutput": true
+    },
+    {
+      "id": "pointers-basics-2",
+      "prompt": "What does & mean in `int* p = &x;`?",
+      "options": [
+        "Reference",
+        "Address of x",
+        "Bitwise AND",
+        "Logical AND"
+      ],
+      "answer": 1,
+      "explanation": "Unary & takes an address."
+    }
+  ]
+}

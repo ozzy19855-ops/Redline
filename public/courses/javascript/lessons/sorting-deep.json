@@ -1,0 +1,55 @@
+{
+  "id": "sorting-deep",
+  "moduleId": "js-arrays-deep",
+  "order": 59,
+  "title": "Sorting Properly",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# sort() surprises\n\nBy default `sort` compares items **as strings**:\n\n```js\n[10, 9, 1].sort();               // [1, 10, 9]  !\n[10, 9, 1].sort((a, b) => a - b);   // [1, 9, 10]\n```\n\nA compare function returns a negative number if `a` goes first, positive if `b` goes first, 0 if equal. For several keys, compare the first and fall back to the next when it's a tie:\n\n```js\npeople.sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));\n```\n\n`sort` changes the array. `toSorted` returns a sorted copy instead.\n",
+  "taskDescription": "1. `sortNumbers(nums)` returns a sorted copy (smallest first)\n2. `leaderboard(players)` returns a sorted copy: highest score first, ties by name A to Z\n3. `sortByKey(items, key, dir = \"asc\")` sorts a copy of objects by any key (numbers or strings), `\"desc\"` reverses it\n4. `sortDates(isoStrings)` sorts date strings like `\"2024-03-01\"` oldest first\n",
+  "checklist": [
+    "sortNumbers",
+    "leaderboard",
+    "sortByKey",
+    "sortDates",
+    "Originals unchanged"
+  ],
+  "starterCode": "function sortNumbers(nums) {\n  return nums.sort();\n}\n",
+  "hints": [
+    "`nums.toSorted((a, b) => a - b)`",
+    "sortByKey: `const cmp = typeof a[key] === \"string\" ? a[key].localeCompare(b[key]) : a[key] - b[key];` then flip the sign for desc",
+    "ISO dates sort correctly as strings"
+  ],
+  "solutionCode": "function sortNumbers(nums) {\n  return nums.toSorted((a, b) => a - b);\n}\n\nfunction leaderboard(players) {\n  return players.toSorted((a, b) => b.score - a.score || a.name.localeCompare(b.name));\n}\n\nfunction sortByKey(items, key, dir = \"asc\") {\n  const sign = dir === \"desc\" ? -1 : 1;\n  return items.toSorted((a, b) => {\n    const cmp = typeof a[key] === \"string\" ? a[key].localeCompare(b[key]) : a[key] - b[key];\n    return cmp * sign;\n  });\n}\n\nfunction sortDates(isoStrings) {\n  return isoStrings.toSorted();\n}\n",
+  "validation": {
+    "testCode": "test(\"sortNumbers\", () => eq(sortNumbers([10, 9, 1, 100]), [1, 9, 10, 100]));\ntest(\"leaderboard\", () => eq(leaderboard([{ name: \"Cy\", score: 5 }, { name: \"Ada\", score: 9 }, { name: \"Bo\", score: 5 }]).map((p) => p.name), [\"Ada\", \"Bo\", \"Cy\"]));\ntest(\"sortByKey\", () => {\n  const items = [{ n: \"b\", v: 2 }, { n: \"a\", v: 3 }, { n: \"c\", v: 1 }];\n  eq(sortByKey(items, \"v\").map((i) => i.n), [\"c\", \"b\", \"a\"]);\n  eq(sortByKey(items, \"n\", \"desc\").map((i) => i.n), [\"c\", \"b\", \"a\"]);\n});\ntest(\"sortDates\", () => eq(sortDates([\"2024-03-01\", \"2023-12-25\", \"2024-01-15\"]), [\"2023-12-25\", \"2024-01-15\", \"2024-03-01\"]));\ntest(\"Originals unchanged\", () => { const a = [3, 1, 2]; sortNumbers(a); eq(a, [3, 1, 2]); });\n"
+  },
+  "review": [
+    {
+      "id": "sorting-deep-1",
+      "prompt": "What does this print?",
+      "code": "console.log([10, 2, 1].sort().join());",
+      "options": [
+        "1,10,2",
+        "1,2,10",
+        "10,2,1",
+        "2,1,10"
+      ],
+      "answer": 0,
+      "explanation": "Compared as strings.",
+      "checkOutput": true
+    },
+    {
+      "id": "sorting-deep-2",
+      "prompt": "What does `(a, b) => b - a` sort by?",
+      "options": [
+        "Smallest first",
+        "Largest first",
+        "Alphabetical",
+        "Random"
+      ],
+      "answer": 1,
+      "explanation": "Descending."
+    }
+  ]
+}

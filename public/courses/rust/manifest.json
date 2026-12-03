@@ -1,0 +1,220 @@
+{
+  "id": "rust",
+  "title": "Rust",
+  "language": "rust",
+  "runnerType": "rust",
+  "icon": "rust",
+  "accentColor": "#F97316",
+  "fileName": "main.rs",
+  "description": "Safe, fast systems programming: ownership and borrowing, enums and pattern matching, traits, iterators, smart pointers and fearless concurrency, ending with a bank ledger. Code runs on the official Rust Playground, so this course needs an internet connection.",
+  "modules": [
+    {
+      "id": "rust-foundations",
+      "title": "Rust Foundations",
+      "description": "println!, variables, mutability, types and formatting.",
+      "badge": "First Steps",
+      "lessons": [
+        "hello-rust",
+        "variables-rust",
+        "types-rust",
+        "operators-rust",
+        "formatting-rust"
+      ]
+    },
+    {
+      "id": "rust-control",
+      "title": "Control Flow",
+      "description": "if expressions, match, loop, while, for and ranges.",
+      "badge": "Flow Master",
+      "lessons": [
+        "if-expressions",
+        "match-basics",
+        "loops-rust",
+        "for-ranges",
+        "match-tuples"
+      ]
+    },
+    {
+      "id": "rust-functions",
+      "title": "Functions & Expressions",
+      "description": "Functions, blocks as expressions, tuples, recursion and first closures.",
+      "badge": "Function Builder",
+      "lessons": [
+        "functions-rust",
+        "blocks-expressions",
+        "tuples-arrays",
+        "recursion-rust",
+        "closures-intro"
+      ]
+    },
+    {
+      "id": "rust-ownership",
+      "title": "Ownership & Borrowing",
+      "description": "Moves, Copy and Clone, references, mutable borrows and slices.",
+      "badge": "Borrow Checker Friend",
+      "lessons": [
+        "ownership-move",
+        "copy-clone",
+        "borrowing",
+        "mutable-references",
+        "slices"
+      ]
+    },
+    {
+      "id": "rust-strings",
+      "title": "Strings",
+      "description": "String and &str, string methods, chars and Unicode, parsing and building text.",
+      "badge": "Wordsmith",
+      "lessons": [
+        "string-vs-str",
+        "string-methods",
+        "chars-unicode",
+        "parsing-text",
+        "building-text"
+      ]
+    },
+    {
+      "id": "rust-structs",
+      "title": "Structs & Methods",
+      "description": "Structs, impl blocks, associated functions, tuple structs and derives.",
+      "badge": "Struct Builder",
+      "lessons": [
+        "structs-rust",
+        "methods-impl",
+        "associated-functions",
+        "tuple-structs",
+        "derive-traits"
+      ]
+    },
+    {
+      "id": "rust-enums",
+      "title": "Enums & Pattern Matching",
+      "description": "Enums with data, Option, match patterns, if let and state machines.",
+      "badge": "Pattern Matcher",
+      "lessons": [
+        "enums-rust",
+        "option-rust",
+        "patterns-advanced",
+        "state-machines-rust",
+        "if-let-option-chains"
+      ]
+    },
+    {
+      "id": "rust-collections",
+      "title": "Collections",
+      "description": "Vec, HashMap, HashSet, BTreeMap, VecDeque and sorting.",
+      "badge": "Collector",
+      "lessons": [
+        "vec-rust",
+        "hashmap-rust",
+        "sets-btreemap",
+        "vecdeque-heap",
+        "sorting-rust"
+      ]
+    },
+    {
+      "id": "rust-errors",
+      "title": "Error Handling",
+      "description": "panic!, Result, the ? operator, custom errors and combinators.",
+      "badge": "Error Wrangler",
+      "lessons": [
+        "panic-vs-result",
+        "question-mark",
+        "custom-errors",
+        "from-conversions",
+        "combinators-result"
+      ]
+    },
+    {
+      "id": "rust-traits",
+      "title": "Traits",
+      "description": "Defining traits, default methods, bounds, standard traits and trait objects.",
+      "badge": "Trait Tamer",
+      "lessons": [
+        "traits-intro",
+        "default-methods",
+        "trait-bounds",
+        "std-traits",
+        "trait-objects"
+      ]
+    },
+    {
+      "id": "rust-generics",
+      "title": "Generics & Lifetimes",
+      "description": "Generic functions and types, lifetimes, where clauses and associated types.",
+      "badge": "Generic Genius",
+      "lessons": [
+        "generic-structs",
+        "lifetimes-basics",
+        "struct-lifetimes",
+        "associated-types",
+        "generic-traits-impl"
+      ]
+    },
+    {
+      "id": "rust-iterators",
+      "title": "Closures & Iterators",
+      "description": "Fn traits, iterator adapters, collect, fold and custom iterators.",
+      "badge": "Iterator Ace",
+      "lessons": [
+        "closure-traits",
+        "iterator-adapters",
+        "fold-collect",
+        "peekable-parsing",
+        "iterator-performance"
+      ]
+    },
+    {
+      "id": "rust-smart-pointers",
+      "title": "Smart Pointers",
+      "description": "Box, recursive types, Rc, RefCell, shared state and Drop.",
+      "badge": "Pointer Pro",
+      "lessons": [
+        "box-recursive",
+        "rc-shared",
+        "refcell-interior",
+        "rc-refcell-graph",
+        "drop-trait"
+      ]
+    },
+    {
+      "id": "rust-concurrency",
+      "title": "Concurrency",
+      "description": "Threads, move closures, channels, Arc and Mutex, and scoped threads.",
+      "badge": "Fearless",
+      "lessons": [
+        "threads-basics",
+        "channels",
+        "arc-mutex",
+        "scoped-threads",
+        "worker-pool"
+      ]
+    },
+    {
+      "id": "rust-dsa",
+      "title": "Data Structures & Algorithms",
+      "description": "Binary search, sorting, graphs, BinaryHeap and dynamic programming.",
+      "badge": "Algorithmist",
+      "lessons": [
+        "binary-search-rust",
+        "sorting-algorithms-rust",
+        "graphs-rust",
+        "dijkstra-rust",
+        "dp-rust"
+      ]
+    },
+    {
+      "id": "rust-capstone",
+      "title": "Capstone: Bank Ledger",
+      "description": "Accounts, transactions, a command parser, reports and a script runner.",
+      "badge": "Rustacean",
+      "lessons": [
+        "ledger-core",
+        "ledger-parser",
+        "ledger-reports",
+        "ledger-runner",
+        "ledger-program"
+      ]
+    }
+  ]
+}

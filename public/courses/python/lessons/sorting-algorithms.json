@@ -1,0 +1,45 @@
+{
+  "id": "sorting-algorithms",
+  "moduleId": "algorithms",
+  "order": 167,
+  "title": "Sorting Algorithms",
+  "xpReward": 40,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# How sorting works\n\n**Bubble sort** repeatedly swaps neighbours that are in the wrong order. Simple, but slow, about *n²* comparisons.\n\n**Merge sort** splits the list in half, sorts each half (recursively), then **merges** the two sorted halves by repeatedly taking the smaller front item. About *n log n* comparisons, fast even for big lists.\n\n```python\ndef merge(left, right):\n    result = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i]); i += 1\n        else:\n            result.append(right[j]); j += 1\n    return result + left[i:] + right[j:]\n```\n\nIn real code use `sorted()`, it's a highly tuned algorithm called Timsort.\n",
+  "taskDescription": "Without `sorted()` or `.sort()`:\n\n1. `bubble_sort(items)`: return a **new** sorted list using bubble sort\n2. `merge(left, right)`: merge two sorted lists into one sorted list\n3. `merge_sort(items)`: return a new sorted list using merge sort (it must handle 20,000 items quickly)\n",
+  "checklist": [
+    "bubble_sort returns a new list",
+    "merge",
+    "merge_sort is recursive and fast"
+  ],
+  "starterCode": "def bubble_sort(items):\n    pass\n\n\ndef merge(left, right):\n    pass\n\n\ndef merge_sort(items):\n    pass\n",
+  "hints": [
+    "Copy first: `items = list(items)`, then nested loops swapping `items[j]` and `items[j + 1]`.",
+    "Use the `merge` from the theory.",
+    "`merge_sort`: base case is a list of length 0 or 1; otherwise split at `len(items) // 2`."
+  ],
+  "solutionCode": "def bubble_sort(items):\n    items = list(items)\n    for end in range(len(items) - 1, 0, -1):\n        for j in range(end):\n            if items[j] > items[j + 1]:\n                items[j], items[j + 1] = items[j + 1], items[j]\n    return items\n\n\ndef merge(left, right):\n    result = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    return result + left[i:] + right[j:]\n\n\ndef merge_sort(items):\n    if len(items) <= 1:\n        return list(items)\n    mid = len(items) // 2\n    return merge(merge_sort(items[:mid]), merge_sort(items[mid:]))\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "\\bsorted\\s*\\(|\\.sort\\s*\\(",
+        "message": "Write the sorting yourself — no sorted() or .sort()."
+      }
+    ],
+    "testCode": "import random as _r\nimport builtins as _b\n\ndef test_bubble():\n    \"\"\"bubble_sort\"\"\"\n    data = [5, 1, 4, 2, 8, 0]\n    assert bubble_sort(data) == [0, 1, 2, 4, 5, 8] and data == [5, 1, 4, 2, 8, 0], \"Return a new list and leave the original alone.\"\n\ndef test_merge():\n    \"\"\"merge\"\"\"\n    assert merge([1, 4, 9], [2, 3, 10, 11]) == [1, 2, 3, 4, 9, 10, 11] and merge([], [1]) == [1]\n\ndef test_merge_sort():\n    \"\"\"merge_sort handles 20,000 items\"\"\"\n    data = _r.Random(2).sample(range(10**6), 20000)\n    assert merge_sort(data) == _b.sorted(data), \"merge_sort should return the items in order.\"\n"
+  },
+  "review": [
+    {
+      "id": "sorting-algorithms-1",
+      "prompt": "Why is merge sort faster than bubble sort on big lists?",
+      "options": [
+        "It uses less memory",
+        "It does about n log n work instead of n²",
+        "It skips items",
+        "It only sorts numbers"
+      ],
+      "answer": 1,
+      "explanation": "Splitting and merging scales far better."
+    }
+  ]
+}

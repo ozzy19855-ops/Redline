@@ -1,0 +1,56 @@
+{
+  "id": "map-filter",
+  "moduleId": "js-array-methods",
+  "order": 72,
+  "title": "map & filter",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Transform and select\n\n**`map`** makes a new array by transforming every item:\n\n```js\n[1, 2, 3].map((n) => n * 10);                      // [10, 20, 30]\nusers.map((u) => u.name);                           // just the names\n```\n\n**`filter`** keeps only the items where the callback returns truthy:\n\n```js\n[5, 12, 8, 21].filter((n) => n > 10);               // [12, 21]\nwords.filter((w) => w.startsWith(\"a\"));\n```\n\nBoth return **new** arrays and leave the original alone. The new array from `map` is always the same length as the original. The one from `filter` can be shorter.\n",
+  "taskDescription": "`products` is an array like `{ name: \"Pen\", price: 1.5, category: \"office\", inStock: true }`.\n\n1. `names(products)` returns an array of names\n2. `inStock(products)` returns only the products in stock\n3. `cheaperThan(products, max)` returns the **names** of products costing less than `max`\n4. `withVAT(products)` returns new product objects with `price` increased by 20% and rounded to 2 decimal places. Don't change the originals!\n\nUse `map` and `filter`, not loops.\n",
+  "checklist": [
+    "names with map",
+    "inStock with filter",
+    "cheaperThan chains filter + map",
+    "withVAT doesn't mutate"
+  ],
+  "starterCode": "function names(products) {\n\n}\n\nfunction inStock(products) {\n\n}\n\nfunction cheaperThan(products, max) {\n\n}\n\nfunction withVAT(products) {\n\n}\n",
+  "hints": [
+    "`products.map((p) => p.name)`",
+    "`products.filter((p) => p.inStock)`",
+    "withVAT: `products.map((p) => ({ ...p, price: Math.round(p.price * 1.2 * 100) / 100 }))`"
+  ],
+  "solutionCode": "function names(products) {\n  return products.map((p) => p.name);\n}\n\nfunction inStock(products) {\n  return products.filter((p) => p.inStock);\n}\n\nfunction cheaperThan(products, max) {\n  return products.filter((p) => p.price < max).map((p) => p.name);\n}\n\nfunction withVAT(products) {\n  return products.map((p) => ({ ...p, price: Math.round(p.price * 1.2 * 100) / 100 }));\n}\n",
+  "validation": {
+    "testCode": "const products = [\n  { name: \"Pen\", price: 1.5, category: \"office\", inStock: true },\n  { name: \"Lamp\", price: 24.99, category: \"home\", inStock: false },\n  { name: \"Mug\", price: 6, category: \"home\", inStock: true },\n];\ntest(\"names\", () => eq(names(products), [\"Pen\", \"Lamp\", \"Mug\"]));\ntest(\"inStock\", () => eq(inStock(products).map((p) => p.name), [\"Pen\", \"Mug\"]));\ntest(\"cheaperThan\", () => eq(cheaperThan(products, 10), [\"Pen\", \"Mug\"]));\ntest(\"withVAT\", () => { eq(withVAT(products).map((p) => p.price), [1.8, 29.99, 7.2]); eq(products[0].price, 1.5, \"The original price\"); });\ntest(\"No loops\", () => assert(!/\\bfor\\s*\\(/.test(source) && !/\\bwhile\\s*\\(/.test(source), \"Use map and filter instead of loops.\"));\n"
+  },
+  "review": [
+    {
+      "id": "map-filter-1",
+      "prompt": "What does this print?",
+      "code": "console.log([\"a\", \"bb\", \"ccc\"].map((s) => s.length));",
+      "options": [
+        "[ 1, 2, 3 ]",
+        "[ 'a', 'bb', 'ccc' ]",
+        "6",
+        "[ 3 ]"
+      ],
+      "answer": 0,
+      "explanation": "map replaces each item with its length.",
+      "checkOutput": true
+    },
+    {
+      "id": "map-filter-2",
+      "prompt": "What does this print?",
+      "code": "console.log([1, 2, 3, 4, 5, 6].filter((n) => n % 3 === 0));",
+      "options": [
+        "[ 3, 6 ]",
+        "[ 1, 2, 4, 5 ]",
+        "[ true, false ]",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "filter keeps the multiples of 3.",
+      "checkOutput": true
+    }
+  ]
+}

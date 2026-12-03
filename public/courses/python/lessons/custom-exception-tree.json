@@ -1,0 +1,51 @@
+{
+  "id": "custom-exception-tree",
+  "moduleId": "exceptions-deep",
+  "order": 106,
+  "title": "Your Own Exception Family",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Designing errors for your code\n\nFor a bigger program, give it a base exception and specific children:\n\n```python\nclass ShopError(Exception):\n    \"\"\"Base class for every shop problem.\"\"\"\n\nclass OutOfStock(ShopError):\n    def __init__(self, item):\n        super().__init__(f\"{item} is out of stock\")\n        self.item = item\n\nclass PaymentDeclined(ShopError):\n    pass\n```\n\nCallers can then catch one specific problem, or all `ShopError`s at once. Storing extra data (like `item`) on the exception helps the code that catches it.\n\n`raise NewError(...) from original` keeps the original error as the cause, which shows up in the traceback.\n",
+  "taskDescription": "1. Create `class BankError(Exception)`, plus `class InsufficientFunds(BankError)` that takes `needed` and `available`, stores both, and has the message `\"need 50, have 20\"` style\n2. `class AccountLocked(BankError)`\n3. `withdraw(balance, amount, locked=False)` returns the new balance, raising `AccountLocked(\"account locked\")` or `InsufficientFunds` as needed\n4. `try_withdraw(balance, amount, locked=False)` returns `(new_balance, None)` or `(balance, message)` by catching any `BankError`\n",
+  "checklist": [
+    "Exception classes",
+    "InsufficientFunds data",
+    "withdraw",
+    "try_withdraw catches BankError"
+  ],
+  "starterCode": "class BankError(Exception):\n    pass\n",
+  "hints": [
+    "`super().__init__(f\"need {needed}, have {available}\")` then store the values.",
+    "`except BankError as e: return balance, str(e)`"
+  ],
+  "solutionCode": "class BankError(Exception):\n    pass\n\nclass InsufficientFunds(BankError):\n    def __init__(self, needed, available):\n        super().__init__(f\"need {needed}, have {available}\")\n        self.needed = needed\n        self.available = available\n\nclass AccountLocked(BankError):\n    pass\n\ndef withdraw(balance, amount, locked=False):\n    if locked:\n        raise AccountLocked(\"account locked\")\n    if amount > balance:\n        raise InsufficientFunds(amount, balance)\n    return balance - amount\n\ndef try_withdraw(balance, amount, locked=False):\n    try:\n        return withdraw(balance, amount, locked), None\n    except BankError as e:\n        return balance, str(e)\n",
+  "validation": {
+    "testCode": "def test_classes():\n    \"\"\"Exception classes\"\"\"\n    assert issubclass(InsufficientFunds, BankError) and issubclass(AccountLocked, BankError) and issubclass(BankError, Exception)\n\ndef test_data():\n    \"\"\"InsufficientFunds stores data\"\"\"\n    e = InsufficientFunds(50, 20)\n    assert str(e) == \"need 50, have 20\" and e.needed == 50 and e.available == 20\n\ndef test_withdraw():\n    \"\"\"withdraw\"\"\"\n    assert withdraw(100, 30) == 70\n    try:\n        withdraw(10, 30)\n    except InsufficientFunds as e:\n        assert e.available == 10\n    else:\n        assert False\n\ndef test_try_withdraw():\n    \"\"\"try_withdraw\"\"\"\n    assert try_withdraw(100, 30) == (70, None)\n    assert try_withdraw(10, 30) == (10, \"need 30, have 10\")\n    assert try_withdraw(100, 1, locked=True) == (100, \"account locked\")\n"
+  },
+  "review": [
+    {
+      "id": "custom-exception-tree-1",
+      "prompt": "Why give your program a base exception class?",
+      "options": [
+        "Speed",
+        "Callers can catch all its errors in one go",
+        "Python requires it",
+        "To avoid tracebacks"
+      ],
+      "answer": 1,
+      "explanation": "except ShopError catches every child."
+    },
+    {
+      "id": "custom-exception-tree-2",
+      "prompt": "What does `raise B() from a` do?",
+      "options": [
+        "Ignores a",
+        "Records a as the cause of B",
+        "Raises both separately",
+        "Converts a into B"
+      ],
+      "answer": 1,
+      "explanation": "Exception chaining."
+    }
+  ]
+}

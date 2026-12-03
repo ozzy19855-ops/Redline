@@ -1,0 +1,279 @@
+@import "tailwindcss";
+
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Paper, ink and one red pen. Greys are ink at lower strength. */
+@theme {
+  --color-ink: #ffffff;
+  --color-panel: #ffffff;
+  --color-raised: #f3f3f2;
+  --color-line: #e6e6e4;
+  --color-line-strong: #c9c9c6;
+  --color-snow: #171717;
+  --color-mute: #5b5b58;
+  --color-dim: #8b8b87;
+  --color-crimson: #e0201b;
+  --color-crimson-soft: #c41a16;
+  --color-pass: #171717;
+  --color-warn: #c41a16;
+
+  --color-code-literal: #5b5b58;
+  --color-code-comment: #9a9a96;
+  --color-code-punct: #6f6f6b;
+  --color-gutter: #b4b4b0;
+
+  --font-sans: "Instrument Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+
+/* Same three colours, inverted: paper becomes near-black, ink becomes off-white. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-ink: #161615;
+  --color-panel: #161615;
+  --color-raised: #222220;
+  --color-line: #2e2e2b;
+  --color-line-strong: #4a4a46;
+  --color-snow: #ecece8;
+  --color-mute: #a6a6a0;
+  --color-dim: #7a7a74;
+  --color-crimson: #ff453a;
+  --color-crimson-soft: #ff6a61;
+  --color-pass: #ecece8;
+  --color-warn: #ff6a61;
+  --color-code-literal: #b9b9b3;
+  --color-code-comment: #73736d;
+  --color-code-punct: #8f8f89;
+  --color-gutter: #565652;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-ink text-snow font-sans antialiased;
+    overflow: hidden;
+  }
+  ::selection {
+    background: rgb(224 32 27 / 0.18);
+  }
+  :focus-visible {
+    outline: 1px solid var(--color-crimson);
+    outline-offset: 2px;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line-strong) transparent;
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-[3px] border border-line-strong bg-panel px-3 h-8 text-[13px] font-medium text-snow transition-colors select-none;
+  }
+  .btn:hover:not(:disabled) {
+    @apply border-snow;
+  }
+  .btn:disabled {
+    @apply opacity-40;
+  }
+  .btn-primary {
+    @apply border-snow bg-snow text-ink;
+  }
+  .btn-primary:hover:not(:disabled) {
+    @apply border-crimson bg-crimson text-white;
+  }
+  .btn-ghost {
+    @apply border-transparent bg-transparent text-mute;
+  }
+  .btn-ghost:hover:not(:disabled) {
+    @apply border-transparent bg-raised text-snow;
+  }
+  .kbd {
+    @apply rounded border border-line px-1 py-px font-mono text-[10px] text-dim;
+  }
+  .label {
+    @apply text-[13px] font-medium text-mute;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Lesson prose */
+.prose {
+  @apply text-[15px] leading-[1.65] text-snow;
+  max-width: 68ch;
+}
+.prose h1 {
+  @apply mb-3 text-[22px] font-semibold tracking-[-0.01em] text-snow;
+}
+.prose h2 {
+  @apply mt-6 mb-2 text-[15px] font-semibold text-snow;
+}
+.prose h3 {
+  @apply mt-4 mb-2 text-sm font-semibold text-snow;
+}
+.prose p {
+  @apply my-3;
+}
+.prose ul,
+.prose ol {
+  @apply my-3 pl-5;
+}
+.prose ul {
+  @apply list-disc;
+}
+.prose ol {
+  @apply list-decimal;
+}
+.prose li {
+  @apply my-1 marker:text-dim;
+}
+.prose strong {
+  @apply font-semibold text-snow;
+}
+.prose :not(pre) > code {
+  @apply rounded-[2px] bg-raised px-1 py-px font-mono text-[0.86em] text-snow;
+}
+.prose table {
+  @apply my-4 w-full border-collapse text-[13px];
+}
+.prose th {
+  @apply border-b border-line-strong px-2 py-1.5 text-left font-semibold text-mute;
+}
+.prose td {
+  @apply border-b border-line px-2 py-1.5 align-top;
+}
+.prose .md-link {
+  @apply text-snow underline decoration-crimson underline-offset-2;
+}
+.code-block {
+  @apply my-3 overflow-x-auto border-l-2 border-crimson bg-raised py-3 pr-3 pl-4 font-mono text-[13px] leading-[1.6];
+}
+
+/* Syntax colours: ink with red keywords, like a marked-up page */
+.tok-keyword,
+.tok-operatorKeyword,
+.tok-controlKeyword,
+.tok-modifier {
+  color: var(--color-crimson);
+}
+.tok-string,
+.tok-string2,
+.tok-number,
+.tok-bool,
+.tok-atom {
+  color: var(--color-code-literal);
+}
+.tok-comment {
+  color: var(--color-code-comment);
+  font-style: italic;
+}
+.tok-variableName.tok-definition,
+.tok-function,
+.tok-definition,
+.tok-className,
+.tok-typeName {
+  color: var(--color-snow);
+  font-weight: 600;
+}
+.tok-propertyName,
+.tok-variableName {
+  color: var(--color-snow);
+}
+.tok-operator,
+.tok-punctuation {
+  color: var(--color-code-punct);
+}
+
+/* CodeMirror */
+.editor-host .cm-editor {
+  height: 100%;
+  font-size: var(--editor-font-size, 15px);
+  background: transparent;
+}
+.editor-host .cm-scroller {
+  font-family: var(--font-mono);
+  line-height: 1.65;
+}
+.editor-host .cm-gutters {
+  background: transparent;
+  border-right: 1px solid var(--color-line);
+  color: var(--color-gutter);
+}
+.editor-host .cm-activeLineGutter {
+  background: transparent;
+  color: var(--color-snow);
+}
+.editor-host .cm-activeLine {
+  background: color-mix(in srgb, var(--color-snow) 4%, transparent);
+}
+.editor-host .cm-cursor {
+  border-left: 2px solid var(--color-crimson);
+}
+.editor-host .cm-focused {
+  outline: none;
+}
+.editor-host .cm-selectionBackground,
+.editor-host .cm-focused .cm-selectionBackground {
+  background: rgb(224 32 27 / 0.16) !important;
+}
+.editor-host .cm-matchingBracket {
+  background: rgb(224 32 27 / 0.1);
+  outline: 1px solid rgb(224 32 27 / 0.45);
+  color: inherit !important;
+}
+.editor-host .cm-error-line {
+  background: rgb(224 32 27 / 0.08);
+  box-shadow: inset 2px 0 0 var(--color-crimson);
+}
+
+.console-text {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+  }
+}
+.rise {
+  animation: rise 0.15s ease-out both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rise {
+    animation: none;
+  }
+}
+
+/* Block editor */
+.blockly-host .blocklyToolboxCategoryLabel {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--color-mute);
+}
+.blockly-host .blocklyToolboxSelected .blocklyToolboxCategoryLabel {
+  color: var(--color-snow);
+}
+.blockly-host .blocklyFlyout[style*="display: none"] ~ .blocklyFlyoutScrollbar {
+  display: none;
+}
+.blocklyWidgetDiv .blocklyMenu,
+.blocklyDropDownDiv {
+  font-family: var(--font-sans);
+}

@@ -1,0 +1,54 @@
+{
+  "id": "class-attributes",
+  "moduleId": "classes-deep",
+  "order": 83,
+  "title": "Class vs Instance Attributes",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Shared and personal data\n\nAttributes set on `self` belong to **one object**. Attributes set in the class body are **shared** by every object:\n\n```python\nclass Dog:\n    species = \"Canis familiaris\"   # class attribute (shared)\n    count = 0\n\n    def __init__(self, name):\n        self.name = name           # instance attribute\n        Dog.count += 1             # update the shared counter\n```\n\nCareful: never use a mutable class attribute (like a list) for per-object data. Every object would share the same list.\n",
+  "taskDescription": "Write `class Ticket`:\n\n- a class attribute `next_number` starting at 1\n- `__init__(self, owner)` stores `owner` and gives each ticket its own `number` (1, 2, 3...), using the class attribute\n- each ticket has its **own** `notes` list\n- a class method is not needed, just use `Ticket.next_number`\n",
+  "checklist": [
+    "Numbers count up",
+    "owner stored",
+    "notes are separate"
+  ],
+  "starterCode": "class Ticket:\n    def __init__(self, owner):\n        self.owner = owner\n",
+  "hints": [
+    "`self.number = Ticket.next_number` then `Ticket.next_number += 1`",
+    "Create `self.notes = []` inside `__init__`."
+  ],
+  "solutionCode": "class Ticket:\n    next_number = 1\n\n    def __init__(self, owner):\n        self.owner = owner\n        self.number = Ticket.next_number\n        Ticket.next_number += 1\n        self.notes = []\n",
+  "validation": {
+    "testCode": "def test_numbers():\n    \"\"\"Numbers count up\"\"\"\n    Ticket.next_number = 1\n    a, b, c = Ticket(\"Ada\"), Ticket(\"Bo\"), Ticket(\"Cy\")\n    assert (a.number, b.number, c.number) == (1, 2, 3) and Ticket.next_number == 4\n    assert b.owner == \"Bo\"\n\ndef test_notes():\n    \"\"\"Each ticket has its own notes\"\"\"\n    a, b = Ticket(\"x\"), Ticket(\"y\")\n    a.notes.append(\"hi\")\n    assert b.notes == [], \"notes must not be shared between tickets.\"\n"
+  },
+  "review": [
+    {
+      "id": "class-attributes-1",
+      "prompt": "What does this print?",
+      "code": "class A:\n    items = []\na, b = A(), A()\na.items.append(1)\nprint(b.items)",
+      "options": [
+        "[]",
+        "[1]",
+        "None",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "The class attribute list is shared.",
+      "checkOutput": true
+    },
+    {
+      "id": "class-attributes-2",
+      "prompt": "What does this print?",
+      "code": "class A:\n    x = 1\na = A()\na.x = 5\nprint(A.x)",
+      "options": [
+        "1",
+        "5",
+        "None",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Assigning on the instance creates its own x.",
+      "checkOutput": true
+    }
+  ]
+}

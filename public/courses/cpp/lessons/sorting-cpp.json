@@ -1,0 +1,51 @@
+{
+  "id": "sorting-cpp",
+  "moduleId": "cpp-algorithms",
+  "order": 47,
+  "title": "Sorting with Comparators",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Sorting anything\n\n```cpp\n#include <algorithm>\nstd::sort(v.begin(), v.end());                         // ascending\nstd::sort(v.begin(), v.end(), std::greater<>());       // descending\nstd::sort(people.begin(), people.end(),\n          [](const Person& a, const Person& b) { return a.age < b.age; });\n```\n\nThe comparator answers \"should `a` come **before** `b`?\" and must be a strict ordering (`<`, never `<=`).\n\n`std::stable_sort` keeps equal elements in their original order. `std::ranges::sort(v, {}, &Person::age)` sorts by a member using a **projection**.\n",
+  "taskDescription": "`struct Student { std::string name; int grade; int age; };` is provided.\n\n1. `void byGradeDesc(std::vector<Student>& s)`: highest grade first; ties by name A→Z\n2. `void byNameLength(std::vector<std::string>& v)`: shortest first, keeping the original order for equal lengths (`stable_sort`)\n3. `void byAge(std::vector<Student>& s)` using `std::ranges::sort` with a projection\n",
+  "checklist": [
+    "byGradeDesc",
+    "byNameLength is stable",
+    "byAge with a projection"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nstruct Student {\n    std::string name;\n    int grade;\n    int age;\n};\n\nvoid byGradeDesc(std::vector<Student>& s) {\n}\n\nvoid byNameLength(std::vector<std::string>& v) {\n}\n\nvoid byAge(std::vector<Student>& s) {\n}\n",
+  "hints": [
+    "`std::ranges::sort(s, {}, &Student::age);`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <string>\n#include <vector>\n\nstruct Student {\n    std::string name;\n    int grade;\n    int age;\n};\n\nvoid byGradeDesc(std::vector<Student>& s) {\n    std::sort(s.begin(), s.end(), [](const Student& a, const Student& b) {\n        if (a.grade != b.grade) return a.grade > b.grade;\n        return a.name < b.name;\n    });\n}\n\nvoid byNameLength(std::vector<std::string>& v) {\n    std::stable_sort(v.begin(), v.end(), [](const std::string& a, const std::string& b) { return a.size() < b.size(); });\n}\n\nvoid byAge(std::vector<Student>& s) {\n    std::ranges::sort(s, {}, &Student::age);\n}\n",
+  "validation": {
+    "testCode": "std::vector<std::string> namesOf(const std::vector<Student>& s) { std::vector<std::string> out; for (const auto& x : s) out.push_back(x.name); return out; }\nTEST(\"byGradeDesc\") { std::vector<Student> s = {{\"Cy\", 80, 15}, {\"Bo\", 95, 17}, {\"Ada\", 95, 16}}; byGradeDesc(s); EQ(namesOf(s), std::vector<std::string>{\"Ada\", \"Bo\", \"Cy\"}); }\nTEST(\"byNameLength\") { std::vector<std::string> v = {\"ccc\", \"bb\", \"aa\", \"d\"}; byNameLength(v); EQ(v, std::vector<std::string>{\"d\", \"bb\", \"aa\", \"ccc\"}); }\nTEST(\"byAge\") { std::vector<Student> s = {{\"Cy\", 80, 15}, {\"Bo\", 95, 17}, {\"Ada\", 95, 16}}; byAge(s); EQ(namesOf(s), std::vector<std::string>{\"Cy\", \"Ada\", \"Bo\"}); EXPECT(HAS(\"ranges::sort\"), \"Use std::ranges::sort.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "sorting-cpp-1",
+      "prompt": "What does this print?",
+      "code": "std::vector<int> v = {3, 1, 2};\nstd::sort(v.begin(), v.end(), std::greater<>());\nfor (int x : v) std::cout << x;",
+      "options": [
+        "321",
+        "123",
+        "312",
+        "132"
+      ],
+      "answer": 0,
+      "explanation": "greater sorts descending.",
+      "checkOutput": true
+    },
+    {
+      "id": "sorting-cpp-2",
+      "prompt": "Why must a comparator use < and not <=?",
+      "options": [
+        "Style",
+        "std::sort needs a strict weak ordering; <= can crash or misbehave",
+        "<= is slower",
+        "It doesn't matter"
+      ],
+      "answer": 1,
+      "explanation": "Equal elements must compare false both ways."
+    }
+  ]
+}

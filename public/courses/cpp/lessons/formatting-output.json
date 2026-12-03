@@ -1,0 +1,51 @@
+{
+  "id": "formatting-output",
+  "moduleId": "cpp-types",
+  "order": 9,
+  "title": "Formatting Output",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Making output neat\n\n**`std::format`** (C++20) builds a string from a template:\n\n```cpp\n#include <format>\nstd::cout << std::format(\"{} scored {} points\\n\", \"Ada\", 42);\nstd::cout << std::format(\"{:.2f}\\n\", 3.14159);     // 3.14\nstd::cout << std::format(\"[{:>6}]\\n\", \"hi\");       // [    hi]  right-align in 6\nstd::cout << std::format(\"[{:<6}]\\n\", \"hi\");       // [hi    ]\nstd::cout << std::format(\"[{:^6}]\\n\", \"hi\");       // [  hi  ]\nstd::cout << std::format(\"{:03}\\n\", 7);            // 007\n```\n\nThe older `<iomanip>` way also works: `std::cout << std::fixed << std::setprecision(2) << x;` and `std::setw(6)`.\n",
+  "taskDescription": "1. `std::string money(double amount)` → `\"£12.50\"` (two decimal places)\n2. `std::string row(const std::string& item, int qty, double price)` returns the item left-aligned in 10 characters, the quantity right-aligned in 4, then the price as money right-aligned in 9. For example `row(\"Apple\", 3, 0.5)` → `\"Apple        3    £0.50\"`.\n\nTip: build the money string first with `money(price)`, then pad that string with `{:>9}`.\n",
+  "checklist": [
+    "money",
+    "row alignment"
+  ],
+  "starterCode": "#include <format>\n#include <string>\n\nstd::string money(double amount) {\n    return \"\";\n}\n\nstd::string row(const std::string& item, int qty, double price) {\n    return \"\";\n}\n",
+  "hints": [
+    "`std::format(\"£{:.2f}\", amount)`",
+    "`std::format(\"{:<10}{:>4}{:>9}\", item, qty, money(price))`"
+  ],
+  "solutionCode": "#include <format>\n#include <string>\n\nstd::string money(double amount) {\n    return std::format(\"£{:.2f}\", amount);\n}\n\nstd::string row(const std::string& item, int qty, double price) {\n    return std::format(\"{:<10}{:>4}{:>9}\", item, qty, money(price));\n}\n",
+  "validation": {
+    "testCode": "TEST(\"money\") { EQ(money(12.5), \"£12.50\"); EQ(money(0.333), \"£0.33\"); }\nTEST(\"row\") { EQ(row(\"Apple\", 3, 0.5), std::format(\"{:<10}{:>4}{:>9}\", \"Apple\", 3, std::string(\"£0.50\"))); EQ(row(\"Melon\", 12, 2.25).substr(0, 14), \"Melon       12\"); }\n"
+  },
+  "review": [
+    {
+      "id": "formatting-output-1",
+      "prompt": "What does this print?",
+      "code": "std::cout << std::format(\"{:.1f}|{:>4}|{:03}\", 2.46, 7, 5);",
+      "options": [
+        "2.5|   7|005",
+        "2.4|7   |005",
+        "2.46|   7|5",
+        "2.5|7|005"
+      ],
+      "answer": 0,
+      "explanation": ".1f rounds to one place, >4 right-aligns, 03 pads with zeros.",
+      "checkOutput": true
+    },
+    {
+      "id": "formatting-output-2",
+      "prompt": "What does {:<8} do?",
+      "options": [
+        "Right-aligns in 8 characters",
+        "Left-aligns in 8 characters",
+        "Rounds to 8 places",
+        "Prints 8 times"
+      ],
+      "answer": 1,
+      "explanation": "< means left-align."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "graphs-bfs",
+  "moduleId": "cpp-dsa",
+  "order": 73,
+  "title": "Graphs & Breadth-First Search",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Networks of things\n\nA **graph** is nodes joined by edges: maps, social networks, dependencies. Store it as an **adjacency list**:\n\n```cpp\nstd::vector<std::vector<int>> adj(n);\nadj[0].push_back(1);   // edge 0 → 1\n```\n\n**BFS** explores outward in layers with a queue, so it finds the shortest path in an unweighted graph:\n\n```cpp\nstd::vector<int> dist(n, -1);\nstd::queue<int> q;\ndist[start] = 0; q.push(start);\nwhile (!q.empty()) {\n    int u = q.front(); q.pop();\n    for (int v : adj[u]) if (dist[v] == -1) { dist[v] = dist[u] + 1; q.push(v); }\n}\n```\n\n**DFS** (with recursion or a stack) dives deep first: good for connectivity and cycle detection.\n",
+  "taskDescription": "Graphs are undirected with nodes `0..n-1`, given as an edge list `std::vector<std::pair<int, int>>`.\n\n1. `std::vector<std::vector<int>> buildGraph(int n, const std::vector<std::pair<int, int>>& edges)`\n2. `std::vector<int> distances(int n, const std::vector<std::pair<int, int>>& edges, int start)` (−1 for unreachable)\n3. `int components(int n, const std::vector<std::pair<int, int>>& edges)`: how many connected groups\n4. `std::vector<int> shortestPath(int n, const std::vector<std::pair<int, int>>& edges, int from, int to)`: the nodes along a shortest path, or `{}` (track each node's parent)\n",
+  "checklist": [
+    "buildGraph",
+    "distances",
+    "components",
+    "shortestPath"
+  ],
+  "starterCode": "#include <utility>\n#include <vector>\n",
+  "hints": [
+    "shortestPath: store `parent[v] = u` during BFS, then walk back from `to` and reverse."
+  ],
+  "solutionCode": "#include <algorithm>\n#include <queue>\n#include <utility>\n#include <vector>\n\nusing Edges = std::vector<std::pair<int, int>>;\n\nstd::vector<std::vector<int>> buildGraph(int n, const Edges& edges) {\n    std::vector<std::vector<int>> adj(n);\n    for (auto [a, b] : edges) {\n        adj[a].push_back(b);\n        adj[b].push_back(a);\n    }\n    return adj;\n}\n\nstd::vector<int> bfs(const std::vector<std::vector<int>>& adj, int start, std::vector<int>* parent = nullptr) {\n    std::vector<int> dist(adj.size(), -1);\n    std::queue<int> q;\n    dist[start] = 0;\n    q.push(start);\n    while (!q.empty()) {\n        int u = q.front();\n        q.pop();\n        for (int v : adj[u]) {\n            if (dist[v] == -1) {\n                dist[v] = dist[u] + 1;\n                if (parent) (*parent)[v] = u;\n                q.push(v);\n            }\n        }\n    }\n    return dist;\n}\n\nstd::vector<int> distances(int n, const Edges& edges, int start) {\n    return bfs(buildGraph(n, edges), start);\n}\n\nint components(int n, const Edges& edges) {\n    auto adj = buildGraph(n, edges);\n    std::vector<bool> seen(n, false);\n    int count = 0;\n    for (int s = 0; s < n; s++) {\n        if (seen[s]) continue;\n        count++;\n        auto dist = bfs(adj, s);\n        for (int v = 0; v < n; v++) if (dist[v] != -1) seen[v] = true;\n    }\n    return count;\n}\n\nstd::vector<int> shortestPath(int n, const Edges& edges, int from, int to) {\n    std::vector<int> parent(n, -1);\n    auto dist = bfs(buildGraph(n, edges), from, &parent);\n    if (dist[to] == -1) return {};\n    std::vector<int> path;\n    for (int v = to; v != -1; v = parent[v]) path.push_back(v);\n    std::reverse(path.begin(), path.end());\n    return path;\n}\n",
+  "validation": {
+    "testCode": "std::vector<std::pair<int, int>> E = {{0, 1}, {1, 2}, {2, 3}, {0, 4}, {4, 3}, {5, 6}};\nTEST(\"buildGraph\") { auto g = buildGraph(7, E); EQ(g[0].size(), 2u); EQ(g[3].size(), 2u); EQ(g[6], std::vector<int>{5}); }\nTEST(\"distances\") { EQ(distances(7, E, 0), std::vector<int>{0, 1, 2, 2, 1, -1, -1}); }\nTEST(\"components\") { EQ(components(7, E), 2); EQ(components(3, {}), 3); }\nTEST(\"shortestPath\") { EQ(shortestPath(7, E, 0, 3), std::vector<int>{0, 4, 3}); EQ(shortestPath(7, E, 0, 6), std::vector<int>{}); EQ(shortestPath(7, E, 2, 2), std::vector<int>{2}); }\n"
+  },
+  "review": [
+    {
+      "id": "graphs-bfs-1",
+      "prompt": "Why does BFS find shortest paths in unweighted graphs?",
+      "options": [
+        "It's random",
+        "It visits nodes in order of distance from the start",
+        "It uses recursion",
+        "It sorts edges"
+      ],
+      "answer": 1,
+      "explanation": "Layer by layer."
+    },
+    {
+      "id": "graphs-bfs-2",
+      "prompt": "What does an adjacency list store?",
+      "options": [
+        "A matrix of all pairs",
+        "For each node, the list of its neighbours",
+        "Only the edge count",
+        "Node names"
+      ],
+      "answer": 1,
+      "explanation": "Compact for sparse graphs."
+    }
+  ]
+}

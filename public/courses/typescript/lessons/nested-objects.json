@@ -1,0 +1,51 @@
+{
+  "id": "nested-objects",
+  "moduleId": "ts-objects",
+  "order": 20,
+  "title": "Nested Objects & Arrays of Objects",
+  "xpReward": 20,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Building bigger shapes\n\nTypes can contain other types:\n\n```ts\ntype Address = { street: string; city: string };\ntype Customer = {\n  name: string;\n  address: Address;\n  orders: { id: number; total: number }[];\n};\n```\n\nFunctions that work on these get full checking everywhere:\n\n```ts\nfunction spent(c: Customer): number {\n  return c.orders.reduce((sum, o) => sum + o.total, 0);\n}\n```\n\nCopying nested data safely needs nested spreads:\n\n```ts\nconst moved: Customer = { ...c, address: { ...c.address, city: \"Leeds\" } };\n```\n",
+  "taskDescription": "```ts\ntype Item = { name: string; price: number; qty: number };\ntype Cart = { owner: string; items: Item[] };\n```\n\n1. `cartTotal(cart: Cart): number` sums `price * qty`\n2. `addItem(cart: Cart, item: Item): Cart` returns a **new** cart (don't change the original)\n3. `receipt(cart: Cart): string[]` returns lines like `\"2 x Pen = 3.00\"` then `\"Total: 3.00\"`\n",
+  "checklist": [
+    "Types",
+    "cartTotal",
+    "addItem returns a copy",
+    "receipt"
+  ],
+  "starterCode": "type Item = { name: string; price: number; qty: number };\ntype Cart = { owner: string; items: Item[] };\n",
+  "hints": [
+    "`{ ...cart, items: [...cart.items, item] }`",
+    "Use `.toFixed(2)` for prices."
+  ],
+  "solutionCode": "type Item = { name: string; price: number; qty: number };\ntype Cart = { owner: string; items: Item[] };\n\nfunction cartTotal(cart: Cart): number {\n  return cart.items.reduce((sum, i) => sum + i.price * i.qty, 0);\n}\n\nfunction addItem(cart: Cart, item: Item): Cart {\n  return { ...cart, items: [...cart.items, item] };\n}\n\nfunction receipt(cart: Cart): string[] {\n  const lines = cart.items.map((i) => `${i.qty} x ${i.name} = ${(i.price * i.qty).toFixed(2)}`);\n  return [...lines, `Total: ${cartTotal(cart).toFixed(2)}`];\n}\n",
+  "validation": {
+    "testCode": "const cart = { owner: \"Ada\", items: [{ name: \"Pen\", price: 1.5, qty: 2 }, { name: \"Pad\", price: 4, qty: 1 }] };\ntest(\"cartTotal\", () => eq(cartTotal(cart), 7));\ntest(\"addItem\", () => { const c2 = addItem(cart, { name: \"Ink\", price: 2, qty: 3 }); eq(cartTotal(c2), 13); eq(cart.items.length, 2); });\ntest(\"receipt\", () => eq(receipt(cart), [\"2 x Pen = 3.00\", \"1 x Pad = 4.00\", \"Total: 7.00\"]));\nrejects(`addItem({ owner: \"x\", items: [] }, { name: \"a\", price: 1 });`, \"An Item needs qty\");\n"
+  },
+  "review": [
+    {
+      "id": "nested-objects-1",
+      "prompt": "How do you type an array of `{ id: number }` objects?",
+      "options": [
+        "{ id: number }[]",
+        "[{ id: number }]",
+        "Array{id: number}",
+        "object[]"
+      ],
+      "answer": 0,
+      "explanation": "Put [] after any type."
+    },
+    {
+      "id": "nested-objects-2",
+      "prompt": "Why spread nested objects when copying?",
+      "options": [
+        "It's faster",
+        "A plain spread only copies the top level",
+        "TypeScript requires it",
+        "To remove readonly"
+      ],
+      "answer": 1,
+      "explanation": "Nested objects would still be shared."
+    }
+  ]
+}

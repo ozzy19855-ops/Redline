@@ -1,0 +1,52 @@
+{
+  "id": "composition",
+  "moduleId": "classes-deep",
+  "order": 85,
+  "title": "Composition over Inheritance",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Has-a vs is-a\n\nInheritance means **is-a**: a `Dog` is an `Animal`. **Composition** means **has-a**: a `Car` has an `Engine`.\n\n```python\nclass Engine:\n    def start(self):\n        return \"vroom\"\n\nclass Car:\n    def __init__(self):\n        self.engine = Engine()     # the car HAS an engine\n\n    def start(self):\n        return self.engine.start() # delegate to it\n```\n\nComposition is usually more flexible: you can swap parts (an `ElectricEngine`) without building deep class trees. When in doubt, prefer composition.\n",
+  "taskDescription": "1. `class Inventory` with `add(item, qty)`, `remove(item, qty)` (returns `False` if not enough) and `count(item)`\n2. `class Shop` that **has** an `Inventory` (as `self.inventory`) and a `till` (money, starting at 0):\n   - `restock(item, qty)` adds stock\n   - `sell(item, qty, price_each)` removes stock and adds money to the till, returning `True`, or returns `False` without changing anything if there isn't enough stock\n",
+  "checklist": [
+    "Inventory",
+    "Shop has an Inventory",
+    "sell updates stock and till",
+    "Failed sale changes nothing"
+  ],
+  "starterCode": "class Inventory:\n    pass\n\nclass Shop:\n    pass\n",
+  "hints": [
+    "Inventory keeps a dict: `self.items = {}`",
+    "Shop: `self.inventory = Inventory()` and `self.till = 0`",
+    "In sell: `if not self.inventory.remove(item, qty): return False`"
+  ],
+  "solutionCode": "class Inventory:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, item, qty):\n        self.items[item] = self.items.get(item, 0) + qty\n\n    def remove(self, item, qty):\n        if self.items.get(item, 0) < qty:\n            return False\n        self.items[item] -= qty\n        return True\n\n    def count(self, item):\n        return self.items.get(item, 0)\n\nclass Shop:\n    def __init__(self):\n        self.inventory = Inventory()\n        self.till = 0\n\n    def restock(self, item, qty):\n        self.inventory.add(item, qty)\n\n    def sell(self, item, qty, price_each):\n        if not self.inventory.remove(item, qty):\n            return False\n        self.till += qty * price_each\n        return True\n",
+  "validation": {
+    "testCode": "def test_inventory():\n    \"\"\"Inventory\"\"\"\n    inv = Inventory()\n    inv.add(\"pen\", 3)\n    assert inv.count(\"pen\") == 3 and inv.remove(\"pen\", 5) is False and inv.remove(\"pen\", 2) is True and inv.count(\"pen\") == 1\n\ndef test_shop():\n    \"\"\"Shop\"\"\"\n    s = Shop()\n    assert isinstance(s.inventory, Inventory) and s.till == 0\n    s.restock(\"pen\", 10)\n    assert s.sell(\"pen\", 4, 1.5) is True and s.till == 6.0 and s.inventory.count(\"pen\") == 6\n    assert s.sell(\"pen\", 7, 1.5) is False and s.till == 6.0 and s.inventory.count(\"pen\") == 6\n\ndef test_not_inheritance():\n    \"\"\"Shop uses composition\"\"\"\n    assert not issubclass(Shop, Inventory), \"A shop has an inventory; it isn't one.\"\n"
+  },
+  "review": [
+    {
+      "id": "composition-1",
+      "prompt": "Which relationship suits composition?",
+      "options": [
+        "A Square is a Shape",
+        "A Car has an Engine",
+        "A Cat is an Animal",
+        "A Manager is an Employee"
+      ],
+      "answer": 1,
+      "explanation": "Has-a means composition."
+    },
+    {
+      "id": "composition-2",
+      "prompt": "What is 'delegation'?",
+      "options": [
+        "Deleting objects",
+        "Passing a call on to an object you hold",
+        "Inheriting methods",
+        "Copying attributes"
+      ],
+      "answer": 1,
+      "explanation": "self.engine.start()."
+    }
+  ]
+}

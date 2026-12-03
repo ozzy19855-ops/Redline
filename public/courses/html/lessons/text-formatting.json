@@ -1,0 +1,51 @@
+{
+  "id": "text-formatting",
+  "moduleId": "html-foundations",
+  "order": 3,
+  "title": "Formatting Text",
+  "xpReward": 10,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Meaningful text\n\n```html\n<p>This is <strong>very important</strong> and this is <em>emphasised</em>.</p>\n<p>Press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save. Use the <code>print()</code> function.</p>\n<p>Line one<br>Line two</p>\n<hr>\n<blockquote>\n  <p>The best way to predict the future is to invent it.</p>\n</blockquote>\n<p>Water is H<sub>2</sub>O and E = mc<sup>2</sup>.</p>\n<pre>  keeps    spaces\n  and line breaks</pre>\n```\n\n| Element | Meaning |\n|---|---|\n| `<strong>` | strong importance (shown bold) |\n| `<em>` | emphasis (shown italic) |\n| `<code>`, `<kbd>` | code, keyboard input |\n| `<br>` | a line break (no closing tag) |\n| `<hr>` | a thematic break (a horizontal line) |\n| `<blockquote>` | a quotation |\n| `<pre>` | preformatted text |\n\n`<br>` and `<hr>` are **void elements**: they have no content, so there's no closing tag.\n",
+  "taskDescription": "Make a \"tip of the day\" page:\n\n1. An `<h1>` saying `Tip of the Day`\n2. A paragraph: `Always <strong>save</strong> your work.` (with **save** inside `<strong>`)\n3. A paragraph that mentions the shortcut, with each key in its own `<kbd>`: `Ctrl` and `S`\n4. A `<blockquote>` containing a quote of your choice\n5. An `<hr>` between the paragraphs and the quote\n",
+  "checklist": [
+    "h1",
+    "strong",
+    "Two kbd keys",
+    "hr",
+    "blockquote"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Tips</title>\n  </head>\n  <body>\n    <!-- Your page -->\n  </body>\n</html>\n",
+  "hints": [
+    "`<p>Press <kbd>Ctrl</kbd> + <kbd>S</kbd>.</p>`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Tips</title>\n  </head>\n  <body>\n    <h1>Tip of the Day</h1>\n    <p>Always <strong>save</strong> your work.</p>\n    <p>Press <kbd>Ctrl</kbd> + <kbd>S</kbd> to save.</p>\n    <hr>\n    <blockquote>\n      <p>Simplicity is the soul of efficiency.</p>\n    </blockquote>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Heading\", () => assert(same(text(\"h1\"), \"Tip of the Day\")));\ntest(\"strong around save\", () => assert(same(text(\"p strong\"), \"save\"), \"Wrap the word save in <strong>.\"));\ntest(\"Keyboard keys\", () => eq($$(\"kbd\").map((k) => k.textContent.trim()), [\"Ctrl\", \"S\"]));\ntest(\"hr and blockquote\", () => { assert(has(\"hr\"), \"Add an <hr>.\"); assert(has(\"blockquote\") && text(\"blockquote\").length > 5, \"Add a <blockquote> with a quote.\"); });\ntest(\"hr comes before the quote\", () => assert($(\"hr\").compareDocumentPosition($(\"blockquote\")) & Node.DOCUMENT_POSITION_FOLLOWING, \"Put the <hr> before the quote.\"));\n"
+  },
+  "review": [
+    {
+      "id": "text-formatting-1",
+      "prompt": "Which element marks text as strongly important?",
+      "options": [
+        "<b>",
+        "<strong>",
+        "<em>",
+        "<big>"
+      ],
+      "answer": 1,
+      "explanation": "<strong> carries meaning (and appears bold)."
+    },
+    {
+      "id": "text-formatting-2",
+      "prompt": "Which of these has no closing tag?",
+      "options": [
+        "<p>",
+        "<br>",
+        "<em>",
+        "<code>"
+      ],
+      "answer": 1,
+      "explanation": "<br> is a void element."
+    }
+  ]
+}

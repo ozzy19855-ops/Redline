@@ -1,0 +1,54 @@
+{
+  "id": "dynamic-attributes",
+  "moduleId": "internals",
+  "order": 230,
+  "title": "Dynamic Attributes",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Attributes decided at runtime\n\nPython lets you work with attributes by name:\n\n```python\ngetattr(obj, \"speed\", 0)     # read, with a default\nsetattr(obj, \"speed\", 10)    # write\nhasattr(obj, \"speed\")\nvars(obj)                    # the instance's attribute dict\n```\n\n`__getattr__` is called only when normal lookup **fails**, great for proxies and friendly fallbacks:\n\n```python\nclass Settings:\n    def __init__(self, **values): self._values = values\n    def __getattr__(self, name):\n        try:\n            return self._values[name]\n        except KeyError:\n            raise AttributeError(f\"no setting {name!r}\") from None\n```\n\n`__slots__ = (\"x\", \"y\")` does the opposite: it fixes the allowed attributes, saving memory and catching typos.\n",
+  "taskDescription": "1. `class Config` built from a nested dict: `Config({\"db\": {\"host\": \"x\", \"port\": 5432}, \"debug\": True})` so that `cfg.db.port == 5432` and `cfg.debug is True` (wrap nested dicts in `Config` when accessed). Missing names raise `AttributeError(\"no setting 'name'\")`.\n2. `def apply_updates(obj, updates)` sets each `name=value` pair from a dict with `setattr`, but only for attributes the object **already has**; return the list of names that were ignored.\n3. `class Point` with `__slots__ = (\"x\", \"y\")`.\n",
+  "checklist": [
+    "Config attribute access",
+    "Nested Config",
+    "Missing names raise AttributeError",
+    "apply_updates",
+    "Point uses __slots__"
+  ],
+  "starterCode": "class Config:\n    def __init__(self, data):\n        self._data = data\n",
+  "hints": [
+    "`def __getattr__(self, name): if name.startswith(\"_\"): raise AttributeError(name)`: guard private names so copying/pickling doesn't loop.",
+    "apply_updates: `if hasattr(obj, name): setattr(obj, name, value) else: ignored.append(name)`"
+  ],
+  "solutionCode": "class Config:\n    def __init__(self, data):\n        self._data = data\n\n    def __getattr__(self, name):\n        if name.startswith(\"_\"):\n            raise AttributeError(name)\n        try:\n            value = self._data[name]\n        except KeyError:\n            raise AttributeError(f\"no setting {name!r}\") from None\n        return Config(value) if isinstance(value, dict) else value\n\n\ndef apply_updates(obj, updates):\n    ignored = []\n    for name, value in updates.items():\n        if hasattr(obj, name):\n            setattr(obj, name, value)\n        else:\n            ignored.append(name)\n    return ignored\n\n\nclass Point:\n    __slots__ = (\"x\", \"y\")\n\n    def __init__(self, x, y):\n        self.x = x\n        self.y = y\n",
+  "validation": {
+    "testCode": "def test_config():\n    \"\"\"Config attribute access\"\"\"\n    cfg = Config({\"debug\": True, \"name\": \"shop\"})\n    assert cfg.debug is True and cfg.name == \"shop\"\n\ndef test_nested():\n    \"\"\"Nested Config\"\"\"\n    cfg = Config({\"db\": {\"host\": \"x\", \"port\": 5432}})\n    assert cfg.db.port == 5432 and cfg.db.host == \"x\"\n\ndef test_missing():\n    \"\"\"Missing names raise AttributeError\"\"\"\n    try:\n        Config({}).nope\n    except AttributeError as e:\n        assert str(e) == \"no setting 'nope'\", str(e)\n    else:\n        assert False, \"Missing settings should raise AttributeError.\"\n    assert not hasattr(Config({}), \"nope\")\n\ndef test_updates():\n    \"\"\"apply_updates\"\"\"\n    class Player:\n        def __init__(self): self.hp = 10; self.name = \"Ada\"\n    p = Player()\n    assert apply_updates(p, {\"hp\": 5, \"mana\": 3}) == [\"mana\"] and p.hp == 5\n\ndef test_slots():\n    \"\"\"Point uses __slots__\"\"\"\n    p = Point(1, 2)\n    try:\n        p.z = 3\n    except AttributeError:\n        return\n    assert False, \"With __slots__, setting an unknown attribute should fail.\"\n"
+  },
+  "review": [
+    {
+      "id": "dynamic-attributes-1",
+      "prompt": "What does this print?",
+      "code": "class C:\n    x = 1\nprint(getattr(C(), \"x\"), getattr(C(), \"y\", 0), hasattr(C(), \"y\"))",
+      "options": [
+        "1 0 False",
+        "1 None False",
+        "1 0 True",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "getattr can take a default; hasattr checks existence.",
+      "checkOutput": true
+    },
+    {
+      "id": "dynamic-attributes-2",
+      "prompt": "When is __getattr__ called?",
+      "options": [
+        "On every attribute access",
+        "Only when normal lookup fails",
+        "Only for methods",
+        "When setting attributes"
+      ],
+      "answer": 1,
+      "explanation": "That's why it's safe for fallbacks."
+    }
+  ]
+}

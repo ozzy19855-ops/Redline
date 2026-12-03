@@ -1,0 +1,50 @@
+{
+  "id": "generic-defaults",
+  "moduleId": "ts-generics",
+  "order": 45,
+  "title": "Defaults & Multiple Parameters",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Default type parameters\n\nType parameters can have defaults, like function parameters:\n\n```ts\ntype Event<Payload = undefined> = { name: string; payload: Payload };\n\nconst a: Event = { name: \"reset\", payload: undefined };\nconst b: Event<number> = { name: \"score\", payload: 10 };\n```\n\nGeneric functions can also tie several parameters together:\n\n```ts\nfunction mapValues<K extends string, A, B>(obj: Record<K, A>, fn: (a: A) => B): Record<K, B> {\n  const out = {} as Record<K, B>;\n  for (const k in obj) out[k] = fn(obj[k]);\n  return out;\n}\n```\n",
+  "taskDescription": "1. `class Cache<V = string>` with `set(key: string, value: V)`, `get(key: string): V | undefined` and `getOr(key: string, fallback: V): V`\n2. `mapValues<K extends string, A, B>(obj: Record<K, A>, fn: (a: A) => B): Record<K, B>`\n3. `groupBy<T, K extends string>(items: T[], keyOf: (item: T) => K): Record<K, T[]>` (use `Partial` inside, then cast)\n",
+  "checklist": [
+    "Cache with a default",
+    "mapValues",
+    "groupBy"
+  ],
+  "starterCode": "class Cache<V = string> {\n\n}\n",
+  "hints": [
+    "Use a `private data = new Map<string, V>();`",
+    "groupBy: `(out[k] ??= []).push(item);`"
+  ],
+  "solutionCode": "class Cache<V = string> {\n  private data = new Map<string, V>();\n  set(key: string, value: V): void {\n    this.data.set(key, value);\n  }\n  get(key: string): V | undefined {\n    return this.data.get(key);\n  }\n  getOr(key: string, fallback: V): V {\n    return this.data.get(key) ?? fallback;\n  }\n}\n\nfunction mapValues<K extends string, A, B>(obj: Record<K, A>, fn: (a: A) => B): Record<K, B> {\n  const out = {} as Record<K, B>;\n  for (const k in obj) out[k] = fn(obj[k]);\n  return out;\n}\n\nfunction groupBy<T, K extends string>(items: T[], keyOf: (item: T) => K): Record<K, T[]> {\n  const out: Partial<Record<K, T[]>> = {};\n  for (const item of items) (out[keyOf(item)] ??= []).push(item);\n  return out as Record<K, T[]>;\n}\n",
+  "validation": {
+    "testCode": "test(\"Cache\", () => { const c = new Cache(); c.set(\"a\", \"x\"); eq([c.get(\"a\"), c.get(\"b\"), c.getOr(\"b\", \"?\")], [\"x\", undefined, \"?\"]); });\ntest(\"mapValues\", () => eq(mapValues({ a: 1, b: 2 }, (n) => n * 10), { a: 10, b: 20 }));\ntest(\"groupBy\", () => eq(groupBy([\"apple\", \"avocado\", \"banana\"], (w) => w[0]), { a: [\"apple\", \"avocado\"], b: [\"banana\"] }));\nrejects(`new Cache().set(\"a\", 1);`, \"A Cache defaults to strings\");\naccepts(`new Cache<number>().set(\"a\", 1);`, \"Cache<number> holds numbers\");\naccepts(`const __r: Record<\"a\" | \"b\", string> = mapValues({ a: 1, b: 2 }, String);`, \"mapValues keeps the keys and changes the values\");\n"
+  },
+  "review": [
+    {
+      "id": "generic-defaults-1",
+      "prompt": "What is `Event` when written without arguments, given `type Event<P = undefined>`?",
+      "options": [
+        "Error",
+        "Event<undefined>",
+        "Event<any>",
+        "Event<unknown>"
+      ],
+      "answer": 1,
+      "explanation": "The default fills in."
+    },
+    {
+      "id": "generic-defaults-2",
+      "prompt": "Which order is required?",
+      "options": [
+        "Defaults first",
+        "Required type parameters before ones with defaults",
+        "Any order",
+        "Alphabetical"
+      ],
+      "answer": 1,
+      "explanation": "Like function parameters."
+    }
+  ]
+}

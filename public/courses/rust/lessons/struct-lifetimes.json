@@ -1,0 +1,50 @@
+{
+  "id": "struct-lifetimes",
+  "moduleId": "rust-generics",
+  "order": 53,
+  "title": "Structs that Borrow",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# References inside structs\n\nA struct can hold references, as long as it doesn't outlive the data:\n\n```rust\nstruct Highlight<'a> {\n    text: &'a str,\n    start: usize,\n}\n\nimpl<'a> Highlight<'a> {\n    fn snippet(&self) -> &'a str { &self.text[self.start..] }\n}\n```\n\nThis is how parsers and tokenisers avoid copying: they hand out slices of the original input. If you'd rather not deal with lifetimes, store an owned `String` instead.\n",
+  "taskDescription": "Build a zero-copy tokeniser:\n\n- `struct Tokens<'a> { input: &'a str, pos: usize }` with `fn new(input: &'a str) -> Self`\n- `fn next_token(&mut self) -> Option<&'a str>`: skip spaces, then return the next run of non-space characters as a slice of the input\n- `fn rest(&self) -> &'a str`: the unread remainder (trimmed at the start)\n- `fn all_tokens(input: &str) -> Vec<&str>`\n",
+  "checklist": [
+    "Tokens::new",
+    "next_token",
+    "rest",
+    "all_tokens"
+  ],
+  "starterCode": "struct Tokens<'a> {\n    input: &'a str,\n    pos: usize,\n}\n",
+  "hints": [
+    "next_token: `let rest = &self.input[self.pos..]; let start = rest.len() - rest.trim_start().len(); ...` then find the next space with `find(' ')`."
+  ],
+  "solutionCode": "struct Tokens<'a> {\n    input: &'a str,\n    pos: usize,\n}\n\nimpl<'a> Tokens<'a> {\n    fn new(input: &'a str) -> Self {\n        Tokens { input, pos: 0 }\n    }\n\n    fn next_token(&mut self) -> Option<&'a str> {\n        let rest = &self.input[self.pos..];\n        let skipped = rest.len() - rest.trim_start().len();\n        let start = self.pos + skipped;\n        if start >= self.input.len() {\n            self.pos = self.input.len();\n            return None;\n        }\n        let tail = &self.input[start..];\n        let end = start + tail.find(char::is_whitespace).unwrap_or(tail.len());\n        self.pos = end;\n        Some(&self.input[start..end])\n    }\n\n    fn rest(&self) -> &'a str {\n        self.input[self.pos..].trim_start()\n    }\n}\n\nfn all_tokens(input: &str) -> Vec<&str> {\n    let mut t = Tokens::new(input);\n    let mut out = Vec::new();\n    while let Some(tok) = t.next_token() {\n        out.push(tok);\n    }\n    out\n}\n",
+  "validation": {
+    "testCode": "check!(\"next_token\", { let mut t = Tokens::new(\"  let x = 42\"); eq!(t.next_token(), Some(\"let\")); eq!(t.next_token(), Some(\"x\")); eq!(t.rest(), \"= 42\"); });\ncheck!(\"End\", { let mut t = Tokens::new(\"a \"); eq!(t.next_token(), Some(\"a\")); eq!(t.next_token(), None); eq!(t.next_token(), None); });\ncheck!(\"all_tokens\", { eq!(all_tokens(\" fn main ( ) \"), vec![\"fn\", \"main\", \"(\", \")\"]); eq!(all_tokens(\"\"), Vec::<&str>::new()); });\n"
+  },
+  "review": [
+    {
+      "id": "struct-lifetimes-1",
+      "prompt": "Why would a struct hold &'a str instead of String?",
+      "options": [
+        "It's required",
+        "To borrow from existing text without copying it",
+        "Strings can't be in structs",
+        "For mutability"
+      ],
+      "answer": 1,
+      "explanation": "Zero-copy parsing."
+    },
+    {
+      "id": "struct-lifetimes-2",
+      "prompt": "What does the 'a in Tokens<'a> promise?",
+      "options": [
+        "Nothing",
+        "A Tokens value can't outlive the text it borrows",
+        "The text is static",
+        "The struct is mutable"
+      ],
+      "answer": 1,
+      "explanation": "The borrow checker enforces it."
+    }
+  ]
+}

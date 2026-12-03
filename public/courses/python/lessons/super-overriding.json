@@ -1,0 +1,52 @@
+{
+  "id": "super-overriding",
+  "moduleId": "classes-deep",
+  "order": 86,
+  "title": "Overriding & super()",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Extending a parent's method\n\nA child class can **override** a method. `super()` calls the parent's version, so you can add to it instead of rewriting it:\n\n```python\nclass Employee:\n    def __init__(self, name, salary):\n        self.name = name\n        self.salary = salary\n\n    def describe(self):\n        return f\"{self.name} earns {self.salary}\"\n\nclass Manager(Employee):\n    def __init__(self, name, salary, team):\n        super().__init__(name, salary)   # let the parent set name and salary\n        self.team = team\n\n    def describe(self):\n        return super().describe() + f\" and manages {len(self.team)}\"\n```\n",
+  "taskDescription": "1. `class Vehicle` with `__init__(self, wheels)` and `describe()` returning `\"A vehicle with N wheels\"`\n2. `class Bike(Vehicle)` that always has 2 wheels and a `gears` attribute; `describe()` adds `\" and G gears\"` to the parent's text using `super()`\n3. `class Truck(Vehicle)` with `wheels` and `load_tonnes`; `describe()` adds `\", carrying T tonnes\"`\n",
+  "checklist": [
+    "Vehicle",
+    "Bike uses super",
+    "Truck uses super"
+  ],
+  "starterCode": "class Vehicle:\n    pass\n",
+  "hints": [
+    "`super().__init__(2)` inside Bike's `__init__`",
+    "`return super().describe() + f\" and {self.gears} gears\"`"
+  ],
+  "solutionCode": "class Vehicle:\n    def __init__(self, wheels):\n        self.wheels = wheels\n\n    def describe(self):\n        return f\"A vehicle with {self.wheels} wheels\"\n\nclass Bike(Vehicle):\n    def __init__(self, gears):\n        super().__init__(2)\n        self.gears = gears\n\n    def describe(self):\n        return super().describe() + f\" and {self.gears} gears\"\n\nclass Truck(Vehicle):\n    def __init__(self, wheels, load_tonnes):\n        super().__init__(wheels)\n        self.load_tonnes = load_tonnes\n\n    def describe(self):\n        return super().describe() + f\", carrying {self.load_tonnes} tonnes\"\n",
+  "validation": {
+    "testCode": "def test_vehicle():\n    \"\"\"Vehicle\"\"\"\n    assert Vehicle(4).describe() == \"A vehicle with 4 wheels\"\n\ndef test_bike():\n    \"\"\"Bike\"\"\"\n    b = Bike(21)\n    assert b.wheels == 2 and b.describe() == \"A vehicle with 2 wheels and 21 gears\" and isinstance(b, Vehicle)\n\ndef test_truck():\n    \"\"\"Truck\"\"\"\n    assert Truck(6, 12).describe() == \"A vehicle with 6 wheels, carrying 12 tonnes\"\n\ndef test_super():\n    \"\"\"Uses super()\"\"\"\n    assert CODE.count(\"super()\") >= 4, \"Use super() in both __init__ and describe.\"\n"
+  },
+  "review": [
+    {
+      "id": "super-overriding-1",
+      "prompt": "What does `super().__init__(...)` do?",
+      "options": [
+        "Creates a new parent object",
+        "Runs the parent class's __init__ on this object",
+        "Deletes the parent",
+        "Copies attributes"
+      ],
+      "answer": 1,
+      "explanation": "Let the parent do its setup."
+    },
+    {
+      "id": "super-overriding-2",
+      "prompt": "What does this print?",
+      "code": "class A:\n    def hi(self):\n        return 'A'\nclass B(A):\n    def hi(self):\n        return 'B' + super().hi()\nprint(B().hi())",
+      "options": [
+        "B",
+        "A",
+        "BA",
+        "AB"
+      ],
+      "answer": 2,
+      "explanation": "B's version adds to A's.",
+      "checkOutput": true
+    }
+  ]
+}

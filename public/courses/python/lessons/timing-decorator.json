@@ -1,0 +1,50 @@
+{
+  "id": "timing-decorator",
+  "moduleId": "decorators-deep",
+  "order": 125,
+  "title": "Practice: A Toolkit of Decorators",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Decorators in real projects\n\nCommon real-world decorators:\n\n- **validate** inputs before running\n- **cache** expensive results\n- **time** how long things take\n- **require** a condition (like a logged-in user)\n\n`time.perf_counter()` is the right clock for timing code: it's precise and never goes backwards.\n",
+  "taskDescription": "1. `timed(fn)` records how long each call takes (using `time.perf_counter`) in a list on the wrapper, `wrapper.times`\n2. `validate_positive(fn)` raises `ValueError(\"arguments must be positive\")` if any positional number argument is ≤ 0\n3. `requires_role(role)` is a decorator factory: the decorated function's first argument is a user dict, and it raises `PermissionError` unless `role in user[\"roles\"]`\n",
+  "checklist": [
+    "timed",
+    "validate_positive",
+    "requires_role"
+  ],
+  "starterCode": "import time\nfrom functools import wraps\n",
+  "hints": [
+    "`start = time.perf_counter()` before and append `time.perf_counter() - start` after.",
+    "`if any(isinstance(a, (int, float)) and a <= 0 for a in args): raise ValueError(...)`"
+  ],
+  "solutionCode": "import time\nfrom functools import wraps\n\ndef timed(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        start = time.perf_counter()\n        try:\n            return fn(*args, **kwargs)\n        finally:\n            wrapper.times.append(time.perf_counter() - start)\n    wrapper.times = []\n    return wrapper\n\ndef validate_positive(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        if any(isinstance(a, (int, float)) and a <= 0 for a in args):\n            raise ValueError(\"arguments must be positive\")\n        return fn(*args, **kwargs)\n    return wrapper\n\ndef requires_role(role):\n    def decorator(fn):\n        @wraps(fn)\n        def wrapper(user, *args, **kwargs):\n            if role not in user.get(\"roles\", []):\n                raise PermissionError(f\"{role} role required\")\n            return fn(user, *args, **kwargs)\n        return wrapper\n    return decorator\n",
+  "validation": {
+    "testCode": "def test_timed():\n    \"\"\"timed\"\"\"\n    @timed\n    def work(n):\n        return sum(range(n))\n    work(10); work(1000)\n    assert len(work.times) == 2 and all(t >= 0 for t in work.times) and work(3) == 3\n\ndef test_validate():\n    \"\"\"validate_positive\"\"\"\n    @validate_positive\n    def area(w, h):\n        return w * h\n    assert area(2, 3) == 6\n    try:\n        area(2, 0)\n    except ValueError as e:\n        assert str(e) == \"arguments must be positive\"\n    else:\n        assert False\n\ndef test_role():\n    \"\"\"requires_role\"\"\"\n    @requires_role(\"admin\")\n    def delete(user, item):\n        return f\"deleted {item}\"\n    assert delete({\"roles\": [\"admin\"]}, \"x\") == \"deleted x\"\n    try:\n        delete({\"roles\": [\"guest\"]}, \"x\")\n    except PermissionError:\n        pass\n    else:\n        assert False\n"
+  },
+  "review": [
+    {
+      "id": "timing-decorator-1",
+      "prompt": "Which clock is best for timing code?",
+      "options": [
+        "time.time()",
+        "time.perf_counter()",
+        "datetime.now()",
+        "time.sleep()"
+      ],
+      "answer": 1,
+      "explanation": "Precise and never goes backwards."
+    },
+    {
+      "id": "timing-decorator-2",
+      "prompt": "Why put the timing in a finally block?",
+      "options": [
+        "Speed",
+        "So the time is still recorded if the function raises",
+        "It's required",
+        "To hide errors"
+      ],
+      "answer": 1,
+      "explanation": "finally always runs."
+    }
+  ]
+}

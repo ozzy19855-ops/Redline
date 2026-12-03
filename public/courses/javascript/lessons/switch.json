@@ -1,0 +1,56 @@
+{
+  "id": "switch",
+  "moduleId": "js-logic",
+  "order": 24,
+  "title": "switch Statements",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Choosing between many values\n\n```js\nconst day = 6;\nswitch (day) {\n  case 6:\n  case 7:\n    console.log(\"Weekend\");\n    break;\n  case 1:\n    console.log(\"Monday again...\");\n    break;\n  default:\n    console.log(\"Weekday\");\n}\n```\n\n- `switch` compares with `===`.\n- **`break`** stops it. Without it, execution \"falls through\" into the next case.\n- Stacking cases (like `6` and `7`) lets them share code.\n- `default` runs when nothing matches.\n",
+  "taskDescription": "Read a traffic-light colour with `prompt` and print what to do, using a `switch`:\n\n| Input | Print |\n|---|---|\n| `green` | `Go` |\n| `amber` or `yellow` | `Get ready` |\n| `red` | `Stop` |\n| anything else | `Unknown colour` |\n\nLower-case the input first, so `RED` also works.\n",
+  "checklist": [
+    "Use a switch",
+    "Shared amber/yellow case",
+    "default case",
+    "Case-insensitive"
+  ],
+  "starterCode": "const colour = prompt(\"Colour?\");\n",
+  "hints": [
+    "`switch (colour.toLowerCase()) { ... }`",
+    "Put `case \"amber\":` and `case \"yellow\":` one after the other."
+  ],
+  "solutionCode": "const colour = prompt(\"Colour?\");\n\nswitch (colour.toLowerCase()) {\n  case \"green\":\n    console.log(\"Go\");\n    break;\n  case \"amber\":\n  case \"yellow\":\n    console.log(\"Get ready\");\n    break;\n  case \"red\":\n    console.log(\"Stop\");\n    break;\n  default:\n    console.log(\"Unknown colour\");\n}\n",
+  "validation": {
+    "testCode": "test(\"Uses switch\", () => assert(/switch\\s*\\(/.test(source), \"Use a switch statement.\"));\nconst cases = [[\"green\", \"Go\"], [\"AMBER\", \"Get ready\"], [\"yellow\", \"Get ready\"], [\"Red\", \"Stop\"], [\"blue\", \"Unknown colour\"]];\nfor (const [input, want] of cases) {\n  test(`${input} → ${want}`, async () => {\n    const out = (await run([input])).trim();\n    assert(same(out, want), `For ${input} you printed \"${out}\".`);\n  });\n}\n",
+    "stdin": [
+      "red"
+    ]
+  },
+  "review": [
+    {
+      "id": "switch-1",
+      "prompt": "What does this print?",
+      "code": "switch (2) {\n  case 1: console.log(\"one\");\n  case 2: console.log(\"two\");\n  case 3: console.log(\"three\");\n}",
+      "options": [
+        "two\nthree",
+        "two",
+        "one\ntwo\nthree",
+        "three"
+      ],
+      "answer": 0,
+      "explanation": "With no break, it falls through into case 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "switch-2",
+      "prompt": "Which comparison does switch use?",
+      "options": [
+        "==",
+        "===",
+        "<",
+        "It depends"
+      ],
+      "answer": 1,
+      "explanation": "switch uses strict equality ===."
+    }
+  ]
+}

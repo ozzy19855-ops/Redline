@@ -1,0 +1,53 @@
+{
+  "id": "regex-basics",
+  "moduleId": "regex",
+  "order": 150,
+  "title": "Regular Expressions: First Patterns",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Searching text by pattern\n\nA **regular expression** (regex) describes a pattern of characters. Python's `re` module searches with them:\n\n```python\nimport re\nre.search(r\"\\d\", \"room 12\")            # finds the first digit\nre.fullmatch(r\"\\d{4}\", \"2026\")         # whole string must match\n```\n\nAlways write patterns as **raw strings** `r\"...\"` so backslashes work.\n\n| Pattern | Matches |\n|---|---|\n| `\\d` | a digit |\n| `\\w` | a letter, digit or `_` |\n| `\\s` | whitespace |\n| `.` | any character |\n| `+` | one or more of the previous |\n| `*` | zero or more |\n| `?` | optional |\n| `{4}` | exactly 4 |\n\n`re.search` returns a match object (truthy) or `None`.\n",
+  "taskDescription": "Write functions that return `True` or `False`:\n\n1. `is_pin(text)`: exactly 4 digits\n2. `has_digit(text)`: contains at least one digit anywhere\n3. `is_hex_colour(text)`: a `#` followed by exactly 6 characters that are digits or letters a–f (any case), e.g. `#dc2626`\n",
+  "checklist": [
+    "`is_pin` uses fullmatch",
+    "`has_digit` uses search",
+    "`is_hex_colour` uses a character class"
+  ],
+  "starterCode": "import re\n\n\ndef is_pin(text):\n    pass\n\n\ndef has_digit(text):\n    pass\n\n\ndef is_hex_colour(text):\n    pass\n",
+  "hints": [
+    "`bool(re.fullmatch(r\"\\d{4}\", text))`",
+    "`bool(re.search(r\"\\d\", text))`",
+    "`[0-9a-fA-F]{6}` matches six hex characters."
+  ],
+  "solutionCode": "import re\n\n\ndef is_pin(text):\n    return bool(re.fullmatch(r\"\\d{4}\", text))\n\n\ndef has_digit(text):\n    return bool(re.search(r\"\\d\", text))\n\n\ndef is_hex_colour(text):\n    return bool(re.fullmatch(r\"#[0-9a-fA-F]{6}\", text))\n",
+  "validation": {
+    "testCode": "def test_pin():\n    \"\"\"is_pin\"\"\"\n    assert is_pin(\"2026\") is True and is_pin(\"123\") is False and is_pin(\"12345\") is False and is_pin(\"12a4\") is False\n\ndef test_has_digit():\n    \"\"\"has_digit\"\"\"\n    assert has_digit(\"room 7\") is True and has_digit(\"no numbers\") is False\n\ndef test_hex():\n    \"\"\"is_hex_colour\"\"\"\n    assert is_hex_colour(\"#dc2626\") and is_hex_colour(\"#FAFAFA\")\n    assert not is_hex_colour(\"dc2626\") and not is_hex_colour(\"#dc262\") and not is_hex_colour(\"#dc262g\")\n"
+  },
+  "review": [
+    {
+      "id": "regex-basics-1",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(bool(re.search(r\"\\d\", \"abc\")), bool(re.search(r\"\\d\", \"a1\")))",
+      "options": [
+        "False True",
+        "True True",
+        "False False",
+        "True False"
+      ],
+      "answer": 0,
+      "explanation": "\\d matches a digit anywhere with search.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-basics-2",
+      "prompt": "Why write patterns as raw strings r\"...\"?",
+      "options": [
+        "They're faster",
+        "So backslashes reach re unchanged",
+        "They ignore case",
+        "They're required by Python"
+      ],
+      "answer": 1,
+      "explanation": "Without r, Python may treat \\d or \\b as its own escapes."
+    }
+  ]
+}

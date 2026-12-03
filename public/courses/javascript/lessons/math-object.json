@@ -1,0 +1,56 @@
+{
+  "id": "math-object",
+  "moduleId": "js-numbers-deep",
+  "order": 11,
+  "title": "The Math Object",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Built-in maths\n\n```js\nMath.round(2.5);    // 3\nMath.floor(2.9);    // 2   (down)\nMath.ceil(2.1);     // 3   (up)\nMath.trunc(-2.9);   // -2  (drops the decimals)\nMath.abs(-7);       // 7\nMath.max(3, 9, 1);  // 9\nMath.min(...[4, 2, 8]);   // 2  (spread an array)\nMath.sqrt(16);      // 4\n2 ** 10;            // 1024\nMath.random();      // 0 up to (not including) 1\n```\n\nA random whole number from `min` to `max`: `Math.floor(Math.random() * (max - min + 1)) + min`.\n",
+  "taskDescription": "1. `hypotenuse(a, b)` returns the long side of a right triangle, rounded to 2 decimal places (as a number)\n2. `clamp(n, low, high)` keeps `n` within the range\n3. `randInt(min, max)` returns a random whole number from min to max inclusive\n4. `roundTo(n, step)` rounds to the nearest multiple of `step` (`roundTo(17, 5)` gives 15, `roundTo(18, 5)` gives 20)\n",
+  "checklist": [
+    "hypotenuse",
+    "clamp",
+    "randInt",
+    "roundTo"
+  ],
+  "starterCode": "function hypotenuse(a, b) {\n\n}\n",
+  "hints": [
+    "`Math.round(Math.sqrt(a ** 2 + b ** 2) * 100) / 100`",
+    "`Math.min(Math.max(n, low), high)`",
+    "`Math.round(n / step) * step`"
+  ],
+  "solutionCode": "function hypotenuse(a, b) {\n  return Math.round(Math.sqrt(a ** 2 + b ** 2) * 100) / 100;\n}\n\nfunction clamp(n, low, high) {\n  return Math.min(Math.max(n, low), high);\n}\n\nfunction randInt(min, max) {\n  return Math.floor(Math.random() * (max - min + 1)) + min;\n}\n\nfunction roundTo(n, step) {\n  return Math.round(n / step) * step;\n}\n",
+  "validation": {
+    "testCode": "test(\"hypotenuse\", () => { eq(hypotenuse(3, 4), 5); eq(hypotenuse(1, 1), 1.41); });\ntest(\"clamp\", () => { eq(clamp(15, 0, 10), 10); eq(clamp(-3, 0, 10), 0); eq(clamp(5, 0, 10), 5); });\ntest(\"randInt\", () => {\n  const seen = new Set();\n  for (let i = 0; i < 2000; i++) seen.add(randInt(1, 6));\n  eq([...seen].sort(), [1, 2, 3, 4, 5, 6]);\n});\ntest(\"roundTo\", () => { eq(roundTo(17, 5), 15); eq(roundTo(18, 5), 20); eq(roundTo(0.3, 0.5), 0.5); });\n"
+  },
+  "review": [
+    {
+      "id": "math-object-1",
+      "prompt": "What does this print?",
+      "code": "console.log(Math.floor(-2.5));",
+      "options": [
+        "-3",
+        "-2",
+        "-2.5",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "floor always goes down.",
+      "checkOutput": true
+    },
+    {
+      "id": "math-object-2",
+      "prompt": "What does this print?",
+      "code": "console.log(Math.max(...[3, 7, 2]));",
+      "options": [
+        "7",
+        "3",
+        "NaN",
+        "[3, 7, 2]"
+      ],
+      "answer": 0,
+      "explanation": "Spread the array into arguments.",
+      "checkOutput": true
+    }
+  ]
+}

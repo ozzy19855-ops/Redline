@@ -1,0 +1,54 @@
+{
+  "id": "blocks-expressions",
+  "moduleId": "rust-functions",
+  "order": 12,
+  "title": "Blocks are Expressions",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Everything has a value\n\nIn Rust, `{ }` blocks, `if`, `match` and `loop` all produce values:\n\n```rust\nlet category = {\n    let bmi = weight / (height * height);\n    if bmi < 18.5 { \"under\" } else if bmi < 25.0 { \"healthy\" } else { \"over\" }\n};\n```\n\nThis lets you keep temporary variables inside a small block, and avoids mutable variables that are set in several branches.\n\n`return` exits the whole function early, which is handy for guard checks at the top.\n",
+  "taskDescription": "1. `fn shipping(weight_kg: f64, express: bool) -> f64`: base cost is 3.0 up to 1 kg, 5.0 up to 5 kg, otherwise 5.0 + 1.5 per kg over 5. Express doubles it. Compute it with a block or `if` expression, no `mut`.\n2. `fn safe_sqrt(x: f64) -> f64`: return `-1.0` early with `return` for negative input\n3. `fn bmi_category(weight: f64, height: f64) -> &'static str` using a block expression\n",
+  "checklist": [
+    "shipping",
+    "No mut",
+    "safe_sqrt early return",
+    "bmi_category"
+  ],
+  "starterCode": "fn shipping(weight_kg: f64, express: bool) -> f64 {\n    todo!()\n}\n\nfn safe_sqrt(x: f64) -> f64 {\n    todo!()\n}\n\nfn bmi_category(weight: f64, height: f64) -> &'static str {\n    todo!()\n}\n",
+  "hints": [
+    "`let base = if weight_kg <= 1.0 { 3.0 } else if weight_kg <= 5.0 { 5.0 } else { 5.0 + (weight_kg - 5.0) * 1.5 };`"
+  ],
+  "solutionCode": "fn shipping(weight_kg: f64, express: bool) -> f64 {\n    let base = if weight_kg <= 1.0 {\n        3.0\n    } else if weight_kg <= 5.0 {\n        5.0\n    } else {\n        5.0 + (weight_kg - 5.0) * 1.5\n    };\n    if express { base * 2.0 } else { base }\n}\n\nfn safe_sqrt(x: f64) -> f64 {\n    if x < 0.0 {\n        return -1.0;\n    }\n    x.sqrt()\n}\n\nfn bmi_category(weight: f64, height: f64) -> &'static str {\n    let bmi = {\n        let h2 = height * height;\n        weight / h2\n    };\n    if bmi < 18.5 { \"under\" } else if bmi < 25.0 { \"healthy\" } else { \"over\" }\n}\n",
+  "validation": {
+    "testCode": "check!(\"shipping\", { near!(shipping(0.5, false), 3.0); near!(shipping(3.0, true), 10.0); near!(shipping(7.0, false), 8.0); });\ncheck!(\"No mut\", { expect!(!has!(\"mut \"), \"Use expressions instead of mutable variables.\"); });\ncheck!(\"safe_sqrt\", { near!(safe_sqrt(16.0), 4.0); near!(safe_sqrt(-4.0), -1.0); expect!(has!(\"return\"), \"Return early for negative input.\"); });\ncheck!(\"bmi_category\", { eq!(bmi_category(50.0, 1.8), \"under\"); eq!(bmi_category(70.0, 1.8), \"healthy\"); eq!(bmi_category(90.0, 1.7), \"over\"); });\n"
+  },
+  "review": [
+    {
+      "id": "blocks-expressions-1",
+      "prompt": "What does this print?",
+      "code": "let x = {\n    let a = 3;\n    let b = 4;\n    a * b\n};\nprintln!(\"{x}\");",
+      "options": [
+        "12",
+        "()",
+        "7",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The block's last expression is its value.",
+      "checkOutput": true
+    },
+    {
+      "id": "blocks-expressions-2",
+      "prompt": "What does this print?",
+      "code": "let y = { 5; };\nprintln!(\"{:?}\", y);",
+      "options": [
+        "()",
+        "5",
+        "None",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "With a semicolon, the block's value is ().",
+      "checkOutput": true
+    }
+  ]
+}

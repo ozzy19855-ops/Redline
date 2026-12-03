@@ -1,0 +1,51 @@
+{
+  "id": "lazy-files",
+  "moduleId": "generators-deep",
+  "order": 119,
+  "title": "Processing Big Files Lazily",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Never load everything at once\n\nA file object is already a lazy iterator over lines. Chain generators to build a pipeline that uses almost no memory, however big the file:\n\n```python\ndef lines(path):\n    with open(path) as f:\n        for line in f:\n            yield line.rstrip(\"\\n\")\n\ndef non_empty(rows):\n    return (r for r in rows if r.strip())\n\ndef parse(rows):\n    for r in rows:\n        name, score = r.split(\",\")\n        yield name, int(score)\n\nbest = max(parse(non_empty(lines(\"scores.csv\"))), key=lambda t: t[1])\n```\n\nEach line flows through the whole pipeline before the next one is read.\n",
+  "taskDescription": "Build a log pipeline. Log lines look like `2024-06-01 ERROR disk full`.\n\n1. `read_lines(path)` yields lines without `\\n`\n2. `only_level(rows, level)` yields lines whose second word is `level`\n3. `messages(rows)` yields just the message part (everything after the second space)\n4. `error_messages(path)` combines them and returns a list of ERROR messages\n",
+  "checklist": [
+    "read_lines",
+    "only_level",
+    "messages",
+    "error_messages"
+  ],
+  "starterCode": "def read_lines(path):\n    pass\n",
+  "hints": [
+    "`with open(path) as f: for line in f: yield line.rstrip(\"\\n\")`",
+    "`r.split(\" \", 2)` gives date, level and message"
+  ],
+  "solutionCode": "def read_lines(path):\n    with open(path) as f:\n        for line in f:\n            yield line.rstrip(\"\\n\")\n\ndef only_level(rows, level):\n    for r in rows:\n        parts = r.split(\" \", 2)\n        if len(parts) == 3 and parts[1] == level:\n            yield r\n\ndef messages(rows):\n    for r in rows:\n        yield r.split(\" \", 2)[2]\n\ndef error_messages(path):\n    return list(messages(only_level(read_lines(path), \"ERROR\")))\n",
+  "validation": {
+    "testCode": "import inspect\n\ndef _write():\n    with open(\"app.log\", \"w\") as f:\n        f.write(\"2024-06-01 INFO started\\n2024-06-01 ERROR disk full\\n\\n2024-06-02 WARN slow\\n2024-06-02 ERROR out of memory here\\n\")\n\ndef test_pipeline():\n    \"\"\"error_messages\"\"\"\n    _write()\n    assert error_messages(\"app.log\") == [\"disk full\", \"out of memory here\"]\n\ndef test_generators():\n    \"\"\"The stages are generators\"\"\"\n    assert all(inspect.isgeneratorfunction(f) for f in (read_lines, only_level, messages))\n\ndef test_lazy():\n    \"\"\"read_lines is lazy\"\"\"\n    _write()\n    g = read_lines(\"app.log\")\n    assert next(g) == \"2024-06-01 INFO started\"\n"
+  },
+  "review": [
+    {
+      "id": "lazy-files-1",
+      "prompt": "Why chain generators to process a huge file?",
+      "options": [
+        "It's shorter",
+        "Only one line is in memory at a time",
+        "Files must be read that way",
+        "It sorts the file"
+      ],
+      "answer": 1,
+      "explanation": "Lazy pipelines use very little memory."
+    },
+    {
+      "id": "lazy-files-2",
+      "prompt": "What does `for line in f` read?",
+      "options": [
+        "The whole file at once",
+        "One line at a time",
+        "One character",
+        "Nothing until close"
+      ],
+      "answer": 1,
+      "explanation": "File objects are lazy iterators."
+    }
+  ]
+}

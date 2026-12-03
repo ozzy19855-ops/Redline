@@ -1,0 +1,50 @@
+{
+  "id": "traits-intro",
+  "moduleId": "rust-traits",
+  "order": 46,
+  "title": "Defining Traits",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Shared behaviour\n\nA **trait** describes behaviour that many types can share, like an interface:\n\n```rust\ntrait Describe {\n    fn describe(&self) -> String;\n}\n\nstruct Dog { name: String }\nimpl Describe for Dog {\n    fn describe(&self) -> String { format!(\"{} the dog\", self.name) }\n}\n\nfn announce(item: &impl Describe) {    // any type that implements Describe\n    println!(\"{}\", item.describe());\n}\n```\n\nYou can implement your own traits for built-in types too, like `impl Describe for i32`.\n",
+  "taskDescription": "1. `trait Area { fn area(&self) -> f64; fn name(&self) -> String; }`\n2. Structs `Circle { r: f64 }` and `Rect { w: f64, h: f64 }` implementing it (names `\"circle\"`, `\"rect\"`)\n3. `fn report(shape: &impl Area) -> String` → `\"rect: 6.00\"`\n4. Implement `Area` for `f64` too, treating the number as a square's side (name `\"square\"`)\n",
+  "checklist": [
+    "Area trait",
+    "Circle and Rect",
+    "report",
+    "Area for f64"
+  ],
+  "starterCode": "trait Area {\n    fn area(&self) -> f64;\n    fn name(&self) -> String;\n}\n",
+  "hints": [
+    "`impl Area for f64 { fn area(&self) -> f64 { self * self } fn name(&self) -> String { \"square\".to_string() } }`"
+  ],
+  "solutionCode": "use std::f64::consts::PI;\n\ntrait Area {\n    fn area(&self) -> f64;\n    fn name(&self) -> String;\n}\n\nstruct Circle {\n    r: f64,\n}\n\nstruct Rect {\n    w: f64,\n    h: f64,\n}\n\nimpl Area for Circle {\n    fn area(&self) -> f64 {\n        PI * self.r * self.r\n    }\n    fn name(&self) -> String {\n        \"circle\".to_string()\n    }\n}\n\nimpl Area for Rect {\n    fn area(&self) -> f64 {\n        self.w * self.h\n    }\n    fn name(&self) -> String {\n        \"rect\".to_string()\n    }\n}\n\nimpl Area for f64 {\n    fn area(&self) -> f64 {\n        self * self\n    }\n    fn name(&self) -> String {\n        \"square\".to_string()\n    }\n}\n\nfn report(shape: &impl Area) -> String {\n    format!(\"{}: {:.2}\", shape.name(), shape.area())\n}\n",
+  "validation": {
+    "testCode": "check!(\"Circle and Rect\", { near!(Circle { r: 1.0 }.area(), 3.14159265358979); near!(Rect { w: 2.0, h: 3.0 }.area(), 6.0); });\ncheck!(\"report\", { eq!(report(&Rect { w: 2.0, h: 3.0 }), \"rect: 6.00\"); eq!(report(&Circle { r: 2.0 }), \"circle: 12.57\"); });\ncheck!(\"f64\", { eq!(report(&3.0_f64), \"square: 9.00\"); });\n"
+  },
+  "review": [
+    {
+      "id": "traits-intro-1",
+      "prompt": "What is a trait most like?",
+      "options": [
+        "A struct",
+        "An interface: a set of methods types can implement",
+        "A module",
+        "A macro"
+      ],
+      "answer": 1,
+      "explanation": "Traits describe shared behaviour."
+    },
+    {
+      "id": "traits-intro-2",
+      "prompt": "Can you implement your own trait for a built-in type like i32?",
+      "options": [
+        "No",
+        "Yes",
+        "Only with unsafe",
+        "Only in the standard library"
+      ],
+      "answer": 1,
+      "explanation": "Your trait, any type."
+    }
+  ]
+}

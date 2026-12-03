@@ -1,0 +1,52 @@
+{
+  "id": "closures-intro",
+  "moduleId": "rust-functions",
+  "order": 15,
+  "title": "First Look at Closures",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Functions without names\n\nA **closure** is an anonymous function that can use variables from around it:\n\n```rust\nlet double = |x: i32| x * 2;\ndouble(4);   // 8\n\nlet bonus = 10;\nlet add_bonus = |x| x + bonus;   // captures bonus\nadd_bonus(5);                    // 15\n```\n\nClosures are perfect for passing behaviour into other functions:\n\n```rust\nfn apply_twice(f: impl Fn(i32) -> i32, x: i32) -> i32 { f(f(x)) }\napply_twice(|n| n + 3, 1);   // 7\n```\n\n`impl Fn(i32) -> i32` means \"any function or closure taking an i32 and returning an i32\". You'll meet `FnMut` and `FnOnce` later.\n",
+  "taskDescription": "1. `fn apply_twice(f: impl Fn(i32) -> i32, x: i32) -> i32`\n2. `fn make_adder(n: i32) -> impl Fn(i32) -> i32` returns a closure adding n (use `move`)\n3. `fn count_matching(values: &[i32], pred: impl Fn(i32) -> bool) -> usize`\n4. `fn transform_all(values: &[i32], f: impl Fn(i32) -> i32) -> Vec<i32>`\n",
+  "checklist": [
+    "apply_twice",
+    "make_adder",
+    "count_matching",
+    "transform_all"
+  ],
+  "starterCode": "fn apply_twice(f: impl Fn(i32) -> i32, x: i32) -> i32 {\n    todo!()\n}\n\nfn make_adder(n: i32) -> impl Fn(i32) -> i32 {\n    move |x| x\n}\n\nfn count_matching(values: &[i32], pred: impl Fn(i32) -> bool) -> usize {\n    todo!()\n}\n\nfn transform_all(values: &[i32], f: impl Fn(i32) -> i32) -> Vec<i32> {\n    todo!()\n}\n",
+  "hints": [
+    "make_adder: `move |x| x + n` (move copies n into the closure so it outlives the function)."
+  ],
+  "solutionCode": "fn apply_twice(f: impl Fn(i32) -> i32, x: i32) -> i32 {\n    f(f(x))\n}\n\nfn make_adder(n: i32) -> impl Fn(i32) -> i32 {\n    move |x| x + n\n}\n\nfn count_matching(values: &[i32], pred: impl Fn(i32) -> bool) -> usize {\n    let mut count = 0;\n    for &v in values {\n        if pred(v) {\n            count += 1;\n        }\n    }\n    count\n}\n\nfn transform_all(values: &[i32], f: impl Fn(i32) -> i32) -> Vec<i32> {\n    let mut out = Vec::new();\n    for &v in values {\n        out.push(f(v));\n    }\n    out\n}\n",
+  "validation": {
+    "testCode": "check!(\"apply_twice\", { eq!(apply_twice(|n| n * 3, 2), 18); });\ncheck!(\"make_adder\", { let add5 = make_adder(5); eq!(add5(10), 15); eq!(make_adder(-1)(1), 0); });\ncheck!(\"count_matching\", { eq!(count_matching(&[1, 2, 3, 4, 5, 6], |x| x % 2 == 0), 3); });\ncheck!(\"transform_all\", { eq!(transform_all(&[1, 2, 3], |x| x * x), vec![1, 4, 9]); });\n"
+  },
+  "review": [
+    {
+      "id": "closures-intro-1",
+      "prompt": "What does this print?",
+      "code": "let factor = 3;\nlet times = |x: i32| x * factor;\nprintln!(\"{}\", times(times(2)));",
+      "options": [
+        "18",
+        "6",
+        "9",
+        "12"
+      ],
+      "answer": 0,
+      "explanation": "2 * 3 = 6, 6 * 3 = 18.",
+      "checkOutput": true
+    },
+    {
+      "id": "closures-intro-2",
+      "prompt": "Why does make_adder need `move`?",
+      "options": [
+        "Style",
+        "The closure must own n, because n disappears when the function returns",
+        "To make it faster",
+        "Closures can't capture otherwise"
+      ],
+      "answer": 1,
+      "explanation": "move transfers captured values into the closure."
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "ternary",
+  "moduleId": "js-logic",
+  "order": 25,
+  "title": "The Conditional (Ternary) Operator",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# if/else in one line\n\n```js\ncondition ? valueIfTrue : valueIfFalse\n```\n\n```js\nconst n = 3;\nconst label = n === 1 ? \"item\" : \"items\";\nconsole.log(`${n} ${label}`);           // 3 items\n\nconst parity = n % 2 === 0 ? \"even\" : \"odd\";\n```\n\nIt's an **expression**, so it produces a value you can store, return or put in `${}`. Use it for short choices, and a full `if` for anything complex.\n",
+  "taskDescription": "Read a number `n` with `prompt` and print two lines, each built with a **ternary**:\n\n```\n3 items\n3 is odd\n```\n\nFor `1`, print `1 item`. For even numbers, print `even`.\n",
+  "checklist": [
+    "Item / items",
+    "Odd / even",
+    "Use ? :"
+  ],
+  "starterCode": "const n = Number(prompt(\"How many?\"));\n",
+  "hints": [
+    "`` `${n} ${n === 1 ? \"item\" : \"items\"}` ``",
+    "`n % 2 === 0` tests for even."
+  ],
+  "solutionCode": "const n = Number(prompt(\"How many?\"));\n\nconsole.log(`${n} ${n === 1 ? \"item\" : \"items\"}`);\nconsole.log(`${n} is ${n % 2 === 0 ? \"even\" : \"odd\"}`);\n",
+  "validation": {
+    "testCode": "test(\"Uses the ternary operator\", () => assert(/\\?[^?.:]+:/.test(source), \"Use condition ? a : b.\"));\ntest(\"One item\", async () => assert((await run([\"1\"])).includes(\"1 item\\n\"), \"1 should print \\\"1 item\\\".\"));\ntest(\"Even\", async () => assert((await run([\"4\"])).includes(\"4 is even\")));\n",
+    "expectedStdout": "3 items\n3 is odd\n",
+    "stdin": [
+      "3"
+    ]
+  },
+  "review": [
+    {
+      "id": "ternary-1",
+      "prompt": "What does this print?",
+      "code": "const score = 72;\nconsole.log(score >= 70 ? \"pass\" : \"fail\");",
+      "options": [
+        "pass",
+        "fail",
+        "true",
+        "72"
+      ],
+      "answer": 0,
+      "explanation": "72 >= 70 is true, so the first value is chosen.",
+      "checkOutput": true
+    },
+    {
+      "id": "ternary-2",
+      "prompt": "What does this print?",
+      "code": "const n = 0;\nconsole.log(n ? \"yes\" : \"no\");",
+      "options": [
+        "yes",
+        "no",
+        "0",
+        "false"
+      ],
+      "answer": 1,
+      "explanation": "0 is falsy.",
+      "checkOutput": true
+    }
+  ]
+}

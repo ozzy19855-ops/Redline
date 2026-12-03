@@ -1,0 +1,55 @@
+{
+  "id": "none-identity",
+  "moduleId": "decisions-deep",
+  "order": 27,
+  "title": "None, is and ==",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Nothing at all\n\n`None` means \"no value\". Functions without a `return` give `None`.\n\nCheck for it with `is`, not `==`:\n\n```python\nif result is None:\n    print(\"nothing found\")\n```\n\n- `==` asks \"are these **equal**?\"\n- `is` asks \"are these the **same object**?\"\n\n```python\na = [1, 2]\nb = [1, 2]\na == b   # True  (same contents)\na is b   # False (two different lists)\n```\n\nUse `is` only for `None`, `True` and `False`. For everything else use `==`.\n",
+  "taskDescription": "1. `describe(x)` returns `\"nothing\"` for `None`, `\"empty\"` for other falsy values (`0`, `\"\"`, `[]`), otherwise `\"something\"`\n2. `find_index(items, target)` returns the index of `target`, or `None` if it isn't there (no `.index()`)\n3. `greet(name=None)` returns `\"Hello, stranger\"` when no name is given, otherwise `\"Hello, <name>\"`\n",
+  "checklist": [
+    "describe",
+    "find_index",
+    "greet",
+    "Uses is None"
+  ],
+  "starterCode": "def describe(x):\n    pass\n\ndef find_index(items, target):\n    pass\n\ndef greet(name=None):\n    pass\n",
+  "hints": [
+    "Check `x is None` before `not x`.",
+    "`for i, item in enumerate(items): if item == target: return i`"
+  ],
+  "solutionCode": "def describe(x):\n    if x is None:\n        return \"nothing\"\n    if not x:\n        return \"empty\"\n    return \"something\"\n\ndef find_index(items, target):\n    for i, item in enumerate(items):\n        if item == target:\n            return i\n    return None\n\ndef greet(name=None):\n    if name is None:\n        return \"Hello, stranger\"\n    return f\"Hello, {name}\"\n",
+  "validation": {
+    "testCode": "def test_describe():\n    \"\"\"describe\"\"\"\n    assert [describe(None), describe(0), describe(\"\"), describe([]), describe(\"x\"), describe(5)] == [\"nothing\", \"empty\", \"empty\", \"empty\", \"something\", \"something\"]\n\ndef test_find_index():\n    \"\"\"find_index\"\"\"\n    assert find_index([\"a\", \"b\"], \"b\") == 1 and find_index([\"a\"], \"z\") is None and find_index([0], 0) == 0\n    assert \".index(\" not in CODE\n\ndef test_greet():\n    \"\"\"greet\"\"\"\n    assert greet() == \"Hello, stranger\" and greet(\"Ada\") == \"Hello, Ada\"\n\ndef test_is_none():\n    \"\"\"Uses is None\"\"\"\n    assert \"is None\" in CODE, \"Check for None with is.\"\n"
+  },
+  "review": [
+    {
+      "id": "none-identity-1",
+      "prompt": "What does this print?",
+      "code": "a = [1]\nb = [1]\nprint(a == b, a is b)",
+      "options": [
+        "True True",
+        "True False",
+        "False False",
+        "False True"
+      ],
+      "answer": 1,
+      "explanation": "Equal contents, different objects.",
+      "checkOutput": true
+    },
+    {
+      "id": "none-identity-2",
+      "prompt": "What does this print?",
+      "code": "def f():\n    pass\nprint(f())",
+      "options": [
+        "",
+        "None",
+        "pass",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "No return means None.",
+      "checkOutput": true
+    }
+  ]
+}

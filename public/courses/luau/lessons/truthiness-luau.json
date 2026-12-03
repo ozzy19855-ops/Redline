@@ -1,0 +1,54 @@
+{
+  "id": "truthiness-luau",
+  "moduleId": "luau-types",
+  "order": 9,
+  "title": "Booleans, nil & Truthiness",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Only two falsy values\n\nIn Luau, **only `false` and `nil` are falsy**. Everything else is truthy, including `0` and `\"\"`:\n\n```lua\nif 0 then print(\"0 is truthy!\") end        -- prints\nif \"\" then print(\"so is the empty string\") end\n```\n\nThis is different from JavaScript and Python!\n\n`not` flips a value: `not nil` is `true`.\n\nChecking whether something exists:\n\n```lua\nlocal player = players[name]\nif player == nil then\n  print(\"No such player\")\nend\n```\n",
+  "taskDescription": "For each value in `samples` (by index, 1 to 6), print `<index>: truthy` or `<index>: falsy`.\n\nThen write `isMissing(v)`, which returns `true` only when `v` is `nil`. `false` doesn't count as missing!\n",
+  "checklist": [
+    "Loop by index",
+    "truthy / falsy",
+    "isMissing"
+  ],
+  "starterCode": "local samples = {0, \"\", false, \"false\", {}, nil}\n\nfor i = 1, 6 do\n  local value = samples[i]\n  -- print i and whether value is truthy\nend\n\nlocal function isMissing(v)\n\nend\n",
+  "hints": [
+    "`print(i .. \": \" .. (if value then \"truthy\" else \"falsy\"))`",
+    "`return v == nil`"
+  ],
+  "solutionCode": "local samples = {0, \"\", false, \"false\", {}, nil}\n\nfor i = 1, 6 do\n  local value = samples[i]\n  print(i .. \": \" .. (if value then \"truthy\" else \"falsy\"))\nend\n\nlocal function isMissing(v)\n  return v == nil\nend\n",
+  "validation": {
+    "testCode": "test(\"isMissing\", function() eq(isMissing(nil), true); eq(isMissing(false), false); eq(isMissing(0), false) end)\n",
+    "expectedStdout": "1: truthy\n2: truthy\n3: falsy\n4: truthy\n5: truthy\n6: falsy\n",
+    "strictOutput": true
+  },
+  "review": [
+    {
+      "id": "truthiness-luau-1",
+      "prompt": "What does this print?",
+      "code": "print(not 0, not nil, not \"\")",
+      "options": [
+        "false\ttrue\tfalse",
+        "true\ttrue\ttrue",
+        "false\tfalse\tfalse",
+        "true\ttrue\tfalse"
+      ],
+      "answer": 0,
+      "explanation": "0 and \"\" are truthy in Luau, so not makes them false.",
+      "checkOutput": true
+    },
+    {
+      "id": "truthiness-luau-2",
+      "prompt": "Which values are falsy in Luau?",
+      "options": [
+        "0, \"\", nil, false",
+        "nil and false only",
+        "nil only",
+        "false only"
+      ],
+      "answer": 1,
+      "explanation": "Only nil and false."
+    }
+  ]
+}

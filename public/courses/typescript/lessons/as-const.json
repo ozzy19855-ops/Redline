@@ -1,0 +1,51 @@
+{
+  "id": "as-const",
+  "moduleId": "ts-arrays",
+  "order": 15,
+  "title": "as const & Literal Types",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Freezing values into types\n\nA `const` string has a **literal type**:\n\n```ts\nconst dir = \"north\";   // type: \"north\"\nlet dir2 = \"north\";    // type: string\n```\n\n`as const` does this for whole arrays and objects. Everything becomes readonly and literal:\n\n```ts\nconst SIZES = [\"S\", \"M\", \"L\"] as const;   // readonly [\"S\", \"M\", \"L\"]\ntype Size = (typeof SIZES)[number];       // \"S\" | \"M\" | \"L\"\n\nfunction pick(size: Size) {}\npick(\"M\");     // ok\npick(\"XL\");    // error\n```\n\n`(typeof SIZES)[number]` means \"the type of any item in SIZES\". You'll see much more of `typeof` later.\n",
+  "taskDescription": "1. `const LEVELS = [\"easy\", \"normal\", \"hard\"] as const;`\n2. `type Level = (typeof LEVELS)[number];`\n3. `lives(level: Level): number` returns 5, 3 or 1\n4. `nextLevel(level: Level): Level` returns the next level, staying on `\"hard\"` at the end\n",
+  "checklist": [
+    "LEVELS as const",
+    "Level type",
+    "lives",
+    "nextLevel"
+  ],
+  "starterCode": "// LEVELS and Level go here\n\nfunction lives(level: Level): number {\n\n}\n\nfunction nextLevel(level: Level): Level {\n\n}\n",
+  "hints": [
+    "Use `LEVELS.indexOf(level)` to find the position.",
+    "`LEVELS[Math.min(i + 1, LEVELS.length - 1)]`"
+  ],
+  "solutionCode": "const LEVELS = [\"easy\", \"normal\", \"hard\"] as const;\ntype Level = (typeof LEVELS)[number];\n\nfunction lives(level: Level): number {\n  return level === \"easy\" ? 5 : level === \"normal\" ? 3 : 1;\n}\n\nfunction nextLevel(level: Level): Level {\n  const i = LEVELS.indexOf(level);\n  return LEVELS[Math.min(i + 1, LEVELS.length - 1)];\n}\n",
+  "validation": {
+    "testCode": "test(\"lives\", () => eq(LEVELS.map(lives), [5, 3, 1]));\ntest(\"nextLevel\", () => eq(LEVELS.map(nextLevel), [\"normal\", \"hard\", \"hard\"]));\ntest(\"as const\", () => assert(/as\\s+const/.test(source), \"Use as const.\"));\nrejects(`lives(\"expert\");`, \"Only the three levels are allowed\");\naccepts(`const __l: Level = \"hard\";`, \"Level includes hard\");\nrejects(`const __l: Level = \"medium\";`, \"Level doesn't include medium\");\n"
+  },
+  "review": [
+    {
+      "id": "as-const-1",
+      "prompt": "What type does `let x = \"hi\";` get?",
+      "options": [
+        "\"hi\"",
+        "string",
+        "any",
+        "readonly string"
+      ],
+      "answer": 1,
+      "explanation": "let can change, so it widens to string."
+    },
+    {
+      "id": "as-const-2",
+      "prompt": "What does `as const` do to an array?",
+      "options": [
+        "Sorts it",
+        "Makes it readonly with literal types",
+        "Copies it",
+        "Turns it into an object"
+      ],
+      "answer": 1,
+      "explanation": "It freezes values into precise readonly types."
+    }
+  ]
+}

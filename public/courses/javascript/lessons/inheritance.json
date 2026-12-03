@@ -1,0 +1,56 @@
+{
+  "id": "inheritance",
+  "moduleId": "js-classes",
+  "order": 89,
+  "title": "Inheritance & super",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Building on another class\n\n```js\nclass Shape {\n  constructor(name) {\n    this.name = name;\n  }\n  area() {\n    return 0;\n  }\n  describe() {\n    return `${this.name} with area ${this.area().toFixed(2)}`;\n  }\n}\n\nclass Circle extends Shape {\n  constructor(r) {\n    super(\"Circle\");      // must call super before using this\n    this.r = r;\n  }\n  area() {                // override\n    return Math.PI * this.r ** 2;\n  }\n}\n\nnew Circle(1).describe();   // \"Circle with area 3.14\", using Circle's area()\n```\n\n- `extends` inherits all the parent's methods.\n- `super(...)` calls the parent constructor. `super.method()` calls the parent's version of a method.\n- `instanceof` checks the whole chain: a `Circle` is also a `Shape`.\n",
+  "taskDescription": "1. `class Employee` with `name` and `salary`, a method `annualPay()` (returns `salary`) and `toString()` returning `\"Ada (£50,000)\"`. Format the money with `toLocaleString(\"en-GB\")`.\n2. `class Manager extends Employee` with an extra `bonus` and a `reports` array:\n   - `annualPay()` is the salary plus the bonus\n   - `addReport(employee)`\n   - `toString()` adds `\" manages 2\"` to the end, using `super.toString()`\n3. `payroll(staff)` returns the total `annualPay()` of everyone. This is **polymorphism**: each object knows how to calculate its own pay.\n",
+  "checklist": [
+    "Employee",
+    "Manager extends Employee",
+    "super calls",
+    "payroll uses polymorphism"
+  ],
+  "starterCode": "class Employee {\n\n}\n\nclass Manager extends Employee {\n\n}\n\nfunction payroll(staff) {\n\n}\n",
+  "hints": [
+    "Manager's constructor: `constructor(name, salary, bonus) { super(name, salary); this.bonus = bonus; this.reports = []; }`",
+    "`annualPay() { return super.annualPay() + this.bonus; }`",
+    "`` toString() { return `${super.toString()} manages ${this.reports.length}`; } ``"
+  ],
+  "solutionCode": "class Employee {\n  constructor(name, salary) {\n    this.name = name;\n    this.salary = salary;\n  }\n\n  annualPay() {\n    return this.salary;\n  }\n\n  toString() {\n    return `${this.name} (£${this.salary.toLocaleString(\"en-GB\")})`;\n  }\n}\n\nclass Manager extends Employee {\n  constructor(name, salary, bonus) {\n    super(name, salary);\n    this.bonus = bonus;\n    this.reports = [];\n  }\n\n  annualPay() {\n    return super.annualPay() + this.bonus;\n  }\n\n  addReport(employee) {\n    this.reports.push(employee);\n  }\n\n  toString() {\n    return `${super.toString()} manages ${this.reports.length}`;\n  }\n}\n\nfunction payroll(staff) {\n  return staff.reduce((sum, person) => sum + person.annualPay(), 0);\n}\n",
+  "validation": {
+    "testCode": "test(\"Employee\", () => { const e = new Employee(\"Ada\", 50000); eq(e.annualPay(), 50000); eq(String(e), \"Ada (£50,000)\"); });\ntest(\"Manager\", () => {\n  const m = new Manager(\"Bo\", 70000, 5000);\n  assert(m instanceof Employee, \"Manager should extend Employee.\");\n  m.addReport(new Employee(\"A\", 1)); m.addReport(new Employee(\"B\", 1));\n  eq(m.annualPay(), 75000); eq(m.toString(), \"Bo (£70,000) manages 2\");\n});\ntest(\"Uses super\", () => assert(/super\\.toString\\(\\)/.test(source) && /super\\(/.test(source), \"Use super(...) and super.toString().\"));\ntest(\"payroll\", () => eq(payroll([new Employee(\"a\", 100), new Manager(\"b\", 200, 50)]), 350));\n"
+  },
+  "review": [
+    {
+      "id": "inheritance-1",
+      "prompt": "What does this print?",
+      "code": "class A {\n  hi() {\n    return \"A\";\n  }\n  talk() {\n    return this.hi();\n  }\n}\nclass B extends A {\n  hi() {\n    return \"B\";\n  }\n}\nconsole.log(new B().talk());",
+      "options": [
+        "B",
+        "A",
+        "AB",
+        "TypeError"
+      ],
+      "answer": 0,
+      "explanation": "talk calls this.hi(), and this is a B.",
+      "checkOutput": true
+    },
+    {
+      "id": "inheritance-2",
+      "prompt": "What does this print?",
+      "code": "class A {}\nclass B extends A {}\nconst b = new B();\nconsole.log(b instanceof A, b instanceof B);",
+      "options": [
+        "true true",
+        "false true",
+        "true false",
+        "false false"
+      ],
+      "answer": 0,
+      "explanation": "instanceof checks the whole inheritance chain.",
+      "checkOutput": true
+    }
+  ]
+}

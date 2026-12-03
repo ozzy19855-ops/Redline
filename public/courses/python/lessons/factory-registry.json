@@ -1,0 +1,51 @@
+{
+  "id": "factory-registry",
+  "moduleId": "oop-patterns",
+  "order": 218,
+  "title": "Factories & Registries",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Creating objects by name\n\nA **factory** creates the right kind of object from some input, like a shape name from a save file. A **registry** lets new kinds add themselves with a decorator:\n\n```python\nSHAPES = {}\n\ndef register(name):\n    def deco(cls):\n        SHAPES[name] = cls\n        return cls\n    return deco\n\n@register(\"circle\")\nclass Circle: ...\n\ndef make(name, **kwargs):\n    return SHAPES[name](**kwargs)\n```\n\nNow adding a shape needs no changes to `make`.\n",
+  "taskDescription": "1. `register(name)` is a class decorator that stores the class in `SHAPES`\n2. register `Circle(r)` as `\"circle\"`, `Rect(w, h)` as `\"rect\"` and `Square(side)` as `\"square\"` (a `Rect` subclass), each with `area()` rounded to 2 places\n3. `make(data)` takes a dict like `{\"type\": \"rect\", \"w\": 2, \"h\": 3}` and returns the right object, raising `ValueError(\"unknown shape: X\")` for unknown types\n4. `total_area(items)` makes every shape from a list of dicts and returns the sum of areas\n",
+  "checklist": [
+    "register",
+    "Shapes registered",
+    "make",
+    "total_area"
+  ],
+  "starterCode": "import math\n\nSHAPES = {}\n",
+  "hints": [
+    "`kind = data[\"type\"]`, then `SHAPES[kind](**{k: v for k, v in data.items() if k != \"type\"})`",
+    "Square: `super().__init__(side, side)`"
+  ],
+  "solutionCode": "import math\n\nSHAPES = {}\n\ndef register(name):\n    def deco(cls):\n        SHAPES[name] = cls\n        return cls\n    return deco\n\n@register(\"circle\")\nclass Circle:\n    def __init__(self, r):\n        self.r = r\n    def area(self):\n        return round(math.pi * self.r ** 2, 2)\n\n@register(\"rect\")\nclass Rect:\n    def __init__(self, w, h):\n        self.w, self.h = w, h\n    def area(self):\n        return round(self.w * self.h, 2)\n\n@register(\"square\")\nclass Square(Rect):\n    def __init__(self, side):\n        super().__init__(side, side)\n\ndef make(data):\n    kind = data.get(\"type\")\n    if kind not in SHAPES:\n        raise ValueError(f\"unknown shape: {kind}\")\n    return SHAPES[kind](**{k: v for k, v in data.items() if k != \"type\"})\n\ndef total_area(items):\n    return round(sum(make(d).area() for d in items), 2)\n",
+  "validation": {
+    "testCode": "def test_registry():\n    \"\"\"Shapes registered\"\"\"\n    assert SHAPES.get(\"circle\") is Circle and SHAPES.get(\"rect\") is Rect and SHAPES.get(\"square\") is Square\n    assert issubclass(Square, Rect) and \"@register\" in CODE\n\ndef test_make():\n    \"\"\"make\"\"\"\n    s = make({\"type\": \"square\", \"side\": 3})\n    assert isinstance(s, Square) and s.area() == 9 and make({\"type\": \"circle\", \"r\": 1}).area() == 3.14\n    try:\n        make({\"type\": \"blob\"})\n    except ValueError as e:\n        assert str(e) == \"unknown shape: blob\"\n    else:\n        assert False\n\ndef test_total():\n    \"\"\"total_area\"\"\"\n    assert total_area([{\"type\": \"rect\", \"w\": 2, \"h\": 3}, {\"type\": \"circle\", \"r\": 2}]) == 18.57\n\ndef test_extend():\n    \"\"\"New shapes plug in\"\"\"\n    @register(\"tri\")\n    class Tri:\n        def __init__(self, b, h):\n            self.b, self.h = b, h\n        def area(self):\n            return self.b * self.h / 2\n    assert make({\"type\": \"tri\", \"b\": 4, \"h\": 5}).area() == 10\n"
+  },
+  "review": [
+    {
+      "id": "factory-registry-1",
+      "prompt": "What does a registry decorator do?",
+      "options": [
+        "Runs the class",
+        "Stores the class in a lookup table under a name",
+        "Makes the class faster",
+        "Deletes the class"
+      ],
+      "answer": 1,
+      "explanation": "It records it and returns it unchanged."
+    },
+    {
+      "id": "factory-registry-2",
+      "prompt": "Why must a class decorator return the class?",
+      "options": [
+        "Style",
+        "Whatever it returns replaces the class name",
+        "To print it",
+        "It doesn't need to"
+      ],
+      "answer": 1,
+      "explanation": "Return None and the name becomes None."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "z-index",
+  "moduleId": "css-position",
+  "order": 38,
+  "title": "Layers & z-index",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# What's on top?\n\nWhen positioned elements overlap, **`z-index`** decides which is in front. Higher numbers win:\n\n```css\n.modal    { position: fixed; z-index: 100; }\n.backdrop { position: fixed; z-index: 90; }\n.tooltip  { position: absolute; z-index: 200; }\n```\n\n- `z-index` only works on **positioned** elements (anything but `static`), and on flex and grid items.\n- Some properties, like `opacity` below 1, `transform`, or a positioned element with a `z-index`, create a new **stacking context**. Children can never escape their parent's layer, however high their own `z-index` is.\n\nKeep a small scale of values, such as 10, 20, 30, …, rather than an arms race of `z-index: 99999`.\n",
+  "taskDescription": "Three cards overlap inside `.stack`, and a dialog sits over the page.\n\n1. Give `.back`, `.middle` and `.front` the z-indexes `1`, `2` and `3`, so the front card is on top\n2. `.backdrop` covers the window (`position: fixed; inset: 0`) with `z-index: 90`\n3. `.dialog` is fixed, above the backdrop, with `z-index: 100`\n",
+  "checklist": [
+    "Card order",
+    "Backdrop covers the page",
+    "Dialog on top"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Layers</title>\n    <style>\n      .card {\n        position: absolute;\n        top: 0;\n        width: 150px;\n        height: 150px;\n        background: #fde68a;\n        border: 1px solid #333;\n      }\n\n      .front {\n        z-index: 1;\n      }\n\n      .back {\n        z-index: 3;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"stack\" style=\"position: relative; height: 200px\">\n      <div class=\"card back\" style=\"left: 0\">Back</div>\n      <div class=\"card middle\" style=\"left: 60px\">Middle</div>\n      <div class=\"card front\" style=\"left: 120px\">Front</div>\n    </div>\n    <div class=\"backdrop\"></div>\n    <div class=\"dialog\">Hello!</div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.back { z-index: 1; } .middle { z-index: 2; } .front { z-index: 3; }`",
+    "`.dialog { position: fixed; top: 100px; left: 100px; z-index: 100; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Layers</title>\n    <style>\n      .card {\n        position: absolute;\n        top: 0;\n        width: 150px;\n        height: 150px;\n        background: #fde68a;\n        border: 1px solid #333;\n      }\n\n      .back { z-index: 1; }\n      .middle { z-index: 2; }\n      .front { z-index: 3; }\n\n      .backdrop {\n        position: fixed;\n        inset: 0;\n        background: rgb(0 0 0 / 40%);\n        z-index: 90;\n      }\n\n      .dialog {\n        position: fixed;\n        top: 100px;\n        left: 300px;\n        background: white;\n        padding: 24px;\n        z-index: 100;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"stack\" style=\"position: relative; height: 200px\">\n      <div class=\"card back\" style=\"left: 0\">Back</div>\n      <div class=\"card middle\" style=\"left: 60px\">Middle</div>\n      <div class=\"card front\" style=\"left: 120px\">Front</div>\n    </div>\n    <div class=\"backdrop\"></div>\n    <div class=\"dialog\">Hello!</div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const at = (x, y) => { const prev = []; for (const el of [\".backdrop\", \".dialog\"]) { const e = $(el); prev.push([e, e.style.display]); e.style.display = \"none\"; } const hit = document.elementFromPoint(x, y); for (const [e, d] of prev) e.style.display = d; return hit; };\ntest(\"Card order\", () => { const s = rect(\".stack\"); assert(at(s.left + 100, s.top + 50)?.classList.contains(\"middle\"), \"The middle card should cover the back one.\"); assert(at(s.left + 140, s.top + 50)?.classList.contains(\"front\"), \"The front card should be on top.\"); });\ntest(\"Backdrop\", () => { eq(css(\".backdrop\", \"position\"), \"fixed\"); eq(Math.round(rect(\".backdrop\").width), document.documentElement.clientWidth); eq(css(\".backdrop\", \"z-index\"), \"90\"); });\ntest(\"Dialog on top\", () => { const d = rect(\".dialog\"); eq(document.elementFromPoint(d.left + 5, d.top + 5), $(\".dialog\"), \"The dialog should be above the backdrop\"); eq(css(\".dialog\", \"z-index\"), \"100\"); });\n"
+  },
+  "review": [
+    {
+      "id": "z-index-1",
+      "prompt": "Why might z-index: 9999 not bring an element to the front?",
+      "options": [
+        "It's too big",
+        "Its parent's stacking context traps it",
+        "z-index only goes to 100",
+        "It needs !important"
+      ],
+      "answer": 1,
+      "explanation": "A child can't escape its parent's stacking context."
+    },
+    {
+      "id": "z-index-2",
+      "prompt": "Which elements does z-index affect?",
+      "options": [
+        "All elements",
+        "Positioned elements (and flex/grid items)",
+        "Only images",
+        "Only fixed elements"
+      ],
+      "answer": 1,
+      "explanation": "Static elements ignore z-index."
+    }
+  ]
+}

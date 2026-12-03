@@ -1,0 +1,50 @@
+{
+  "id": "collisions",
+  "moduleId": "luau-game-math",
+  "order": 69,
+  "title": "Collisions & Hitboxes",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Did they hit?\n\nPhysics engines are complex, but many game checks are simple maths:\n\n**Circle vs circle** (or sphere): touching if the distance between centres ≤ the sum of the radii.\n\n```lua\nlocal function circlesTouch(a, b)\n  local dx, dy = a.x - b.x, a.y - b.y\n  return dx * dx + dy * dy <= (a.r + b.r) ^ 2   -- compare squares: no sqrt needed\nend\n```\n\n**AABB** (axis-aligned bounding box): overlapping if they overlap on **both** axes:\n\n```lua\nlocal function boxesOverlap(a, b)\n  return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h\nend\n```\n\n**Point in box**, **range checks** for melee attacks, and **raycasts** for guns all build on the same ideas.\n",
+  "taskDescription": "1. `circlesTouch(a, b)` for `{x, y, r}`\n2. `boxesOverlap(a, b)` for `{x, y, w, h}` (touching edges don't count)\n3. `pointInBox(px, py, box)`, with edges counting\n4. `enemiesInRange(player, enemies, range)` returns the **names** of enemies within `range` of the player's `{x, y}`, sorted by distance (closest first)\n",
+  "checklist": [
+    "circlesTouch",
+    "boxesOverlap",
+    "pointInBox",
+    "enemiesInRange sorted"
+  ],
+  "starterCode": "local function circlesTouch(a, b)\n\nend\n\nlocal function boxesOverlap(a, b)\n\nend\n\nlocal function pointInBox(px, py, box)\n\nend\n\nlocal function enemiesInRange(player, enemies, range)\n\nend\n",
+  "hints": [
+    "enemiesInRange: collect `{name, d}` pairs with `d <= range`, sort by `d`, then map to names."
+  ],
+  "solutionCode": "local function circlesTouch(a, b)\n  local dx, dy = a.x - b.x, a.y - b.y\n  return dx * dx + dy * dy <= (a.r + b.r) ^ 2\nend\n\nlocal function boxesOverlap(a, b)\n  return a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h\nend\n\nlocal function pointInBox(px, py, box)\n  return px >= box.x and px <= box.x + box.w and py >= box.y and py <= box.y + box.h\nend\n\nlocal function enemiesInRange(player, enemies, range)\n  local hits = {}\n  for _, e in enemies do\n    local d = math.sqrt((e.x - player.x) ^ 2 + (e.y - player.y) ^ 2)\n    if d <= range then table.insert(hits, { name = e.name, d = d }) end\n  end\n  table.sort(hits, function(a, b) return a.d < b.d end)\n  local names = {}\n  for _, h in hits do table.insert(names, h.name) end\n  return names\nend\n",
+  "validation": {
+    "testCode": "test(\"circlesTouch\", function() eq(circlesTouch({x = 0, y = 0, r = 2}, {x = 3, y = 4, r = 3}), true); eq(circlesTouch({x = 0, y = 0, r = 1}, {x = 3, y = 4, r = 3}), false) end)\ntest(\"boxesOverlap\", function() eq(boxesOverlap({x = 0, y = 0, w = 10, h = 10}, {x = 5, y = 5, w = 10, h = 10}), true); eq(boxesOverlap({x = 0, y = 0, w = 10, h = 10}, {x = 10, y = 0, w = 5, h = 5}), false) end)\ntest(\"pointInBox\", function() local b = {x = 0, y = 0, w = 10, h = 5}; eq(pointInBox(10, 5, b), true); eq(pointInBox(11, 2, b), false) end)\ntest(\"enemiesInRange\", function() eq(enemiesInRange({x = 0, y = 0}, {{name = \"far\", x = 30, y = 0}, {name = \"mid\", x = 6, y = 8}, {name = \"near\", x = 3, y = 0}}, 10), {\"near\", \"mid\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "collisions-1",
+      "prompt": "Why compare squared distances in circle checks?",
+      "options": [
+        "It's more accurate",
+        "It avoids a slow square root",
+        "Luau requires it",
+        "To handle negatives"
+      ],
+      "answer": 1,
+      "explanation": "Comparing squares gives the same answer without sqrt."
+    },
+    {
+      "id": "collisions-2",
+      "prompt": "Two AABBs overlap when…",
+      "options": [
+        "They overlap on either axis",
+        "They overlap on both axes",
+        "Their centres match",
+        "They have the same size"
+      ],
+      "answer": 1,
+      "explanation": "Both x and y ranges must overlap."
+    }
+  ]
+}

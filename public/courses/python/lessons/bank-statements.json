@@ -1,0 +1,53 @@
+{
+  "id": "bank-statements",
+  "moduleId": "project-bank",
+  "order": 224,
+  "title": "Project: Statements",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Formatting a report\n\nA statement lists each transaction with a **running balance**. Since the history only stores changes, work out the starting balance first (current balance minus all changes), then replay the history.\n\nFormat specifiers line things up into columns:\n\n```python\nf\"{'deposit':<10}{'+':}{25.5:>9.2f}\"   # left-pad, right-align numbers\n```\n",
+  "taskDescription": "Add `statement(account)` returning lines:\n\n- first line: `Account 1001 (Ada)`\n- one line per history entry: the kind left-aligned in 10 characters, then `+` or `-`, the amount right-aligned in 9 with 2 decimals, then the running balance right-aligned in 11 with 2 decimals\n- last line: `Balance: 70.00`\n",
+  "checklist": [
+    "Header",
+    "Transaction lines",
+    "Running balance",
+    "Balance line"
+  ],
+  "starterCode": "class InsufficientFunds(Exception):\n    pass\n\nclass Account:\n    def __init__(self, number, owner, balance=0):\n        self.number = number\n        self.owner = owner\n        self._balance = balance\n        self.history = []\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance += amount\n        self.history.append((\"deposit\", amount))\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        if amount > self._balance:\n            raise InsufficientFunds(f\"balance is {self._balance}\")\n        self._balance -= amount\n        self.history.append((\"withdraw\", amount))\n\nclass SavingsAccount(Account):\n    def __init__(self, number, owner, balance=0, rate=0.02, max_withdrawals=3):\n        super().__init__(number, owner, balance)\n        self.rate = rate\n        self.max_withdrawals = max_withdrawals\n        self.withdrawals = 0\n\n    def withdraw(self, amount):\n        if self.withdrawals >= self.max_withdrawals:\n            raise InsufficientFunds(\"withdrawal limit reached\")\n        super().withdraw(amount)\n        self.withdrawals += 1\n\n    def add_interest(self):\n        interest = round(self._balance * self.rate, 2)\n        if interest > 0:\n            self.deposit(interest)\n        return interest\n\n    def new_month(self):\n        self.withdrawals = 0\n\nclass Bank:\n    def __init__(self):\n        self.accounts = {}\n        self._next = 1000\n\n    def open(self, owner, kind=\"current\", balance=0):\n        self._next += 1\n        number = str(self._next)\n        cls = SavingsAccount if kind == \"savings\" else Account\n        self.accounts[number] = cls(number, owner, balance)\n        return number\n\n    def get(self, number):\n        if number not in self.accounts:\n            raise KeyError(f\"no account {number}\")\n        return self.accounts[number]\n\n    def transfer(self, src, dst, amount):\n        a, b = self.get(src), self.get(dst)\n        a.withdraw(amount)\n        b.deposit(amount)\n",
+  "hints": [
+    "`start = account.balance - sum(a if k == \"deposit\" else -a for k, a in account.history)`",
+    "`f\"{kind:<10}{sign}{amount:>9.2f}{running:>11.2f}\"`"
+  ],
+  "solutionCode": "class InsufficientFunds(Exception):\n    pass\n\nclass Account:\n    def __init__(self, number, owner, balance=0):\n        self.number = number\n        self.owner = owner\n        self._balance = balance\n        self.history = []\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance += amount\n        self.history.append((\"deposit\", amount))\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        if amount > self._balance:\n            raise InsufficientFunds(f\"balance is {self._balance}\")\n        self._balance -= amount\n        self.history.append((\"withdraw\", amount))\n\nclass SavingsAccount(Account):\n    def __init__(self, number, owner, balance=0, rate=0.02, max_withdrawals=3):\n        super().__init__(number, owner, balance)\n        self.rate = rate\n        self.max_withdrawals = max_withdrawals\n        self.withdrawals = 0\n\n    def withdraw(self, amount):\n        if self.withdrawals >= self.max_withdrawals:\n            raise InsufficientFunds(\"withdrawal limit reached\")\n        super().withdraw(amount)\n        self.withdrawals += 1\n\n    def add_interest(self):\n        interest = round(self._balance * self.rate, 2)\n        if interest > 0:\n            self.deposit(interest)\n        return interest\n\n    def new_month(self):\n        self.withdrawals = 0\n\nclass Bank:\n    def __init__(self):\n        self.accounts = {}\n        self._next = 1000\n\n    def open(self, owner, kind=\"current\", balance=0):\n        self._next += 1\n        number = str(self._next)\n        cls = SavingsAccount if kind == \"savings\" else Account\n        self.accounts[number] = cls(number, owner, balance)\n        return number\n\n    def get(self, number):\n        if number not in self.accounts:\n            raise KeyError(f\"no account {number}\")\n        return self.accounts[number]\n\n    def transfer(self, src, dst, amount):\n        a, b = self.get(src), self.get(dst)\n        a.withdraw(amount)\n        b.deposit(amount)\n\ndef statement(account):\n    lines = [f\"Account {account.number} ({account.owner})\"]\n    running = account.balance - sum(a if k == \"deposit\" else -a for k, a in account.history)\n    for kind, amount in account.history:\n        running += amount if kind == \"deposit\" else -amount\n        sign = \"+\" if kind == \"deposit\" else \"-\"\n        lines.append(f\"{kind:<10}{sign}{amount:>9.2f}{running:>11.2f}\")\n    lines.append(f\"Balance: {account.balance:.2f}\")\n    return lines\n",
+  "validation": {
+    "testCode": "def test_statement():\n    \"\"\"statement\"\"\"\n    b = Bank()\n    n = b.open(\"Ada\", balance=20)\n    acc = b.get(n)\n    acc.deposit(100)\n    acc.withdraw(50)\n    assert statement(acc) == [\n        \"Account 1001 (Ada)\",\n        \"deposit   +   100.00     120.00\",\n        \"withdraw  -    50.00      70.00\",\n        \"Balance: 70.00\",\n    ]\n\ndef test_empty():\n    \"\"\"No transactions\"\"\"\n    acc = Account(\"7\", \"Bo\", 5)\n    assert statement(acc) == [\"Account 7 (Bo)\", \"Balance: 5.00\"]\n"
+  },
+  "review": [
+    {
+      "id": "bank-statements-1",
+      "prompt": "What does this print?",
+      "code": "print(f\"{'ab':<4}|{3.5:>6.2f}|\")",
+      "options": [
+        "ab  |  3.50|",
+        "ab|3.50|",
+        "  ab|3.50  |",
+        "ab  |3.50  |"
+      ],
+      "answer": 0,
+      "explanation": "Left-align in 4, right-align in 6.",
+      "checkOutput": true
+    },
+    {
+      "id": "bank-statements-2",
+      "prompt": "How do you get the opening balance from a history of changes?",
+      "options": [
+        "It's always 0",
+        "Current balance minus the sum of all changes",
+        "The first deposit",
+        "The largest amount"
+      ],
+      "answer": 1,
+      "explanation": "Undo every change."
+    }
+  ]
+}

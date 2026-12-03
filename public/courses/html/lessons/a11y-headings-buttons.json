@@ -1,0 +1,50 @@
+{
+  "id": "a11y-headings-buttons",
+  "moduleId": "accessibility",
+  "order": 67,
+  "title": "Buttons, Links & Headings",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Use the right element\n\n| Need | Use | Not |\n|---|---|---|\n| Do something (open, save, toggle) | `<button>` | a `<div onclick>` |\n| Go somewhere | `<a href>` | a `<button>` that changes the location |\n| Structure | headings in order | bold paragraphs that look like headings |\n\nA `<div>` with a click handler **isn't reachable with the keyboard** and isn't announced as a button. A real `<button>` gives you focus, the Enter and Space keys, and the right role, all for free.\n\nIcon-only buttons need an accessible name:\n\n```html\n<button aria-label=\"Close dialog\">×</button>\n<button><svg aria-hidden=\"true\">...</svg><span class=\"visually-hidden\">Search</span></button>\n```\n\nHeadings should form an outline with **no skipped levels** (h1 → h2 → h3, never h1 → h3).\n",
+  "taskDescription": "1. Turn the clickable `div.like` into a real `<button class=\"like\">`, keeping its click behaviour\n2. Give the `×` button `aria-label=\"Close\"`\n3. Fix the heading levels so they go h1 → h2 → h3, with no skips. (The `h4`s should become `h2`s, and the `h5` an `h3`.)\n4. Replace the \"fake heading\" `<p class=\"title\">Comments</p>` with a real `h2`\n",
+  "checklist": [
+    "Real button",
+    "aria-label",
+    "Heading order",
+    "Real heading"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Semantics</title>\n  </head>\n  <body>\n    <h1>My post</h1>\n    <h4>Introduction</h4>\n    <h5>Background</h5>\n    <h4>Details</h4>\n    <div class=\"like\" onclick=\"this.textContent = 'Liked'\">Like</div>\n    <button class=\"close\">×</button>\n    <p class=\"title\"><b>Comments</b></p>\n  </body>\n</html>\n",
+  "hints": [
+    "`<button class=\"like\" onclick=\"this.textContent = 'Liked'\">Like</button>`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Semantics</title>\n  </head>\n  <body>\n    <h1>My post</h1>\n    <h2>Introduction</h2>\n    <h3>Background</h3>\n    <h2>Details</h2>\n    <button class=\"like\" onclick=\"this.textContent = 'Liked'\">Like</button>\n    <button class=\"close\" aria-label=\"Close\">×</button>\n    <h2>Comments</h2>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Like is a button\", () => { const b = $(\".like\"); assert(b?.tagName === \"BUTTON\", \"Use a real <button>.\"); b.click(); eq(b.textContent, \"Liked\"); });\ntest(\"Close label\", () => eq(attr(\".close\", \"aria-label\"), \"Close\"));\ntest(\"Heading order\", () => { const levels = $$(\"h1, h2, h3, h4, h5, h6\").map((h) => Number(h.tagName[1])); for (let i = 1; i < levels.length; i++) assert(levels[i] <= levels[i - 1] + 1, `Heading levels skip from h${levels[i - 1]} to h${levels[i]}.`); eq(levels.filter((l) => l === 1).length, 1, \"Number of h1\"); });\ntest(\"Comments heading\", () => { assert($$(\"h2\").some((h) => h.textContent.trim() === \"Comments\"), \"Make Comments a real <h2>.\"); assert(!has(\"p.title\"), \"Remove the fake heading.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "a11y-headings-buttons-1",
+      "prompt": "Why is <div onclick> worse than <button>?",
+      "options": [
+        "It's slower",
+        "It can't be focused or used with the keyboard, and isn't announced as a button",
+        "It can't be styled",
+        "It can't have text"
+      ],
+      "answer": 1,
+      "explanation": "Buttons come with keyboard and accessibility built in."
+    },
+    {
+      "id": "a11y-headings-buttons-2",
+      "prompt": "An icon-only button needs…",
+      "options": [
+        "A title tag",
+        "An accessible name, like aria-label",
+        "A border",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Screen readers need something to announce."
+    }
+  ]
+}

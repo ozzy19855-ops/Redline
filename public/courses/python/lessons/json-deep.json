@@ -1,0 +1,53 @@
+{
+  "id": "json-deep",
+  "moduleId": "files-deep",
+  "order": 101,
+  "title": "JSON in Depth",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# More control over JSON\n\n```python\nimport json\n\njson.dumps(data, indent=2)          # pretty-printed\njson.dumps(data, sort_keys=True)    # stable key order\njson.dumps({\"é\": 1}, ensure_ascii=False)   # keep non-English characters\njson.dumps(obj, default=str)        # how to handle types JSON doesn't know\n```\n\nJSON only knows dicts, lists, strings, numbers, `true/false` and `null`. Dates, sets and your own classes need converting. A `default` function is called for anything JSON can't handle:\n\n```python\ndef to_json(o):\n    if isinstance(o, set):\n        return sorted(o)\n    raise TypeError(f\"can't serialise {type(o).__name__}\")\n```\n",
+  "taskDescription": "1. `pretty(data)` returns JSON with an indent of 2 and sorted keys\n2. `encode(data)` returns compact JSON where sets become sorted lists and `datetime.date` objects become ISO strings (`\"2024-06-01\"`). Anything else unknown should raise `TypeError`\n3. `load_settings(text)` parses JSON and returns the dict, or `{}` if the text isn't valid JSON\n",
+  "checklist": [
+    "pretty",
+    "encode handles sets and dates",
+    "load_settings"
+  ],
+  "starterCode": "import json\nfrom datetime import date\n",
+  "hints": [
+    "`json.dumps(data, indent=2, sort_keys=True)`",
+    "Write a `default` function with `isinstance` checks.",
+    "Catch `json.JSONDecodeError`."
+  ],
+  "solutionCode": "import json\nfrom datetime import date\n\ndef pretty(data):\n    return json.dumps(data, indent=2, sort_keys=True)\n\ndef _default(o):\n    if isinstance(o, set):\n        return sorted(o)\n    if isinstance(o, date):\n        return o.isoformat()\n    raise TypeError(f\"can't serialise {type(o).__name__}\")\n\ndef encode(data):\n    return json.dumps(data, default=_default)\n\ndef load_settings(text):\n    try:\n        return json.loads(text)\n    except json.JSONDecodeError:\n        return {}\n",
+  "validation": {
+    "testCode": "def test_pretty():\n    \"\"\"pretty\"\"\"\n    assert pretty({\"b\": 1, \"a\": [1]}) == '{\\n  \"a\": [\\n    1\\n  ],\\n  \"b\": 1\\n}'\n\ndef test_encode():\n    \"\"\"encode\"\"\"\n    assert encode({\"tags\": {\"b\", \"a\"}, \"on\": date(2024, 6, 1)}) == '{\"tags\": [\"a\", \"b\"], \"on\": \"2024-06-01\"}'\n    try:\n        encode({\"x\": object()})\n    except TypeError:\n        pass\n    else:\n        assert False, \"Unknown types should raise TypeError.\"\n\ndef test_load():\n    \"\"\"load_settings\"\"\"\n    assert load_settings('{\"theme\": \"dark\"}') == {\"theme\": \"dark\"} and load_settings(\"{oops\") == {}\n"
+  },
+  "review": [
+    {
+      "id": "json-deep-1",
+      "prompt": "What does this print?",
+      "code": "import json\nprint(json.dumps({'a': None, 'b': True}))",
+      "options": [
+        "{\"a\": None, \"b\": True}",
+        "{\"a\": null, \"b\": true}",
+        "{'a': None, 'b': True}",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "JSON uses null and true.",
+      "checkOutput": true
+    },
+    {
+      "id": "json-deep-2",
+      "prompt": "Which can json.dumps handle without help?",
+      "options": [
+        "set",
+        "datetime",
+        "list of dicts",
+        "your own class"
+      ],
+      "answer": 2,
+      "explanation": "Only JSON-native types."
+    }
+  ]
+}

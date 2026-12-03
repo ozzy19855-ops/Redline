@@ -1,0 +1,52 @@
+{
+  "id": "modern-selectors",
+  "moduleId": "css-modern",
+  "order": 52,
+  "title": ":is(), :where() & :has()",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Powerful modern selectors\n\n```css\n/* :is() groups alternatives, and keeps the highest specificity */\n:is(h1, h2, h3):hover { color: crimson; }\narticle :is(h2, h3) { margin-top: 2rem; }\n\n/* :where() is the same, but with zero specificity: easy to override */\n:where(ul, ol) { padding-left: 1.2rem; }\n\n/* :has() is the \"parent selector\" */\n.card:has(img) { padding: 0; }                       /* cards that contain an image */\nform:has(input:invalid) button { opacity: 0.5; }     /* a form with an error */\nli:has(> input:checked) { text-decoration: line-through; }\nlabel:has(+ input:focus) { color: blue; }\n```\n\n`:has()` used to need JavaScript. Now CSS can style an element based on what's **inside** it or **after** it.\n",
+  "taskDescription": "1. Using `:is()`, make `h2` and `h3` inside `article` `crimson`, in **one** selector\n2. `.card:has(img)` gets `border: 3px solid gold`. Cards without images stay unbordered.\n3. When the form contains an invalid input, its `button` has `opacity: 0.5` (use `:has`)\n4. A `li` containing a checked checkbox gets `text-decoration: line-through`\n",
+  "checklist": [
+    ":is() grouping",
+    ":has(img)",
+    "Form with an error",
+    "li with a checked box"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>:has</title>\n  </head>\n  <body>\n    <article><h2>Title</h2><h3>Subtitle</h3><h4>Small</h4></article>\n    <div class=\"card\"><img alt=\"\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E\">With image</div>\n    <div class=\"card plain\">No image</div>\n    <form><input required><button>Send</button></form>\n    <ul><li><input type=\"checkbox\" checked> Done</li><li><input type=\"checkbox\"> To do</li></ul>\n  </body>\n</html>\n",
+  "hints": [
+    "`article :is(h2, h3) { color: crimson; }`",
+    "`form:has(input:invalid) button { opacity: 0.5; }`",
+    "`li:has(input:checked) { text-decoration: line-through; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>:has</title>\n    <style>\n      article :is(h2, h3) {\n        color: crimson;\n      }\n\n      .card:has(img) {\n        border: 3px solid gold;\n      }\n\n      form:has(input:invalid) button {\n        opacity: 0.5;\n      }\n\n      li:has(input:checked) {\n        text-decoration: line-through;\n      }\n    </style>\n  </head>\n  <body>\n    <article><h2>Title</h2><h3>Subtitle</h3><h4>Small</h4></article>\n    <div class=\"card\"><img alt=\"\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E\">With image</div>\n    <div class=\"card plain\">No image</div>\n    <form><input required><button>Send</button></form>\n    <ul><li><input type=\"checkbox\" checked> Done</li><li><input type=\"checkbox\"> To do</li></ul>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\":is\", () => { eq(css(\"article h2\", \"color\"), rgb(\"crimson\")); eq(css(\"article h3\", \"color\"), rgb(\"crimson\")); assert(css(\"article h4\", \"color\") !== rgb(\"crimson\"), \"Only h2 and h3.\"); assert(/:is\\(/.test(source), \"Use :is().\"); });\ntest(\"Card with image\", () => { eq(css(\".card:not(.plain)\", \"border-top-width\"), \"3px\"); eq(css(\".card:not(.plain)\", \"border-top-color\"), rgb(\"gold\")); eq(css(\".plain\", \"border-top-style\"), \"none\"); });\ntest(\"Invalid form\", () => { eq(css(\"form button\", \"opacity\"), \"0.5\"); $(\"form input\").value = \"ok\"; eq(css(\"form button\", \"opacity\"), \"1\", \"Once valid\"); });\ntest(\"Checked item\", () => { const [a, b] = $$(\"li\"); eq(css(a, \"text-decoration-line\"), \"line-through\"); eq(css(b, \"text-decoration-line\"), \"none\"); });\n"
+  },
+  "review": [
+    {
+      "id": "modern-selectors-1",
+      "prompt": "What does .card:has(img) select?",
+      "options": [
+        "Images inside cards",
+        "Cards that contain an image",
+        "Cards next to an image",
+        "Every card"
+      ],
+      "answer": 1,
+      "explanation": ":has selects the element based on its contents."
+    },
+    {
+      "id": "modern-selectors-2",
+      "prompt": "What's special about :where()?",
+      "options": [
+        "It's faster",
+        "It adds zero specificity",
+        "It selects parents",
+        "It only works on lists"
+      ],
+      "answer": 1,
+      "explanation": "Rules using :where are easy to override."
+    }
+  ]
+}

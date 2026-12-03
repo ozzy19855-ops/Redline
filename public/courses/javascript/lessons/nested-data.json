@@ -1,0 +1,56 @@
+{
+  "id": "nested-data",
+  "moduleId": "js-objects-deep",
+  "order": 69,
+  "title": "Working with Nested Data",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Data inside data\n\nAPI responses are usually objects inside arrays inside objects. Combine destructuring, optional chaining and array methods to dig in:\n\n```js\nconst { data: { users = [] } = {} } = response;\nconst emails = users.map((u) => u.contact?.email).filter(Boolean);\n```\n\nUpdating nested data **immutably** means copying each level you change:\n\n```js\nconst updated = { ...state, user: { ...state.user, name: \"Bo\" } };\n```\n",
+  "taskDescription": "`ORDERS` look like `{ id, customer: { name, address: { city } }, items: [{ sku, qty, price }] }`.\n\n1. `orderTotal(order)` returns the total of `qty × price`, rounded to 2 places\n2. `citiesOf(orders)` returns the unique cities in first-seen order (some orders have no address)\n3. `bestCustomer(orders)` returns the name of the customer who spent the most in total\n4. `renameCity(order, city)` returns a new order with the city changed, without changing the original (create the address if missing)\n",
+  "checklist": [
+    "orderTotal",
+    "citiesOf",
+    "bestCustomer",
+    "renameCity is immutable"
+  ],
+  "starterCode": "function orderTotal(order) {\n\n}\n",
+  "hints": [
+    "`order.items.reduce((t, i) => t + i.qty * i.price, 0)`",
+    "citiesOf: `orders.map((o) => o.customer.address?.city).filter(Boolean)` then a Set",
+    "renameCity: `{ ...order, customer: { ...order.customer, address: { ...order.customer.address, city } } }`"
+  ],
+  "solutionCode": "function orderTotal(order) {\n  return Math.round(order.items.reduce((t, i) => t + i.qty * i.price, 0) * 100) / 100;\n}\n\nfunction citiesOf(orders) {\n  return [...new Set(orders.map((o) => o.customer.address?.city).filter(Boolean))];\n}\n\nfunction bestCustomer(orders) {\n  const spent = {};\n  for (const o of orders) spent[o.customer.name] = (spent[o.customer.name] ?? 0) + orderTotal(o);\n  return Object.entries(spent).reduce((a, b) => (b[1] > a[1] ? b : a))[0];\n}\n\nfunction renameCity(order, city) {\n  return { ...order, customer: { ...order.customer, address: { ...order.customer.address, city } } };\n}\n",
+  "validation": {
+    "testCode": "const ORDERS = [\n  { id: 1, customer: { name: \"Ada\", address: { city: \"Leeds\" } }, items: [{ sku: \"a\", qty: 2, price: 1.25 }, { sku: \"b\", qty: 1, price: 10 }] },\n  { id: 2, customer: { name: \"Bo\" }, items: [{ sku: \"c\", qty: 3, price: 5 }] },\n  { id: 3, customer: { name: \"Ada\", address: { city: \"York\" } }, items: [{ sku: \"a\", qty: 1, price: 4 }] },\n  { id: 4, customer: { name: \"Cy\", address: { city: \"Leeds\" } }, items: [] },\n];\ntest(\"orderTotal\", () => { eq(orderTotal(ORDERS[0]), 12.5); eq(orderTotal(ORDERS[3]), 0); });\ntest(\"citiesOf\", () => eq(citiesOf(ORDERS), [\"Leeds\", \"York\"]));\ntest(\"bestCustomer\", () => eq(bestCustomer(ORDERS), \"Ada\"));\ntest(\"renameCity is immutable\", () => {\n  const r = renameCity(ORDERS[0], \"Hull\");\n  eq(r.customer.address.city, \"Hull\"); eq(ORDERS[0].customer.address.city, \"Leeds\");\n  eq(renameCity(ORDERS[1], \"Bath\").customer, { name: \"Bo\", address: { city: \"Bath\" } });\n  eq(ORDERS[1].customer, { name: \"Bo\" });\n});\n"
+  },
+  "review": [
+    {
+      "id": "nested-data-1",
+      "prompt": "What does this print?",
+      "code": "const s = { u: { n: 1 } };\nconst t = { ...s, u: { ...s.u, n: 2 } };\nconsole.log(s.u.n, t.u.n);",
+      "options": [
+        "1 2",
+        "2 2",
+        "1 1",
+        "2 1"
+      ],
+      "answer": 0,
+      "explanation": "Each changed level is copied.",
+      "checkOutput": true
+    },
+    {
+      "id": "nested-data-2",
+      "prompt": "What does this print?",
+      "code": "const { a: { b = 5 } = {} } = {};\nconsole.log(b);",
+      "options": [
+        "5",
+        "undefined",
+        "Error",
+        "{}"
+      ],
+      "answer": 0,
+      "explanation": "Defaults at each level.",
+      "checkOutput": true
+    }
+  ]
+}

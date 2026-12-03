@@ -1,0 +1,53 @@
+{
+  "id": "doctest-docs",
+  "moduleId": "testing",
+  "order": 203,
+  "title": "Doctests: Examples That Run",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Documentation you can trust\n\nA **doctest** is an example in a docstring that Python can run and check:\n\n```python\ndef square(n):\n    \"\"\"Return n squared.\n\n    >>> square(4)\n    16\n    >>> square(-3)\n    9\n    \"\"\"\n    return n * n\n\nimport doctest\ndoctest.run_docstring_examples(square, {\"square\": square})\n```\n\nThe text after `>>>` is run, and the next line is the expected output (exactly what the interactive shell would print, so strings appear with quotes). Doctests keep examples in your documentation correct as the code changes.\n",
+  "taskDescription": "Write `def initials(name):` returning initials with dots (`\"ada lovelace\"` → `\"A.L.\"`). Give it a docstring containing **at least three** doctest examples, including an empty string giving `''`.\n\nThen write `check_docs()` that runs the doctests for `initials` with `doctest.DocTestFinder` and `doctest.DocTestRunner`, returning `(attempted, failed)`.\n",
+  "checklist": [
+    "initials works",
+    "Three or more doctest examples",
+    "All examples pass",
+    "check_docs returns the counts"
+  ],
+  "starterCode": "import doctest\n\n\ndef initials(name):\n    pass\n\n\ndef check_docs():\n    pass\n",
+  "hints": [
+    "`\"\".join(part[0].upper() + \".\" for part in name.split())`",
+    "`runner = doctest.DocTestRunner(verbose=False)` then `for test in doctest.DocTestFinder().find(initials, \"initials\", globs={\"initials\": initials}): runner.run(test, out=lambda s: None)` and `return runner.tries, runner.failures`"
+  ],
+  "solutionCode": "import doctest\n\n\ndef initials(name):\n    \"\"\"Return the initials of a name, with dots.\n\n    >>> initials(\"ada lovelace\")\n    'A.L.'\n    >>> initials(\"Grace Brewster Hopper\")\n    'G.B.H.'\n    >>> initials(\"\")\n    ''\n    \"\"\"\n    return \"\".join(part[0].upper() + \".\" for part in name.split())\n\n\ndef check_docs():\n    runner = doctest.DocTestRunner(verbose=False)\n    for test in doctest.DocTestFinder().find(initials, \"initials\", globs={\"initials\": initials}):\n        runner.run(test, out=lambda s: None)\n    return runner.tries, runner.failures\n",
+  "validation": {
+    "testCode": "def test_initials():\n    \"\"\"initials works\"\"\"\n    assert initials(\"ada lovelace\") == \"A.L.\"\n    assert initials(\"\") == \"\"\n\ndef test_examples():\n    \"\"\"Three or more doctest examples\"\"\"\n    doc = initials.__doc__ or \"\"\n    assert doc.count(\">>>\") >= 3, \"Add at least three >>> examples to the docstring.\"\n\ndef test_pass():\n    \"\"\"All examples pass\"\"\"\n    tries, failures = check_docs()\n    assert tries >= 3 and failures == 0, f\"tries={tries}, failures={failures}\"\n"
+  },
+  "review": [
+    {
+      "id": "doctest-docs-1",
+      "prompt": "What does a doctest compare?",
+      "options": [
+        "Types",
+        "The printed result of each >>> line with the expected text below it",
+        "Docstring length",
+        "Variable names"
+      ],
+      "answer": 1,
+      "explanation": "It must match exactly what the shell would show."
+    },
+    {
+      "id": "doctest-docs-2",
+      "prompt": "What does this print?",
+      "code": "print(repr(\"hi\"))",
+      "options": [
+        "'hi'",
+        "hi",
+        "\"hi\"",
+        "repr(hi)"
+      ],
+      "answer": 0,
+      "explanation": "The shell shows strings with quotes, doctests expect that form.",
+      "checkOutput": true
+    }
+  ]
+}

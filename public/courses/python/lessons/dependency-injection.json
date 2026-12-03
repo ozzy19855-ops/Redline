@@ -1,0 +1,51 @@
+{
+  "id": "dependency-injection",
+  "moduleId": "oop-patterns",
+  "order": 220,
+  "title": "Dependency Injection",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Hand objects what they need\n\nIf a class creates its own database, clock or email sender inside, you can't test it without the real thing. **Dependency injection** means passing those in:\n\n```python\nclass Reminder:\n    def __init__(self, clock, sender):\n        self.clock = clock\n        self.sender = sender\n```\n\nIn real use you pass the real clock; in tests you pass a fake one where you control the time. Same class, no patching needed.\n",
+  "taskDescription": "Write `class SubscriptionService(store, clock, mailer)`:\n\n- `store` is a dict-like object of `user → expiry date`\n- `clock` has `.today()` returning a `date`\n- `mailer` has `.send(to, message)`\n\n1. `subscribe(user, days)` sets expiry to today plus `days` (extending from the current expiry if it's still in the future)\n2. `is_active(user)` is `True` if the expiry is today or later\n3. `send_reminders(within)` sends `\"Your plan ends in N days\"` to every user expiring within `within` days (0 to within inclusive) and returns the count\n\nThen write `FakeClock(day)` and `FakeMailer` (which keeps a `sent` list of `(to, message)`) for testing.\n",
+  "checklist": [
+    "subscribe and extend",
+    "is_active",
+    "send_reminders",
+    "Fakes work"
+  ],
+  "starterCode": "from datetime import date, timedelta\n",
+  "hints": [
+    "`current = self.store.get(user)`; start from `max(current, today)` if there is one",
+    "FakeClock: `def today(self): return self.day`"
+  ],
+  "solutionCode": "from datetime import date, timedelta\n\nclass SubscriptionService:\n    def __init__(self, store, clock, mailer):\n        self.store = store\n        self.clock = clock\n        self.mailer = mailer\n\n    def subscribe(self, user, days):\n        today = self.clock.today()\n        current = self.store.get(user)\n        start = max(current, today) if current else today\n        self.store[user] = start + timedelta(days=days)\n\n    def is_active(self, user):\n        expiry = self.store.get(user)\n        return expiry is not None and expiry >= self.clock.today()\n\n    def send_reminders(self, within):\n        today = self.clock.today()\n        count = 0\n        for user, expiry in self.store.items():\n            left = (expiry - today).days\n            if 0 <= left <= within:\n                self.mailer.send(user, f\"Your plan ends in {left} days\")\n                count += 1\n        return count\n\nclass FakeClock:\n    def __init__(self, day):\n        self.day = day\n    def today(self):\n        return self.day\n\nclass FakeMailer:\n    def __init__(self):\n        self.sent = []\n    def send(self, to, message):\n        self.sent.append((to, message))\n",
+  "validation": {
+    "testCode": "from datetime import date as D\n\ndef _svc(day):\n    clock, mailer = FakeClock(day), FakeMailer()\n    return SubscriptionService({}, clock, mailer), clock, mailer\n\ndef test_subscribe():\n    \"\"\"subscribe and extend\"\"\"\n    s, clock, _ = _svc(D(2024, 6, 1))\n    s.subscribe(\"ada\", 30)\n    assert s.store[\"ada\"] == D(2024, 7, 1)\n    s.subscribe(\"ada\", 10)\n    assert s.store[\"ada\"] == D(2024, 7, 11)\n    clock.day = D(2024, 8, 1)\n    s.subscribe(\"ada\", 5)\n    assert s.store[\"ada\"] == D(2024, 8, 6)\n\ndef test_active():\n    \"\"\"is_active\"\"\"\n    s, clock, _ = _svc(D(2024, 6, 1))\n    s.subscribe(\"bo\", 3)\n    clock.day = D(2024, 6, 4)\n    assert s.is_active(\"bo\") and not s.is_active(\"nobody\")\n    clock.day = D(2024, 6, 5)\n    assert not s.is_active(\"bo\")\n\ndef test_reminders():\n    \"\"\"send_reminders\"\"\"\n    s, clock, mailer = _svc(D(2024, 6, 1))\n    s.subscribe(\"a\", 2)\n    s.subscribe(\"b\", 9)\n    s.subscribe(\"c\", 0)\n    assert s.send_reminders(3) == 2\n    assert sorted(mailer.sent) == [(\"a\", \"Your plan ends in 2 days\"), (\"c\", \"Your plan ends in 0 days\")]\n"
+  },
+  "review": [
+    {
+      "id": "dependency-injection-1",
+      "prompt": "What is dependency injection?",
+      "options": [
+        "Importing modules",
+        "Passing in the objects a class depends on instead of creating them inside",
+        "Using global variables",
+        "A security bug"
+      ],
+      "answer": 1,
+      "explanation": "Dependencies come from outside."
+    },
+    {
+      "id": "dependency-injection-2",
+      "prompt": "Why does it make testing easier?",
+      "options": [
+        "Tests run faster",
+        "You can pass fakes you control, like a clock set to any date",
+        "It removes bugs",
+        "Fewer imports"
+      ],
+      "answer": 1,
+      "explanation": "No real clocks or emails needed."
+    }
+  ]
+}

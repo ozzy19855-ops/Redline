@@ -1,0 +1,50 @@
+{
+  "id": "object-types",
+  "moduleId": "ts-objects",
+  "order": 16,
+  "title": "Object Types",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Describing an object's shape\n\n```ts\nconst player: { name: string; score: number } = { name: \"Ada\", score: 10 };\n\nplayer.score += 5;     // ok\nplayer.level = 2;      // error: Property 'level' does not exist\n```\n\nGive shapes a name with `type`:\n\n```ts\ntype Player = {\n  name: string;\n  score: number;\n};\n\nfunction promote(p: Player): Player {\n  return { ...p, score: p.score + 100 };\n}\n```\n\nMissing or wrongly typed properties are errors, so you can't forget a field.\n",
+  "taskDescription": "1. Define `type Book = { title: string; author: string; pages: number }`\n2. `describeBook(book: Book): string` returns `\"Dune by Frank Herbert (412 pages)\"`\n3. `thickest(books: Book[]): string` returns the title of the book with the most pages\n",
+  "checklist": [
+    "Book type",
+    "describeBook",
+    "thickest"
+  ],
+  "starterCode": "// type Book = ...\n",
+  "hints": [
+    "`` `${book.title} by ${book.author} (${book.pages} pages)` ``",
+    "Sort a copy by pages, or loop and remember the biggest."
+  ],
+  "solutionCode": "type Book = { title: string; author: string; pages: number };\n\nfunction describeBook(book: Book): string {\n  return `${book.title} by ${book.author} (${book.pages} pages)`;\n}\n\nfunction thickest(books: Book[]): string {\n  let best = books[0];\n  for (const b of books) if (b.pages > best.pages) best = b;\n  return best.title;\n}\n",
+  "validation": {
+    "testCode": "const dune = { title: \"Dune\", author: \"Frank Herbert\", pages: 412 };\ntest(\"describeBook\", () => eq(describeBook(dune), \"Dune by Frank Herbert (412 pages)\"));\ntest(\"thickest\", () => eq(thickest([dune, { title: \"Big\", author: \"X\", pages: 900 }, { title: \"Thin\", author: \"Y\", pages: 10 }]), \"Big\"));\nrejects(`describeBook({ title: \"A\", author: \"B\" });`, \"pages is required\");\nrejects(`const __b: Book = { title: \"A\", author: \"B\", pages: \"300\" };`, \"pages must be a number\");\n"
+  },
+  "review": [
+    {
+      "id": "object-types-1",
+      "prompt": "What separates properties in an object type?",
+      "options": [
+        "Only commas",
+        "Semicolons or commas",
+        "Only newlines",
+        "Pipes"
+      ],
+      "answer": 1,
+      "explanation": "Both ; and , are allowed."
+    },
+    {
+      "id": "object-types-2",
+      "prompt": "Given `type P = { x: number }`, is `const p: P = {}` ok?",
+      "options": [
+        "Yes",
+        "No: x is missing",
+        "Only with let",
+        "Yes, x becomes 0"
+      ],
+      "answer": 1,
+      "explanation": "Required properties must be present."
+    }
+  ]
+}

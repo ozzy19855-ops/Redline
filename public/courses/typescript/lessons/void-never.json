@@ -1,0 +1,50 @@
+{
+  "id": "void-never",
+  "moduleId": "ts-functions",
+  "order": 10,
+  "title": "void & never",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Returning nothing\n\n`void` means a function doesn't return a useful value:\n\n```ts\nfunction logScore(score: number): void {\n  console.log(`Score: ${score}`);\n}\n```\n\n`never` means the function **never finishes normally**. It always throws (or loops forever):\n\n```ts\nfunction fail(message: string): never {\n  throw new Error(message);\n}\n```\n\n`never` is useful because TypeScript knows code after `fail()` can't run:\n\n```ts\nfunction parseAge(text: string): number {\n  const n = Number(text);\n  if (Number.isNaN(n)) fail(\"Not a number\");\n  return n;\n}\n```\n",
+  "taskDescription": "1. `announce(winner: string): void` prints `🏆 winner`\n2. `crash(reason: string): never` throws an `Error` with the message `Crash: reason`\n3. `safeDivide(a: number, b: number): number` calls `crash(\"divide by zero\")` when `b` is 0, otherwise returns `a / b`\n",
+  "checklist": [
+    "announce returns void",
+    "crash returns never",
+    "safeDivide"
+  ],
+  "starterCode": "function announce(winner: string): void {\n\n}\n\nfunction crash(reason: string): never {\n\n}\n\nfunction safeDivide(a: number, b: number): number {\n\n}\n",
+  "hints": [
+    "`throw new Error(`Crash: ${reason}`);`",
+    "In safeDivide: `if (b === 0) crash(...)` then `return a / b;`"
+  ],
+  "solutionCode": "function announce(winner: string): void {\n  console.log(`🏆 ${winner}`);\n}\n\nfunction crash(reason: string): never {\n  throw new Error(`Crash: ${reason}`);\n}\n\nfunction safeDivide(a: number, b: number): number {\n  if (b === 0) crash(\"divide by zero\");\n  return a / b;\n}\n",
+  "validation": {
+    "testCode": "test(\"announce\", async () => eq(String(await capture(() => announce(\"Ada\"))), \"🏆 Ada\\n\"));\ntest(\"crash\", async () => eq((await throwsError(() => crash(\"boom\")))?.message, \"Crash: boom\"));\ntest(\"safeDivide\", async () => { eq(safeDivide(9, 3), 3); eq((await throwsError(() => safeDivide(1, 0)))?.message, \"Crash: divide by zero\"); });\nrejects(`const __n: number = announce(\"x\");`, \"announce returns void\");\n"
+  },
+  "review": [
+    {
+      "id": "void-never-1",
+      "prompt": "Which return type fits a function that always throws?",
+      "options": [
+        "void",
+        "undefined",
+        "never",
+        "null"
+      ],
+      "answer": 2,
+      "explanation": "never: it never returns normally."
+    },
+    {
+      "id": "void-never-2",
+      "prompt": "What does `void` tell callers?",
+      "options": [
+        "It returns null",
+        "Don't use the return value",
+        "It throws",
+        "It returns any"
+      ],
+      "answer": 1,
+      "explanation": "void means there's no useful return value."
+    }
+  ]
+}

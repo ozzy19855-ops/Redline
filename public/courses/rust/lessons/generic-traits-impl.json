@@ -1,0 +1,51 @@
+{
+  "id": "generic-traits-impl",
+  "moduleId": "rust-generics",
+  "order": 55,
+  "title": "Blanket Implementations",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Implementing a trait for many types at once\n\nYou can implement a trait for every type that meets a bound, a **blanket implementation**:\n\n```rust\ntrait Shout { fn shout(&self) -> String; }\n\nimpl<T: std::fmt::Display> Shout for T {\n    fn shout(&self) -> String { self.to_string().to_uppercase() + \"!\" }\n}\n\n42.shout();       // \"42!\"\n\"hi\".shout();     // \"HI!\"\n```\n\nThe standard library does this a lot: anything that implements `Display` automatically gets `to_string()`.\n\nExtension traits like this let you add methods to types you didn't write.\n",
+  "taskDescription": "1. `trait Describe { fn describe(&self) -> String; }` with a blanket impl for every `T: std::fmt::Debug`, producing `\"value: <debug form>\"`\n2. An extension trait `trait SliceStats { fn mean(&self) -> Option<f64>; fn spread(&self) -> Option<f64>; }` implemented for `[f64]` (spread = max − min)\n3. `fn summary<T: Describe>(items: &[T]) -> Vec<String>`\n",
+  "checklist": [
+    "Blanket Describe",
+    "SliceStats::mean",
+    "SliceStats::spread",
+    "summary"
+  ],
+  "starterCode": "trait Describe {\n    fn describe(&self) -> String;\n}\n\ntrait SliceStats {\n    fn mean(&self) -> Option<f64>;\n    fn spread(&self) -> Option<f64>;\n}\n",
+  "hints": [
+    "`impl<T: std::fmt::Debug> Describe for T { fn describe(&self) -> String { format!(\"value: {:?}\", self) } }`",
+    "`impl SliceStats for [f64] { ... }`"
+  ],
+  "solutionCode": "use std::fmt::Debug;\n\ntrait Describe {\n    fn describe(&self) -> String;\n}\n\nimpl<T: Debug> Describe for T {\n    fn describe(&self) -> String {\n        format!(\"value: {:?}\", self)\n    }\n}\n\ntrait SliceStats {\n    fn mean(&self) -> Option<f64>;\n    fn spread(&self) -> Option<f64>;\n}\n\nimpl SliceStats for [f64] {\n    fn mean(&self) -> Option<f64> {\n        if self.is_empty() { None } else { Some(self.iter().sum::<f64>() / self.len() as f64) }\n    }\n\n    fn spread(&self) -> Option<f64> {\n        let max = self.iter().copied().reduce(f64::max)?;\n        let min = self.iter().copied().reduce(f64::min)?;\n        Some(max - min)\n    }\n}\n\nfn summary<T: Describe>(items: &[T]) -> Vec<String> {\n    items.iter().map(|x| x.describe()).collect()\n}\n",
+  "validation": {
+    "testCode": "check!(\"Describe\", { eq!(5.describe(), \"value: 5\"); eq!(\"hi\".describe(), \"value: \\\"hi\\\"\"); eq!(vec![1, 2].describe(), \"value: [1, 2]\"); });\ncheck!(\"mean\", { let v = vec![1.0, 2.0, 6.0]; eq!(v.mean(), Some(3.0)); let e: Vec<f64> = vec![]; eq!(e.mean(), None); });\ncheck!(\"spread\", { eq!([4.0, -1.0, 2.5].spread(), Some(5.0)); });\ncheck!(\"summary\", { eq!(summary(&[Some(1), None]), vec![\"value: Some(1)\", \"value: None\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "generic-traits-impl-1",
+      "prompt": "What is a blanket implementation?",
+      "options": [
+        "An empty impl",
+        "Implementing a trait for every type that meets a bound",
+        "A default method",
+        "A macro"
+      ],
+      "answer": 1,
+      "explanation": "impl<T: Bound> Trait for T."
+    },
+    {
+      "id": "generic-traits-impl-2",
+      "prompt": "Why does every Display type have to_string()?",
+      "options": [
+        "Magic",
+        "The standard library has a blanket impl of ToString for T: Display",
+        "The compiler adds it",
+        "It doesn't"
+      ],
+      "answer": 1,
+      "explanation": "A real-world blanket impl."
+    }
+  ]
+}

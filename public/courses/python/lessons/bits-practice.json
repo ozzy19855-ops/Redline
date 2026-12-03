@@ -1,0 +1,55 @@
+{
+  "id": "bits-practice",
+  "moduleId": "bits-bytes",
+  "order": 240,
+  "title": "Practice: Packing Data",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Squeezing data into bits\n\nGames and file formats pack several small values into one number to save space. Shifts and masks pull them back out:\n\n```python\n# pack a colour into 24 bits: RRRRRRRR GGGGGGGG BBBBBBBB\npacked = (r << 16) | (g << 8) | b\nr = (packed >> 16) & 0xFF\ng = (packed >> 8) & 0xFF\nb = packed & 0xFF\n```\n\n`0xFF` is a **mask** with eight 1-bits: `& 0xFF` keeps only the lowest 8 bits.\n",
+  "taskDescription": "A game stores a tile in one 16-bit number:\n\n- bits 0-7: tile type (0-255)\n- bits 8-11: rotation (0-15)\n- bit 12: flipped (0 or 1)\n\n1. `pack_tile(kind, rotation, flipped)` returns the number (flipped is a bool)\n2. `unpack_tile(n)` returns `(kind, rotation, flipped)` with flipped as a bool\n3. `rotate(n)` returns the packed tile with rotation increased by 1 (wrapping 15 → 0), everything else unchanged\n",
+  "checklist": [
+    "pack_tile",
+    "unpack_tile",
+    "rotate"
+  ],
+  "starterCode": "def pack_tile(kind, rotation, flipped):\n    pass\n\ndef unpack_tile(n):\n    pass\n\ndef rotate(n):\n    pass\n",
+  "hints": [
+    "`kind | (rotation << 8) | (int(flipped) << 12)`",
+    "`rotation = (n >> 8) & 0xF`",
+    "rotate: unpack, change rotation with `(r + 1) & 0xF`, pack again"
+  ],
+  "solutionCode": "def pack_tile(kind, rotation, flipped):\n    return kind | (rotation << 8) | (int(flipped) << 12)\n\ndef unpack_tile(n):\n    return n & 0xFF, (n >> 8) & 0xF, bool((n >> 12) & 1)\n\ndef rotate(n):\n    kind, rotation, flipped = unpack_tile(n)\n    return pack_tile(kind, (rotation + 1) & 0xF, flipped)\n",
+  "validation": {
+    "testCode": "def test_pack():\n    \"\"\"pack_tile\"\"\"\n    assert pack_tile(5, 0, False) == 5 and pack_tile(255, 15, True) == 0x1FFF and pack_tile(1, 2, True) == 0x1201\n\ndef test_unpack():\n    \"\"\"unpack_tile\"\"\"\n    assert unpack_tile(0x1201) == (1, 2, True) and unpack_tile(pack_tile(77, 9, False)) == (77, 9, False)\n\ndef test_rotate():\n    \"\"\"rotate\"\"\"\n    assert unpack_tile(rotate(pack_tile(3, 15, True))) == (3, 0, True) and unpack_tile(rotate(pack_tile(3, 4, False))) == (3, 5, False)\n"
+  },
+  "review": [
+    {
+      "id": "bits-practice-1",
+      "prompt": "What does this print?",
+      "code": "print(0x1234 & 0xFF)",
+      "options": [
+        "52",
+        "18",
+        "4660",
+        "255"
+      ],
+      "answer": 0,
+      "explanation": "0x34 is 52.",
+      "checkOutput": true
+    },
+    {
+      "id": "bits-practice-2",
+      "prompt": "What does this print?",
+      "code": "print((0x1234 >> 8) & 0xFF)",
+      "options": [
+        "18",
+        "52",
+        "4660",
+        "12"
+      ],
+      "answer": 0,
+      "explanation": "0x12 is 18.",
+      "checkOutput": true
+    }
+  ]
+}

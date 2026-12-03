@@ -1,0 +1,51 @@
+{
+  "id": "type-inference",
+  "moduleId": "ts-basics",
+  "order": 3,
+  "title": "Type Inference",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Let TypeScript work it out\n\nYou rarely need to annotate variables. TypeScript **infers** the type from the starting value:\n\n```ts\nlet level = 1;        // inferred: number\nconst title = \"Boss\"; // inferred: \"Boss\" (a const can never change)\nlevel = \"two\";        // error: still an error. level is a number\n```\n\nHover-free rule of thumb:\n\n- **Infer** local variables that start with a value.\n- **Annotate** when there's no starting value, or when you want a wider type:\n\n```ts\nlet winner: string;          // no value yet, so annotate\nlet id: string | number = 5; // allow both (more on | later)\n```\n\nFunction return values are inferred too, so `const total = add(1, 2)` is a `number`.\n",
+  "taskDescription": "1. Declare `let coins = 0` (no annotation) and then add 25 to it\n2. Declare `let nickname: string;` with no value, then assign `\"Zed\"` on the next line\n3. Print `Zed: 25 coins`\n",
+  "checklist": [
+    "Inferred coins",
+    "Annotated nickname",
+    "Print it"
+  ],
+  "starterCode": "// Your code here\n",
+  "hints": [
+    "`let coins = 0; coins += 25;`",
+    "`let nickname: string;` then `nickname = \"Zed\";`"
+  ],
+  "solutionCode": "let coins = 0;\ncoins += 25;\nlet nickname: string;\nnickname = \"Zed\";\nconsole.log(`${nickname}: ${coins} coins`);\n",
+  "validation": {
+    "testCode": "test(\"coins is inferred\", () => assert(/let\\s+coins\\s*=\\s*0/.test(source), \"Write let coins = 0 with no annotation.\"));\ntest(\"nickname annotated without a value\", () => assert(/let\\s+nickname\\s*:\\s*string\\s*;/.test(source), \"Declare let nickname: string; on its own.\"));\nrejects(`coins = \"lots\";`, \"coins is inferred as a number\");\n",
+    "expectedStdout": "Zed: 25 coins\n"
+  },
+  "review": [
+    {
+      "id": "type-inference-1",
+      "prompt": "What type does `let total = 4.5;` get?",
+      "options": [
+        "any",
+        "number",
+        "float",
+        "4.5"
+      ],
+      "answer": 1,
+      "explanation": "TypeScript infers number."
+    },
+    {
+      "id": "type-inference-2",
+      "prompt": "When should you annotate a variable?",
+      "options": [
+        "Always",
+        "When it has no starting value",
+        "Never",
+        "Only for strings"
+      ],
+      "answer": 1,
+      "explanation": "Without a value there's nothing to infer from."
+    }
+  ]
+}

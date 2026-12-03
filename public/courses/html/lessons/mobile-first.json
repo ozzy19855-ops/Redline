@@ -1,0 +1,51 @@
+{
+  "id": "mobile-first",
+  "moduleId": "css-responsive",
+  "order": 43,
+  "title": "Mobile-First Design",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Start small, add more\n\n**Mobile-first** means writing the base CSS for small screens, then adding `min-width` queries to enhance the layout as space grows:\n\n```css\n/* base: phones */\n.layout { display: flex; flex-direction: column; }\n.sidebar { order: 2; }\n\n/* bigger screens */\n@media (min-width: 800px) {\n  .layout { flex-direction: row; }\n  .sidebar { order: 0; flex: 0 0 250px; }\n}\n```\n\nWhy mobile first?\n\n- Small screens get the simplest CSS, with no undoing.\n- It forces you to prioritise the content.\n- Most web traffic comes from phones.\n",
+  "taskDescription": "Make this layout mobile-first:\n\n- **Base (phones):** `.layout` is a flex **column**, and `nav a` links are `display: block` with `12px` padding (big tap targets)\n- **From `768px`:** `.layout` is a **row**, `.sidebar` is fixed at `200px` (`flex: 0 0 200px`), `.main` fills the rest (`flex: 1`), and nav links are `inline-block`\n\nOnly use `min-width` queries. No `max-width`!\n",
+  "checklist": [
+    "Column on phones",
+    "Big tap targets",
+    "Row from 768px",
+    "No max-width queries"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Mobile first</title>\n  </head>\n  <body>\n    <div class=\"layout\">\n      <aside class=\"sidebar\"><nav><a href=\"#\">One</a><a href=\"#\">Two</a></nav></aside>\n      <main class=\"main\"><h1>Content</h1></main>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "Base: `.layout { display: flex; flex-direction: column; }` and `nav a { display: block; padding: 12px; }`",
+    "Then `@media (min-width: 768px) { ... }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Mobile first</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <style>\n      .layout {\n        display: flex;\n        flex-direction: column;\n      }\n\n      nav a {\n        display: block;\n        padding: 12px;\n      }\n\n      @media (min-width: 768px) {\n        .layout {\n          flex-direction: row;\n        }\n\n        .sidebar {\n          flex: 0 0 200px;\n        }\n\n        .main {\n          flex: 1;\n        }\n\n        nav a {\n          display: inline-block;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"layout\">\n      <aside class=\"sidebar\"><nav><a href=\"#\">One</a><a href=\"#\">Two</a></nav></aside>\n      <main class=\"main\"><h1>Content</h1></main>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Phone\", async () => { const v = await viewport(400); eq(v.css(\".layout\", \"flex-direction\"), \"column\"); eq(v.css(\"nav a\", \"display\"), \"block\"); eq(v.css(\"nav a\", \"padding-top\"), \"12px\"); v.close(); });\ntest(\"Desktop\", async () => { const v = await viewport(1000); eq(v.css(\".layout\", \"flex-direction\"), \"row\"); eq(Math.round(v.rect(\".sidebar\").width), 200); eq(v.css(\"nav a\", \"display\"), \"inline-block\"); assert(v.rect(\".main\").width > 600, \".main should fill the rest.\"); v.close(); });\ntest(\"Only min-width\", () => assert(/min-width/.test(source) && !/max-width\\s*:\\s*\\d/.test(source.replace(/max-width:\\s*100%/g, \"\")), \"Use only min-width media queries.\"));\n"
+  },
+  "review": [
+    {
+      "id": "mobile-first-1",
+      "prompt": "In mobile-first CSS, the base styles (outside media queries) are for…",
+      "options": [
+        "Desktops",
+        "The smallest screens",
+        "Printers",
+        "Tablets only"
+      ],
+      "answer": 1,
+      "explanation": "Then min-width queries add enhancements."
+    },
+    {
+      "id": "mobile-first-2",
+      "prompt": "Which query type does mobile-first mainly use?",
+      "options": [
+        "max-width",
+        "min-width",
+        "orientation",
+        "resolution"
+      ],
+      "answer": 1,
+      "explanation": "min-width builds upwards."
+    }
+  ]
+}

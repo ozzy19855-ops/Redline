@@ -1,0 +1,53 @@
+{
+  "id": "graphs-bfs-python",
+  "moduleId": "algorithms-2",
+  "order": 241,
+  "title": "Graphs & Breadth-First Search",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Networks of things\n\nA **graph** is a set of nodes joined by edges, maps, friendships, dependencies. Store it as an adjacency dict:\n\n```python\ngraph = {\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [\"D\"], \"D\": []}\n```\n\n**Breadth-first search** explores outward in layers with a queue, so the first time it reaches a node is by a shortest path:\n\n```python\nfrom collections import deque\n\ndef distances(graph, start):\n    dist = {start: 0}\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        for nxt in graph.get(node, []):\n            if nxt not in dist:\n                dist[nxt] = dist[node] + 1\n                queue.append(nxt)\n    return dist\n```\n\n**Depth-first search** (with recursion or a stack) dives deep first, useful for finding connected groups and cycles.\n",
+  "taskDescription": "1. `def distances(graph, start)` as above\n2. `def shortest_path(graph, start, goal)`: the list of nodes along a shortest path, or `None` (track each node's parent)\n3. `def has_cycle(graph)`: True if the **directed** graph contains a cycle (DFS with \"visiting\" and \"done\" states)\n4. `def islands(grid)`: count groups of `\"#\"` cells connected up/down/left/right in a list of strings\n",
+  "checklist": [
+    "distances",
+    "shortest_path",
+    "has_cycle",
+    "islands"
+  ],
+  "starterCode": "from collections import deque\n",
+  "hints": [
+    "shortest_path: store `parent[nxt] = node` during BFS, then walk back from goal.",
+    "has_cycle: `state = {}`; a node seen again while still 'visiting' means a cycle."
+  ],
+  "solutionCode": "from collections import deque\n\n\ndef distances(graph, start):\n    dist = {start: 0}\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        for nxt in graph.get(node, []):\n            if nxt not in dist:\n                dist[nxt] = dist[node] + 1\n                queue.append(nxt)\n    return dist\n\n\ndef shortest_path(graph, start, goal):\n    parent = {start: None}\n    queue = deque([start])\n    while queue:\n        node = queue.popleft()\n        if node == goal:\n            path = []\n            while node is not None:\n                path.append(node)\n                node = parent[node]\n            return path[::-1]\n        for nxt in graph.get(node, []):\n            if nxt not in parent:\n                parent[nxt] = node\n                queue.append(nxt)\n    return None\n\n\ndef has_cycle(graph):\n    state = {}\n\n    def visit(node):\n        state[node] = \"visiting\"\n        for nxt in graph.get(node, []):\n            if state.get(nxt) == \"visiting\":\n                return True\n            if nxt not in state and visit(nxt):\n                return True\n        state[node] = \"done\"\n        return False\n\n    return any(node not in state and visit(node) for node in graph)\n\n\ndef islands(grid):\n    seen = set()\n    count = 0\n    for r, row in enumerate(grid):\n        for c, ch in enumerate(row):\n            if ch != \"#\" or (r, c) in seen:\n                continue\n            count += 1\n            stack = [(r, c)]\n            seen.add((r, c))\n            while stack:\n                y, x = stack.pop()\n                for ny, nx in ((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)):\n                    if 0 <= ny < len(grid) and 0 <= nx < len(grid[ny]) and grid[ny][nx] == \"#\" and (ny, nx) not in seen:\n                        seen.add((ny, nx))\n                        stack.append((ny, nx))\n    return count\n",
+  "validation": {
+    "testCode": "G = {\"A\": [\"B\", \"C\"], \"B\": [\"D\"], \"C\": [\"D\", \"E\"], \"D\": [\"F\"], \"E\": [\"F\"], \"F\": [], \"Z\": []}\n\ndef test_distances():\n    \"\"\"distances\"\"\"\n    assert distances(G, \"A\") == {\"A\": 0, \"B\": 1, \"C\": 1, \"D\": 2, \"E\": 2, \"F\": 3}\n\ndef test_path():\n    \"\"\"shortest_path\"\"\"\n    p = shortest_path(G, \"A\", \"F\")\n    assert p is not None and len(p) == 4 and p[0] == \"A\" and p[-1] == \"F\"\n    assert shortest_path(G, \"A\", \"Z\") is None\n\ndef test_cycle():\n    \"\"\"has_cycle\"\"\"\n    assert not has_cycle(G)\n    assert has_cycle({\"a\": [\"b\"], \"b\": [\"c\"], \"c\": [\"a\"]})\n    assert has_cycle({\"x\": [\"x\"]})\n\ndef test_islands():\n    \"\"\"islands\"\"\"\n    assert islands([\"##..#\", \"#...#\", \"..#..\", \".....\"]) == 3\n    assert islands([\"#.#\", \".#.\", \"#.#\"]) == 5\n"
+  },
+  "review": [
+    {
+      "id": "graphs-bfs-python-1",
+      "prompt": "Why does BFS find shortest paths in unweighted graphs?",
+      "options": [
+        "It's random",
+        "It explores in layers, nearest nodes first",
+        "It uses recursion",
+        "It sorts the nodes"
+      ],
+      "answer": 1,
+      "explanation": "The first visit is always by a shortest route."
+    },
+    {
+      "id": "graphs-bfs-python-2",
+      "prompt": "What does this print?",
+      "code": "from collections import deque\nq = deque([1, 2])\nq.append(3)\nprint(q.popleft(), list(q))",
+      "options": [
+        "1 [2, 3]",
+        "3 [1, 2]",
+        "1 [3, 2]",
+        "2 [1, 3]"
+      ],
+      "answer": 0,
+      "explanation": "A deque used as a queue: add at the right, take from the left.",
+      "checkOutput": true
+    }
+  ]
+}

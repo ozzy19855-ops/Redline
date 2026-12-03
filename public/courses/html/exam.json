@@ -1,0 +1,272 @@
+{
+  "title": "HTML & CSS Final Exam",
+  "timeLimitSeconds": 600,
+  "questionsPerAttempt": 5,
+  "passPercent": 80,
+  "pool": [
+    {
+      "id": "semantic-article",
+      "topic": "structure",
+      "type": "practical",
+      "title": "Semantic Blog Post",
+      "prompt": "Mark up a blog post with: an `article` containing a `header` (with an `h2` title and a `time` element with `datetime=\"2026-12-02\"`), two paragraphs, and a `footer` with the author's name.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <!-- article here -->\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <article>\n      <header>\n        <h2>Learning HTML</h2>\n        <time datetime=\"2026-12-02\">2 December 2026</time>\n      </header>\n      <p>HTML gives pages structure.</p>\n      <p>CSS makes them beautiful.</p>\n      <footer>By Nova</footer>\n    </article>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Article\", () => { assert(has(\"article > header > h2\") && has(\"article > footer\"), \"Add the article with a header and footer.\"); eq(attr(\"article time\", \"datetime\"), \"2026-12-02\"); eq($$(\"article > p\").length, 2, \"Paragraphs\"); });\n"
+      }
+    },
+    {
+      "id": "broken-list",
+      "topic": "structure",
+      "type": "debug",
+      "title": "Fix: Broken List & Table",
+      "prompt": "The list and table don't render correctly because of invalid HTML. Fix them: the `ul` must only contain `li` children (the nested items belong inside the \"Fruit\" item), and the table needs its rows wrapped in `tbody`, with header cells (`th`) in `thead`.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <ul>\n      <li>Fruit</li>\n      <ul><li>Apple</li><li>Pear</li></ul>\n      <li>Veg</li>\n    </ul>\n    <table>\n      <tr><td>Name</td><td>Age</td></tr>\n      <tr><td>Ada</td><td>36</td></tr>\n    </table>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <ul>\n      <li>Fruit\n        <ul><li>Apple</li><li>Pear</li></ul>\n      </li>\n      <li>Veg</li>\n    </ul>\n    <table>\n      <thead>\n        <tr><th>Name</th><th>Age</th></tr>\n      </thead>\n      <tbody>\n        <tr><td>Ada</td><td>36</td></tr>\n      </tbody>\n    </table>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"List\", () => { assert($$(\"body > ul > *\").every((el) => el.tagName === \"LI\"), \"Only li inside ul.\"); eq($$(\"body > ul > li\")[0].querySelectorAll(\"li\").length, 2, \"Nested items inside Fruit\"); });\ntest(\"Table\", () => { eq($$(\"thead th\").map((t) => t.textContent), [\"Name\", \"Age\"]); eq($$(\"tbody td\").map((t) => t.textContent), [\"Ada\", \"36\"]); });\n"
+      }
+    },
+    {
+      "id": "newsletter-form",
+      "topic": "forms",
+      "type": "practical",
+      "title": "Newsletter Form",
+      "prompt": "Build a `form` with a **labelled** required email input (`name=\"email\"`), a checkbox `name=\"weekly\"` labelled `Weekly digest`, a select `name=\"topic\"` with options `js`, `css` and `html` (`css` pre-selected), and a submit button.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <!-- form here -->\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <form>\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\" type=\"email\" required>\n      <input id=\"weekly\" name=\"weekly\" type=\"checkbox\"><label for=\"weekly\">Weekly digest</label>\n      <label for=\"topic\">Topic</label>\n      <select id=\"topic\" name=\"topic\">\n        <option value=\"js\">JavaScript</option>\n        <option value=\"css\" selected>CSS</option>\n        <option value=\"html\">HTML</option>\n      </select>\n      <button>Subscribe</button>\n    </form>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Form\", () => { const e = $(\"[name=email]\"); assert(e && e.type === \"email\" && e.required && e.labels.length, \"Labelled, required email input.\"); const w = $(\"[name=weekly]\"); assert(w && w.type === \"checkbox\" && same(w.labels[0]?.textContent, \"Weekly digest\"), \"Labelled checkbox.\"); eq([...$(\"[name=topic]\").options].map((o) => o.value), [\"js\", \"css\", \"html\"]); eq($(\"[name=topic]\").value, \"css\"); assert(has(\"form button\"), \"Add a submit button.\"); });\n"
+      }
+    },
+    {
+      "id": "label-bug",
+      "topic": "forms",
+      "type": "debug",
+      "title": "Fix: Unlabelled Inputs",
+      "prompt": "Clicking the labels doesn't focus the inputs, and the password field shows its text. Fix the label connections and the input type.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <form>\n      <label for=\"user\">Username</label>\n      <input id=\"username\" name=\"username\">\n      <label>Password</label>\n      <input id=\"password\" name=\"password\" type=\"text\">\n    </form>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <form>\n      <label for=\"username\">Username</label>\n      <input id=\"username\" name=\"username\">\n      <label for=\"password\">Password</label>\n      <input id=\"password\" name=\"password\" type=\"password\">\n    </form>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Labels\", () => { eq($(\"#username\").labels.length, 1, \"Username labels\"); eq($(\"#password\").labels.length, 1, \"Password labels\"); eq($(\"#password\").type, \"password\"); });\n"
+      }
+    },
+    {
+      "id": "specificity-bug",
+      "topic": "css-basics",
+      "type": "debug",
+      "title": "Fix: Colours Don't Apply",
+      "prompt": "The `.alert` paragraph should be white text on `crimson`, and links inside `.nav` should be `gold`. There are bugs in the selectors and values. Fix them **without** using `!important` or ids.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      alert {\n        color: white;\n        background: crimsen;\n      }\n\n      .nav > li > a {\n        color: gold;\n      }\n    </style>\n  </head>\n  <body>\n    <nav class=\"nav\"><a href=\"#\">Home</a></nav>\n    <p class=\"alert\">Warning!</p>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .alert {\n        color: white;\n        background: crimson;\n      }\n\n      .nav a {\n        color: gold;\n      }\n    </style>\n  </head>\n  <body>\n    <nav class=\"nav\"><a href=\"#\">Home</a></nav>\n    <p class=\"alert\">Warning!</p>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Alert\", () => { eq(css(\".alert\", \"color\"), rgb(\"white\")); eq(css(\".alert\", \"background-color\"), rgb(\"crimson\")); });\ntest(\"Nav links\", () => eq(css(\".nav a\", \"color\"), rgb(\"gold\")));\ntest(\"No !important or ids\", () => assert(!/!important/.test(source) && !/#\\w+\\s*\\{/.test(source), \"No !important or id selectors.\"));\n"
+      }
+    },
+    {
+      "id": "card-style",
+      "topic": "css-basics",
+      "type": "practical",
+      "title": "Style a Card",
+      "prompt": "Style `.card`: `300px` wide **including** padding and border (`box-sizing: border-box`), `24px` padding, a `1px solid #ddd` border, `12px` radius, and a `#f9fafb` background. Its `h3` is `crimson`.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <div class=\"card\"><h3>Title</h3><p>Body</p></div>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .card {\n        box-sizing: border-box;\n        width: 300px;\n        padding: 24px;\n        border: 1px solid #ddd;\n        border-radius: 12px;\n        background: #f9fafb;\n      }\n\n      .card h3 {\n        color: crimson;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"card\"><h3>Title</h3><p>Body</p></div>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Card\", () => { eq(Math.round(rect(\".card\").width), 300); eq(css(\".card\", \"padding-left\"), \"24px\"); eq(css(\".card\", \"border-top-color\"), rgb(\"#ddd\")); eq(css(\".card\", \"border-top-left-radius\"), \"12px\"); eq(css(\".card\", \"background-color\"), rgb(\"#f9fafb\")); eq(css(\".card h3\", \"color\"), rgb(\"crimson\")); });\n"
+      }
+    },
+    {
+      "id": "flex-toolbar",
+      "topic": "flexbox",
+      "type": "practical",
+      "title": "Flex Toolbar",
+      "prompt": "`.toolbar` should be a flex row: the `.title` on the left, the buttons on the right, all vertically centred, with a `12px` gap.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <div class=\"toolbar\" style=\"height: 60px\"><span class=\"title\">Editor</span><button>Undo</button><button>Save</button></div>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .toolbar {\n        display: flex;\n        align-items: center;\n        gap: 12px;\n      }\n\n      .title {\n        margin-right: auto;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"toolbar\" style=\"height: 60px\"><span class=\"title\">Editor</span><button>Undo</button><button>Save</button></div>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Toolbar\", () => { eq(css(\".toolbar\", \"display\"), \"flex\"); eq(css(\".toolbar\", \"align-items\"), \"center\"); const [u, s] = $$(\".toolbar button\").map((b) => b.getBoundingClientRect()); eq(Math.round(s.left - u.right), 12, \"gap\"); assert(Math.abs(s.right - rect(\".toolbar\").right) < 1, \"Buttons on the right.\"); assert(Math.abs(rect(\".title\").left - rect(\".toolbar\").left) < 1, \"Title on the left.\"); });\n"
+      }
+    },
+    {
+      "id": "flex-bug",
+      "topic": "flexbox",
+      "type": "debug",
+      "title": "Fix: Squashed Sidebar",
+      "prompt": "The sidebar should stay exactly `250px` wide while `.content` fills the rest of the `900px` row. Right now the sidebar gets squashed and the content doesn't stretch. Fix it.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .row {\n        display: block;\n      }\n\n      .sidebar {\n        width: 250px;\n      }\n\n      .content {\n        flex: 0;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"row\" style=\"width: 900px\"><aside class=\"sidebar\">Side</aside><main class=\"content\">Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content </main></div>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .row {\n        display: flex;\n      }\n\n      .sidebar {\n        flex: 0 0 250px;\n      }\n\n      .content {\n        flex: 1;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"row\" style=\"width: 900px\"><aside class=\"sidebar\">Side</aside><main class=\"content\">Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content Long content </main></div>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Widths\", () => { eq(Math.round(rect(\".sidebar\").width), 250); eq(Math.round(rect(\".content\").width), 650); });\n"
+      }
+    },
+    {
+      "id": "grid-gallery",
+      "topic": "grid",
+      "type": "practical",
+      "title": "Responsive Gallery",
+      "prompt": "Make `.gallery` a grid that fits as many columns as possible, each at least `180px` (use `auto-fit` and `minmax`), with a `16px` gap. The `.featured` tile spans 2 columns.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <div class=\"gallery\" style=\"width: 800px\"><div class=\"featured\">F</div><div>1</div><div>2</div><div>3</div><div>4</div></div>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .gallery {\n        display: grid;\n        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));\n        gap: 16px;\n      }\n\n      .featured {\n        grid-column: span 2;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"gallery\" style=\"width: 800px\"><div class=\"featured\">F</div><div>1</div><div>2</div><div>3</div><div>4</div></div>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Gallery\", () => { eq(css(\".gallery\", \"grid-template-columns\").split(\" \").length, 4, \"Columns at 800px\"); const one = rect(\".gallery div:nth-child(2)\").width; assert(Math.abs(rect(\".featured\").width - (2 * one + 16)) < 1, \".featured spans 2 columns.\"); assert(/auto-fit/.test(source) && /minmax/.test(source), \"Use auto-fit and minmax.\"); });\n"
+      }
+    },
+    {
+      "id": "grid-areas-bug",
+      "topic": "grid",
+      "type": "debug",
+      "title": "Fix: Grid Areas",
+      "prompt": "The page layout should be header across the top, then nav and main side by side (nav `200px`), then the footer across the bottom. The areas are broken. Fix them.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .page {\n        display: grid;\n        grid-template-columns: 200px 1fr;\n        grid-template-areas:\n          \"header\"\n          \"nav main\"\n          \"footer footer\";\n      }\n\n      header { grid-area: head; }\n      nav { grid-area: nav; }\n      main { grid-area: main; }\n      footer { grid-area: footer; }\n    </style>\n  </head>\n  <body>\n    <div class=\"page\" style=\"width: 800px\"><header>H</header><nav>N</nav><main>M</main><footer>F</footer></div>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .page {\n        display: grid;\n        grid-template-columns: 200px 1fr;\n        grid-template-areas:\n          \"header header\"\n          \"nav main\"\n          \"footer footer\";\n      }\n\n      header { grid-area: header; }\n      nav { grid-area: nav; }\n      main { grid-area: main; }\n      footer { grid-area: footer; }\n    </style>\n  </head>\n  <body>\n    <div class=\"page\" style=\"width: 800px\"><header>H</header><nav>N</nav><main>M</main><footer>F</footer></div>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Layout\", () => { eq(Math.round(rect(\".page header\").width), 800); eq(Math.round(rect(\".page nav\").width), 200); eq(Math.round(rect(\".page main\").width), 600); assert(Math.abs(rect(\".page nav\").top - rect(\".page main\").top) < 1, \"nav and main side by side.\"); eq(Math.round(rect(\".page footer\").width), 800); });\n"
+      }
+    },
+    {
+      "id": "media-query",
+      "topic": "responsive",
+      "type": "practical",
+      "title": "Breakpoint",
+      "prompt": "Mobile-first: `.cols` is a single flex **column** by default, and becomes a **row** from `min-width: 720px`. `.cols > div` have `flex: 1`.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <div class=\"cols\"><div>A</div><div>B</div></div>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .cols {\n        display: flex;\n        flex-direction: column;\n      }\n\n      .cols > div {\n        flex: 1;\n      }\n\n      @media (min-width: 720px) {\n        .cols {\n          flex-direction: row;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"cols\"><div>A</div><div>B</div></div>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Phone\", async () => { const v = await viewport(400); eq(v.css(\".cols\", \"flex-direction\"), \"column\"); v.close(); });\ntest(\"Desktop\", async () => { const v = await viewport(1000); eq(v.css(\".cols\", \"flex-direction\"), \"row\"); v.close(); });\n"
+      }
+    },
+    {
+      "id": "overflow-bug",
+      "topic": "responsive",
+      "type": "debug",
+      "title": "Fix: Sideways Scrolling",
+      "prompt": "On a 375px phone the page scrolls sideways. Fix the two causes: the fixed-width `.container` and the huge image. Use fluid sizing so nothing overflows, while keeping a maximum width of `700px` for the container.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .container {\n        width: 700px;\n        margin: 0 auto;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"container\">\n      <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'%3E%3Crect width='1200' height='300' fill='teal'/%3E%3C/svg%3E\" alt=\"Banner\">\n    </div>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .container {\n        max-width: 700px;\n        margin: 0 auto;\n      }\n\n      img {\n        max-width: 100%;\n        height: auto;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"container\">\n      <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='300'%3E%3Crect width='1200' height='300' fill='teal'/%3E%3C/svg%3E\" alt=\"Banner\">\n    </div>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Phone\", async () => { const v = await viewport(375); assert(v.doc.documentElement.scrollWidth <= 375, \"The page still scrolls sideways at 375px.\"); v.close(); });\ntest(\"Desktop\", () => eq(Math.round(rect(\".container\").width), 700));\n"
+      }
+    },
+    {
+      "id": "counter-dom",
+      "topic": "dom",
+      "type": "practical",
+      "title": "Click Counter",
+      "prompt": "Write a script so `#add` increases the number in `#count` by 1 each click, and `#count` gets the class `big` once it reaches 5.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <p id=\"count\">0</p>\n    <button id=\"add\">Add</button>\n    <script>\n      // your code\n    </script>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <p id=\"count\">0</p>\n    <button id=\"add\">Add</button>\n    <script>\n      let n = 0;\n      const count = document.querySelector(\"#count\");\n      document.querySelector(\"#add\").addEventListener(\"click\", () => {\n        n++;\n        count.textContent = n;\n        count.classList.toggle(\"big\", n >= 5);\n      });\n    </script>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Counter\", () => { for (let i = 0; i < 4; i++) click(\"#add\"); eq(text(\"#count\"), \"4\"); assert(!$(\"#count\").classList.contains(\"big\")); click(\"#add\"); eq(text(\"#count\"), \"5\"); assert($(\"#count\").classList.contains(\"big\"), \"Add the big class at 5.\"); });\n"
+      }
+    },
+    {
+      "id": "render-list",
+      "topic": "dom",
+      "type": "practical",
+      "title": "Render a List",
+      "prompt": "Render `users` into `#list`: one `li` per user, showing `name (role)`. Admins also get the class `admin`. Set the text safely.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <ul id=\"list\"></ul>\n    <script>\n      const users = [{ name: \"Ada\", role: \"admin\" }, { name: \"<b>Bo</b>\", role: \"user\" }];\n      // your code\n    </script>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <ul id=\"list\"></ul>\n    <script>\n      const users = [{ name: \"Ada\", role: \"admin\" }, { name: \"<b>Bo</b>\", role: \"user\" }];\n      const list = document.querySelector(\"#list\");\n      for (const user of users) {\n        const li = document.createElement(\"li\");\n        li.textContent = `${user.name} (${user.role})`;\n        if (user.role === \"admin\") li.classList.add(\"admin\");\n        list.append(li);\n      }\n    </script>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"List\", () => { eq($$(\"#list li\").map((li) => li.textContent), [\"Ada (admin)\", \"<b>Bo</b> (user)\"]); eq($$(\"#list li.admin\").length, 1); eq($$(\"#list b\").length, 0, \"Injected tags\"); });\n"
+      }
+    },
+    {
+      "id": "listener-bug",
+      "topic": "events",
+      "type": "debug",
+      "title": "Fix: Form Reloads",
+      "prompt": "Submitting the form should show `Hello, <name>!` in `#out` and **not** reload the page. Fix the bugs.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <form id=\"f\"><input id=\"name\" name=\"name\"><button>Go</button></form>\n    <p id=\"out\"></p>\n    <script>\n      document.querySelector(\"#f\").addEventListener(\"click\", () => {\n        const name = document.querySelector(\"#name\").textContent;\n        document.querySelector(\"#out\").innerHTML = \"Hello, \" + name + \"!\";\n      });\n    </script>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <form id=\"f\"><input id=\"name\" name=\"name\"><button>Go</button></form>\n    <p id=\"out\"></p>\n    <script>\n      document.querySelector(\"#f\").addEventListener(\"submit\", (event) => {\n        event.preventDefault();\n        const name = document.querySelector(\"#name\").value;\n        document.querySelector(\"#out\").textContent = \"Hello, \" + name + \"!\";\n      });\n    </script>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Greets\", () => { type(\"#name\", \"Ada\"); const e = new Event(\"submit\", { cancelable: true }); $(\"#f\").dispatchEvent(e); eq(text(\"#out\"), \"Hello, Ada!\"); eq(e.defaultPrevented, true, \"preventDefault\"); });\ntest(\"Safe\", () => { type(\"#name\", \"<i>x</i>\"); submit(\"#f\"); eq($$(\"#out i\").length, 0, \"Use textContent\"); });\n"
+      }
+    },
+    {
+      "id": "toggle-panel",
+      "topic": "events",
+      "type": "practical",
+      "title": "Accordion",
+      "prompt": "Clicking `#toggle` shows or hides `#panel` (the `hidden` property) and keeps `aria-expanded` on the button in sync.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <button id=\"toggle\" aria-expanded=\"false\" aria-controls=\"panel\">Details</button>\n    <div id=\"panel\" hidden>More info</div>\n    <script>\n      // your code\n    </script>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <button id=\"toggle\" aria-expanded=\"false\" aria-controls=\"panel\">Details</button>\n    <div id=\"panel\" hidden>More info</div>\n    <script>\n      const button = document.querySelector(\"#toggle\");\n      const panel = document.querySelector(\"#panel\");\n      button.addEventListener(\"click\", () => {\n        panel.hidden = !panel.hidden;\n        button.setAttribute(\"aria-expanded\", String(!panel.hidden));\n      });\n    </script>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Toggle\", () => { click(\"#toggle\"); eq([$(\"#panel\").hidden, attr(\"#toggle\", \"aria-expanded\")], [false, \"true\"]); click(\"#toggle\"); eq([$(\"#panel\").hidden, attr(\"#toggle\", \"aria-expanded\")], [true, \"false\"]); });\n"
+      }
+    },
+    {
+      "id": "a11y-fix",
+      "topic": "accessibility",
+      "type": "debug",
+      "title": "Fix: Inaccessible Page",
+      "prompt": "Fix the accessibility problems: add `lang=\"en\"`, give the logo image alt text, make the clickable `div` a real `button`, and give the icon button an `aria-label` of `Search`.\n",
+      "starterCode": "<!DOCTYPE html>\n<html>\n  <head><meta charset=\"UTF-8\"><title>Shop</title></head>\n  <body>\n    <img class=\"logo\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E\">\n    <div class=\"buy\" onclick=\"this.textContent='Added'\">Add to basket</div>\n    <button class=\"search\">🔍</button>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head><meta charset=\"UTF-8\"><title>Shop</title></head>\n  <body>\n    <img class=\"logo\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'/%3E\" alt=\"Shop logo\">\n    <button class=\"buy\" onclick=\"this.textContent='Added'\">Add to basket</button>\n    <button class=\"search\" aria-label=\"Search\">🔍</button>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Fixed\", () => { eq(document.documentElement.lang, \"en\"); assert((attr(\".logo\", \"alt\") ?? \"\").trim().length > 2, \"Add alt text.\"); eq($(\".buy\").tagName, \"BUTTON\"); click(\".buy\"); eq(text(\".buy\"), \"Added\"); eq(attr(\".search\", \"aria-label\"), \"Search\"); });\n"
+      }
+    },
+    {
+      "id": "skip-link",
+      "topic": "accessibility",
+      "type": "practical",
+      "title": "Skip Link",
+      "prompt": "Add a skip link as the first element of the body, linking to `#content` (the `main`). It must be off-screen until focused, then appear at the top-left.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <nav><a href=\"#\">One</a><a href=\"#\">Two</a></nav>\n    <main>Content</main>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .skip {\n        position: absolute;\n        left: -9999px;\n      }\n\n      .skip:focus {\n        left: 8px;\n        top: 8px;\n      }\n    </style>\n  </head>\n  <body>\n    <a class=\"skip\" href=\"#content\">Skip to content</a>\n    <nav><a href=\"#\">One</a><a href=\"#\">Two</a></nav>\n    <main id=\"content\">Content</main>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Skip link\", () => { const s = document.body.firstElementChild; assert(s?.tagName === \"A\" && s.getAttribute(\"href\") === \"#content\", \"First element: <a href=\\\"#content\\\">.\"); eq($(\"main\").id, \"content\"); assert(rect(s).right < 0, \"Hidden until focused.\"); s.focus(); assert(rect(s).left >= 0 && rect(s).top < 50, \"Visible at the top-left when focused.\"); });\n"
+      }
+    },
+    {
+      "id": "hover-transition",
+      "topic": "effects",
+      "type": "practical",
+      "title": "Button Effects",
+      "prompt": "`.btn` transitions `transform` over `200ms`. On hover it scales to `1.05`. Add a `prefers-reduced-motion: reduce` query that turns the transition off.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <button class=\"btn\">Hover</button>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      .btn {\n        transition: transform 200ms;\n      }\n\n      .btn:hover {\n        transform: scale(1.05);\n      }\n\n      @media (prefers-reduced-motion: reduce) {\n        .btn {\n          transition: none;\n        }\n      }\n    </style>\n  </head>\n  <body>\n    <button class=\"btn\">Hover</button>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Effects\", () => { eq(css(\".btn\", \"transition-property\"), \"transform\"); eq(css(\".btn\", \"transition-duration\"), \"0.2s\"); assert(rules().some((r) => /\\.btn:hover/.test(r.selector) && /scale\\(1\\.05\\)/.test(r.style.transform)), \"Scale on hover.\"); assert(rules().some((r) => /prefers-reduced-motion/.test(r.media ?? \"\")), \"Add the reduced-motion query.\"); });\n"
+      }
+    },
+    {
+      "id": "animation-bug",
+      "topic": "effects",
+      "type": "debug",
+      "title": "Fix: Spinner Doesn't Spin",
+      "prompt": "The loader should spin forever, once per second, at a constant speed. Fix the animation.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      @keyframes spin {\n        to {\n          transform: rotate(360deg);\n        }\n      }\n\n      .loader {\n        animation: spinning 1s ease;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"loader\" style=\"width: 30px; height: 30px; border: 3px solid red; border-top-color: transparent; border-radius: 50%\"></div>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      @keyframes spin {\n        to {\n          transform: rotate(360deg);\n        }\n      }\n\n      .loader {\n        animation: spin 1s linear infinite;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"loader\" style=\"width: 30px; height: 30px; border: 3px solid red; border-top-color: transparent; border-radius: 50%\"></div>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Spins\", () => { eq(css(\".loader\", \"animation-name\"), \"spin\"); eq(css(\".loader\", \"animation-duration\"), \"1s\"); eq(css(\".loader\", \"animation-timing-function\"), \"linear\"); eq(css(\".loader\", \"animation-iteration-count\"), \"infinite\"); });\n"
+      }
+    },
+    {
+      "id": "theme-vars",
+      "topic": "variables",
+      "type": "practical",
+      "title": "Theme Variables",
+      "prompt": "Define `--accent: teal` on `:root`, use it for `.btn` backgrounds, and make `.btn.danger` red by overriding **only** the variable.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n  </head>\n  <body>\n    <button class=\"btn\">Save</button> <button class=\"btn danger\">Delete</button>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      :root {\n        --accent: teal;\n      }\n\n      .btn {\n        background: var(--accent);\n      }\n\n      .danger {\n        --accent: red;\n      }\n    </style>\n  </head>\n  <body>\n    <button class=\"btn\">Save</button> <button class=\"btn danger\">Delete</button>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Vars\", () => { eq(css(\".btn:not(.danger)\", \"background-color\"), rgb(\"teal\")); eq(css(\".danger\", \"background-color\"), rgb(\"red\")); assert(!/\\.danger\\s*\\{[^}]*background/.test(source), \"Only override the variable.\"); });\n"
+      }
+    },
+    {
+      "id": "dark-mode-bug",
+      "topic": "variables",
+      "type": "debug",
+      "title": "Fix: Dark Mode Toggle",
+      "prompt": "Clicking `#mode` should toggle `data-theme=\"dark\"` on `<html>`, which switches the variables. Nothing changes right now. Fix the CSS selector and the script.\n",
+      "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      :root {\n        --bg: white;\n      }\n\n      .theme-dark {\n        --bg: black;\n      }\n\n      body {\n        background: var(--bg);\n      }\n    </style>\n  </head>\n  <body>\n    <button id=\"mode\">Toggle</button>\n    <script>\n      document.querySelector(\"#mode\").addEventListener(\"click\", () => {\n        document.body.classList.toggle(\"dark\");\n      });\n    </script>\n  </body>\n</html>\n",
+      "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My Page</title>\n    <style>\n      :root {\n        --bg: white;\n      }\n\n      [data-theme=\"dark\"] {\n        --bg: black;\n      }\n\n      body {\n        background: var(--bg);\n      }\n    </style>\n  </head>\n  <body>\n    <button id=\"mode\">Toggle</button>\n    <script>\n      document.querySelector(\"#mode\").addEventListener(\"click\", () => {\n        const root = document.documentElement;\n        root.dataset.theme = root.dataset.theme === \"dark\" ? \"light\" : \"dark\";\n      });\n    </script>\n  </body>\n</html>\n",
+      "validation": {
+        "testCode": "test(\"Toggle\", () => { eq(css(\"body\", \"background-color\"), rgb(\"white\")); click(\"#mode\"); eq(document.documentElement.dataset.theme, \"dark\"); eq(css(\"body\", \"background-color\"), rgb(\"black\")); click(\"#mode\"); eq(css(\"body\", \"background-color\"), rgb(\"white\")); });\n"
+      }
+    }
+  ]
+}

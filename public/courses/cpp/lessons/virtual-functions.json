@@ -1,0 +1,52 @@
+{
+  "id": "virtual-functions",
+  "moduleId": "cpp-inheritance",
+  "order": 57,
+  "title": "Virtual Functions & Polymorphism",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# One interface, many behaviours\n\nMark a function `virtual` and derived classes can **override** it. Calls through a base pointer or reference then pick the right version at runtime:\n\n```cpp\nclass Shape {\npublic:\n    virtual ~Shape() = default;            // always give polymorphic bases a virtual destructor\n    virtual double area() const = 0;       // pure virtual: must be overridden\n    virtual std::string name() const { return \"shape\"; }\n};\n\nclass Circle : public Shape {\npublic:\n    explicit Circle(double r) : r(r) {}\n    double area() const override { return 3.14159 * r * r; }\n    std::string name() const override { return \"circle\"; }\nprivate:\n    double r;\n};\n\nstd::vector<std::unique_ptr<Shape>> shapes;\nshapes.push_back(std::make_unique<Circle>(2));\nfor (const auto& s : shapes) std::cout << s->name() << \": \" << s->area() << \"\\n\";\n```\n\n`override` makes the compiler check that you really are overriding something.\n",
+  "taskDescription": "Build a shape hierarchy:\n\n- abstract `class Shape` with a virtual destructor, `virtual double area() const = 0;`, `virtual double perimeter() const = 0;` and `virtual std::string name() const = 0;`\n- `Circle(double r)`, `Rect(double w, double h)` and `Square(double side)` (derive Square **from Rect**, overriding only `name()`)\n- `double totalArea(const std::vector<std::unique_ptr<Shape>>& shapes)`\n- `std::string largest(const std::vector<std::unique_ptr<Shape>>& shapes)` returns the name of the shape with the biggest area\n",
+  "checklist": [
+    "Abstract Shape",
+    "Circle and Rect",
+    "Square derives from Rect",
+    "totalArea and largest"
+  ],
+  "starterCode": "#include <memory>\n#include <string>\n#include <vector>\n\nclass Shape {\npublic:\n};\n",
+  "hints": [
+    "`class Square : public Rect { public: explicit Square(double s) : Rect(s, s) {} std::string name() const override { return \"square\"; } };`"
+  ],
+  "solutionCode": "#include <memory>\n#include <numbers>\n#include <string>\n#include <vector>\n\nclass Shape {\npublic:\n    virtual ~Shape() = default;\n    virtual double area() const = 0;\n    virtual double perimeter() const = 0;\n    virtual std::string name() const = 0;\n};\n\nclass Circle : public Shape {\npublic:\n    explicit Circle(double r) : r(r) {}\n    double area() const override { return std::numbers::pi * r * r; }\n    double perimeter() const override { return 2 * std::numbers::pi * r; }\n    std::string name() const override { return \"circle\"; }\n\nprivate:\n    double r;\n};\n\nclass Rect : public Shape {\npublic:\n    Rect(double w, double h) : w(w), h(h) {}\n    double area() const override { return w * h; }\n    double perimeter() const override { return 2 * (w + h); }\n    std::string name() const override { return \"rect\"; }\n\nprivate:\n    double w, h;\n};\n\nclass Square : public Rect {\npublic:\n    explicit Square(double side) : Rect(side, side) {}\n    std::string name() const override { return \"square\"; }\n};\n\ndouble totalArea(const std::vector<std::unique_ptr<Shape>>& shapes) {\n    double total = 0;\n    for (const auto& s : shapes) total += s->area();\n    return total;\n}\n\nstd::string largest(const std::vector<std::unique_ptr<Shape>>& shapes) {\n    const Shape* best = nullptr;\n    for (const auto& s : shapes) {\n        if (!best || s->area() > best->area()) best = s.get();\n    }\n    return best ? best->name() : \"\";\n}\n",
+  "validation": {
+    "testCode": "std::vector<std::unique_ptr<Shape>> sample() { std::vector<std::unique_ptr<Shape>> v; v.push_back(std::make_unique<Circle>(1)); v.push_back(std::make_unique<Rect>(2, 3)); v.push_back(std::make_unique<Square>(2)); return v; }\nTEST(\"Abstract\") { EXPECT(std::is_abstract_v<Shape>, \"Shape should have pure virtual functions.\"); EXPECT(std::has_virtual_destructor_v<Shape>, \"Give Shape a virtual destructor.\"); }\nTEST(\"Circle and Rect\") { NEAR(Circle(2).perimeter(), 12.566370614359); EQ(Rect(2, 3).perimeter(), 10.0); }\nTEST(\"Square\") { Square s(3); EQ(s.area(), 9.0); EQ(s.name(), \"square\"); EXPECT((std::is_base_of_v<Rect, Square>), \"Derive Square from Rect.\"); }\nTEST(\"totalArea\") { NEAR(totalArea(sample()), 3.14159265358979 + 6 + 4); }\nTEST(\"largest\") { EQ(largest(sample()), \"rect\"); }\n"
+  },
+  "review": [
+    {
+      "id": "virtual-functions-1",
+      "prompt": "What does this print?",
+      "code": "struct A { virtual std::string f() { return \"A\"; } std::string g() { return \"A\"; } virtual ~A() = default; };\nstruct B : A { std::string f() override { return \"B\"; } std::string g() { return \"B\"; } };\nB b;\nA& a = b;\nstd::cout << a.f() << a.g();",
+      "options": [
+        "BA",
+        "AA",
+        "BB",
+        "AB"
+      ],
+      "answer": 0,
+      "explanation": "Only virtual functions dispatch on the real type.",
+      "checkOutput": true
+    },
+    {
+      "id": "virtual-functions-2",
+      "prompt": "Why give a polymorphic base class a virtual destructor?",
+      "options": [
+        "Style",
+        "So deleting through a base pointer runs the derived destructor too",
+        "It's faster",
+        "To make it abstract"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise derived cleanup is skipped."
+    }
+  ]
+}

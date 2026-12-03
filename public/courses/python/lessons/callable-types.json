@@ -1,0 +1,51 @@
+{
+  "id": "callable-types",
+  "moduleId": "typing-deep",
+  "order": 192,
+  "title": "Typing Functions with Callable",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Functions as typed values\n\n```python\nfrom collections.abc import Callable\n\ndef apply(fn: Callable[[int, int], int], a: int, b: int) -> int:\n    return fn(a, b)\n\nHandler = Callable[[str], None]   # a type alias\n```\n\n`Callable[[ArgTypes...], ReturnType]` describes a function's shape. `Callable[..., int]` means \"any arguments, returns int\".\n",
+  "taskDescription": "1. `def apply_all(fns: list[Callable[[int], int]], value: int) -> list[int]` returns each function's result\n2. `def make_counter() -> Callable[[], int]` returns a function that returns 1, 2, 3... on each call\n3. `Validator = Callable[[str], bool]` and `def check_all(validators: list[Validator], text: str) -> bool`\n",
+  "checklist": [
+    "apply_all",
+    "make_counter",
+    "Validator alias",
+    "check_all"
+  ],
+  "starterCode": "from collections.abc import Callable\n",
+  "hints": [
+    "`[fn(value) for fn in fns]`",
+    "make_counter: a closure with `nonlocal count`"
+  ],
+  "solutionCode": "from collections.abc import Callable\n\ndef apply_all(fns: list[Callable[[int], int]], value: int) -> list[int]:\n    return [fn(value) for fn in fns]\n\ndef make_counter() -> Callable[[], int]:\n    count = 0\n    def next_value() -> int:\n        nonlocal count\n        count += 1\n        return count\n    return next_value\n\nValidator = Callable[[str], bool]\n\ndef check_all(validators: list[Validator], text: str) -> bool:\n    return all(v(text) for v in validators)\n",
+  "validation": {
+    "testCode": "def test_apply_all():\n    \"\"\"apply_all\"\"\"\n    assert apply_all([abs, lambda x: x * 2], -3) == [3, -6]\n\ndef test_counter():\n    \"\"\"make_counter\"\"\"\n    c, d = make_counter(), make_counter()\n    assert [c(), c(), c(), d()] == [1, 2, 3, 1]\n\ndef test_check_all():\n    \"\"\"check_all and Validator\"\"\"\n    assert check_all([str.isalpha, lambda s: len(s) > 2], \"abc\") and not check_all([str.isalpha], \"a1\")\n    assert \"Validator\" in CODE and \"Callable[[str], bool]\" in CODE.replace(\" \", \"\").replace(\",\", \", \")\n"
+  },
+  "review": [
+    {
+      "id": "callable-types-1",
+      "prompt": "What does `Callable[[str], int]` describe?",
+      "options": [
+        "A string or an int",
+        "A function taking a str and returning an int",
+        "A list",
+        "A class"
+      ],
+      "answer": 1,
+      "explanation": "Argument types, then return type."
+    },
+    {
+      "id": "callable-types-2",
+      "prompt": "What does `Callable[..., None]` accept?",
+      "options": [
+        "No arguments",
+        "Any arguments, returning None",
+        "Only None",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "... means any arguments."
+    }
+  ]
+}

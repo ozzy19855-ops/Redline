@@ -1,0 +1,50 @@
+{
+  "id": "capstone-inventory",
+  "moduleId": "luau-capstone",
+  "order": 76,
+  "title": "Capstone 1: Inventory System",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Building real game systems\n\nOver five lessons you'll build the core of a Roblox game in pure Luau. These are the same systems you'd put in ModuleScripts on the server:\n\n1. **Inventory**: items, capacity and change events\n2. **Combat**: fighters, damage, crits and death events\n3. **Leaderboard**: scores, rankings and saving to text (like a DataStore)\n4. **Quests**: goals, progress and completion rewards\n5. **Round loop**: a timed round that ties everything together\n\nEach stage includes your earlier code. A `Signal` class (like the one you built) is provided, so systems can announce changes.\n",
+  "taskDescription": "Using the provided `Signal`, build `Inventory.new(capacity)`:\n\n- `:count(id)`, and `:total()` for all items\n- `:add(id, qty)` (qty defaults to 1) returns `true`, or `false, \"Inventory full\"` if it would go over capacity\n- `:remove(id, qty)` returns `true`, or `false, \"Not enough <id>\"`. Items that reach 0 are deleted.\n- `self.changed` is a `Signal` fired with `(id, newCount)` after every successful add or remove\n",
+  "checklist": [
+    "count / total",
+    "add with capacity",
+    "remove",
+    "changed signal"
+  ],
+  "starterCode": "local Signal = {}\nSignal.__index = Signal\n\nfunction Signal.new()\n  return setmetatable({ _listeners = {} }, Signal)\nend\n\nfunction Signal:Connect(fn)\n  table.insert(self._listeners, fn)\n  local listeners = self._listeners\n  return { Disconnect = function()\n    local i = table.find(listeners, fn)\n    if i then table.remove(listeners, i) end\n  end }\nend\n\nfunction Signal:Fire(...)\n  for _, fn in table.clone(self._listeners) do fn(...) end\nend\nlocal Inventory = {}\nInventory.__index = Inventory\n",
+  "hints": [
+    "`function Inventory.new(capacity) return setmetatable({ capacity = capacity, items = {}, changed = Signal.new() }, Inventory) end`"
+  ],
+  "solutionCode": "local Signal = {}\nSignal.__index = Signal\n\nfunction Signal.new()\n  return setmetatable({ _listeners = {} }, Signal)\nend\n\nfunction Signal:Connect(fn)\n  table.insert(self._listeners, fn)\n  local listeners = self._listeners\n  return { Disconnect = function()\n    local i = table.find(listeners, fn)\n    if i then table.remove(listeners, i) end\n  end }\nend\n\nfunction Signal:Fire(...)\n  for _, fn in table.clone(self._listeners) do fn(...) end\nend\n\nlocal Inventory = {}\nInventory.__index = Inventory\n\nfunction Inventory.new(capacity)\n  return setmetatable({ capacity = capacity, items = {}, changed = Signal.new() }, Inventory)\nend\n\nfunction Inventory:count(id)\n  return self.items[id] or 0\nend\n\nfunction Inventory:total()\n  local n = 0\n  for _, qty in self.items do n += qty end\n  return n\nend\n\nfunction Inventory:add(id, qty)\n  qty = qty or 1\n  if self:total() + qty > self.capacity then return false, \"Inventory full\" end\n  self.items[id] = self:count(id) + qty\n  self.changed:Fire(id, self.items[id])\n  return true\nend\n\nfunction Inventory:remove(id, qty)\n  qty = qty or 1\n  if self:count(id) < qty then return false, \"Not enough \" .. id end\n  self.items[id] -= qty\n  if self.items[id] == 0 then self.items[id] = nil end\n  self.changed:Fire(id, self:count(id))\n  return true\nend\n",
+  "validation": {
+    "testCode": "test(\"add & capacity\", function() local inv = Inventory.new(5); eq(inv:add(\"apple\", 3), true); eq(inv:add(\"gem\"), true); eq({inv:add(\"sword\", 2)}, {false, \"Inventory full\"}); eq(inv:total(), 4) end)\ntest(\"remove\", function() local inv = Inventory.new(10); inv:add(\"apple\", 2); eq({inv:remove(\"apple\", 3)}, {false, \"Not enough apple\"}); eq(inv:remove(\"apple\", 2), true); eq(inv.items.apple, nil) end)\ntest(\"changed signal\", function() local inv = Inventory.new(10); local log = {}; inv.changed:Connect(function(id, n) table.insert(log, `{id}={n}`) end); inv:add(\"gem\", 2); inv:remove(\"gem\"); inv:add(\"x\", 99); eq(log, {\"gem=2\", \"gem=1\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "capstone-inventory-1",
+      "prompt": "Why fire a changed signal from the inventory?",
+      "options": [
+        "Speed",
+        "UI and other systems can react without the inventory knowing about them",
+        "Signals save data",
+        "It's required"
+      ],
+      "answer": 1,
+      "explanation": "Loose coupling again."
+    },
+    {
+      "id": "capstone-inventory-2",
+      "prompt": "Where should a Roblox game's inventory logic run?",
+      "options": [
+        "Only on the client",
+        "On the server, with the client only displaying it",
+        "In a LocalScript",
+        "In the browser"
+      ],
+      "answer": 1,
+      "explanation": "The server is the source of truth."
+    }
+  ]
+}

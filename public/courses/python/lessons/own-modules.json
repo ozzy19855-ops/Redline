@@ -1,0 +1,51 @@
+{
+  "id": "own-modules",
+  "moduleId": "modules-packages",
+  "order": 93,
+  "title": "Writing Your Own Module",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Splitting code into files\n\nAny `.py` file is a module. Write one, then import it from another:\n\n```python\n# geometry.py\nPI = 3.14159\ndef area(r):\n    return PI * r * r\n\n# main.py\nimport geometry\ngeometry.area(2)\nfrom geometry import area, PI\n```\n\nHere we'll create the file from code with `open(...).write(...)`, which works the same as saving it in an editor. Python finds modules in the current folder first. `importlib.invalidate_caches()` makes sure a brand-new file is noticed. The editor keeps Python running between runs, so the starter code includes a small `forget` helper that drops any old copy of the module before you import the new one.\n",
+  "taskDescription": "1. Write the text of a module into `shapes_lib.py` that defines `square_area(side)` and `circle_area(r)` (using `math.pi`, rounded to 2 places) and a constant `UNITS = \"cm\"`\n2. Import it with `import shapes_lib` and set `square = shapes_lib.square_area(3)`\n3. Use `from shapes_lib import circle_area, UNITS` and set `circle = f\"{circle_area(1)} {UNITS}\"`\n",
+  "checklist": [
+    "File written",
+    "import shapes_lib",
+    "from import",
+    "Results"
+  ],
+  "starterCode": "import importlib\nimport sys\n\ndef forget(name):\n    for loaded in list(sys.modules):\n        if loaded == name or loaded.startswith(name + \".\"):\n            del sys.modules[loaded]\n\nMODULE = \"\"\"\n\"\"\"\n\nwith open(\"shapes_lib.py\", \"w\") as f:\n    f.write(MODULE)\nimportlib.invalidate_caches()\nforget(\"shapes_lib\")\n",
+  "hints": [
+    "Put the module's code inside the `MODULE` triple-quoted string, including `import math` at the top.",
+    "After writing the file: `import shapes_lib`"
+  ],
+  "solutionCode": "import importlib\nimport sys\n\ndef forget(name):\n    for loaded in list(sys.modules):\n        if loaded == name or loaded.startswith(name + \".\"):\n            del sys.modules[loaded]\n\nMODULE = \"\"\"\nimport math\n\nUNITS = \"cm\"\n\ndef square_area(side):\n    return side * side\n\ndef circle_area(r):\n    return round(math.pi * r * r, 2)\n\"\"\"\n\nwith open(\"shapes_lib.py\", \"w\") as f:\n    f.write(MODULE)\nimportlib.invalidate_caches()\nforget(\"shapes_lib\")\n\nimport shapes_lib\nsquare = shapes_lib.square_area(3)\n\nfrom shapes_lib import circle_area, UNITS\ncircle = f\"{circle_area(1)} {UNITS}\"\n",
+  "validation": {
+    "testCode": "import os as _os\n\ndef test_file():\n    \"\"\"File written\"\"\"\n    assert _os.path.exists(\"shapes_lib.py\") and \"def square_area\" in open(\"shapes_lib.py\").read()\n\ndef test_import():\n    \"\"\"import shapes_lib\"\"\"\n    assert \"import shapes_lib\" in CODE and square == 9\n\ndef test_from():\n    \"\"\"from import\"\"\"\n    assert \"from shapes_lib import\" in CODE and circle == \"3.14 cm\"\n"
+  },
+  "review": [
+    {
+      "id": "own-modules-1",
+      "prompt": "What is a module in Python?",
+      "options": [
+        "A class",
+        "Any .py file",
+        "A folder",
+        "A function"
+      ],
+      "answer": 1,
+      "explanation": "Files are modules."
+    },
+    {
+      "id": "own-modules-2",
+      "prompt": "Where does Python look first for `import x`?",
+      "options": [
+        "The internet",
+        "The current folder / script's folder",
+        "Only the standard library",
+        "The desktop"
+      ],
+      "answer": 1,
+      "explanation": "Then the standard library and installed packages."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "record-type",
+  "moduleId": "ts-utility",
+  "order": 53,
+  "title": "Record",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Record<Keys, Value>\n\n`Record` builds an object type from a set of keys and a value type:\n\n```ts\ntype Day = \"mon\" | \"tue\" | \"wed\";\nconst hours: Record<Day, number> = { mon: 8, tue: 6, wed: 7 };\n// forgetting a day is an error, adding \"thu\" is an error\n```\n\nWith `string` keys it's a dictionary: `Record<string, number>`.\n\n`Record` with a union of keys is a great way to make sure **every case is covered**:\n\n```ts\nconst icons: Record<\"info\" | \"warn\" | \"error\", string> = { info: \"ℹ️\", warn: \"⚠️\", error: \"❌\" };\n```\n",
+  "taskDescription": "```ts\ntype Grade = \"A\" | \"B\" | \"C\" | \"F\";\n```\n\n1. `const BOUNDARIES: Record<Grade, number> = { A: 70, B: 60, C: 50, F: 0 };`\n2. `grade(score: number): Grade`\n3. `histogram(scores: number[]): Record<Grade, number>` counts each grade (all four keys always present)\n",
+  "checklist": [
+    "BOUNDARIES",
+    "grade",
+    "histogram"
+  ],
+  "starterCode": "type Grade = \"A\" | \"B\" | \"C\" | \"F\";\n",
+  "hints": [
+    "Check A, B, C in order: `if (score >= BOUNDARIES.A) return \"A\";`",
+    "Start with `{ A: 0, B: 0, C: 0, F: 0 }`."
+  ],
+  "solutionCode": "type Grade = \"A\" | \"B\" | \"C\" | \"F\";\n\nconst BOUNDARIES: Record<Grade, number> = { A: 70, B: 60, C: 50, F: 0 };\n\nfunction grade(score: number): Grade {\n  if (score >= BOUNDARIES.A) return \"A\";\n  if (score >= BOUNDARIES.B) return \"B\";\n  if (score >= BOUNDARIES.C) return \"C\";\n  return \"F\";\n}\n\nfunction histogram(scores: number[]): Record<Grade, number> {\n  const counts: Record<Grade, number> = { A: 0, B: 0, C: 0, F: 0 };\n  for (const s of scores) counts[grade(s)]++;\n  return counts;\n}\n",
+  "validation": {
+    "testCode": "test(\"grade\", () => eq([90, 70, 65, 50, 10].map(grade), [\"A\", \"A\", \"B\", \"C\", \"F\"]));\ntest(\"histogram\", () => { eq(histogram([90, 72, 55, 12, 3]), { A: 2, B: 0, C: 1, F: 2 }); eq(histogram([]), { A: 0, B: 0, C: 0, F: 0 }); });\nrejects(`const __b: Record<Grade, number> = { A: 1, B: 2, C: 3 };`, \"Every grade needs a value\");\n"
+  },
+  "review": [
+    {
+      "id": "record-type-1",
+      "prompt": "What does `Record<\"x\" | \"y\", boolean>` describe?",
+      "options": [
+        "An array",
+        "An object with exactly x and y, both booleans",
+        "A Map",
+        "A union"
+      ],
+      "answer": 1,
+      "explanation": "One property per key."
+    },
+    {
+      "id": "record-type-2",
+      "prompt": "Is a missing key in `Record<\"a\" | \"b\", number>` an error?",
+      "options": [
+        "Yes",
+        "No",
+        "Only at runtime",
+        "Only for numbers"
+      ],
+      "answer": 0,
+      "explanation": "All keys are required."
+    }
+  ]
+}

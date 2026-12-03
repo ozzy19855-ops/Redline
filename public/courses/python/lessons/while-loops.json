@@ -1,0 +1,54 @@
+{
+  "id": "while-loops",
+  "moduleId": "loops",
+  "order": 28,
+  "title": "while Loops",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Repeating while something is true\n\nA `while` loop keeps running its block **as long as** its condition is `True`:\n\n```python\ncount = 1\nwhile count <= 3:\n    print(\"Lap\", count)\n    count = count + 1\nprint(\"Finished\")\n```\n\nOutput:\n\n```\nLap 1\nLap 2\nLap 3\nFinished\n```\n\nThe loop must change something that eventually makes the condition `False`. If it doesn't, you get an **infinite loop**, Redline stops any program after 3 seconds, so you can safely experiment.\n\n`count += 1` is shorthand for `count = count + 1`.\n",
+  "taskDescription": "Write a rocket countdown with a `while` loop. Start `countdown` at `5` and print each number down to `1`, then print `Liftoff!`:\n\n```\n5\n4\n3\n2\n1\nLiftoff!\n```\n",
+  "checklist": [
+    "Use a `while` loop",
+    "Count down from 5 to 1",
+    "Print `Liftoff!` after the loop"
+  ],
+  "starterCode": "countdown = 5\n\n# Count down with a while loop\n",
+  "hints": [
+    "The loop should continue while `countdown > 0`.",
+    "Inside the loop, print `countdown`, then subtract 1: `countdown -= 1`.",
+    "`print(\"Liftoff!\")` goes after the loop, not indented."
+  ],
+  "solutionCode": "countdown = 5\n\nwhile countdown > 0:\n    print(countdown)\n    countdown -= 1\n\nprint(\"Liftoff!\")\n",
+  "validation": {
+    "expectedStdout": "5\n4\n3\n2\n1\nLiftoff!\n",
+    "testCode": "def test_uses_while():\n    \"\"\"Uses a while loop\"\"\"\n    assert \"while\" in CODE, \"Use a while loop for the countdown.\"\n\ndef test_single_number_print():\n    \"\"\"Numbers come from the loop\"\"\"\n    assert CODE.count(\"print(\") <= 2, \"Print the numbers from inside the loop instead of writing five print() calls.\"\n"
+  },
+  "review": [
+    {
+      "id": "while-loops-1",
+      "prompt": "What does this print?",
+      "code": "n = 1\nwhile n < 20:\n    n *= 3\nprint(n)",
+      "options": [
+        "9",
+        "20",
+        "27",
+        "81"
+      ],
+      "answer": 2,
+      "explanation": "1 → 3 → 9 → 27, then 27 < 20 is False.",
+      "checkOutput": true
+    },
+    {
+      "id": "while-loops-2",
+      "prompt": "What causes an infinite loop?",
+      "options": [
+        "Using range()",
+        "A condition that never becomes False",
+        "Using print inside the loop",
+        "Indenting with 4 spaces"
+      ],
+      "answer": 1,
+      "explanation": "If nothing changes the condition, the loop never stops."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "patterns-basics",
+  "moduleId": "luau-strings",
+  "order": 61,
+  "title": "String Patterns",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Lua patterns\n\nLuau uses **patterns** (simpler than regular expressions) in `find`, `match`, `gmatch` and `gsub`:\n\n| Class | Matches |\n|---|---|\n| `%d` `%a` `%w` `%s` | digit, letter, letter-or-digit, whitespace |\n| `%u` `%l` `%p` | upper case, lower case, punctuation |\n| `.` | any character |\n| `[abc]` `[^0-9]` | a set / not in the set |\n| `%D` `%A` … | the opposite of a class (capital letter) |\n\n| Repetition | |\n|---|---|\n| `+` | 1 or more |\n| `*` | 0 or more (as many as possible) |\n| `-` | 0 or more (as **few** as possible) |\n| `?` | optional |\n\n`^` and `$` anchor to the start and end. Escape special characters with `%`: `%.` is a literal dot.\n\n```lua\nstring.find(\"Level 42\", \"%d+\")      --> 7  8\nstring.match(\"Level 42\", \"%d+\")     --> \"42\"\n(\"hello\"):match(\"^h\")               --> \"h\"\n```\n",
+  "taskDescription": "1. `isUsername(s)`: 3–16 characters of letters, digits or `_`, matching the **whole** string. (Check the length separately, since patterns have no `{3,16}`.)\n2. `firstNumber(s)` returns the first number in the text **as a number** (decimals allowed), or `nil`\n3. `isHexColour(s)`: `#` followed by exactly 6 hex digits (`%x`)\n4. `countVowels(s)`, case-insensitive (`gsub` returns a count too!)\n",
+  "checklist": [
+    "isUsername",
+    "firstNumber",
+    "isHexColour",
+    "countVowels"
+  ],
+  "starterCode": "local function isUsername(s)\n\nend\n\nlocal function firstNumber(s)\n\nend\n\nlocal function isHexColour(s)\n\nend\n\nlocal function countVowels(s)\n\nend\n",
+  "hints": [
+    "`#s >= 3 and #s <= 16 and s:match(\"^[%w_]+$\") ~= nil`",
+    "`tonumber(s:match(\"%d+%.?%d*\"))`",
+    "`local _, n = s:lower():gsub(\"[aeiou]\", \"\") return n`"
+  ],
+  "solutionCode": "local function isUsername(s)\n  return #s >= 3 and #s <= 16 and s:match(\"^[%w_]+$\") ~= nil\nend\n\nlocal function firstNumber(s)\n  local text = s:match(\"%d+%.?%d*\")\n  return if text then tonumber(text) else nil\nend\n\nlocal function isHexColour(s)\n  return s:match(\"^#%x%x%x%x%x%x$\") ~= nil\nend\n\nlocal function countVowels(s)\n  local _, n = s:lower():gsub(\"[aeiou]\", \"\")\n  return n\nend\n",
+  "validation": {
+    "testCode": "test(\"isUsername\", function() eq(isUsername(\"Nova_99\"), true); eq(isUsername(\"ab\"), false); eq(isUsername(\"no spaces\"), false); eq(isUsername(string.rep(\"a\", 17)), false) end)\ntest(\"firstNumber\", function() eq(firstNumber(\"Speed: 16.5 studs\"), 16.5); eq(firstNumber(\"Level 42!\"), 42); eq(firstNumber(\"none\"), nil) end)\ntest(\"isHexColour\", function() eq(isHexColour(\"#FF00aa\"), true); eq(isHexColour(\"#FF00a\"), false); eq(isHexColour(\"FF00aa\"), false) end)\ntest(\"countVowels\", function() eq(countVowels(\"Roblox Studio\"), 5) end)\n"
+  },
+  "review": [
+    {
+      "id": "patterns-basics-1",
+      "prompt": "What does this print?",
+      "code": "print((\"abc123def\"):match(\"%d+\"), (\"abc\"):match(\"%d+\"))",
+      "options": [
+        "123\tnil",
+        "123\t",
+        "1\tnil",
+        "abc\tnil"
+      ],
+      "answer": 0,
+      "explanation": "match returns the matched text, or nil.",
+      "checkOutput": true
+    },
+    {
+      "id": "patterns-basics-2",
+      "prompt": "What does this print?",
+      "code": "print((\"a.b.c\"):gsub(\"%.\", \"/\"))",
+      "options": [
+        "a/b/c\t2",
+        "a/b/c",
+        "/////\t5",
+        "a.b.c\t0"
+      ],
+      "answer": 0,
+      "explanation": "gsub returns the new string and the number of replacements; %. is a literal dot.",
+      "checkOutput": true
+    }
+  ]
+}

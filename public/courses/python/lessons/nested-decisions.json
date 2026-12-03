@@ -1,0 +1,57 @@
+{
+  "id": "nested-decisions",
+  "moduleId": "logic",
+  "order": 21,
+  "title": "Nested Decisions",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Decisions inside decisions\n\nAn `if` block can contain another `if`. Each level is indented one more step:\n\n```python\nlogged_in = True\nis_admin = False\n\nif logged_in:\n    if is_admin:\n        print(\"Admin panel\")\n    else:\n        print(\"Your dashboard\")\nelse:\n    print(\"Please log in\")\n```\n\nNesting is useful when the second question only makes sense after the first.\nIf you find yourself nesting three or four levels deep, try combining conditions with `and` instead.\n\nKeep indentation consistent, 4 spaces per level is the Python standard.\n",
+  "taskDescription": "Build a cinema ticket pricer. Ask two questions:\n\n```python\nage = int(input(\"Age: \"))\nstudent = input(\"Student? (yes/no) \")\n```\n\nRules:\n- Under 12: print `Child ticket: £5` (don't check student status)\n- 12 and over:\n  - student answered `yes` → `Student ticket: £7`\n  - otherwise → `Adult ticket: £10`\n\nOnly ask the student question when the age is 12 or over.\n",
+  "checklist": [
+    "Ask for age first",
+    "Under 12 → child ticket without asking more",
+    "Nested check for student status"
+  ],
+  "starterCode": "age = int(input(\"Age: \"))\n\n# Decide the ticket. Only ask about being a student if age is 12 or over.\n",
+  "hints": [
+    "Start with `if age < 12:` and print the child ticket.",
+    "In the `else:` block, ask `student = input(\"Student? (yes/no) \")`.",
+    "Inside that `else:`, add another `if student == \"yes\":` … `else:`."
+  ],
+  "solutionCode": "age = int(input(\"Age: \"))\n\nif age < 12:\n    print(\"Child ticket: £5\")\nelse:\n    student = input(\"Student? (yes/no) \")\n    if student == \"yes\":\n        print(\"Student ticket: £7\")\n    else:\n        print(\"Adult ticket: £10\")\n",
+  "validation": {
+    "stdin": [
+      "19",
+      "yes"
+    ],
+    "testCode": "def test_child():\n    \"\"\"Under 12 gets a child ticket\"\"\"\n    out = run_program([\"8\"])\n    assert \"Child ticket: £5\" in out, \"Age 8 should print Child ticket: £5\"\n\ndef test_child_not_asked():\n    \"\"\"Children aren't asked about being a student\"\"\"\n    out = run_program([\"11\"])\n    assert \"Student?\" not in out, \"Only ask the student question when age is 12 or over.\"\n\ndef test_student():\n    \"\"\"Students pay £7\"\"\"\n    assert \"Student ticket: £7\" in run_program([\"19\", \"yes\"]), \"Age 19 + yes should print Student ticket: £7\"\n\ndef test_adult():\n    \"\"\"Everyone else pays £10\"\"\"\n    assert \"Adult ticket: £10\" in run_program([\"40\", \"no\"]), \"Age 40 + no should print Adult ticket: £10\"\n    assert \"Adult ticket: £10\" in run_program([\"12\", \"no\"]), \"Age 12 counts as 12 and over.\"\n"
+  },
+  "review": [
+    {
+      "id": "nested-decisions-1",
+      "prompt": "What does this print?",
+      "code": "a, b = True, False\nif a:\n    if b:\n        print(\"both\")\n    else:\n        print(\"only a\")\nelse:\n    print(\"not a\")",
+      "options": [
+        "both",
+        "only a",
+        "not a",
+        "only a\nnot a"
+      ],
+      "answer": 1,
+      "explanation": "a is True so we go inside; b is False so the inner else runs.",
+      "checkOutput": true
+    },
+    {
+      "id": "nested-decisions-2",
+      "prompt": "What tells Python which block a line belongs to?",
+      "options": [
+        "Braces { }",
+        "Indentation",
+        "Semicolons",
+        "Blank lines"
+      ],
+      "answer": 1,
+      "explanation": "Python uses indentation to group code into blocks."
+    }
+  ]
+}

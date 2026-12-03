@@ -1,0 +1,50 @@
+{
+  "id": "abstract-interfaces",
+  "moduleId": "cpp-inheritance",
+  "order": 58,
+  "title": "Interfaces & Abstract Classes",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Programming to an interface\n\nAn **interface** is an abstract class with only pure virtual functions. Code that depends on the interface works with any implementation:\n\n```cpp\nclass Logger {\npublic:\n    virtual ~Logger() = default;\n    virtual void log(const std::string& msg) = 0;\n};\n\nclass ConsoleLogger : public Logger { void log(const std::string& m) override { std::cout << m << \"\\n\"; } };\nclass MemoryLogger : public Logger { /* stores messages: great for tests */ };\n\nvoid processOrder(Logger& logger) { logger.log(\"order processed\"); }\n```\n\nThis is **dependency injection**: pass the dependency in, so you can swap a real implementation for a fake one in tests.\n",
+  "taskDescription": "Build a notification system:\n\n- interface `Notifier` with `virtual bool send(const std::string& to, const std::string& msg) = 0;`\n- `class MemoryNotifier : public Notifier` that stores `\"to: msg\"` strings in a public `std::vector<std::string> sent` and returns true\n- `class LimitedNotifier : public Notifier` wrapping another `Notifier&` and allowing at most `n` sends (later ones return false without sending)\n- `int broadcast(Notifier& n, const std::vector<std::string>& people, const std::string& msg)` returns how many sends succeeded\n",
+  "checklist": [
+    "Notifier interface",
+    "MemoryNotifier",
+    "LimitedNotifier wraps another",
+    "broadcast"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nclass Notifier {\npublic:\n};\n",
+  "hints": [
+    "LimitedNotifier stores `Notifier& inner; int remaining;` and forwards to `inner.send(...)` while `remaining > 0`."
+  ],
+  "solutionCode": "#include <string>\n#include <vector>\n\nclass Notifier {\npublic:\n    virtual ~Notifier() = default;\n    virtual bool send(const std::string& to, const std::string& msg) = 0;\n};\n\nclass MemoryNotifier : public Notifier {\npublic:\n    bool send(const std::string& to, const std::string& msg) override {\n        sent.push_back(to + \": \" + msg);\n        return true;\n    }\n    std::vector<std::string> sent;\n};\n\nclass LimitedNotifier : public Notifier {\npublic:\n    LimitedNotifier(Notifier& inner, int limit) : inner(inner), remaining(limit) {}\n    bool send(const std::string& to, const std::string& msg) override {\n        if (remaining <= 0) return false;\n        remaining--;\n        return inner.send(to, msg);\n    }\n\nprivate:\n    Notifier& inner;\n    int remaining;\n};\n\nint broadcast(Notifier& n, const std::vector<std::string>& people, const std::string& msg) {\n    int ok = 0;\n    for (const auto& p : people) {\n        if (n.send(p, msg)) ok++;\n    }\n    return ok;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"Interface\") { EXPECT(std::is_abstract_v<Notifier>, \"Notifier should be abstract.\"); }\nTEST(\"MemoryNotifier\") { MemoryNotifier m; EQ(m.send(\"Ada\", \"hi\"), true); EQ(m.sent, std::vector<std::string>{\"Ada: hi\"}); }\nTEST(\"LimitedNotifier\") { MemoryNotifier m; LimitedNotifier lim(m, 2); EQ(broadcast(lim, {\"a\", \"b\", \"c\"}, \"x\"), 2); EQ(m.sent.size(), 2u); }\nTEST(\"broadcast\") { MemoryNotifier m; EQ(broadcast(m, {\"a\", \"b\"}, \"sale!\"), 2); EQ(m.sent[1], \"b: sale!\"); }\n"
+  },
+  "review": [
+    {
+      "id": "abstract-interfaces-1",
+      "prompt": "Can you create an object of an abstract class?",
+      "options": [
+        "Yes",
+        "No, only of derived classes that implement every pure virtual function",
+        "Only with new",
+        "Only if it has a constructor"
+      ],
+      "answer": 1,
+      "explanation": "Abstract classes are incomplete by design."
+    },
+    {
+      "id": "abstract-interfaces-2",
+      "prompt": "Why is dependency injection good for testing?",
+      "options": [
+        "It's faster",
+        "You can pass a fake implementation instead of the real one",
+        "It removes bugs",
+        "It avoids virtual functions"
+      ],
+      "answer": 1,
+      "explanation": "Tests can observe what the fake recorded."
+    }
+  ]
+}

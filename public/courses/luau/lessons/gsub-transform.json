@@ -1,0 +1,54 @@
+{
+  "id": "gsub-transform",
+  "moduleId": "luau-strings",
+  "order": 64,
+  "title": "gsub: Search & Replace",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Transforming text\n\n```lua\n(\"hello world\"):gsub(\"o\", \"0\")              --> \"hell0 w0rld\"  2\n(\"hello world\"):gsub(\"o\", \"0\", 1)           --> only the first one\n(\"John Smith\"):gsub(\"(%a+) (%a+)\", \"%2, %1\")  --> \"Smith, John\"\n\n-- a function replacement\n(\"3 apples\"):gsub(\"%d+\", function(n) return tostring(n * 2) end)   --> \"6 apples\"\n\n-- a table replacement: looks each match up as a key\n(\"Hi {name}!\"):gsub(\"{(%w+)}\", { name = \"Ada\" })    --> \"Hi Ada!\"\n```\n\n`gsub` returns **two** values (the result and the count). Wrap it in brackets `(s:gsub(...))` to keep only the string.\n",
+  "taskDescription": "1. `censor(text, banned)` replaces each banned word (whole words, any case) with `#`s of the same length\n2. `fillTemplate(tpl, data)` replaces `{key}` with `data[key]` (via `tostring`), leaving unknown keys as they are\n3. `camelToSnake(s)`: `\"playerMaxHealth\"` → `\"player_max_health\"`\n",
+  "checklist": [
+    "censor",
+    "fillTemplate",
+    "camelToSnake"
+  ],
+  "starterCode": "local function censor(text, banned)\n\nend\n\nlocal function fillTemplate(tpl, data)\n\nend\n\nlocal function camelToSnake(s)\n\nend\n",
+  "hints": [
+    "censor: build a set of lower-cased banned words, then `text:gsub(\"%a+\", function(w) if set[w:lower()] then return string.rep(\"#\", #w) end end)`. Returning nil keeps the original.",
+    "camelToSnake: `(s:gsub(\"%u\", function(c) return \"_\" .. c:lower() end))`"
+  ],
+  "solutionCode": "local function censor(text, banned)\n  local set = {}\n  for _, w in banned do set[w:lower()] = true end\n  return (text:gsub(\"%a+\", function(word)\n    if set[word:lower()] then return string.rep(\"#\", #word) end\n    return nil\n  end))\nend\n\nlocal function fillTemplate(tpl, data)\n  return (tpl:gsub(\"{(%w+)}\", function(key)\n    local v = data[key]\n    if v == nil then return nil end\n    return tostring(v)\n  end))\nend\n\nlocal function camelToSnake(s)\n  return (s:gsub(\"%u\", function(c) return \"_\" .. c:lower() end))\nend\n",
+  "validation": {
+    "testCode": "test(\"censor\", function() eq(censor(\"Darn it, DARN. Darnell is fine.\", {\"darn\"}), \"#### it, ####. Darnell is fine.\") end)\ntest(\"fillTemplate\", function() eq(fillTemplate(\"{name} has {coins} coins {x}\", {name = \"Ada\", coins = 5}), \"Ada has 5 coins {x}\") end)\ntest(\"camelToSnake\", function() eq(camelToSnake(\"playerMaxHealth\"), \"player_max_health\") end)\n"
+  },
+  "review": [
+    {
+      "id": "gsub-transform-1",
+      "prompt": "What does this print?",
+      "code": "local s, n = (\"aaa\"):gsub(\"a\", \"b\", 2)\nprint(s, n)",
+      "options": [
+        "bba\t2",
+        "bbb\t3",
+        "baa\t1",
+        "bba\t3"
+      ],
+      "answer": 0,
+      "explanation": "The 4th argument limits the replacements.",
+      "checkOutput": true
+    },
+    {
+      "id": "gsub-transform-2",
+      "prompt": "What does this print?",
+      "code": "print(((\"x-y\"):gsub(\"(%a)-(%a)\", \"%2-%1\")))",
+      "options": [
+        "y-x",
+        "x-y",
+        "%2-%1",
+        "yx"
+      ],
+      "answer": 0,
+      "explanation": "%1 and %2 insert the captures.",
+      "checkOutput": true
+    }
+  ]
+}

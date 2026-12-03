@@ -1,0 +1,40 @@
+{
+  "id": "fibonacci-list",
+  "moduleId": "block-algorithms",
+  "order": 64,
+  "title": "Building Sequences with Lists",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Each item from the ones before\n\nThe **Fibonacci sequence** starts 1, 1 and each next number is the sum of the previous two: 1, 1, 2, 3, 5, 8, 13…\n\nA list remembers every value, so the next one is easy:\n\n```\nadd (1) to [fib]\nadd (1) to [fib]\nrepeat (13)\n  add ((item (length of [fib]) of [fib]) + (item ((length of [fib]) - (1)) of [fib])) to [fib]\nend\n```\n\n`item (length of [fib])` is always the **last** item. Storing earlier answers to build later ones is the heart of **dynamic programming**.\n",
+  "taskDescription": "Build a list `fib` with the first 15 Fibonacci numbers, then say `The 15th Fibonacci number is 610` for 2 seconds (read the value from the list).\n",
+  "checklist": [
+    "Start with 1, 1",
+    "Add the sum of the last two",
+    "15 numbers",
+    "Say the 15th"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Clear the list, then add 1 twice.",
+    "13 more numbers makes 15.",
+    "`item (15) of [fib]` reads the answer."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_deletealloflist\", \"fields\": {\"LIST\": {\"id\": \"list-fib\"}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-fib\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-fib\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 13}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-fib\"}}, \"inputs\": {\"ITEM\": {\"block\": {\"type\": \"operator_add\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-fib\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-fib\"}}}}}}}, \"NUM2\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-fib\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-fib\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"The 15th Fibonacci number is \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-fib\"}}, \"inputs\": {\"INDEX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 15}}}}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"fib\", \"id\": \"list-fib\", \"type\": \"list\"}]}",
+  "validation": {
+    "testCode": "test(\"Builds 15 numbers\", () => assert(result.lists.fib.length === 15, `fib has ${result.lists.fib.length} items.`));\ntest(\"Right sequence\", () => assert(JSON.stringify(result.lists.fib.slice(0, 8).map(Number)) === JSON.stringify([1, 1, 2, 3, 5, 8, 13, 21]), `fib starts ${JSON.stringify(result.lists.fib.slice(0, 8))}`));\ntest(\"Says 610\", () => assert(result.said.includes(\"The 15th Fibonacci number is 610\"), `Said: ${result.said.join(\", \")}`));\ntest(\"Uses the list\", () => assert(uses(\"data_lengthoflist\") && count(\"data_itemoflist\") >= 2, \"Read the last two items with item (length of [fib]).\"));\n"
+  },
+  "review": [
+    {
+      "id": "fibonacci-list-1",
+      "prompt": "What is the next Fibonacci number after 5, 8?",
+      "options": [
+        "11",
+        "13",
+        "16",
+        "40"
+      ],
+      "answer": 1,
+      "explanation": "5 + 8 = 13."
+    }
+  ]
+}

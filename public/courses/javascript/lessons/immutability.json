@@ -1,0 +1,57 @@
+{
+  "id": "immutability",
+  "moduleId": "js-functional",
+  "order": 135,
+  "title": "Immutability",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Not changing things\n\nBugs often come from data being changed somewhere unexpected. **Immutable** updates make new values instead of changing the old ones:\n\n```js\nconst state = { user: { name: \"Ada\" }, todos: [\"a\"] };\n\nconst next = {\n  ...state,\n  user: { ...state.user, name: \"Ada L.\" },   // copy every level you change\n  todos: [...state.todos, \"b\"],\n};\nstate.todos.length;   // still 1\n```\n\nNon-mutating array methods: `map`, `filter`, `slice`, `concat`, `toSorted`, `toReversed`, `toSpliced` and `with(index, value)`.\n\n`Object.freeze(obj)` makes an object read-only, but only **shallowly**. `structuredClone(value)` makes a deep copy, including Dates, Maps and Sets.\n",
+  "taskDescription": "State updates in the style of React or Redux. Each function returns a **new** state, and must never change the old one:\n\n1. `addTodo(state, text)`: adds `{ id: <next id>, text, done: false }`. The next id is 1 more than the largest, or 1.\n2. `toggleTodo(state, id)`: flips `done` for that todo\n3. `renameUser(state, name)`: changes `state.user.name`\n4. `deepFreeze(obj)`: freezes an object **and everything inside it**, and returns it\n",
+  "checklist": [
+    "addTodo",
+    "toggleTodo",
+    "renameUser",
+    "deepFreeze",
+    "Old state never changes"
+  ],
+  "starterCode": "function addTodo(state, text) {\n\n}\n\nfunction toggleTodo(state, id) {\n\n}\n\nfunction renameUser(state, name) {\n\n}\n\nfunction deepFreeze(obj) {\n\n}\n",
+  "hints": [
+    "`{ ...state, todos: [...state.todos, newTodo] }`",
+    "toggle: `todos: state.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t))`",
+    "deepFreeze: freeze each object value recursively, then `Object.freeze(obj)`."
+  ],
+  "solutionCode": "function addTodo(state, text) {\n  const id = state.todos.reduce((max, t) => Math.max(max, t.id), 0) + 1;\n  return { ...state, todos: [...state.todos, { id, text, done: false }] };\n}\n\nfunction toggleTodo(state, id) {\n  return { ...state, todos: state.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)) };\n}\n\nfunction renameUser(state, name) {\n  return { ...state, user: { ...state.user, name } };\n}\n\nfunction deepFreeze(obj) {\n  for (const value of Object.values(obj)) {\n    if (value && typeof value === \"object\" && !Object.isFrozen(value)) deepFreeze(value);\n  }\n  return Object.freeze(obj);\n}\n",
+  "validation": {
+    "testCode": "const fresh = () => deepFreeze({ user: { name: \"Ada\", prefs: { theme: \"dark\" } }, todos: [{ id: 4, text: \"a\", done: false }] });\ntest(\"deepFreeze\", () => { const s = fresh(); assert(Object.isFrozen(s) && Object.isFrozen(s.user.prefs) && Object.isFrozen(s.todos[0]), \"Every level should be frozen.\"); });\ntest(\"addTodo\", () => { const s = fresh(); const n = addTodo(s, \"b\"); eq(n.todos[1], { id: 5, text: \"b\", done: false }); eq(s.todos.length, 1); eq(addTodo({ todos: [] }, \"x\").todos[0].id, 1); });\ntest(\"toggleTodo\", () => { const s = fresh(); const n = toggleTodo(s, 4); eq(n.todos[0].done, true); eq(s.todos[0].done, false); eq(n.user, s.user, \"Untouched parts can be shared\"); });\ntest(\"renameUser\", () => { const s = fresh(); const n = renameUser(s, \"Bo\"); eq(n.user.name, \"Bo\"); eq(n.user.prefs, { theme: \"dark\" }); eq(s.user.name, \"Ada\"); });\n"
+  },
+  "review": [
+    {
+      "id": "immutability-1",
+      "prompt": "What does this print?",
+      "code": "const o = Object.freeze({ a: 1, inner: { b: 1 } });\ntry { o.inner.b = 2; } catch {}\nconsole.log(o.inner.b);",
+      "options": [
+        "2",
+        "1",
+        "undefined",
+        "TypeError"
+      ],
+      "answer": 0,
+      "explanation": "freeze is shallow, so inner can still change.",
+      "checkOutput": true
+    },
+    {
+      "id": "immutability-2",
+      "prompt": "What does this print?",
+      "code": "const a = [3, 1, 2];\nconst b = a.with(0, 9);\nconsole.log(a[0], b[0]);",
+      "options": [
+        "3 9",
+        "9 9",
+        "3 3",
+        "9 3"
+      ],
+      "answer": 0,
+      "explanation": "with() returns a copy with one item replaced.",
+      "checkOutput": true
+    }
+  ]
+}

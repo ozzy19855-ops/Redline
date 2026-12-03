@@ -1,0 +1,50 @@
+{
+  "id": "first-last-value",
+  "moduleId": "sql-windows-advanced",
+  "order": 69,
+  "title": "FIRST_VALUE & LAST_VALUE",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Comparing with the best or first\n\n```sql\nSELECT name, category, price,\n       FIRST_VALUE(name) OVER (PARTITION BY category ORDER BY price DESC) AS priciest_in_category\nFROM products;\n```\n\n`LAST_VALUE` has a trap: with the default frame (up to the current row), the \"last\" row is just the current row! Use the full frame:\n\n```sql\nLAST_VALUE(name) OVER (\n  PARTITION BY category ORDER BY price DESC\n  ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\n)\n```\n\n`NTH_VALUE(name, 2) OVER (...)` gets the second.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `artists` | id, name, country, formed |\n| `albums` | id, artist_id, title, released |\n| `tracks` | id, album_id, title, seconds, genre |\n| `plays` | track_id, listener, played_at |\n",
+  "taskDescription": "One query over `tracks` joined to `albums`, ordered by album title then track title:\n\n- `album` (album title), `title`, `seconds`\n- `longest_on_album`: title of the longest track on the same album\n- `shortest_on_album`: title of the shortest track on the same album (use `LAST_VALUE` with a full frame over the same ordering)\n",
+  "checklist": [
+    "longest_on_album",
+    "shortest_on_album uses LAST_VALUE"
+  ],
+  "starterCode": "SELECT a.title AS album, t.title, t.seconds\nFROM tracks t\nJOIN albums a ON a.id = t.album_id\nORDER BY album, t.title;\n",
+  "hints": [
+    "`FIRST_VALUE(t.title) OVER (PARTITION BY t.album_id ORDER BY t.seconds DESC)`",
+    "`LAST_VALUE(t.title) OVER (PARTITION BY t.album_id ORDER BY t.seconds DESC ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING)`"
+  ],
+  "solutionCode": "SELECT a.title AS album, t.title, t.seconds,\n       FIRST_VALUE(t.title) OVER (PARTITION BY t.album_id ORDER BY t.seconds DESC) AS longest_on_album,\n       LAST_VALUE(t.title) OVER (\n         PARTITION BY t.album_id ORDER BY t.seconds DESC\n         ROWS BETWEEN UNBOUNDED PRECEDING AND UNBOUNDED FOLLOWING\n       ) AS shortest_on_album\nFROM tracks t\nJOIN albums a ON a.id = t.album_id\nORDER BY album, t.title;\n",
+  "validation": {
+    "testCode": "test(\"Album extremes\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"album\",\"title\",\"seconds\",\"longest_on_album\",\"shortest_on_album\"], \"Column names\"); eq(s.rows, [[\"Aurora\",\"First Light\",248,\"First Light\",\"Glow\"],[\"Aurora\",\"Glow\",204,\"First Light\",\"Glow\"],[\"Dust & Gold\",\"Dust\",176,\"Prairie\",\"Dust\"],[\"Dust & Gold\",\"Gold\",262,\"Prairie\",\"Dust\"],[\"Dust & Gold\",\"Prairie\",305,\"Prairie\",\"Dust\"],[\"Midnight Run\",\"Moonlit\",245,\"Moonlit\",\"Owl Song\"],[\"Midnight Run\",\"Owl Song\",187,\"Moonlit\",\"Owl Song\"],[\"Midnight Run\",\"Run\",214,\"Moonlit\",\"Owl Song\"],[\"Neon Streets\",\"Neon\",199,\"Streets\",\"Neon\"],[\"Neon Streets\",\"Streets\",231,\"Streets\",\"Neon\"],[\"Noise Floor\",\"Hum\",134,\"Noise Floor\",\"Hum\"],[\"Noise Floor\",\"Noise Floor\",222,\"Noise Floor\",\"Hum\"],[\"Northern Lights\",\"Aurora Borealis\",290,\"Aurora Borealis\",\"Polar\"],[\"Northern Lights\",\"Polar\",183,\"Aurora Borealis\",\"Polar\"],[\"Signal\",\"Feedback\",158,\"Signal\",\"Feedback\"],[\"Signal\",\"Signal\",201,\"Signal\",\"Feedback\"]]); });\ntest(\"LAST_VALUE\", () => assert(/LAST_VALUE/i.test(source), \"Use LAST_VALUE.\"));\n",
+    "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+  },
+  "review": [
+    {
+      "id": "first-last-value-1",
+      "prompt": "Why does LAST_VALUE often just return the current row?",
+      "options": [
+        "A bug",
+        "The default frame ends at the current row",
+        "It sorts backwards",
+        "It ignores ORDER BY"
+      ],
+      "answer": 1,
+      "explanation": "Extend the frame to UNBOUNDED FOLLOWING."
+    },
+    {
+      "id": "first-last-value-2",
+      "prompt": "What does `NTH_VALUE(x, 2)` return?",
+      "options": [
+        "The 2nd row's x in the frame",
+        "x times 2",
+        "Every 2nd row",
+        "The 2nd column"
+      ],
+      "answer": 0,
+      "explanation": "The value at position 2."
+    }
+  ]
+}

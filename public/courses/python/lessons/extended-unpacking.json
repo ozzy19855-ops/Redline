@@ -1,0 +1,55 @@
+{
+  "id": "extended-unpacking",
+  "moduleId": "iteration-tools",
+  "order": 74,
+  "title": "Unpacking with *",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Grabbing the rest\n\nA starred name collects \"everything else\" into a list:\n\n```python\nfirst, *rest = [1, 2, 3, 4]      # first = 1, rest = [2, 3, 4]\n*start, last = \"hello\"           # start = ['h','e','l','l'], last = 'o'\nhead, *middle, tail = range(5)   # 0, [1, 2, 3], 4\n```\n\n`*` also **spreads** a collection into a call or a new list:\n\n```python\nnums = [3, 1, 2]\nprint(*nums)             # 3 1 2\nmerged = [*nums, *[9]]   # [3, 1, 2, 9]\npoint = {**defaults, \"x\": 5}   # dict spread\n```\n\nUse `_` for values you don't need: `name, _, age = row`.\n",
+  "taskDescription": "1. `split_name(full)` returns `(first, last)` using starred unpacking, where middle names are dropped: `\"Ada King Lovelace\"` gives `(\"Ada\", \"Lovelace\")`\n2. `trim_ends(items)` returns the list without its first and last items\n3. `merge_settings(defaults, overrides)` returns a new dict using `**` spreading, with overrides winning\n",
+  "checklist": [
+    "split_name",
+    "trim_ends",
+    "merge_settings"
+  ],
+  "starterCode": "def split_name(full):\n    pass\n\ndef trim_ends(items):\n    pass\n\ndef merge_settings(defaults, overrides):\n    pass\n",
+  "hints": [
+    "`first, *_, last = full.split()`",
+    "`_, *middle, _ = items`",
+    "`return {**defaults, **overrides}`"
+  ],
+  "solutionCode": "def split_name(full):\n    first, *_, last = full.split()\n    return first, last\n\ndef trim_ends(items):\n    _, *middle, _ = items\n    return middle\n\ndef merge_settings(defaults, overrides):\n    return {**defaults, **overrides}\n",
+  "validation": {
+    "testCode": "def test_split_name():\n    \"\"\"split_name\"\"\"\n    assert split_name(\"Ada King Lovelace\") == (\"Ada\", \"Lovelace\") and split_name(\"Bo Diddley\") == (\"Bo\", \"Diddley\")\n    assert \"*\" in CODE\n\ndef test_trim():\n    \"\"\"trim_ends\"\"\"\n    assert trim_ends([1, 2, 3, 4]) == [2, 3] and trim_ends([1, 2]) == []\n\ndef test_merge():\n    \"\"\"merge_settings\"\"\"\n    assert merge_settings({\"a\": 1, \"b\": 2}, {\"b\": 9}) == {\"a\": 1, \"b\": 9}\n    assert \"**\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "extended-unpacking-1",
+      "prompt": "What does this print?",
+      "code": "a, *b = [1, 2, 3]\nprint(b)",
+      "options": [
+        "2",
+        "[2, 3]",
+        "(2, 3)",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "The starred name is always a list.",
+      "checkOutput": true
+    },
+    {
+      "id": "extended-unpacking-2",
+      "prompt": "What does this print?",
+      "code": "print(*[1, 2, 3], sep='-')",
+      "options": [
+        "[1, 2, 3]",
+        "1-2-3",
+        "1 2 3",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "* spreads the list into print.",
+      "checkOutput": true
+    }
+  ]
+}

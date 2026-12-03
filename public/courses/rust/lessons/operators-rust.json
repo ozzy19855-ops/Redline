@@ -1,0 +1,55 @@
+{
+  "id": "operators-rust",
+  "moduleId": "rust-foundations",
+  "order": 4,
+  "title": "Operators & Expressions",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Maths and logic\n\n```rust\nlet a = 17;\na / 5     // 3\na % 5     // 2\n2_i32.pow(10)       // 1024\n(2.0_f64).sqrt()    // 1.414...\n-7_i32.rem_euclid(3) // 2: always non-negative\n\na > 10 && a < 20    // true\n!true               // false\n```\n\nUnderscores make big numbers readable: `1_000_000`. Methods like `abs`, `pow`, `min`, `max` and `clamp` live on the number types themselves.\n",
+  "taskDescription": "1. `fn is_leap(year: u32) -> bool`\n2. `fn hypotenuse(a: f64, b: f64) -> f64`\n3. `fn clock_hour(h: i32) -> i32` converts any (possibly negative) hour count to 0–23 using `rem_euclid`\n4. `fn digits(n: u64) -> u32`: how many digits (0 has 1 digit)\n",
+  "checklist": [
+    "is_leap",
+    "hypotenuse",
+    "clock_hour",
+    "digits"
+  ],
+  "starterCode": "fn is_leap(year: u32) -> bool {\n    todo!()\n}\n\nfn hypotenuse(a: f64, b: f64) -> f64 {\n    todo!()\n}\n\nfn clock_hour(h: i32) -> i32 {\n    todo!()\n}\n\nfn digits(n: u64) -> u32 {\n    todo!()\n}\n",
+  "hints": [
+    "`(a * a + b * b).sqrt()` or `a.hypot(b)`",
+    "digits: `n.to_string().len() as u32` works, or divide by 10 in a loop."
+  ],
+  "solutionCode": "fn is_leap(year: u32) -> bool {\n    (year % 4 == 0 && year % 100 != 0) || year % 400 == 0\n}\n\nfn hypotenuse(a: f64, b: f64) -> f64 {\n    (a * a + b * b).sqrt()\n}\n\nfn clock_hour(h: i32) -> i32 {\n    h.rem_euclid(24)\n}\n\nfn digits(n: u64) -> u32 {\n    let mut n = n;\n    let mut count = 1;\n    while n >= 10 {\n        n /= 10;\n        count += 1;\n    }\n    count\n}\n",
+  "validation": {
+    "testCode": "check!(\"is_leap\", { eq!(is_leap(2024), true); eq!(is_leap(1900), false); eq!(is_leap(2000), true); });\ncheck!(\"hypotenuse\", { near!(hypotenuse(3.0, 4.0), 5.0); });\ncheck!(\"clock_hour\", { eq!(clock_hour(25), 1); eq!(clock_hour(-1), 23); eq!(clock_hour(48), 0); });\ncheck!(\"digits\", { eq!(digits(0), 1); eq!(digits(12345), 5); eq!(digits(u64::MAX), 20); });\n"
+  },
+  "review": [
+    {
+      "id": "operators-rust-1",
+      "prompt": "What does this print?",
+      "code": "println!(\"{} {}\", -7 % 3, (-7_i32).rem_euclid(3));",
+      "options": [
+        "-1 2",
+        "2 2",
+        "-1 -1",
+        "1 2"
+      ],
+      "answer": 0,
+      "explanation": "% keeps the sign; rem_euclid is never negative.",
+      "checkOutput": true
+    },
+    {
+      "id": "operators-rust-2",
+      "prompt": "What does this print?",
+      "code": "println!(\"{}\", 3_i32.pow(3) + 1_000);",
+      "options": [
+        "1027",
+        "1009",
+        "27",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "27 + 1000.",
+      "checkOutput": true
+    }
+  ]
+}

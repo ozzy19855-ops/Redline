@@ -1,0 +1,54 @@
+{
+  "id": "game-hangman",
+  "moduleId": "text-games",
+  "order": 62,
+  "title": "Text Game: Hangman Logic",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Game state\n\nA game's **state** is everything needed to describe it right now. For hangman: the secret word, the guessed letters and the lives left.\n\nKeep the logic in small functions that don't print, then the loop just calls them:\n\n```python\ndef masked(word, guessed):\n    return \" \".join(c if c in guessed else \"_\" for c in word)\n```\n\nSmall pure functions are easy to test, which matters as games grow.\n",
+  "taskDescription": "1. `masked(word, guessed)` shows letters in the `guessed` set and `_` for the rest, separated by spaces: `masked(\"apple\", {\"p\"})` is `\"_ p p _ _\"`\n2. `guess(word, guessed, letter, lives)` adds the letter (lower-cased) to `guessed` and returns the new lives: lives go down by 1 only for a wrong **new** letter\n3. `status(word, guessed, lives)` returns `\"won\"` when every letter is guessed, `\"lost\"` when lives are 0, else `\"playing\"`\n",
+  "checklist": [
+    "masked",
+    "guess",
+    "Repeated guesses cost nothing",
+    "status"
+  ],
+  "starterCode": "def masked(word, guessed):\n    pass\n\ndef guess(word, guessed, letter, lives):\n    pass\n\ndef status(word, guessed, lives):\n    pass\n",
+  "hints": [
+    "`\" \".join(c if c in guessed else \"_\" for c in word)`",
+    "In guess: if the letter was already in `guessed`, return `lives` unchanged.",
+    "`all(c in guessed for c in word)`"
+  ],
+  "solutionCode": "def masked(word, guessed):\n    return \" \".join(c if c in guessed else \"_\" for c in word)\n\ndef guess(word, guessed, letter, lives):\n    letter = letter.lower()\n    if letter in guessed:\n        return lives\n    guessed.add(letter)\n    return lives if letter in word else lives - 1\n\ndef status(word, guessed, lives):\n    if all(c in guessed for c in word):\n        return \"won\"\n    if lives <= 0:\n        return \"lost\"\n    return \"playing\"\n",
+  "validation": {
+    "testCode": "def test_masked():\n    \"\"\"masked\"\"\"\n    assert masked(\"apple\", {\"p\"}) == \"_ p p _ _\" and masked(\"hi\", set()) == \"_ _\"\n\ndef test_guess():\n    \"\"\"guess\"\"\"\n    g = set()\n    lives = guess(\"apple\", g, \"P\", 6)\n    assert lives == 6 and g == {\"p\"}\n    lives = guess(\"apple\", g, \"z\", lives)\n    assert lives == 5\n    assert guess(\"apple\", g, \"z\", lives) == 5, \"A repeated wrong letter costs nothing.\"\n\ndef test_status():\n    \"\"\"status\"\"\"\n    assert status(\"hi\", {\"h\", \"i\"}, 3) == \"won\" and status(\"hi\", {\"h\"}, 0) == \"lost\" and status(\"hi\", {\"h\"}, 2) == \"playing\"\n"
+  },
+  "review": [
+    {
+      "id": "game-hangman-1",
+      "prompt": "What is a game's 'state'?",
+      "options": [
+        "Its graphics",
+        "Everything needed to describe the game right now",
+        "The high score",
+        "The input"
+      ],
+      "answer": 1,
+      "explanation": "Word, guesses, lives..."
+    },
+    {
+      "id": "game-hangman-2",
+      "prompt": "What does this print?",
+      "code": "w = \"aa\"\nprint(\" \".join(c if c in {\"a\"} else \"_\" for c in w))",
+      "options": [
+        "a a",
+        "_ _",
+        "aa",
+        "a _"
+      ],
+      "answer": 0,
+      "explanation": "Both letters are guessed.",
+      "checkOutput": true
+    }
+  ]
+}

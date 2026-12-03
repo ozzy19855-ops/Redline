@@ -1,0 +1,42 @@
+{
+  "id": "if-else",
+  "moduleId": "events-decisions",
+  "order": 15,
+  "title": "Making Decisions",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# If… else\n\n`if <> then … else` checks a condition (a pointy **Boolean** block) and runs one branch or the other.\n\n`ask [] and wait` (light blue **Sensing**) shows a question and waits for the user to type. Their reply goes into the `answer` reporter.\n\nComparison blocks are green **Operators**: `() > ()`, `() < ()`, `() = ()`.\n\n```\nask [How old are you?] and wait\nif <(answer) > (12)> then\n  say [You're a teen or older!]\nelse\n  say [You're a kid!]\nend\n```\n",
+  "taskDescription": "Ask `How old are you?`. If the answer is **greater than 12**, say `You're a teen or older!` for 2 seconds. Otherwise say `You're a kid!` for 2 seconds.\n",
+  "checklist": [
+    "Ask the question",
+    "Use if … else",
+    "Compare answer > 12"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`ask and wait` and `answer` are in **Sensing**.",
+    "Drop `answer` into the left of `() > ()` and type 12 on the right.",
+    "Put the comparison into the if block's pointy slot."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"How old are you?\"}}}}, \"next\": {\"block\": {\"type\": \"control_if_else\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"sensing_answer\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 12}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"You're a teen or older!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}, \"SUBSTACK2\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"You're a kid!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "const older = run({ answers: [\"15\"] });\nconst kid = run({ answers: [\"8\"] });\nconst twelve = run({ answers: [\"12\"] });\ntest(\"Asks the question\", () => assert(older.asked.includes(\"How old are you?\"), \"Ask: How old are you?\"));\ntest(\"15 is a teen\", () => assert(older.said.includes(\"You're a teen or older!\"), \"An answer of 15 should say You're a teen or older!\"));\ntest(\"8 is a kid\", () => assert(kid.said.includes(\"You're a kid!\"), \"An answer of 8 should say You're a kid!\"));\ntest(\"12 is a kid\", () => assert(twelve.said.includes(\"You're a kid!\"), \"12 is not greater than 12.\"));\ntest(\"Uses if … else\", () => assert(uses(\"control_if_else\") && uses(\"operator_gt\"), \"Use if … else with a > block.\"));\n",
+    "stdin": [
+      "15"
+    ]
+  },
+  "review": [
+    {
+      "id": "if-else-1",
+      "prompt": "The answer is 12. Is the condition answer > 12 true?",
+      "options": [
+        "Yes",
+        "No",
+        "Only sometimes",
+        "It errors"
+      ],
+      "answer": 1,
+      "explanation": "12 is equal to 12, not greater."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "class-templates",
+  "moduleId": "cpp-templates",
+  "order": 62,
+  "title": "Class Templates",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Generic containers\n\n```cpp\ntemplate <typename T>\nclass Box {\npublic:\n    explicit Box(T value) : value(std::move(value)) {}\n    const T& get() const { return value; }\nprivate:\n    T value;\n};\n\nBox<int> a(5);\nBox b(std::string(\"hi\"));   // C++17 deduces Box<std::string>\n```\n\nTemplate parameters can also be **values**: `template <typename T, std::size_t N> class FixedStack` (that's how `std::array<int, 5>` works).\n",
+  "taskDescription": "Write `template <typename T, std::size_t Capacity> class RingBuffer` that keeps the **last** `Capacity` items pushed:\n\n- `void push(const T& item)` overwrites the oldest item when full\n- `std::size_t size() const`\n- `std::vector<T> items() const` returns them oldest → newest\n- `const T& latest() const`\n",
+  "checklist": [
+    "push and size",
+    "Overwrites the oldest",
+    "items in order",
+    "latest"
+  ],
+  "starterCode": "#include <array>\n#include <cstddef>\n#include <vector>\n",
+  "hints": [
+    "Store a `std::array<T, Capacity> data;`, a `start` index and a `count`. The next write goes to `(start + count) % Capacity` until full; after that, write at `start` and advance it."
+  ],
+  "solutionCode": "#include <array>\n#include <cstddef>\n#include <vector>\n\ntemplate <typename T, std::size_t Capacity>\nclass RingBuffer {\npublic:\n    void push(const T& item) {\n        if (count < Capacity) {\n            data[(start + count) % Capacity] = item;\n            count++;\n        } else {\n            data[start] = item;\n            start = (start + 1) % Capacity;\n        }\n    }\n\n    std::size_t size() const { return count; }\n\n    std::vector<T> items() const {\n        std::vector<T> out;\n        for (std::size_t i = 0; i < count; i++) out.push_back(data[(start + i) % Capacity]);\n        return out;\n    }\n\n    const T& latest() const { return data[(start + count - 1) % Capacity]; }\n\nprivate:\n    std::array<T, Capacity> data{};\n    std::size_t start = 0;\n    std::size_t count = 0;\n};\n",
+  "validation": {
+    "testCode": "TEST(\"push and size\") { RingBuffer<int, 3> r; r.push(1); r.push(2); EQ(r.size(), 2u); }\nTEST(\"Overwrites\") { RingBuffer<int, 3> r; for (int i = 1; i <= 5; i++) r.push(i); EQ(r.size(), 3u); EQ(r.items(), std::vector<int>{3, 4, 5}); }\nTEST(\"items\") { RingBuffer<std::string, 2> r; r.push(\"a\"); EQ(r.items(), std::vector<std::string>{\"a\"}); r.push(\"b\"); r.push(\"c\"); EQ(r.items(), std::vector<std::string>{\"b\", \"c\"}); }\nTEST(\"latest\") { RingBuffer<char, 4> r; r.push('x'); r.push('y'); EQ(r.latest(), 'y'); for (char c : std::string(\"abcd\")) r.push(c); EQ(r.latest(), 'd'); }\n"
+  },
+  "review": [
+    {
+      "id": "class-templates-1",
+      "prompt": "What is N in std::array<int, N>?",
+      "options": [
+        "A type",
+        "A compile-time value template parameter",
+        "A runtime size",
+        "A pointer"
+      ],
+      "answer": 1,
+      "explanation": "Non-type template parameters are compile-time constants."
+    },
+    {
+      "id": "class-templates-2",
+      "prompt": "What does this print?",
+      "code": "std::pair p(3, 2.5);\nstd::cout << p.first + p.second;",
+      "options": [
+        "5.5",
+        "5",
+        "32.5",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Class template argument deduction makes pair<int, double>.",
+      "checkOutput": true
+    }
+  ]
+}

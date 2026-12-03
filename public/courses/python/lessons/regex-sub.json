@@ -1,0 +1,57 @@
+{
+  "id": "regex-sub",
+  "moduleId": "regex",
+  "order": 154,
+  "title": "Substitution with re.sub",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Find and replace, with patterns\n\n`re.sub(pattern, replacement, text)` replaces every match:\n\n```python\nre.sub(r\"\\s+\", \" \", \"too    many   spaces\")      # 'too many spaces'\nre.sub(r\"\\d\", \"#\", \"card 1234\")                    # 'card ####'\n```\n\nThe replacement can refer to groups with `\\1` or `\\g<name>`:\n\n```python\nre.sub(r\"(\\w+)@(\\w+)\", r\"\\2 at \\1\", \"ana@home\")   # 'home at ana'\n```\n\nOr pass a **function** that receives each match and returns its replacement:\n\n```python\nre.sub(r\"\\d+\", lambda m: str(int(m.group()) * 2), \"3 and 5\")   # '6 and 10'\n```\n",
+  "taskDescription": "1. `tidy(text)`: collapse any run of whitespace into a single space and trim the ends\n2. `mask_email(text)`: replace each email address's name part with `***`, keeping the domain: `ana@mail.com` → `***@mail.com`\n3. `swap_names(text)`: turn `\"Surname, First\"` into `\"First Surname\"` (use groups)\n4. `double_numbers(text)`: double every whole number, using a function replacement\n",
+  "checklist": [
+    "tidy whitespace",
+    "mask emails",
+    "swap with groups",
+    "function replacement"
+  ],
+  "starterCode": "import re\n\n\ndef tidy(text):\n    pass\n\n\ndef mask_email(text):\n    pass\n\n\ndef swap_names(text):\n    pass\n\n\ndef double_numbers(text):\n    pass\n",
+  "hints": [
+    "`re.sub(r\"\\s+\", \" \", text).strip()`",
+    "`re.sub(r\"[\\w.+-]+@\", \"***@\", text)`",
+    "`re.sub(r\"(\\w+), (\\w+)\", r\"\\2 \\1\", text)`"
+  ],
+  "solutionCode": "import re\n\n\ndef tidy(text):\n    return re.sub(r\"\\s+\", \" \", text).strip()\n\n\ndef mask_email(text):\n    return re.sub(r\"[\\w.+-]+@\", \"***@\", text)\n\n\ndef swap_names(text):\n    return re.sub(r\"(\\w+), (\\w+)\", r\"\\2 \\1\", text)\n\n\ndef double_numbers(text):\n    return re.sub(r\"\\d+\", lambda m: str(int(m.group()) * 2), text)\n",
+  "validation": {
+    "strictOutput": true,
+    "testCode": "def test_tidy():\n    \"\"\"tidy\"\"\"\n    assert tidy(\"  too    many \\n spaces  \") == \"too many spaces\", f\"Got {tidy('  too    many \\n spaces  ')!r}.\"\n\ndef test_mask():\n    \"\"\"mask_email\"\"\"\n    assert mask_email(\"Mail ana.b@mail.com or bo@site.org\") == \"Mail ***@mail.com or ***@site.org\", f\"Got {mask_email('Mail ana.b@mail.com or bo@site.org')!r}.\"\n\ndef test_swap():\n    \"\"\"swap_names\"\"\"\n    assert swap_names(\"Lovelace, Ada\") == \"Ada Lovelace\"\n\ndef test_double():\n    \"\"\"double_numbers\"\"\"\n    assert double_numbers(\"3 cats and 12 dogs\") == \"6 cats and 24 dogs\"\n    assert \"lambda\" in CODE or \"def \" in CODE.split(\"def double_numbers\")[1], \"Use a function as the replacement.\"\n"
+  },
+  "review": [
+    {
+      "id": "regex-sub-1",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(re.sub(r\"(\\w+) (\\w+)\", r\"\\2 \\1\", \"hello world\"))",
+      "options": [
+        "world hello",
+        "hello world",
+        "\\2 \\1",
+        "worldhello"
+      ],
+      "answer": 0,
+      "explanation": "\\1 and \\2 refer to the captured groups.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-sub-2",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(re.sub(r\"\\s+\", \"-\", \" a  b \"))",
+      "options": [
+        "-a-b-",
+        "a-b",
+        "-a--b-",
+        " a  b "
+      ],
+      "answer": 0,
+      "explanation": "Every run of whitespace, including the ends, becomes one dash.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "generic-repository",
+  "moduleId": "ts-data",
+  "order": 75,
+  "title": "A Generic Repository",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Reusable data access\n\nGenerics let one class store **any** kind of record that has an id:\n\n```ts\ninterface Entity { id: string }\n\nclass Repository<T extends Entity> {\n  private items = new Map<string, T>();\n\n  save(item: T): T { this.items.set(item.id, item); return item; }\n  find(id: string): T | undefined { return this.items.get(id); }\n  where(pred: (item: T) => boolean): T[] { return [...this.items.values()].filter(pred); }\n}\n\nconst users = new Repository<{ id: string; name: string }>();\n```\n\nEvery method is fully typed for whatever `T` you choose.\n",
+  "taskDescription": "Write `class Repository<T extends { id: string }>` with:\n\n- `save(item: T): T` (inserts or replaces)\n- `find(id: string): T | undefined`\n- `update(id: string, changes: Partial<Omit<T, \"id\">>): T` throws `Error(\"Not found: id\")` if missing\n- `remove(id: string): boolean`\n- `where(pred: (item: T) => boolean): T[]`\n- `get count(): number`\n",
+  "checklist": [
+    "save and find",
+    "update",
+    "remove",
+    "where",
+    "count"
+  ],
+  "starterCode": "class Repository<T extends { id: string }> {\n\n}\n",
+  "hints": [
+    "Keep a `private items = new Map<string, T>();`",
+    "update: `const next = { ...cur, ...changes } as T;`"
+  ],
+  "solutionCode": "class Repository<T extends { id: string }> {\n  private items = new Map<string, T>();\n\n  save(item: T): T {\n    this.items.set(item.id, item);\n    return item;\n  }\n\n  find(id: string): T | undefined {\n    return this.items.get(id);\n  }\n\n  update(id: string, changes: Partial<Omit<T, \"id\">>): T {\n    const cur = this.items.get(id);\n    if (!cur) throw new Error(`Not found: ${id}`);\n    const next = { ...cur, ...changes } as T;\n    this.items.set(id, next);\n    return next;\n  }\n\n  remove(id: string): boolean {\n    return this.items.delete(id);\n  }\n\n  where(pred: (item: T) => boolean): T[] {\n    return [...this.items.values()].filter(pred);\n  }\n\n  get count(): number {\n    return this.items.size;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"save, find, count\", () => { const r = new Repository(); r.save({ id: \"a\", n: 1 }); r.save({ id: \"b\", n: 2 }); r.save({ id: \"a\", n: 3 }); eq(r.count, 2); eq(r.find(\"a\"), { id: \"a\", n: 3 }); eq(r.find(\"z\"), undefined); });\ntest(\"update\", async () => { const r = new Repository(); r.save({ id: \"a\", n: 1, s: \"x\" }); eq(r.update(\"a\", { n: 5 }), { id: \"a\", n: 5, s: \"x\" }); eq((await throwsError(() => r.update(\"q\", {})))?.message, \"Not found: q\"); });\ntest(\"remove and where\", () => { const r = new Repository(); r.save({ id: \"a\", n: 1 }); r.save({ id: \"b\", n: 2 }); eq(r.where((x) => x.n > 1).map((x) => x.id), [\"b\"]); eq([r.remove(\"a\"), r.remove(\"a\")], [true, false]); });\nrejects(`new Repository<{ name: string }>();`, \"Records need a string id\");\nrejects(`new Repository<{ id: string; n: number }>().update(\"a\", { id: \"b\" });`, \"update can't change the id\");\n"
+  },
+  "review": [
+    {
+      "id": "generic-repository-1",
+      "prompt": "What does `T extends { id: string }` guarantee?",
+      "options": [
+        "T is a class",
+        "Every T has a string id",
+        "T has only an id",
+        "T is a Map"
+      ],
+      "answer": 1,
+      "explanation": "A constraint the methods can rely on."
+    },
+    {
+      "id": "generic-repository-2",
+      "prompt": "Why `Partial<Omit<T, \"id\">>` for updates?",
+      "options": [
+        "Any subset of fields except id may change",
+        "All fields required",
+        "Only id changes",
+        "It's the same as T"
+      ],
+      "answer": 0,
+      "explanation": "Omit the id, then make the rest optional."
+    }
+  ]
+}

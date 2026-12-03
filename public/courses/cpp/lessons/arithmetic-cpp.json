@@ -1,0 +1,54 @@
+{
+  "id": "arithmetic-cpp",
+  "moduleId": "cpp-foundations",
+  "order": 4,
+  "title": "Arithmetic",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Doing maths\n\n```cpp\nstd::cout << 7 + 2 << \"\\n\";   // 9\nstd::cout << 7 / 2 << \"\\n\";   // 3   (int / int throws away the remainder!)\nstd::cout << 7 % 2 << \"\\n\";   // 1   (remainder)\nstd::cout << 7.0 / 2 << \"\\n\"; // 3.5 (one double makes it decimal division)\n\nint total = 17, people = 5;\ndouble share = static_cast<double>(total) / people;   // 3.4\n```\n\n`static_cast<double>(x)` converts safely. Shortcuts: `x += 5`, `x -= 1`, `x *= 2`, `x++`.\n",
+  "taskDescription": "Write `int main()` that, given `int minutes = 135;`, prints:\n\n```\n2 hours 15 minutes\nAverage: 33.75\n```\n\nThe average is `minutes` divided by 4, as a decimal.\n",
+  "checklist": [
+    "Hours with integer division",
+    "Minutes with %",
+    "Decimal average"
+  ],
+  "starterCode": "#include <iostream>\n\nint main() {\n    int minutes = 135;\n\n    return 0;\n}\n",
+  "hints": [
+    "`minutes / 60` and `minutes % 60`",
+    "`static_cast<double>(minutes) / 4`"
+  ],
+  "solutionCode": "#include <iostream>\n\nint main() {\n    int minutes = 135;\n    std::cout << minutes / 60 << \" hours \" << minutes % 60 << \" minutes\\n\";\n    std::cout << \"Average: \" << static_cast<double>(minutes) / 4 << \"\\n\";\n    return 0;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"Hours and minutes\") { EXPECT(PRINTED(\"2 hours 15 minutes\"), \"Print: 2 hours 15 minutes\"); }\nTEST(\"Average\") { EXPECT(PRINTED(\"Average: 33.75\"), \"Print: Average: 33.75 (decimal division)\"); }\nTEST(\"Uses the variable\") { EXPECT(HAS(\"minutes / 60\") || HAS(\"minutes/60\"), \"Work it out from minutes, using / 60.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "arithmetic-cpp-1",
+      "prompt": "What does this print?",
+      "code": "std::cout << 17 / 5 << \" \" << 17 % 5;",
+      "options": [
+        "3 2",
+        "3.4 2",
+        "3 0.4",
+        "4 2"
+      ],
+      "answer": 0,
+      "explanation": "int / int truncates; % is the remainder.",
+      "checkOutput": true
+    },
+    {
+      "id": "arithmetic-cpp-2",
+      "prompt": "What does this print?",
+      "code": "int a = 9;\na += 3;\na /= 2;\nstd::cout << a;",
+      "options": [
+        "6",
+        "6.0",
+        "5",
+        "12"
+      ],
+      "answer": 0,
+      "explanation": "9 + 3 = 12, then 12 / 2 = 6.",
+      "checkOutput": true
+    }
+  ]
+}

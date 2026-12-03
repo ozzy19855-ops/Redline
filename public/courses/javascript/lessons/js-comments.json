@@ -1,0 +1,51 @@
+{
+  "id": "js-comments",
+  "moduleId": "js-foundations",
+  "order": 2,
+  "title": "Comments",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# Comments\n\nComments are notes for humans. JavaScript skips them.\n\n```js\n// A single-line comment\n\n/*\n  A multi-line comment.\n  Handy for longer explanations.\n*/\n\nconsole.log(\"Runs\"); // a comment can follow code\n```\n\nComments are also a debugging tool. You can **comment out** a line to switch it off without deleting it.\n",
+  "taskDescription": "The program crashes, because `mystery` was never created. **Comment out** the broken line, but don't delete it.\n\nThe program should then print:\n\n```\nStart\nEnd\n```\n",
+  "checklist": [
+    "Comment out the broken line",
+    "Keep the line in the file"
+  ],
+  "starterCode": "console.log(\"Start\");\nconsole.log(mystery);\nconsole.log(\"End\");\n",
+  "hints": [
+    "Put `//` at the start of the broken line."
+  ],
+  "solutionCode": "console.log(\"Start\");\n// console.log(mystery);\nconsole.log(\"End\");\n",
+  "validation": {
+    "testCode": "test(\"The broken line is still there, as a comment\", () => assert(/\\/\\/\\s*console\\.log\\(mystery\\)/.test(rawSource), \"Comment the line out with // instead of deleting it.\"));\n",
+    "expectedStdout": "Start\nEnd\n"
+  },
+  "review": [
+    {
+      "id": "js-comments-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"A\"); // console.log(\"B\");\n/* console.log(\"C\"); */\nconsole.log(\"D\");",
+      "options": [
+        "A\nD",
+        "A\nB\nD",
+        "A\nB\nC\nD",
+        "D"
+      ],
+      "answer": 0,
+      "explanation": "Everything after // on a line, and everything inside /* */, is ignored.",
+      "checkOutput": true
+    },
+    {
+      "id": "js-comments-2",
+      "prompt": "Which starts a single-line comment in JavaScript?",
+      "options": [
+        "#",
+        "//",
+        "--",
+        "<!--"
+      ],
+      "answer": 1,
+      "explanation": "// starts a single-line comment. # is Python's."
+    }
+  ]
+}

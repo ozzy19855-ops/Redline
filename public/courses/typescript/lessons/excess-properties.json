@@ -1,0 +1,50 @@
+{
+  "id": "excess-properties",
+  "moduleId": "ts-objects",
+  "order": 19,
+  "title": "Excess Property Checks",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Catching typos in object literals\n\nWhen you pass an object literal straight to something typed, extra properties are an error:\n\n```ts\ntype Options = { width: number; height?: number };\n\nfunction makeBox(o: Options) {}\n\nmakeBox({ width: 5, heigth: 2 });  // error: 'heigth' does not exist. Did you mean 'height'?\n```\n\nThis catches typos in optional properties that would otherwise be silently ignored.\n\nTypeScript uses **structural typing**: an object fits a type if it has the right properties. A variable with *extra* properties is still allowed:\n\n```ts\nconst big = { width: 5, colour: \"red\" };\nmakeBox(big);   // ok: big has a width, the extra colour is fine\n```\n",
+  "taskDescription": "```ts\ntype Config = { volume: number; muted?: boolean; theme?: \"dark\" | \"light\" };\n```\n\n1. Define `Config`\n2. `withDefaults(c: Config): Required<Config>` fills in `muted: false` and `theme: \"dark\"` when missing\n3. Fix the broken `settings` object at the bottom (it has a typo)\n",
+  "checklist": [
+    "Config type",
+    "withDefaults",
+    "Fix the typo"
+  ],
+  "starterCode": "// type Config = ...\n\nfunction withDefaults(c: Config): Required<Config> {\n\n}\n\nconst settings: Config = { volume: 7, mutd: true };\n",
+  "hints": [
+    "`{ muted: false, theme: \"dark\", ...c }` puts the defaults first.",
+    "Required<Config> makes every property required (more on that in Utility Types)."
+  ],
+  "solutionCode": "type Config = { volume: number; muted?: boolean; theme?: \"dark\" | \"light\" };\n\nfunction withDefaults(c: Config): Required<Config> {\n  return { muted: false, theme: \"dark\", ...c } as Required<Config>;\n}\n\nconst settings: Config = { volume: 7, muted: true };\n",
+  "validation": {
+    "testCode": "test(\"withDefaults\", () => { eq(withDefaults({ volume: 3 }), { volume: 3, muted: false, theme: \"dark\" }); eq(withDefaults({ volume: 1, theme: \"light\", muted: true }), { volume: 1, muted: true, theme: \"light\" }); });\ntest(\"settings\", () => eq(settings, { volume: 7, muted: true }));\nrejects(`const __c: Config = { volume: 1, colour: \"red\" };`, \"Extra properties in literals are errors\");\n"
+  },
+  "review": [
+    {
+      "id": "excess-properties-1",
+      "prompt": "When does TypeScript complain about an extra property?",
+      "options": [
+        "Always",
+        "In an object literal assigned directly to a typed target",
+        "Never",
+        "Only for classes"
+      ],
+      "answer": 1,
+      "explanation": "That's the excess property check."
+    },
+    {
+      "id": "excess-properties-2",
+      "prompt": "What is 'structural typing'?",
+      "options": [
+        "Types match by name",
+        "Types match by their shape",
+        "Types are checked at runtime",
+        "Classes only"
+      ],
+      "answer": 1,
+      "explanation": "If it has the right properties, it fits."
+    }
+  ]
+}

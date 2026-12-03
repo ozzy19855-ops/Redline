@@ -1,0 +1,52 @@
+{
+  "id": "panic-vs-result",
+  "moduleId": "rust-errors",
+  "order": 41,
+  "title": "panic! vs Result",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Two kinds of failure\n\n- **Unrecoverable** bugs → `panic!`: the program stops with a message. Indexing past the end, `unwrap()` on `None` and failed `assert!`s all panic.\n- **Expected** failures (bad input, missing files) → return a `Result<T, E>`:\n\n```rust\nenum Result<T, E> { Ok(T), Err(E) }   // built in\n\nfn divide(a: i32, b: i32) -> Result<i32, String> {\n    if b == 0 {\n        return Err(\"division by zero\".to_string());\n    }\n    Ok(a / b)\n}\n\nmatch divide(7, 0) {\n    Ok(v) => println!(\"{v}\"),\n    Err(e) => println!(\"error: {e}\"),\n}\n```\n\nThe caller **must** deal with the `Result`, the compiler warns if you ignore one.\n",
+  "taskDescription": "1. `fn divide(a: i32, b: i32) -> Result<i32, String>` with the error `\"division by zero\"`\n2. `fn parse_percent(s: &str) -> Result<u8, String>`: errors `\"not a number\"` and `\"out of range\"` (above 100)\n3. `fn describe(r: Result<i32, String>) -> String` → `\"ok: 5\"` or `\"error: division by zero\"`\n4. `fn checked_index(v: &[i32], i: usize) -> Result<i32, String>`: `\"index 9 out of range for length 3\"`\n",
+  "checklist": [
+    "divide",
+    "parse_percent",
+    "describe",
+    "checked_index"
+  ],
+  "starterCode": "fn divide(a: i32, b: i32) -> Result<i32, String> {\n    todo!()\n}\n\nfn parse_percent(s: &str) -> Result<u8, String> {\n    todo!()\n}\n\nfn describe(r: Result<i32, String>) -> String {\n    todo!()\n}\n\nfn checked_index(v: &[i32], i: usize) -> Result<i32, String> {\n    todo!()\n}\n",
+  "hints": [
+    "parse_percent: `let n: u8 = s.trim().parse().map_err(|_| \"not a number\".to_string())?;` (note: \"300\" doesn't fit a u8, so parse as u32 first)."
+  ],
+  "solutionCode": "fn divide(a: i32, b: i32) -> Result<i32, String> {\n    if b == 0 {\n        return Err(\"division by zero\".to_string());\n    }\n    Ok(a / b)\n}\n\nfn parse_percent(s: &str) -> Result<u8, String> {\n    let n: u32 = s.trim().parse().map_err(|_| \"not a number\".to_string())?;\n    if n > 100 {\n        return Err(\"out of range\".to_string());\n    }\n    Ok(n as u8)\n}\n\nfn describe(r: Result<i32, String>) -> String {\n    match r {\n        Ok(v) => format!(\"ok: {}\", v),\n        Err(e) => format!(\"error: {}\", e),\n    }\n}\n\nfn checked_index(v: &[i32], i: usize) -> Result<i32, String> {\n    v.get(i).copied().ok_or_else(|| format!(\"index {} out of range for length {}\", i, v.len()))\n}\n",
+  "validation": {
+    "testCode": "check!(\"divide\", { eq!(divide(9, 2), Ok(4)); eq!(divide(1, 0), Err(\"division by zero\".to_string())); });\ncheck!(\"parse_percent\", { eq!(parse_percent(\" 42 \"), Ok(42)); eq!(parse_percent(\"300\"), Err(\"out of range\".to_string())); eq!(parse_percent(\"lots\"), Err(\"not a number\".to_string())); });\ncheck!(\"describe\", { eq!(describe(Ok(5)), \"ok: 5\"); eq!(describe(divide(1, 0)), \"error: division by zero\"); });\ncheck!(\"checked_index\", { eq!(checked_index(&[1, 2, 3], 1), Ok(2)); eq!(checked_index(&[1, 2, 3], 9), Err(\"index 9 out of range for length 3\".to_string())); });\n"
+  },
+  "review": [
+    {
+      "id": "panic-vs-result-1",
+      "prompt": "When should you use panic! rather than Result?",
+      "options": [
+        "For bad user input",
+        "For bugs that mean the program can't sensibly continue",
+        "Always",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "Expected failures get a Result."
+    },
+    {
+      "id": "panic-vs-result-2",
+      "prompt": "What does this print?",
+      "code": "let r: Result<i32, String> = Err(\"bad\".into());\nprintln!(\"{} {}\", r.is_err(), r.clone().unwrap_or(0));",
+      "options": [
+        "true 0",
+        "false 0",
+        "true bad",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "unwrap_or supplies a default for Err.",
+      "checkOutput": true
+    }
+  ]
+}

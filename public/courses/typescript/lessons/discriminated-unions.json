@@ -1,0 +1,51 @@
+{
+  "id": "discriminated-unions",
+  "moduleId": "ts-unions",
+  "order": 30,
+  "title": "Discriminated Unions",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# The most useful pattern in TypeScript\n\nGive each member a common **tag** property with a literal type:\n\n```ts\ntype Shape =\n  | { kind: \"circle\"; radius: number }\n  | { kind: \"rect\"; width: number; height: number }\n  | { kind: \"triangle\"; base: number; height: number };\n\nfunction area(s: Shape): number {\n  switch (s.kind) {\n    case \"circle\": return Math.PI * s.radius ** 2;     // s is the circle here\n    case \"rect\": return s.width * s.height;\n    case \"triangle\": return (s.base * s.height) / 2;\n  }\n}\n```\n\nChecking `s.kind` narrows the whole object. You can't accidentally read `radius` from a rectangle.\n",
+  "taskDescription": "```ts\ntype Action =\n  | { type: \"deposit\"; amount: number }\n  | { type: \"withdraw\"; amount: number }\n  | { type: \"freeze\" };\n```\n\n`apply(balance: number, frozen: boolean, action: Action): [number, boolean]`:\n\n- deposit adds, withdraw subtracts (throw `Error(\"Insufficient funds\")` if it would go below 0)\n- freeze sets frozen to true\n- if already frozen, deposits and withdrawals throw `Error(\"Account frozen\")`\n",
+  "checklist": [
+    "Action type",
+    "deposit and withdraw",
+    "freeze",
+    "Errors"
+  ],
+  "starterCode": "// type Action = ...\n\nfunction apply(balance: number, frozen: boolean, action: Action): [number, boolean] {\n\n}\n",
+  "hints": [
+    "`switch (action.type)`",
+    "Handle freeze first, then check `frozen` for the money actions."
+  ],
+  "solutionCode": "type Action =\n  | { type: \"deposit\"; amount: number }\n  | { type: \"withdraw\"; amount: number }\n  | { type: \"freeze\" };\n\nfunction apply(balance: number, frozen: boolean, action: Action): [number, boolean] {\n  if (action.type === \"freeze\") return [balance, true];\n  if (frozen) throw new Error(\"Account frozen\");\n  switch (action.type) {\n    case \"deposit\":\n      return [balance + action.amount, frozen];\n    case \"withdraw\":\n      if (action.amount > balance) throw new Error(\"Insufficient funds\");\n      return [balance - action.amount, frozen];\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"deposit and withdraw\", () => { eq(apply(10, false, { type: \"deposit\", amount: 5 }), [15, false]); eq(apply(10, false, { type: \"withdraw\", amount: 10 }), [0, false]); });\ntest(\"freeze\", () => eq(apply(3, false, { type: \"freeze\" }), [3, true]));\ntest(\"errors\", async () => {\n  eq((await throwsError(() => apply(1, false, { type: \"withdraw\", amount: 2 })))?.message, \"Insufficient funds\");\n  eq((await throwsError(() => apply(1, true, { type: \"deposit\", amount: 2 })))?.message, \"Account frozen\");\n});\nrejects(`apply(0, false, { type: \"freeze\", amount: 3 });`, \"freeze has no amount\");\nrejects(`apply(0, false, { type: \"deposit\" });`, \"deposit needs an amount\");\n"
+  },
+  "review": [
+    {
+      "id": "discriminated-unions-1",
+      "prompt": "What makes a union 'discriminated'?",
+      "options": [
+        "It has two members",
+        "Each member has a shared literal tag property",
+        "It uses classes",
+        "It uses typeof"
+      ],
+      "answer": 1,
+      "explanation": "A common tag like kind or type."
+    },
+    {
+      "id": "discriminated-unions-2",
+      "prompt": "After `if (s.kind === \"circle\")`, what is s?",
+      "options": [
+        "Shape",
+        "The circle member",
+        "never",
+        "any"
+      ],
+      "answer": 1,
+      "explanation": "The tag narrows to that member."
+    }
+  ]
+}

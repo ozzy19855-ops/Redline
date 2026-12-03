@@ -1,0 +1,53 @@
+{
+  "id": "primary-foreign-keys",
+  "moduleId": "sql-ddl",
+  "order": 38,
+  "title": "Primary & Foreign Keys",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Linking tables safely\n\nA **primary key** uniquely identifies each row. A **foreign key** says \"this column must match a key in another table\":\n\n```sql\nCREATE TABLE authors (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL\n);\n\nCREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author_id INTEGER NOT NULL REFERENCES authors(id) ON DELETE CASCADE\n);\n```\n\nWith foreign keys on (Redline turns them on), inserting a book for author 99 fails if author 99 doesn't exist.\n\n`ON DELETE CASCADE` deletes an author's books when the author is deleted. Other options: `SET NULL`, `RESTRICT` (the default behaviour is to refuse).\n\nA primary key can span several columns: `PRIMARY KEY (student_id, course_id)`.\n",
+  "taskDescription": "1. Create `teams(id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE)`\n2. Create `players(id INTEGER PRIMARY KEY, name TEXT NOT NULL, team_id INTEGER REFERENCES teams(id) ON DELETE SET NULL)`\n3. Insert teams `'Red'` (id 1) and `'Blue'` (id 2), and players `'Ana'` (Red), `'Bo'` (Blue), `'Cy'` (Blue)\n4. Delete the Blue team\n5. Finish with `SELECT name, team_id FROM players ORDER BY name;`\n",
+  "checklist": [
+    "teams",
+    "players with a foreign key",
+    "Data",
+    "Delete Blue",
+    "Final select"
+  ],
+  "starterCode": "-- Your statements here\n",
+  "hints": [
+    "`team_id INTEGER REFERENCES teams(id) ON DELETE SET NULL`",
+    "`DELETE FROM teams WHERE name = 'Blue';`"
+  ],
+  "solutionCode": "CREATE TABLE teams (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE);\nCREATE TABLE players (id INTEGER PRIMARY KEY, name TEXT NOT NULL, team_id INTEGER REFERENCES teams(id) ON DELETE SET NULL);\nINSERT INTO teams (id, name) VALUES (1, 'Red'), (2, 'Blue');\nINSERT INTO players (name, team_id) VALUES ('Ana', 1), ('Bo', 2), ('Cy', 2);\nDELETE FROM teams WHERE name = 'Blue';\nSELECT name, team_id FROM players ORDER BY name;\n",
+  "validation": {
+    "testCode": "test(\"After deleting Blue\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"team_id\"], \"Column names\"); eq(s.rows, [[\"Ana\",1],[\"Bo\",null],[\"Cy\",null]]); });\ntest(\"Foreign key enforced\", () => { let failed = false; try { query(\"INSERT INTO players (name, team_id) VALUES ('Zed', 42)\"); } catch { failed = true; } assert(failed, \"A player can't join team 42, which doesn't exist.\"); });\ntest(\"Teams left\", () => eq(query(\"SELECT name FROM teams\"), [[\"Red\"]]));\n",
+    "setup": "-- empty database\n"
+  },
+  "review": [
+    {
+      "id": "primary-foreign-keys-1",
+      "prompt": "What does a foreign key guarantee?",
+      "options": [
+        "Uniqueness",
+        "The value matches a row in the referenced table (or is NULL)",
+        "Speed",
+        "Sorting"
+      ],
+      "answer": 1,
+      "explanation": "Referential integrity."
+    },
+    {
+      "id": "primary-foreign-keys-2",
+      "prompt": "With `ON DELETE CASCADE`, deleting a parent...",
+      "options": [
+        "Fails",
+        "Also deletes its child rows",
+        "Sets children to NULL",
+        "Does nothing"
+      ],
+      "answer": 1,
+      "explanation": "The delete cascades."
+    }
+  ]
+}

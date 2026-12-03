@@ -1,0 +1,53 @@
+{
+  "id": "throwing-errors",
+  "moduleId": "js-errors",
+  "order": 82,
+  "title": "Throwing Your Own Errors",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# throw\n\nYou can throw errors yourself when something is wrong:\n\n```js\nfunction withdraw(balance, amount) {\n  if (typeof amount !== \"number\" || Number.isNaN(amount)) {\n    throw new TypeError(\"Amount must be a number\");\n  }\n  if (amount <= 0) throw new RangeError(\"Amount must be positive\");\n  if (amount > balance) throw new Error(\"Insufficient funds\");\n  return balance - amount;\n}\n```\n\n- Throw **Error objects**, not plain strings: they carry a `name`, a `message` and a stack trace.\n- Fail **early**: check inputs at the top of a function.\n- The caller decides how to handle the error with `try...catch`.\n",
+  "taskDescription": "Write `createAccount(owner, balance = 0)`, which returns an object with:\n\n- `deposit(amount)` and `withdraw(amount)`: both return the new balance\n- `getBalance()`\n\nThrow:\n\n- `TypeError(\"Amount must be a number\")` if an amount isn't a number, or is `NaN`\n- `RangeError(\"Amount must be positive\")` if an amount is 0 or less\n- `Error(\"Insufficient funds\")` if a withdrawal is more than the balance. Leave the balance unchanged.\n",
+  "checklist": [
+    "deposit / withdraw / getBalance",
+    "TypeError",
+    "RangeError",
+    "Insufficient funds"
+  ],
+  "starterCode": "function createAccount(owner, balance = 0) {\n\n}\n",
+  "hints": [
+    "Write one `check(amount)` helper that does the TypeError and RangeError checks.",
+    "Throw before you change the balance."
+  ],
+  "solutionCode": "function createAccount(owner, balance = 0) {\n  const check = (amount) => {\n    if (typeof amount !== \"number\" || Number.isNaN(amount)) throw new TypeError(\"Amount must be a number\");\n    if (amount <= 0) throw new RangeError(\"Amount must be positive\");\n  };\n  return {\n    owner,\n    deposit(amount) {\n      check(amount);\n      balance += amount;\n      return balance;\n    },\n    withdraw(amount) {\n      check(amount);\n      if (amount > balance) throw new Error(\"Insufficient funds\");\n      balance -= amount;\n      return balance;\n    },\n    getBalance() {\n      return balance;\n    },\n  };\n}\n",
+  "validation": {
+    "testCode": "const expectThrow = (fn, type, message) => {\n  try { fn(); } catch (e) {\n    assert(e instanceof type, `Expected a ${type.name} but got ${e.name}.`);\n    assert(e.message === message, `Expected the message \"${message}\" but got \"${e.message}\".`);\n    return;\n  }\n  assert(false, `Expected a ${type.name} to be thrown.`);\n};\ntest(\"Deposits and withdrawals\", () => { const a = createAccount(\"Ada\", 50); eq(a.deposit(25), 75); eq(a.withdraw(30), 45); eq(a.getBalance(), 45); });\ntest(\"TypeError\", () => { const a = createAccount(\"Ada\"); expectThrow(() => a.deposit(\"10\"), TypeError, \"Amount must be a number\"); expectThrow(() => a.deposit(NaN), TypeError, \"Amount must be a number\"); });\ntest(\"RangeError\", () => expectThrow(() => createAccount(\"x\", 5).withdraw(-1), RangeError, \"Amount must be positive\"));\ntest(\"Insufficient funds\", () => { const a = createAccount(\"x\", 10); expectThrow(() => a.withdraw(11), Error, \"Insufficient funds\"); eq(a.getBalance(), 10); });\n"
+  },
+  "review": [
+    {
+      "id": "throwing-errors-1",
+      "prompt": "What does this print?",
+      "code": "try {\n  throw new RangeError(\"too big\");\n} catch (e) {\n  console.log(e.name, e.message, e instanceof Error);\n}",
+      "options": [
+        "RangeError too big true",
+        "Error too big true",
+        "RangeError too big false",
+        "too big"
+      ],
+      "answer": 0,
+      "explanation": "RangeError is a kind of Error.",
+      "checkOutput": true
+    },
+    {
+      "id": "throwing-errors-2",
+      "prompt": "Why throw new Error(\"...\") rather than throw \"...\"?",
+      "options": [
+        "Strings can't be thrown",
+        "Error objects carry a name, message and stack trace",
+        "It's faster",
+        "There is no difference"
+      ],
+      "answer": 1,
+      "explanation": "Error objects give you much more information for debugging."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "object-keys",
+  "moduleId": "js-objects",
+  "order": 62,
+  "title": "Dynamic Keys & Checking Properties",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Keys as variables\n\nUse **bracket notation** when the key is in a variable or isn't a valid name:\n\n```js\nconst scores = { ada: 3 };\nconst player = \"linus\";\nscores[player] = 5;                 // { ada: 3, linus: 5 }\nscores[\"first-place\"] = \"ada\";\n\nconst field = \"colour\";\nconst style = { [field]: \"red\" };   // computed key → { colour: \"red\" }\n```\n\nChecking for a property:\n\n```js\n\"ada\" in scores;                     // true\nObject.hasOwn(scores, \"ada\");        // true (own property, not inherited)\nscores.bob;                          // undefined\n```\n\nObjects work well as **lookup tables** and **counters**:\n\n```js\nconst counts = {};\nfor (const word of [\"a\", \"b\", \"a\"]) {\n  counts[word] = (counts[word] ?? 0) + 1;\n}\n// { a: 2, b: 1 }\n```\n",
+  "taskDescription": "1. `countWords(text)` returns an object counting each word. Make it lower-case and split on spaces: `\"The cat the\"` → `{ the: 2, cat: 1 }`\n2. `invert(obj)` swaps keys and values: `{ a: \"x\", b: \"y\" }` → `{ x: \"a\", y: \"b\" }`\n3. `pick(obj, keys)` returns a new object with only those keys, skipping any that don't exist\n",
+  "checklist": [
+    "countWords",
+    "invert",
+    "pick skips missing keys"
+  ],
+  "starterCode": "function countWords(text) {\n\n}\n\nfunction invert(obj) {\n\n}\n\nfunction pick(obj, keys) {\n\n}\n",
+  "hints": [
+    "countWords: `counts[word] = (counts[word] ?? 0) + 1;`",
+    "invert: `for (const key in obj) out[obj[key]] = key;`",
+    "pick: `if (key in obj) out[key] = obj[key];`"
+  ],
+  "solutionCode": "function countWords(text) {\n  const counts = {};\n  for (const word of text.toLowerCase().split(\" \")) {\n    if (word === \"\") continue;\n    counts[word] = (counts[word] ?? 0) + 1;\n  }\n  return counts;\n}\n\nfunction invert(obj) {\n  const out = {};\n  for (const key in obj) out[obj[key]] = key;\n  return out;\n}\n\nfunction pick(obj, keys) {\n  const out = {};\n  for (const key of keys) {\n    if (key in obj) out[key] = obj[key];\n  }\n  return out;\n}\n",
+  "validation": {
+    "testCode": "test(\"countWords\", () => { eq(countWords(\"The cat the\"), { the: 2, cat: 1 }); eq(countWords(\"a b a c a\"), { a: 3, b: 1, c: 1 }); });\ntest(\"invert\", () => eq(invert({ a: \"x\", b: \"y\" }), { x: \"a\", y: \"b\" }));\ntest(\"pick\", () => { eq(pick({ a: 1, b: 2, c: 3 }, [\"a\", \"c\", \"z\"]), { a: 1, c: 3 }); });\n"
+  },
+  "review": [
+    {
+      "id": "object-keys-1",
+      "prompt": "What does this print?",
+      "code": "const key = \"size\";\nconst o = { [key]: 10, [key + \"2\"]: 20 };\nconsole.log(o);",
+      "options": [
+        "{ size: 10, size2: 20 }",
+        "{ key: 10, key2: 20 }",
+        "{ '[key]': 10 }",
+        "{ size: 20 }"
+      ],
+      "answer": 0,
+      "explanation": "Computed keys use the variable's value.",
+      "checkOutput": true
+    },
+    {
+      "id": "object-keys-2",
+      "prompt": "What does this print?",
+      "code": "const o = { a: undefined };\nconsole.log(\"a\" in o, o.b === undefined, \"b\" in o);",
+      "options": [
+        "true true false",
+        "false true false",
+        "true false false",
+        "false false false"
+      ],
+      "answer": 0,
+      "explanation": "a exists even though its value is undefined; b doesn't exist at all.",
+      "checkOutput": true
+    }
+  ]
+}

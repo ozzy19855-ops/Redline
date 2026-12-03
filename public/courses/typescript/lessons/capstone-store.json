@@ -1,0 +1,52 @@
+{
+  "id": "capstone-store",
+  "moduleId": "ts-capstone",
+  "order": 77,
+  "title": "Capstone 2: The Store",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# A typed store\n\nThe store owns the tasks and hands out ids. Changes go through methods, so data stays valid.\n\n```ts\nclass TaskStore {\n  private tasks = new Map<number, Task>();\n  private nextId = 1;\n\n  add(input: NewTask): Task { ... }\n  move(id: number, status: Status): Task { ... }\n}\n```\n\nA useful pattern: **define the input type once** and reuse it:\n\n```ts\ntype NewTask = Parameters<typeof createTask>[1];\n```\n",
+  "taskDescription": "Keep your model code, then add `class TaskStore`:\n\n- `add(input: NewTask): Task` uses `createTask` with the next id (1, 2, 3...)\n- `get(id: number): Task` throws `Error(\"No task 7\")` if missing\n- `move(id: number, status: Status): Task`. Moving a `done` task back to `todo` is allowed, but `todo` → `done` directly throws `Error(\"Start it first\")`\n- `delete(id: number): void`\n- `all(): Task[]` in id order\n",
+  "checklist": [
+    "NewTask",
+    "add",
+    "get",
+    "move rules",
+    "delete and all"
+  ],
+  "starterCode": "type Priority = \"low\" | \"medium\" | \"high\";\ntype Status = \"todo\" | \"doing\" | \"done\";\n\ninterface Task {\n  readonly id: number;\n  title: string;\n  priority: Priority;\n  status: Status;\n  tags: string[];\n  due?: string;\n}\n\nfunction createTask(id: number, input: { title: string; priority?: Priority; tags?: string[]; due?: string }): Task {\n  const title = input.title.trim();\n  if (!title) throw new Error(\"Title required\");\n  const task: Task = {\n    id,\n    title,\n    priority: input.priority ?? \"medium\",\n    status: \"todo\",\n    tags: [...new Set((input.tags ?? []).map((t) => t.toLowerCase()))],\n  };\n  if (input.due !== undefined) {\n    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.due)) throw new Error(\"Bad date\");\n    task.due = input.due;\n  }\n  return task;\n}\n\ntype NewTask = Parameters<typeof createTask>[1];\n",
+  "hints": [
+    "`const t = createTask(this.nextId++, input); this.tasks.set(t.id, t);`",
+    "move: `if (t.status === \"todo\" && status === \"done\") throw ...`"
+  ],
+  "solutionCode": "type Priority = \"low\" | \"medium\" | \"high\";\ntype Status = \"todo\" | \"doing\" | \"done\";\n\ninterface Task {\n  readonly id: number;\n  title: string;\n  priority: Priority;\n  status: Status;\n  tags: string[];\n  due?: string;\n}\n\nfunction createTask(id: number, input: { title: string; priority?: Priority; tags?: string[]; due?: string }): Task {\n  const title = input.title.trim();\n  if (!title) throw new Error(\"Title required\");\n  const task: Task = {\n    id,\n    title,\n    priority: input.priority ?? \"medium\",\n    status: \"todo\",\n    tags: [...new Set((input.tags ?? []).map((t) => t.toLowerCase()))],\n  };\n  if (input.due !== undefined) {\n    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.due)) throw new Error(\"Bad date\");\n    task.due = input.due;\n  }\n  return task;\n}\n\ntype NewTask = Parameters<typeof createTask>[1];\n\nclass TaskStore {\n  private tasks = new Map<number, Task>();\n  private nextId = 1;\n\n  add(input: NewTask): Task {\n    const t = createTask(this.nextId++, input);\n    this.tasks.set(t.id, t);\n    return t;\n  }\n\n  get(id: number): Task {\n    const t = this.tasks.get(id);\n    if (!t) throw new Error(`No task ${id}`);\n    return t;\n  }\n\n  move(id: number, status: Status): Task {\n    const t = this.get(id);\n    if (t.status === \"todo\" && status === \"done\") throw new Error(\"Start it first\");\n    t.status = status;\n    return t;\n  }\n\n  delete(id: number): void {\n    this.tasks.delete(id);\n  }\n\n  all(): Task[] {\n    return [...this.tasks.values()].sort((a, b) => a.id - b.id);\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"add and get\", async () => { const s = new TaskStore(); eq([s.add({ title: \"A\" }).id, s.add({ title: \"B\" }).id], [1, 2]); eq(s.get(2).title, \"B\"); eq((await throwsError(() => s.get(7)))?.message, \"No task 7\"); });\ntest(\"move\", async () => { const s = new TaskStore(); s.add({ title: \"A\" }); eq((await throwsError(() => s.move(1, \"done\")))?.message, \"Start it first\"); s.move(1, \"doing\"); eq(s.move(1, \"done\").status, \"done\"); eq(s.move(1, \"todo\").status, \"todo\"); });\ntest(\"delete and all\", () => { const s = new TaskStore(); s.add({ title: \"A\" }); s.add({ title: \"B\" }); s.add({ title: \"C\" }); s.delete(2); eq(s.all().map((t) => t.title), [\"A\", \"C\"]); });\nrejects(`new TaskStore().move(1, \"finished\");`, \"Status is todo, doing or done\");\n"
+  },
+  "review": [
+    {
+      "id": "capstone-store-1",
+      "prompt": "What is `Parameters<typeof createTask>[1]`?",
+      "options": [
+        "The id type",
+        "The type of createTask's second parameter",
+        "Task",
+        "A tuple"
+      ],
+      "answer": 1,
+      "explanation": "Index 1 of the parameter tuple."
+    },
+    {
+      "id": "capstone-store-2",
+      "prompt": "Why keep `tasks` private?",
+      "options": [
+        "To force changes through validated methods",
+        "Speed",
+        "TypeScript needs it",
+        "To hide ids"
+      ],
+      "answer": 0,
+      "explanation": "Encapsulation protects the rules."
+    }
+  ]
+}

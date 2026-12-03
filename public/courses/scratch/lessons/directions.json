@@ -1,0 +1,39 @@
+{
+  "id": "directions",
+  "moduleId": "looks",
+  "order": 8,
+  "title": "Directions",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Which way is it facing?\n\nDirections work like a compass:\n\n| Direction | Faces |\n|---|---|\n| 90 | right |\n| -90 | left |\n| 0 | up |\n| 180 | down |\n\n`point in direction ()` faces an exact way. `move` always goes the way the sprite faces.\n",
+  "taskDescription": "1. Go to x: 0, y: 0\n2. Point in direction **0** and move 100 steps (up)\n3. Point in direction **180** and move 40 steps (down)\n\nThe robot should finish at **x: 0, y: 60**, facing down.\n",
+  "checklist": [
+    "Point up and move",
+    "Point down and move",
+    "Finish at y: 60"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "0 is up, 180 is down.",
+    "Move up 100, then down 40: 100 - 40 = 60.",
+    "`point in direction` is in **Motion**."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}, \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 180}}}}, \"next\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 40}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Ends at y: 60\", () => assert(near(result.sprite.y, 60) && near(result.sprite.x, 0), `Robot is at x: ${Math.round(result.sprite.x)}, y: ${Math.round(result.sprite.y)}.`));\ntest(\"Faces down\", () => assert(result.sprite.direction === 180, \"Finish facing direction 180.\"));\ntest(\"Uses point in direction\", () => assert(count(\"motion_pointindirection\") >= 2, \"Use point in direction twice.\"));\n"
+  },
+  "review": [
+    {
+      "id": "directions-1",
+      "prompt": "Which direction faces left?",
+      "options": [
+        "0",
+        "90",
+        "-90",
+        "180"
+      ],
+      "answer": 2,
+      "explanation": "-90 faces left."
+    }
+  ]
+}

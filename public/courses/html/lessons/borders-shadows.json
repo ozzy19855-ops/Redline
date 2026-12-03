@@ -1,0 +1,51 @@
+{
+  "id": "borders-shadows",
+  "moduleId": "css-box",
+  "order": 24,
+  "title": "Borders, Radius & Shadows",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Decorating boxes\n\n```css\n.card {\n  border: 1px solid #e5e7eb;\n  border-left: 4px solid crimson;     /* one side */\n  border-radius: 12px;                 /* rounded corners */\n  box-shadow: 0 4px 12px rgb(0 0 0 / 15%);   /* x y blur colour */\n}\n\n.avatar { border-radius: 50%; }        /* a circle (on a square) */\n.pill   { border-radius: 999px; }      /* a capsule */\n\n.glow { box-shadow: 0 0 0 3px gold, 0 8px 20px rgb(0 0 0 / 30%); }  /* several shadows */\nh1 { text-shadow: 2px 2px 0 #000; }\n\n.outline { outline: 2px dashed blue; outline-offset: 4px; }  /* takes no space */\n```\n",
+  "taskDescription": "1. `.card`: `1px solid #dddddd` border, `16px` radius and a shadow of `0 4px 12px rgba(0, 0, 0, 0.15)`\n2. `.avatar` (a 80×80 square) becomes a perfect circle\n3. `.alert` has only a **left** border: `6px solid crimson`\n4. `.title` has a text shadow of `2px 2px 0 #000000`\n",
+  "checklist": [
+    "Card border, radius, shadow",
+    "Circular avatar",
+    "Left border only",
+    "Text shadow"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Decoration</title>\n  </head>\n  <body>\n    <div class=\"card\">\n      <div class=\"avatar\" style=\"width: 80px; height: 80px; background: tomato\"></div>\n      <h2 class=\"title\">Nova</h2>\n      <p class=\"alert\">Online now</p>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.avatar { border-radius: 50%; }`",
+    "`.alert { border-left: 6px solid crimson; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Decoration</title>\n    <style>\n      .card {\n        border: 1px solid #dddddd;\n        border-radius: 16px;\n        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);\n      }\n\n      .avatar {\n        border-radius: 50%;\n      }\n\n      .alert {\n        border-left: 6px solid crimson;\n      }\n\n      .title {\n        text-shadow: 2px 2px 0 #000000;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"card\">\n      <div class=\"avatar\" style=\"width: 80px; height: 80px; background: tomato\"></div>\n      <h2 class=\"title\">Nova</h2>\n      <p class=\"alert\">Online now</p>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Card\", () => { eq(css(\".card\", \"border-top-width\"), \"1px\"); eq(css(\".card\", \"border-top-color\"), rgb(\"#dddddd\")); eq(css(\".card\", \"border-top-left-radius\"), \"16px\"); eq(css(\".card\", \"box-shadow\"), \"rgba(0, 0, 0, 0.15) 0px 4px 12px 0px\"); });\ntest(\"Avatar circle\", () => assert([\"50%\", \"40px\"].includes(css(\".avatar\", \"border-top-left-radius\")) || px(\".avatar\", \"border-top-left-radius\") >= 40, \"Use border-radius: 50%.\"));\ntest(\"Left border only\", () => { eq(css(\".alert\", \"border-left-width\"), \"6px\"); eq(css(\".alert\", \"border-left-color\"), rgb(\"crimson\")); eq(css(\".alert\", \"border-top-style\"), \"none\", \"Top border\"); });\ntest(\"Text shadow\", () => eq(css(\".title\", \"text-shadow\"), \"rgb(0, 0, 0) 2px 2px 0px\"));\n"
+  },
+  "review": [
+    {
+      "id": "borders-shadows-1",
+      "prompt": "How do you turn a square into a circle?",
+      "options": [
+        "border-radius: 50%",
+        "shape: circle",
+        "border: round",
+        "radius: full"
+      ],
+      "answer": 0,
+      "explanation": "50% rounds each corner by half the size."
+    },
+    {
+      "id": "borders-shadows-2",
+      "prompt": "What are the first two numbers in box-shadow: 0 4px 12px black?",
+      "options": [
+        "Blur and spread",
+        "Horizontal and vertical offset",
+        "Width and height",
+        "Opacity"
+      ],
+      "answer": 1,
+      "explanation": "x and y offsets come first, then blur."
+    }
+  ]
+}

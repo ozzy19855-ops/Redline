@@ -1,0 +1,51 @@
+{
+  "id": "bank-account",
+  "moduleId": "project-bank",
+  "order": 221,
+  "title": "Project: Bank Accounts",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Project: a small bank\n\nOver five lessons you'll build a bank: accounts, savings with interest, a bank that manages them, statements, and a command line.\n\nStart with the **Account**. The balance should only change through `deposit` and `withdraw`, so store it as `_balance` and expose it with a read-only property. A **custom exception** makes the \"not enough money\" case easy to catch on its own.\n",
+  "taskDescription": "1. `class InsufficientFunds(Exception)`\n2. `class Account(number, owner, balance=0)` with a read-only `balance` property and a `history` list\n3. `deposit(amount)` and `withdraw(amount)` raise `ValueError(\"amount must be positive\")` for amounts ≤ 0; withdraw raises `InsufficientFunds(f\"balance is {balance}\")` when there isn't enough\n4. each successful change appends `(\"deposit\", amount)` or `(\"withdraw\", amount)` to `history`\n",
+  "checklist": [
+    "InsufficientFunds",
+    "Read-only balance",
+    "deposit and withdraw",
+    "History"
+  ],
+  "starterCode": "class InsufficientFunds(Exception):\n    pass\n\nclass Account:\n    pass\n",
+  "hints": [
+    "`@property def balance(self): return self._balance` with no setter makes it read-only.",
+    "Check the amount first, then the balance, then change it."
+  ],
+  "solutionCode": "class InsufficientFunds(Exception):\n    pass\n\nclass Account:\n    def __init__(self, number, owner, balance=0):\n        self.number = number\n        self.owner = owner\n        self._balance = balance\n        self.history = []\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance += amount\n        self.history.append((\"deposit\", amount))\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        if amount > self._balance:\n            raise InsufficientFunds(f\"balance is {self._balance}\")\n        self._balance -= amount\n        self.history.append((\"withdraw\", amount))\n",
+  "validation": {
+    "testCode": "def test_exception():\n    \"\"\"InsufficientFunds\"\"\"\n    assert issubclass(InsufficientFunds, Exception)\n\ndef test_balance():\n    \"\"\"Read-only balance\"\"\"\n    a = Account(\"1\", \"Ada\", 50)\n    assert a.balance == 50\n    try:\n        a.balance = 999\n    except AttributeError:\n        pass\n    else:\n        assert False, \"balance shouldn't be settable.\"\n\ndef test_moves():\n    \"\"\"deposit and withdraw\"\"\"\n    a = Account(\"1\", \"Ada\")\n    a.deposit(100)\n    a.withdraw(30)\n    assert a.balance == 70\n    for bad in (lambda: a.deposit(0), lambda: a.withdraw(-1)):\n        try:\n            bad()\n        except ValueError as e:\n            assert str(e) == \"amount must be positive\"\n        else:\n            assert False\n    try:\n        a.withdraw(71)\n    except InsufficientFunds as e:\n        assert str(e) == \"balance is 70\"\n    else:\n        assert False\n\ndef test_history():\n    \"\"\"History\"\"\"\n    a = Account(\"1\", \"Ada\", 10)\n    a.deposit(5)\n    a.withdraw(3)\n    try:\n        a.withdraw(100)\n    except InsufficientFunds:\n        pass\n    assert a.history == [(\"deposit\", 5), (\"withdraw\", 3)]\n"
+  },
+  "review": [
+    {
+      "id": "bank-account-1",
+      "prompt": "Why make balance a read-only property?",
+      "options": [
+        "Speed",
+        "So it can only change through deposit and withdraw",
+        "Properties are required",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "Protect the invariant."
+    },
+    {
+      "id": "bank-account-2",
+      "prompt": "Why a custom InsufficientFunds exception?",
+      "options": [
+        "Style only",
+        "Callers can catch that case separately from other errors",
+        "ValueError doesn't exist",
+        "It's faster"
+      ],
+      "answer": 1,
+      "explanation": "Specific errors are easier to handle."
+    }
+  ]
+}

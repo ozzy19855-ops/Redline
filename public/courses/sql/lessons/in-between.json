@@ -1,0 +1,50 @@
+{
+  "id": "in-between",
+  "moduleId": "sql-filtering",
+  "order": 8,
+  "title": "IN & BETWEEN",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Shortcuts for common filters\n\n`IN` matches any value in a list:\n\n```sql\nSELECT name FROM products WHERE category IN ('Merch', 'Office');\nSELECT name FROM products WHERE category NOT IN ('Software');\n```\n\n`BETWEEN` is an **inclusive** range:\n\n```sql\nSELECT name, price FROM products WHERE price BETWEEN 20 AND 50;   -- 20 <= price <= 50\nSELECT id FROM orders WHERE ordered BETWEEN '2024-02-01' AND '2024-02-29';\n```\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `customers` | id, name, email, city, joined |\n| `products` | id, name, category, price, stock |\n| `orders` | id, customer_id, ordered, status |\n| `order_items` | order_id, product_id, qty, unit_price |\n",
+  "taskDescription": "Write **two** queries:\n\n1. `id`, `ordered` of orders with status `'shipped'` or `'pending'` (use `IN`), by id\n2. `name`, `price` of products priced from 20 to 60 inclusive (use `BETWEEN`), cheapest first\n",
+  "checklist": [
+    "IN",
+    "BETWEEN"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`WHERE status IN ('shipped', 'pending')`",
+    "`WHERE price BETWEEN 20 AND 60`"
+  ],
+  "solutionCode": "SELECT id, ordered FROM orders WHERE status IN ('shipped', 'pending') ORDER BY id;\nSELECT name, price FROM products WHERE price BETWEEN 20 AND 60 ORDER BY price;\n",
+  "validation": {
+    "testCode": "test(\"Shipped or pending\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"id\",\"ordered\"], \"Column names\"); eq(s.rows, [[7,\"2024-03-28\"],[8,\"2024-04-03\"],[9,\"2024-04-11\"],[10,\"2024-04-20\"]]); });\ntest(\"Price range\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"name\",\"price\"], \"Column names\"); eq(s.rows, [[\"Wireless Mouse\",24.5],[\"Desk Lamp\",27.25],[\"Cloud Backup (1 yr)\",35],[\"USB-C Hub\",39.99],[\"Hoodie\",42],[\"Code Editor Pro\",59]]); });\ntest(\"Uses IN\", () => assert(/\\bIN\\s*\\(/i.test(source), \"Use IN.\"));\ntest(\"Uses BETWEEN\", () => assert(/BETWEEN/i.test(source), \"Use BETWEEN.\"));\n",
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+  },
+  "review": [
+    {
+      "id": "in-between-1",
+      "prompt": "Is `BETWEEN 1 AND 5` inclusive of 5?",
+      "options": [
+        "Yes",
+        "No",
+        "Only for dates",
+        "Only for text"
+      ],
+      "answer": 0,
+      "explanation": "Both ends are included."
+    },
+    {
+      "id": "in-between-2",
+      "prompt": "Which is the same as `x IN (1, 2)`?",
+      "options": [
+        "x = 1 AND x = 2",
+        "x = 1 OR x = 2",
+        "x BETWEEN 1 AND 2 only for whole numbers",
+        "x > 1"
+      ],
+      "answer": 1,
+      "explanation": "IN is a list of ORs."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "value-semantics",
+  "moduleId": "cpp-memory",
+  "order": 55,
+  "title": "Value Semantics in Practice",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Thinking in values\n\nC++ types copy by **value** by default: copying a `std::vector` copies every element. That's predictable but can be slow, so:\n\n- Pass big read-only objects by `const&`\n- Return by value, the compiler elides or moves the copy\n- `emplace_back(args...)` builds an element in place instead of creating and copying it\n- `reserve(n)` avoids repeated reallocations when you know the size\n\n```cpp\nstd::vector<std::string> names;\nnames.reserve(1000);\nnames.emplace_back(5, 'x');     // constructs std::string(5, 'x') in place\n```\n\n**Move semantics** make returning large containers cheap.\n",
+  "taskDescription": "`struct Item { std::string name; int qty; Item(std::string n, int q) : name(std::move(n)), qty(q) {} };` is provided.\n\n1. `std::vector<Item> makeInventory(const std::vector<std::string>& names)` builds one Item per name with qty 1, using `reserve` and `emplace_back`\n2. `std::vector<std::string> takeNames(std::vector<Item>&& items)` **moves** each name out into the result\n3. `void appendAll(std::vector<int>& dest, std::vector<int> src)` appends, reserving space first\n",
+  "checklist": [
+    "makeInventory uses reserve + emplace_back",
+    "takeNames moves",
+    "appendAll"
+  ],
+  "starterCode": "#include <string>\n#include <utility>\n#include <vector>\n\nstruct Item {\n    std::string name;\n    int qty;\n    Item(std::string n, int q) : name(std::move(n)), qty(q) {}\n};\n\nstd::vector<Item> makeInventory(const std::vector<std::string>& names) {\n    return {};\n}\n\nstd::vector<std::string> takeNames(std::vector<Item>&& items) {\n    return {};\n}\n\nvoid appendAll(std::vector<int>& dest, std::vector<int> src) {\n}\n",
+  "hints": [
+    "`out.emplace_back(name, 1);`",
+    "takeNames: `out.push_back(std::move(item.name));` inside a loop over `auto& item`."
+  ],
+  "solutionCode": "#include <string>\n#include <utility>\n#include <vector>\n\nstruct Item {\n    std::string name;\n    int qty;\n    Item(std::string n, int q) : name(std::move(n)), qty(q) {}\n};\n\nstd::vector<Item> makeInventory(const std::vector<std::string>& names) {\n    std::vector<Item> out;\n    out.reserve(names.size());\n    for (const auto& name : names) out.emplace_back(name, 1);\n    return out;\n}\n\nstd::vector<std::string> takeNames(std::vector<Item>&& items) {\n    std::vector<std::string> out;\n    out.reserve(items.size());\n    for (auto& item : items) out.push_back(std::move(item.name));\n    return out;\n}\n\nvoid appendAll(std::vector<int>& dest, std::vector<int> src) {\n    dest.reserve(dest.size() + src.size());\n    dest.insert(dest.end(), src.begin(), src.end());\n}\n",
+  "validation": {
+    "testCode": "TEST(\"makeInventory\") { auto inv = makeInventory({\"sword\", \"shield\"}); EQ(inv.size(), 2u); EQ(inv[1].name, \"shield\"); EQ(inv[0].qty, 1); EXPECT(HAS(\"reserve\") && HAS(\"emplace_back\"), \"Use reserve and emplace_back.\"); }\nTEST(\"takeNames\") { auto inv = makeInventory({\"a long enough name to avoid small string optimisation\"}); auto names = takeNames(std::move(inv)); EQ(names[0], \"a long enough name to avoid small string optimisation\"); EXPECT(inv[0].name.empty(), \"Move the names out, leaving the originals empty.\"); }\nTEST(\"appendAll\") { std::vector<int> d = {1}; appendAll(d, {2, 3}); EQ(d, std::vector<int>{1, 2, 3}); }\n"
+  },
+  "review": [
+    {
+      "id": "value-semantics-1",
+      "prompt": "What does emplace_back do differently from push_back?",
+      "options": [
+        "Nothing",
+        "Constructs the element in place from the arguments",
+        "Adds to the front",
+        "Sorts the vector"
+      ],
+      "answer": 1,
+      "explanation": "No temporary object needed."
+    },
+    {
+      "id": "value-semantics-2",
+      "prompt": "What does this print?",
+      "code": "std::vector<int> v;\nv.reserve(100);\nstd::cout << v.size() << (v.capacity() >= 100);",
+      "options": [
+        "01",
+        "1001",
+        "1000",
+        "00"
+      ],
+      "answer": 0,
+      "explanation": "reserve changes capacity, not size.",
+      "checkOutput": true
+    }
+  ]
+}

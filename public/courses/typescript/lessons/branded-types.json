@@ -1,0 +1,53 @@
+{
+  "id": "branded-types",
+  "moduleId": "ts-patterns",
+  "order": 67,
+  "title": "Branded Types",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Telling identical types apart\n\n`type UserId = string` and `type OrderId = string` are interchangeable, which allows bugs:\n\n```ts\nfunction cancel(order: OrderId) {}\ncancel(userId);   // compiles, but it's wrong!\n```\n\nA **brand** adds a fake property that only exists in the type system:\n\n```ts\ntype Brand<T, B extends string> = T & { readonly __brand: B };\ntype UserId = Brand<string, \"UserId\">;\ntype OrderId = Brand<string, \"OrderId\">;\n\nconst userId = (s: string) => s as UserId;\ncancel(userId(\"u1\"));   // error: UserId is not OrderId\n```\n\nThe only way to get a branded value is through your function, which is a great place to validate.\n",
+  "taskDescription": "1. `type Brand<T, B extends string> = T & { readonly __brand: B };`\n2. `type Email = Brand<string, \"Email\">;` and `type Pence = Brand<number, \"Pence\">;`\n3. `toEmail(s: string): Email` throws `Error(\"Invalid email\")` unless it contains `@`; lower-cases it\n4. `pence(pounds: number): Pence` converts (rounding)\n5. `sendInvoice(to: Email, amount: Pence): string` returns `\"Sent £12.50 to a@b.com\"`\n",
+  "checklist": [
+    "Brand",
+    "Email and Pence",
+    "toEmail validates",
+    "pence",
+    "sendInvoice"
+  ],
+  "starterCode": "// type Brand ...\n",
+  "hints": [
+    "`return s.toLowerCase() as Email;`",
+    "`Math.round(pounds * 100) as Pence`",
+    "`(amount / 100).toFixed(2)`"
+  ],
+  "solutionCode": "type Brand<T, B extends string> = T & { readonly __brand: B };\ntype Email = Brand<string, \"Email\">;\ntype Pence = Brand<number, \"Pence\">;\n\nfunction toEmail(s: string): Email {\n  if (!s.includes(\"@\")) throw new Error(\"Invalid email\");\n  return s.toLowerCase() as Email;\n}\n\nfunction pence(pounds: number): Pence {\n  return Math.round(pounds * 100) as Pence;\n}\n\nfunction sendInvoice(to: Email, amount: Pence): string {\n  return `Sent £${(amount / 100).toFixed(2)} to ${to}`;\n}\n",
+  "validation": {
+    "testCode": "test(\"toEmail\", async () => { eq(toEmail(\"A@B.com\"), \"a@b.com\"); eq((await throwsError(() => toEmail(\"nope\")))?.message, \"Invalid email\"); });\ntest(\"pence\", () => eq([pence(12.5), pence(0.1 + 0.2)], [1250, 30]));\ntest(\"sendInvoice\", () => eq(sendInvoice(toEmail(\"a@b.com\"), pence(12.5)), \"Sent £12.50 to a@b.com\"));\nrejects(`sendInvoice(\"a@b.com\", pence(1));`, \"A plain string isn't an Email\");\nrejects(`sendInvoice(toEmail(\"a@b.com\"), 100);`, \"A plain number isn't Pence\");\n"
+  },
+  "review": [
+    {
+      "id": "branded-types-1",
+      "prompt": "Does the `__brand` property exist at runtime?",
+      "options": [
+        "Yes",
+        "No, it's only in the type",
+        "Only in classes",
+        "Only when validated"
+      ],
+      "answer": 1,
+      "explanation": "It's a type-level marker."
+    },
+    {
+      "id": "branded-types-2",
+      "prompt": "What problem do brands solve?",
+      "options": [
+        "Slow code",
+        "Mixing up values that share a primitive type",
+        "Null errors",
+        "Async bugs"
+      ],
+      "answer": 1,
+      "explanation": "UserId vs OrderId."
+    }
+  ]
+}

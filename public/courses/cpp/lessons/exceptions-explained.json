@@ -1,0 +1,50 @@
+{
+  "id": "exceptions-explained",
+  "moduleId": "cpp-errors",
+  "order": 66,
+  "title": "Exceptions (and Life Without Them)",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# How C++ usually reports errors\n\nMost C++ code reports serious errors with **exceptions**:\n\n```cpp\ndouble divide(double a, double b) {\n    if (b == 0) throw std::invalid_argument(\"division by zero\");\n    return a / b;\n}\n\ntry {\n    divide(1, 0);\n} catch (const std::exception& e) {\n    std::cout << \"Error: \" << e.what() << \"\\n\";\n}\n```\n\nA `throw` unwinds the stack (destructors run on the way out (RAII again!)) until a matching `catch`.\n\nMany game engines, embedded systems and some large companies build with exceptions **switched off** for speed and predictability. Redline's in-app compiler is one of them, so in this module you'll learn the alternatives they use: `std::optional`, `std::expected`, error codes and assertions.\n\nOne trap: without exceptions, functions like `std::stoi(\"abc\")` can't throw, so the program simply stops. Parse with **`std::from_chars`**, which reports errors instead:\n\n```cpp\nint value;\nauto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);\nbool ok = ec == std::errc() && ptr == s.data() + s.size();\n```\n",
+  "taskDescription": "1. `bool parseInt(const std::string& s, int& out)` using `std::from_chars` (`<charconv>`). The **whole** string must be a valid integer; otherwise return false and leave `out` unchanged.\n2. `bool safeDivide(int a, int b, int& out)`: false on division by zero\n3. `int sumValid(const std::vector<std::string>& items)` adds the items that parse, skipping the rest\n",
+  "checklist": [
+    "parseInt with from_chars",
+    "Rejects partial numbers",
+    "safeDivide",
+    "sumValid"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nbool parseInt(const std::string& s, int& out) {\n    out = std::stoi(s);\n    return true;\n}\n\nbool safeDivide(int a, int b, int& out) {\n    out = a / b;\n    return true;\n}\n\nint sumValid(const std::vector<std::string>& items) {\n    return 0;\n}\n",
+  "hints": [
+    "`int value; auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value); if (ec != std::errc() || ptr != s.data() + s.size()) return false; out = value; return true;`"
+  ],
+  "solutionCode": "#include <charconv>\n#include <string>\n#include <vector>\n\nbool parseInt(const std::string& s, int& out) {\n    int value = 0;\n    auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);\n    if (s.empty() || ec != std::errc() || ptr != s.data() + s.size()) return false;\n    out = value;\n    return true;\n}\n\nbool safeDivide(int a, int b, int& out) {\n    if (b == 0) return false;\n    out = a / b;\n    return true;\n}\n\nint sumValid(const std::vector<std::string>& items) {\n    int total = 0;\n    for (const auto& s : items) {\n        int v;\n        if (parseInt(s, v)) total += v;\n    }\n    return total;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"parseInt\") { int v = -1; EQ(parseInt(\"42\", v), true); EQ(v, 42); EQ(parseInt(\"-7\", v), true); EQ(v, -7); }\nTEST(\"Rejects bad input\") { int v = 5; EQ(parseInt(\"12abc\", v), false); EQ(parseInt(\"abc\", v), false); EQ(parseInt(\"\", v), false); EQ(v, 5); }\nTEST(\"safeDivide\") { int out = 0; EQ(safeDivide(9, 2, out), true); EQ(out, 4); EQ(safeDivide(1, 0, out), false); }\nTEST(\"sumValid\") { EQ(sumValid({\"10\", \"x\", \"5\", \"3.5\", \"-2\"}), 13); }\n"
+  },
+  "review": [
+    {
+      "id": "exceptions-explained-1",
+      "prompt": "What happens to local objects when an exception unwinds the stack?",
+      "options": [
+        "They leak",
+        "Their destructors run",
+        "They're copied",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "RAII cleanup still happens."
+    },
+    {
+      "id": "exceptions-explained-2",
+      "prompt": "Why prefer std::from_chars when exceptions are disabled?",
+      "options": [
+        "It's shorter",
+        "It reports errors through its result instead of throwing",
+        "It handles doubles only",
+        "It's the only option"
+      ],
+      "answer": 1,
+      "explanation": "It never throws."
+    }
+  ]
+}

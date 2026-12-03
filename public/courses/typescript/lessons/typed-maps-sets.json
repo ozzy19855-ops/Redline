@@ -1,0 +1,53 @@
+{
+  "id": "typed-maps-sets",
+  "moduleId": "ts-data",
+  "order": 72,
+  "title": "Typed Map & Set",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Collections with types\n\n```ts\nconst scores = new Map<string, number>();\nscores.set(\"Ada\", 10);\nscores.set(\"Bo\", \"lots\");          // error\nconst s = scores.get(\"Ada\");       // number | undefined\n\nconst tags = new Set<string>([\"ts\", \"js\"]);\ntags.has(\"ts\");                    // true\n```\n\n`Map` beats a plain object when keys aren't strings, when you add and remove a lot, or when insertion order matters.\n\nInference works from the initial values: `new Map([[\"a\", 1]])` is a `Map<string, number>`.\n",
+  "taskDescription": "1. `class Leaderboard` with a `private scores = new Map<string, number>()`:\n   - `add(player: string, points: number): number` adds to their total and returns it\n   - `top(n: number): [string, number][]` highest first (ties: alphabetical)\n2. `uniqueWords(text: string): Set<string>` (lower-case, split on spaces)\n3. `common(a: Set<string>, b: Set<string>): string[]` sorted alphabetically\n",
+  "checklist": [
+    "add",
+    "top",
+    "uniqueWords",
+    "common"
+  ],
+  "starterCode": "class Leaderboard {\n  private scores = new Map<string, number>();\n\n}\n",
+  "hints": [
+    "`const total = (this.scores.get(player) ?? 0) + points;`",
+    "top: `[...this.scores].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n)`"
+  ],
+  "solutionCode": "class Leaderboard {\n  private scores = new Map<string, number>();\n\n  add(player: string, points: number): number {\n    const total = (this.scores.get(player) ?? 0) + points;\n    this.scores.set(player, total);\n    return total;\n  }\n\n  top(n: number): [string, number][] {\n    return [...this.scores].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, n);\n  }\n}\n\nfunction uniqueWords(text: string): Set<string> {\n  return new Set(text.toLowerCase().split(\" \").filter(Boolean));\n}\n\nfunction common(a: Set<string>, b: Set<string>): string[] {\n  return [...a].filter((w) => b.has(w)).sort();\n}\n",
+  "validation": {
+    "testCode": "test(\"Leaderboard\", () => { const l = new Leaderboard(); l.add(\"Bo\", 5); eq(l.add(\"Bo\", 5), 10); l.add(\"Ada\", 10); l.add(\"Cy\", 3); eq(l.top(2), [[\"Ada\", 10], [\"Bo\", 10]]); });\ntest(\"uniqueWords\", () => eq([...uniqueWords(\"The cat the CAT sat\")], [\"the\", \"cat\", \"sat\"]));\ntest(\"common\", () => eq(common(new Set([\"b\", \"a\", \"c\"]), new Set([\"c\", \"a\", \"z\"])), [\"a\", \"c\"]));\nrejects(`new Leaderboard().add(\"x\", \"5\");`, \"points must be a number\");\n"
+  },
+  "review": [
+    {
+      "id": "typed-maps-sets-1",
+      "prompt": "What type does `new Map<string, number>().get(\"x\")` return?",
+      "options": [
+        "number",
+        "number | undefined",
+        "string",
+        "unknown"
+      ],
+      "answer": 1,
+      "explanation": "The key might be missing."
+    },
+    {
+      "id": "typed-maps-sets-2",
+      "prompt": "What does this print?",
+      "code": "const s = new Set<number>([1, 2, 2, 3]);\nconsole.log(s.size);",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "ERR"
+      ],
+      "answer": 1,
+      "explanation": "Sets keep unique values.",
+      "checkOutput": true
+    }
+  ]
+}

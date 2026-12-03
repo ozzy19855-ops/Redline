@@ -1,0 +1,55 @@
+{
+  "id": "range-steps",
+  "moduleId": "loops-deep",
+  "order": 32,
+  "title": "range in Depth",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Counting any way you like\n\n```python\nrange(5)            # 0 1 2 3 4\nrange(2, 6)         # 2 3 4 5\nrange(0, 10, 3)     # 0 3 6 9\nrange(10, 0, -2)    # 10 8 6 4 2\nreversed(range(3))  # 2 1 0\nlist(range(3))      # [0, 1, 2]\n```\n\nThe stop number is **never included**. A negative step counts down, and then the start must be bigger than the stop.\n",
+  "taskDescription": "Using `range` (no hand-written lists):\n\n1. `countdown(n)` returns `[n, n-1, ..., 1]`\n2. `evens_between(a, b)` returns the even numbers from `a` to `b` inclusive\n3. `multiples(n, limit)` returns the multiples of `n` up to and including `limit`, starting at `n`\n",
+  "checklist": [
+    "countdown",
+    "evens_between",
+    "multiples"
+  ],
+  "starterCode": "def countdown(n):\n    pass\n\ndef evens_between(a, b):\n    pass\n\ndef multiples(n, limit):\n    pass\n",
+  "hints": [
+    "`list(range(n, 0, -1))`",
+    "Start at `a` if it's even, otherwise `a + 1`, and step by 2 up to `b + 1`.",
+    "`list(range(n, limit + 1, n))`"
+  ],
+  "solutionCode": "def countdown(n):\n    return list(range(n, 0, -1))\n\ndef evens_between(a, b):\n    start = a if a % 2 == 0 else a + 1\n    return list(range(start, b + 1, 2))\n\ndef multiples(n, limit):\n    return list(range(n, limit + 1, n))\n",
+  "validation": {
+    "testCode": "def test_countdown():\n    \"\"\"countdown\"\"\"\n    assert countdown(4) == [4, 3, 2, 1] and countdown(0) == []\n\ndef test_evens():\n    \"\"\"evens_between\"\"\"\n    assert evens_between(3, 10) == [4, 6, 8, 10] and evens_between(2, 2) == [2]\n\ndef test_multiples():\n    \"\"\"multiples\"\"\"\n    assert multiples(3, 12) == [3, 6, 9, 12] and multiples(5, 4) == []\n    assert CODE.count(\"range(\") >= 3, \"Use range in each function.\"\n"
+  },
+  "review": [
+    {
+      "id": "range-steps-1",
+      "prompt": "What does this print?",
+      "code": "print(list(range(1, 10, 4)))",
+      "options": [
+        "[1, 5, 9]",
+        "[1, 5]",
+        "[1, 4, 8]",
+        "[4, 8]"
+      ],
+      "answer": 0,
+      "explanation": "Start 1, step 4, stop before 10.",
+      "checkOutput": true
+    },
+    {
+      "id": "range-steps-2",
+      "prompt": "What does this print?",
+      "code": "print(list(range(3, 0)))",
+      "options": [
+        "[3, 2, 1]",
+        "[]",
+        "[0, 1, 2]",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "Counting up from 3 to 0 gives nothing.",
+      "checkOutput": true
+    }
+  ]
+}

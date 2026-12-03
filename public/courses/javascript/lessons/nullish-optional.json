@@ -1,0 +1,56 @@
+{
+  "id": "nullish-optional",
+  "moduleId": "js-logic-deep",
+  "order": 26,
+  "title": "?? and ?.",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Handling missing values\n\nThe **nullish coalescing** operator `??` gives a fallback only for `null` or `undefined`:\n\n```js\n0 || 10;      // 10  (|| treats 0 as missing!)\n0 ?? 10;      // 0   (?? only replaces null/undefined)\n\"\" ?? \"x\";    // \"\"\n```\n\n**Optional chaining** `?.` stops instead of crashing when something is missing:\n\n```js\nconst user = { profile: null };\nuser.profile.name;        // TypeError!\nuser.profile?.name;       // undefined\nuser.getAge?.();          // undefined if the method doesn't exist\nuser.tags?.[0];           // works with brackets too\n```\n\nThere are assignment versions too: `a ??= 5` sets `a` only if it's null or undefined.\n",
+  "taskDescription": "1. `volume(settings)` returns `settings.volume`, or 50 if it's missing (but 0 is a real volume!)\n2. `city(user)` returns `user.address.city` in capitals, or `\"UNKNOWN\"` if any part is missing (user may be `null` too)\n3. `firstTag(post)` returns the first tag or `\"none\"`\n4. `applyDefaults(opts)` sets `opts.size ??= \"M\"` and `opts.qty ??= 1` and returns `opts`\n",
+  "checklist": [
+    "volume keeps 0",
+    "city",
+    "firstTag",
+    "applyDefaults"
+  ],
+  "starterCode": "function volume(settings) {\n  return settings.volume || 50;\n}\n",
+  "hints": [
+    "`settings.volume ?? 50`",
+    "`user?.address?.city?.toUpperCase() ?? \"UNKNOWN\"`",
+    "`post.tags?.[0] ?? \"none\"`"
+  ],
+  "solutionCode": "function volume(settings) {\n  return settings.volume ?? 50;\n}\n\nfunction city(user) {\n  return user?.address?.city?.toUpperCase() ?? \"UNKNOWN\";\n}\n\nfunction firstTag(post) {\n  return post.tags?.[0] ?? \"none\";\n}\n\nfunction applyDefaults(opts) {\n  opts.size ??= \"M\";\n  opts.qty ??= 1;\n  return opts;\n}\n",
+  "validation": {
+    "testCode": "test(\"volume keeps 0\", () => { eq(volume({ volume: 0 }), 0); eq(volume({}), 50); eq(volume({ volume: 80 }), 80); });\ntest(\"city\", () => { eq(city({ address: { city: \"Leeds\" } }), \"LEEDS\"); eq(city({ address: null }), \"UNKNOWN\"); eq(city(null), \"UNKNOWN\"); eq(city({}), \"UNKNOWN\"); });\ntest(\"firstTag\", () => { eq(firstTag({ tags: [\"js\"] }), \"js\"); eq(firstTag({}), \"none\"); eq(firstTag({ tags: [] }), \"none\"); });\ntest(\"applyDefaults\", () => { eq(applyDefaults({ qty: 0 }), { qty: 0, size: \"M\" }); eq(applyDefaults({ size: \"L\" }), { size: \"L\", qty: 1 }); });\n"
+  },
+  "review": [
+    {
+      "id": "nullish-optional-1",
+      "prompt": "What does this print?",
+      "code": "console.log(0 || 10, 0 ?? 10);",
+      "options": [
+        "10 0",
+        "0 0",
+        "10 10",
+        "0 10"
+      ],
+      "answer": 0,
+      "explanation": "|| skips any falsy value; ?? only null and undefined.",
+      "checkOutput": true
+    },
+    {
+      "id": "nullish-optional-2",
+      "prompt": "What does this print?",
+      "code": "const a = {};\nconsole.log(a.b?.c);",
+      "options": [
+        "undefined",
+        "null",
+        "Error",
+        "{}"
+      ],
+      "answer": 0,
+      "explanation": "?. stops at the missing b.",
+      "checkOutput": true
+    }
+  ]
+}

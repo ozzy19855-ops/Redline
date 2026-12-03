@@ -1,0 +1,52 @@
+{
+  "id": "pseudo-elements",
+  "moduleId": "css-position",
+  "order": 40,
+  "title": "Pseudo-elements",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Styling parts that aren't in the HTML\n\n**Pseudo-elements** (with two colons) create or target parts of an element:\n\n```css\n.quote::before { content: \"“\"; font-size: 3em; color: crimson; }\n.required::after { content: \" *\"; color: red; }\np::first-letter { font-size: 2em; font-weight: bold; }   /* drop cap */\np::first-line { text-transform: uppercase; }\n::selection { background: gold; }                         /* highlighted text */\nli::marker { color: crimson; }                            /* list bullets */\ninput::placeholder { color: #999; }\n```\n\n- `::before` and `::after` **need** a `content` property, even if it's just `content: \"\"`.\n- They're perfect for decoration. Don't put important text in them, because screen readers may skip it.\n\nA common trick is a decorative underline:\n\n```css\nh2 { position: relative; }\nh2::after { content: \"\"; position: absolute; left: 0; bottom: -4px; width: 40px; height: 3px; background: crimson; }\n```\n",
+  "taskDescription": "1. `label.required::after` adds ` *` in `crimson`\n2. `.quote::before` adds a `“` (opening curly quote)\n3. `.intro::first-letter` is `48px` and bold (`700`)\n4. List markers in `.fancy` are `crimson`\n5. `.title::after` is a decorative line: `content: \"\"`, `display: block`, `60px` wide, `4px` tall, `crimson` background\n",
+  "checklist": [
+    "Required asterisk",
+    "Opening quote",
+    "Drop cap",
+    "Marker colour",
+    "Decorative line"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Pseudo-elements</title>\n  </head>\n  <body>\n    <h2 class=\"title\">Pseudo-elements</h2>\n    <p class=\"intro\">Once upon a time, there was a stylesheet.</p>\n    <blockquote class=\"quote\">Design is how it works.</blockquote>\n    <label class=\"required\" for=\"n\">Name</label> <input id=\"n\">\n    <ul class=\"fancy\"><li>One</li><li>Two</li></ul>\n  </body>\n</html>\n",
+  "hints": [
+    "`label.required::after { content: \" *\"; color: crimson; }`",
+    "`.intro::first-letter { font-size: 48px; font-weight: 700; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Pseudo-elements</title>\n    <style>\n      label.required::after {\n        content: \" *\";\n        color: crimson;\n      }\n\n      .quote::before {\n        content: \"“\";\n      }\n\n      .intro::first-letter {\n        font-size: 48px;\n        font-weight: 700;\n      }\n\n      .fancy li::marker {\n        color: crimson;\n      }\n\n      .title::after {\n        content: \"\";\n        display: block;\n        width: 60px;\n        height: 4px;\n        background: crimson;\n      }\n    </style>\n  </head>\n  <body>\n    <h2 class=\"title\">Pseudo-elements</h2>\n    <p class=\"intro\">Once upon a time, there was a stylesheet.</p>\n    <blockquote class=\"quote\">Design is how it works.</blockquote>\n    <label class=\"required\" for=\"n\">Name</label> <input id=\"n\">\n    <ul class=\"fancy\"><li>One</li><li>Two</li></ul>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Required asterisk\", () => { eq(css(\"label.required\", \"content\", \"::after\"), '\" *\"'); eq(css(\"label.required\", \"color\", \"::after\"), rgb(\"crimson\")); });\ntest(\"Quote\", () => eq(css(\".quote\", \"content\", \"::before\"), '\"“\"'));\ntest(\"Drop cap\", () => { eq(css(\".intro\", \"font-size\", \"::first-letter\"), \"48px\"); eq(css(\".intro\", \"font-weight\", \"::first-letter\"), \"700\"); });\ntest(\"Markers\", () => eq(css(\".fancy li\", \"color\", \"::marker\"), rgb(\"crimson\")));\ntest(\"Decorative line\", () => { eq(css(\".title\", \"content\", \"::after\"), '\"\"'); eq(css(\".title\", \"width\", \"::after\"), \"60px\"); eq(css(\".title\", \"height\", \"::after\"), \"4px\"); eq(css(\".title\", \"background-color\", \"::after\"), rgb(\"crimson\")); });\n"
+  },
+  "review": [
+    {
+      "id": "pseudo-elements-1",
+      "prompt": "What does ::before need to appear at all?",
+      "options": [
+        "A width",
+        "A content property",
+        "position: absolute",
+        "display: block"
+      ],
+      "answer": 1,
+      "explanation": "No content, no pseudo-element."
+    },
+    {
+      "id": "pseudo-elements-2",
+      "prompt": "Why avoid putting important text in ::before?",
+      "options": [
+        "It's slow",
+        "Screen readers and copy-paste may skip it",
+        "It can't be coloured",
+        "It's always hidden"
+      ],
+      "answer": 1,
+      "explanation": "Generated content is for decoration."
+    }
+  ]
+}

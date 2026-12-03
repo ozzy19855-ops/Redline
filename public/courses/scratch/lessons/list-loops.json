@@ -1,0 +1,39 @@
+{
+  "id": "list-loops",
+  "moduleId": "lists",
+  "order": 44,
+  "title": "Looping Through Lists",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Visiting every item\n\nUse a counter variable to step through a list:\n\n```\nset [i] to (1)\nset [total] to (0)\nrepeat (length of [scores])\n  change [total] by (item (i) of [scores])\n  change [i] by (1)\nend\n```\n\nThis pattern (counter, repeat for the length, use `item (i)`) works for any list.\n",
+  "taskDescription": "Make a list `scores` and variables `i` and `total`. On the flag: delete all of `scores`, add 12, 7, 30 and 19, then total them with a loop and say `join [Total: ] (total)`.\n",
+  "checklist": [
+    "Fill the list",
+    "Loop with i",
+    "Say the total"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Repeat `length of [scores]` times.",
+    "Inside: change total by `item (i) of [scores]`, then change i by 1.",
+    "Start i at 1, not 0."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_deletealloflist\", \"fields\": {\"LIST\": {\"id\": \"list-scores\"}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-scores\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 12}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-scores\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 7}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-scores\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 30}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-scores\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 19}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-total\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-scores\"}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-total\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-scores\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_say\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Total: \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-total\"}}}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"i\", \"id\": \"var-i\", \"type\": \"\"}, {\"name\": \"total\", \"id\": \"var-total\", \"type\": \"\"}, {\"name\": \"scores\", \"id\": \"list-scores\", \"type\": \"list\"}]}",
+  "validation": {
+    "testCode": "test(\"Totals 68\", () => assert(result.said.includes(\"Total: 68\"), `Said: ${result.said.join(\", \")}`));\ntest(\"Loops over the list\", () => assert(uses(\"data_itemoflist\") && uses(\"data_lengthoflist\"), \"Use item (i) of scores and length of scores.\"));\ntest(\"i ends past the end\", () => assert(Number(result.vars.i) === 5, `i is ${result.vars.i}, expected 5.`));\n"
+  },
+  "review": [
+    {
+      "id": "list-loops-1",
+      "prompt": "Why start i at 1 when looping a list?",
+      "options": [
+        "Habit",
+        "Lists start at item 1",
+        "0 is invalid for variables",
+        "To skip the first item"
+      ],
+      "answer": 1,
+      "explanation": "Item 1 is the first item."
+    }
+  ]
+}

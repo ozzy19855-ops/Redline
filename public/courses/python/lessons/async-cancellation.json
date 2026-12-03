@@ -1,0 +1,52 @@
+{
+  "id": "async-cancellation",
+  "moduleId": "async-deep",
+  "order": 199,
+  "title": "Timeouts & Cancellation",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Giving up cleanly\n\n`asyncio.timeout` wraps a block and cancels it if it runs too long:\n\n```python\ntry:\n    async with asyncio.timeout(2):\n        await slow_thing()\nexcept TimeoutError:\n    print(\"too slow\")\n```\n\nYou can cancel a task yourself with `task.cancel()`. Inside the task, `CancelledError` is raised at the current `await`, so use `try/finally` for clean-up (closing files, saving progress). Re-raise `CancelledError` if you catch it, so the cancel actually happens.\n",
+  "taskDescription": "1. `async def first_done(delays)` starts one sleeping task per delay, returns the index of the first to finish and **cancels the rest** (use `asyncio.wait` with `return_when=asyncio.FIRST_COMPLETED`)\n2. `async def worker(log)` appends `\"start\"` to `log`, sleeps 10 seconds, appends `\"finished\"`, but always appends `\"cleanup\"` at the end, even when cancelled\n3. `async def run_with_timeout(seconds)` runs `worker` under `asyncio.timeout(seconds)` and returns `(log, timed_out)`\n",
+  "checklist": [
+    "first_done",
+    "Other tasks cancelled",
+    "worker cleans up",
+    "run_with_timeout"
+  ],
+  "starterCode": "import asyncio\n\nasync def first_done(delays):\n    pass\n\nasync def worker(log):\n    pass\n\nasync def run_with_timeout(seconds):\n    pass\n",
+  "hints": [
+    "`done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)`",
+    "Give each task a result with a helper: `async def nap(i, d): await asyncio.sleep(d); return i`",
+    "worker: put the sleep and `\"finished\"` inside `try:` and `log.append(\"cleanup\")` inside `finally:`"
+  ],
+  "solutionCode": "import asyncio\n\nasync def first_done(delays):\n    async def nap(i, d):\n        await asyncio.sleep(d)\n        return i\n\n    tasks = [asyncio.create_task(nap(i, d)) for i, d in enumerate(delays)]\n    done, pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)\n    for t in pending:\n        t.cancel()\n    await asyncio.gather(*pending, return_exceptions=True)\n    return done.pop().result()\n\nasync def worker(log):\n    log.append(\"start\")\n    try:\n        await asyncio.sleep(10)\n        log.append(\"finished\")\n    finally:\n        log.append(\"cleanup\")\n\nasync def run_with_timeout(seconds):\n    log = []\n    try:\n        async with asyncio.timeout(seconds):\n            await worker(log)\n        return log, False\n    except TimeoutError:\n        return log, True\n",
+  "validation": {
+    "testCode": "import asyncio as _a\n\ndef test_first():\n    \"\"\"first_done\"\"\"\n    assert _a.run(first_done([5, 2, 8])) == 1 and _a.run(first_done([1])) == 0\n\ndef test_cancelled():\n    \"\"\"Others cancelled\"\"\"\n    async def check():\n        before = len(_a.all_tasks())\n        await first_done([3, 1, 9])\n        return len(_a.all_tasks()) - before\n    assert _a.run(check()) == 0, \"Cancel the tasks that didn't finish.\"\n\ndef test_timeout():\n    \"\"\"run_with_timeout\"\"\"\n    assert _a.run(run_with_timeout(2)) == ([\"start\", \"cleanup\"], True)\n    assert _a.run(run_with_timeout(20)) == ([\"start\", \"finished\", \"cleanup\"], False)\n"
+  },
+  "review": [
+    {
+      "id": "async-cancellation-1",
+      "prompt": "Where does CancelledError appear inside a cancelled task?",
+      "options": [
+        "At the start",
+        "At the await it's currently waiting on",
+        "At the end",
+        "Nowhere"
+      ],
+      "answer": 1,
+      "explanation": "The pending await raises it."
+    },
+    {
+      "id": "async-cancellation-2",
+      "prompt": "Why use try/finally in a task that might be cancelled?",
+      "options": [
+        "Speed",
+        "So clean-up still runs",
+        "To stop the cancel",
+        "It's required"
+      ],
+      "answer": 1,
+      "explanation": "finally always runs."
+    }
+  ]
+}

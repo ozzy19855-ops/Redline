@@ -1,0 +1,50 @@
+{
+  "id": "channels",
+  "moduleId": "rust-concurrency",
+  "order": 67,
+  "title": "Channels",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Message passing\n\nChannels let threads communicate by **sending** values instead of sharing memory:\n\n```rust\nuse std::sync::mpsc;   // multi-producer, single-consumer\nuse std::thread;\n\nlet (tx, rx) = mpsc::channel();\nfor id in 0..3 {\n    let tx = tx.clone();\n    thread::spawn(move || tx.send(format!(\"worker {id} done\")).unwrap());\n}\ndrop(tx);                       // close our copy so the loop below can end\nfor msg in rx { println!(\"{msg}\"); }   // receives until every sender is gone\n```\n\nSending a value **moves** it into the channel, so the sender can't touch it afterwards, no races possible.\n",
+  "taskDescription": "1. `fn collect_results(jobs: Vec<u64>) -> Vec<u64>`: one thread per job sends `(index, job * job)` through a channel; the receiver collects everything and returns the squares **in job order**\n2. `fn pipeline(words: Vec<String>) -> Vec<String>`: a two-stage pipeline: thread 1 upper-cases each word and sends it to thread 2, which adds `\"!\"` and sends it to the main thread; return the results in order\n",
+  "checklist": [
+    "collect_results",
+    "Results in job order",
+    "pipeline"
+  ],
+  "starterCode": "use std::sync::mpsc;\nuse std::thread;\n\nfn collect_results(jobs: Vec<u64>) -> Vec<u64> {\n    todo!()\n}\n\nfn pipeline(words: Vec<String>) -> Vec<String> {\n    todo!()\n}\n",
+  "hints": [
+    "collect_results: collect `(i, value)` pairs from `rx`, sort by i, then keep the values.",
+    "pipeline: two channels; each stage loops `for w in rx` and sends onward; the first stage's sender is dropped when its thread ends."
+  ],
+  "solutionCode": "use std::sync::mpsc;\nuse std::thread;\n\nfn collect_results(jobs: Vec<u64>) -> Vec<u64> {\n    let (tx, rx) = mpsc::channel();\n    for (i, job) in jobs.into_iter().enumerate() {\n        let tx = tx.clone();\n        thread::spawn(move || {\n            tx.send((i, job * job)).unwrap();\n        });\n    }\n    drop(tx);\n    let mut results: Vec<(usize, u64)> = rx.into_iter().collect();\n    results.sort();\n    results.into_iter().map(|(_, v)| v).collect()\n}\n\nfn pipeline(words: Vec<String>) -> Vec<String> {\n    let (tx1, rx1) = mpsc::channel::<String>();\n    let (tx2, rx2) = mpsc::channel::<String>();\n    let stage1 = thread::spawn(move || {\n        for w in words {\n            tx1.send(w.to_uppercase()).unwrap();\n        }\n    });\n    let stage2 = thread::spawn(move || {\n        for w in rx1 {\n            tx2.send(w + \"!\").unwrap();\n        }\n    });\n    let out: Vec<String> = rx2.into_iter().collect();\n    stage1.join().unwrap();\n    stage2.join().unwrap();\n    out\n}\n",
+  "validation": {
+    "testCode": "check!(\"collect_results\", { let r = collect_results(vec![3, 1, 4, 1, 5]); eq!(r.len(), 5); });\ncheck!(\"Job order\", { eq!(collect_results(vec![3, 1, 4, 1, 5]), vec![9, 1, 16, 1, 25]); expect!(has!(\"mpsc\"), \"Use a channel.\"); });\ncheck!(\"pipeline\", { eq!(pipeline(vec![\"hi\".into(), \"rust\".into()]), vec![\"HI!\", \"RUST!\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "channels-1",
+      "prompt": "When does `for msg in rx` stop?",
+      "options": [
+        "After one message",
+        "When every sender has been dropped and the channel is empty",
+        "Never",
+        "After a timeout"
+      ],
+      "answer": 1,
+      "explanation": "Dropping all senders closes the channel."
+    },
+    {
+      "id": "channels-2",
+      "prompt": "What happens to a value after tx.send(value)?",
+      "options": [
+        "It's copied",
+        "It moves into the channel; the sender can't use it any more",
+        "It's shared",
+        "It's dropped"
+      ],
+      "answer": 1,
+      "explanation": "Ownership travels with the message."
+    }
+  ]
+}

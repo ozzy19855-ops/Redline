@@ -1,0 +1,39 @@
+{
+  "id": "caching",
+  "moduleId": "functional",
+  "order": 141,
+  "title": "Caching with @cache",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Don't compute the same thing twice\n\nA naive recursive Fibonacci recalculates the same values over and over, `fib(30)` makes over a million calls.\n\n`functools.cache` remembers each result the first time, so repeat calls are instant:\n\n```python\nfrom functools import cache\n\n@cache\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nfib(200)          # instant\nfib.cache_info()  # hits, misses, currsize\n```\n\n`@lru_cache(maxsize=128)` does the same but forgets the least recently used results when full.\n\nOnly cache **pure** functions, ones that always return the same output for the same input and don't change anything outside.\n",
+  "taskDescription": "1. Write a cached recursive `fib(n)` (with `fib(0) == 0`, `fib(1) == 1`).\n2. Write `ways(steps)`: the number of ways to climb `steps` stairs taking 1 or 2 steps at a time (`ways(0) == 1`, `ways(1) == 1`). Cache it with `@lru_cache(maxsize=None)`.\n3. Set `big` to `fib(300)`.\n",
+  "checklist": [
+    "`fib` uses @cache",
+    "`ways` uses @lru_cache",
+    "`big` computes instantly"
+  ],
+  "starterCode": "from functools import cache, lru_cache\n\n\ndef fib(n):\n    pass\n\n\ndef ways(steps):\n    pass\n",
+  "hints": [
+    "Add `@cache` on the line above `def fib`.",
+    "`ways(n) = ways(n - 1) + ways(n - 2)`, with 1 for n of 0 or 1.",
+    "Without caching, `fib(300)` would never finish."
+  ],
+  "solutionCode": "from functools import cache, lru_cache\n\n\n@cache\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\n\n@lru_cache(maxsize=None)\ndef ways(steps):\n    if steps <= 1:\n        return 1\n    return ways(steps - 1) + ways(steps - 2)\n\n\nbig = fib(300)\n",
+  "validation": {
+    "testCode": "def test_fib():\n    \"\"\"fib values\"\"\"\n    assert [fib(i) for i in range(8)] == [0, 1, 1, 2, 3, 5, 8, 13]\n    assert big == 222232244629420445529739893461909967206666939096499764990979600, \"fib(300) is wrong.\"\n\ndef test_cached():\n    \"\"\"fib and ways are cached\"\"\"\n    assert hasattr(fib, \"cache_info\") and hasattr(ways, \"cache_info\"), \"Decorate both with @cache / @lru_cache.\"\n\ndef test_ways():\n    \"\"\"ways counts stair climbs\"\"\"\n    assert [ways(i) for i in range(6)] == [1, 1, 2, 3, 5, 8]\n    assert ways(80) == 37889062373143906, \"ways(80) should finish instantly.\"\n"
+  },
+  "review": [
+    {
+      "id": "caching-1",
+      "prompt": "Which functions are safe to cache?",
+      "options": [
+        "Ones that print",
+        "Pure functions — same input, same output, no side effects",
+        "Ones that read the clock",
+        "Any function"
+      ],
+      "answer": 1,
+      "explanation": "Caching a function with side effects would skip them on repeat calls."
+    }
+  ]
+}

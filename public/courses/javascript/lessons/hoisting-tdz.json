@@ -1,0 +1,54 @@
+{
+  "id": "hoisting-tdz",
+  "moduleId": "js-functions-deep",
+  "order": 47,
+  "title": "Hoisting & the Temporal Dead Zone",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# When can you use a name?\n\n**Function declarations** are hoisted: you can call them above where they're written.\n\n```js\nhello();               // works\nfunction hello() { console.log(\"hi\"); }\n```\n\n`let` and `const` exist from the start of their block but can't be touched until their line runs. Before that they're in the **temporal dead zone**:\n\n```js\nconsole.log(x);   // ReferenceError\nlet x = 5;\n```\n\nArrow functions stored in `const` follow the `const` rule, so define them before calling. `var` (the old way) is hoisted as `undefined`, which hides bugs, so avoid it.\n",
+  "taskDescription": "The starter crashes because things are used before they exist. Rearrange or rewrite it (don't use `var`) so that:\n\n1. `report` is printed: `Total: 30`\n2. `double` is a `const` arrow function\n3. `addAll` stays a function declaration that is **called above** where it's written\n",
+  "checklist": [
+    "Prints the total",
+    "double is a const arrow",
+    "addAll is hoisted",
+    "No var"
+  ],
+  "starterCode": "console.log(`Total: ${addAll([double(5), double(10)])}`);\n\nconst total = 0;\nconst double = (n) => n * 2;\nconsole.log(double);\n\nfunction addAll(nums) {\n  let sum = 0;\n  for (const n of nums) sum += n;\n  return sum;\n}\n",
+  "hints": [
+    "Move the `const double` line to the top.",
+    "The call to `addAll` can stay above the declaration because declarations are hoisted.",
+    "Remove lines that print things you don't need."
+  ],
+  "solutionCode": "const double = (n) => n * 2;\n\nconsole.log(`Total: ${addAll([double(5), double(10)])}`);\n\nfunction addAll(nums) {\n  let sum = 0;\n  for (const n of nums) sum += n;\n  return sum;\n}\n",
+  "validation": {
+    "testCode": "test(\"double is a const arrow\", () => assert(/const\\s+double\\s*=\\s*\\(?\\w*\\)?\\s*=>/.test(source)));\ntest(\"addAll is hoisted\", () => assert(source.indexOf(\"addAll(\") < source.indexOf(\"function addAll\"), \"Call addAll above its declaration.\"));\ntest(\"No var\", () => assert(!/\\bvar\\b/.test(source)));\n",
+    "expectedStdout": "Total: 30\n",
+    "strictOutput": true
+  },
+  "review": [
+    {
+      "id": "hoisting-tdz-1",
+      "prompt": "Which can be called before the line it's defined on?",
+      "options": [
+        "const f = () => {}",
+        "function f() {}",
+        "let f = function () {}",
+        "None of them"
+      ],
+      "answer": 1,
+      "explanation": "Declarations are hoisted."
+    },
+    {
+      "id": "hoisting-tdz-2",
+      "prompt": "What is the temporal dead zone?",
+      "options": [
+        "A slow loop",
+        "The time before a let/const line runs, when using the name is an error",
+        "Garbage collection",
+        "A timeout"
+      ],
+      "answer": 1,
+      "explanation": "It exists but can't be used yet."
+    }
+  ]
+}

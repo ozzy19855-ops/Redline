@@ -1,0 +1,51 @@
+{
+  "id": "bank-savings",
+  "moduleId": "project-bank",
+  "order": 222,
+  "title": "Project: Savings Accounts",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Inheritance with extra rules\n\nA savings account **is an** account with extra rules: it earns interest and limits withdrawals each month. Subclass it, and call `super()` to reuse the parent's logic instead of copying it.\n\n```python\ndef withdraw(self, amount):\n    if too_many:\n        raise ...\n    super().withdraw(amount)   # all the normal checks still happen\n```\n",
+  "taskDescription": "Your Account code is included. Add `class SavingsAccount(Account)`:\n\n1. `__init__(number, owner, balance=0, rate=0.02, max_withdrawals=3)`\n2. `withdraw` raises `InsufficientFunds(\"withdrawal limit reached\")` once `max_withdrawals` have been made this month, otherwise does a normal withdrawal and counts it (failed withdrawals don't count)\n3. `add_interest()` deposits `balance × rate` rounded to 2 places (if above 0) and returns it\n4. `new_month()` resets the withdrawal count\n",
+  "checklist": [
+    "SavingsAccount extends Account",
+    "Withdrawal limit",
+    "add_interest",
+    "new_month"
+  ],
+  "starterCode": "class InsufficientFunds(Exception):\n    pass\n\nclass Account:\n    def __init__(self, number, owner, balance=0):\n        self.number = number\n        self.owner = owner\n        self._balance = balance\n        self.history = []\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance += amount\n        self.history.append((\"deposit\", amount))\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        if amount > self._balance:\n            raise InsufficientFunds(f\"balance is {self._balance}\")\n        self._balance -= amount\n        self.history.append((\"withdraw\", amount))\n",
+  "hints": [
+    "Count the withdrawal **after** `super().withdraw(amount)` so failed ones don't count.",
+    "Interest uses `self.deposit`, so it appears in the history too."
+  ],
+  "solutionCode": "class InsufficientFunds(Exception):\n    pass\n\nclass Account:\n    def __init__(self, number, owner, balance=0):\n        self.number = number\n        self.owner = owner\n        self._balance = balance\n        self.history = []\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance += amount\n        self.history.append((\"deposit\", amount))\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        if amount > self._balance:\n            raise InsufficientFunds(f\"balance is {self._balance}\")\n        self._balance -= amount\n        self.history.append((\"withdraw\", amount))\n\nclass SavingsAccount(Account):\n    def __init__(self, number, owner, balance=0, rate=0.02, max_withdrawals=3):\n        super().__init__(number, owner, balance)\n        self.rate = rate\n        self.max_withdrawals = max_withdrawals\n        self.withdrawals = 0\n\n    def withdraw(self, amount):\n        if self.withdrawals >= self.max_withdrawals:\n            raise InsufficientFunds(\"withdrawal limit reached\")\n        super().withdraw(amount)\n        self.withdrawals += 1\n\n    def add_interest(self):\n        interest = round(self._balance * self.rate, 2)\n        if interest > 0:\n            self.deposit(interest)\n        return interest\n\n    def new_month(self):\n        self.withdrawals = 0\n",
+  "validation": {
+    "testCode": "def test_subclass():\n    \"\"\"SavingsAccount extends Account\"\"\"\n    s = SavingsAccount(\"2\", \"Bo\", 100)\n    assert isinstance(s, Account) and s.rate == 0.02 and \"super()\" in CODE\n\ndef test_limit():\n    \"\"\"Withdrawal limit\"\"\"\n    s = SavingsAccount(\"2\", \"Bo\", 100, max_withdrawals=2)\n    try:\n        s.withdraw(500)\n    except InsufficientFunds:\n        pass\n    s.withdraw(1)\n    s.withdraw(1)\n    try:\n        s.withdraw(1)\n    except InsufficientFunds as e:\n        assert str(e) == \"withdrawal limit reached\"\n    else:\n        assert False\n    s.new_month()\n    s.withdraw(1)\n    assert s.balance == 97\n\ndef test_interest():\n    \"\"\"add_interest\"\"\"\n    s = SavingsAccount(\"2\", \"Bo\", 1234.56, rate=0.05)\n    assert s.add_interest() == 61.73 and s.balance == 1296.29 and s.history[-1] == (\"deposit\", 61.73)\n    assert SavingsAccount(\"3\", \"Cy\").add_interest() == 0\n"
+  },
+  "review": [
+    {
+      "id": "bank-savings-1",
+      "prompt": "What does super().withdraw(amount) do here?",
+      "options": [
+        "Creates a new account",
+        "Runs the parent's withdraw with all its checks",
+        "Skips validation",
+        "Calls withdraw twice"
+      ],
+      "answer": 1,
+      "explanation": "Reuse, don't copy."
+    },
+    {
+      "id": "bank-savings-2",
+      "prompt": "Why count a withdrawal only after it succeeds?",
+      "options": [
+        "Speed",
+        "So a failed attempt doesn't use up the monthly limit",
+        "Python requires it",
+        "It doesn't matter"
+      ],
+      "answer": 1,
+      "explanation": "Only real withdrawals count."
+    }
+  ]
+}

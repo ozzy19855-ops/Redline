@@ -1,0 +1,51 @@
+{
+  "id": "bank-manager",
+  "moduleId": "project-bank",
+  "order": 223,
+  "title": "Project: The Bank",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# A class that manages other objects\n\nThe `Bank` owns accounts and hands out account numbers. It's the one place that knows how to create accounts (a small factory) and move money between them.\n\nA transfer is **two** steps: withdraw then deposit. If the withdraw fails, the deposit must never happen.\n",
+  "taskDescription": "Add `class Bank`:\n\n1. `open(owner, kind=\"current\", balance=0)` creates an `Account` or (for `\"savings\"`) a `SavingsAccount`, numbered `\"1001\"`, `\"1002\"` and so on, and returns the number\n2. `get(number)` returns the account or raises `KeyError(f\"no account {number}\")`\n3. `transfer(src, dst, amount)` moves money; if anything fails (unknown account, not enough money), no balance changes\n",
+  "checklist": [
+    "open numbers accounts",
+    "Savings accounts",
+    "get",
+    "Safe transfers"
+  ],
+  "starterCode": "class InsufficientFunds(Exception):\n    pass\n\nclass Account:\n    def __init__(self, number, owner, balance=0):\n        self.number = number\n        self.owner = owner\n        self._balance = balance\n        self.history = []\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance += amount\n        self.history.append((\"deposit\", amount))\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        if amount > self._balance:\n            raise InsufficientFunds(f\"balance is {self._balance}\")\n        self._balance -= amount\n        self.history.append((\"withdraw\", amount))\n\nclass SavingsAccount(Account):\n    def __init__(self, number, owner, balance=0, rate=0.02, max_withdrawals=3):\n        super().__init__(number, owner, balance)\n        self.rate = rate\n        self.max_withdrawals = max_withdrawals\n        self.withdrawals = 0\n\n    def withdraw(self, amount):\n        if self.withdrawals >= self.max_withdrawals:\n            raise InsufficientFunds(\"withdrawal limit reached\")\n        super().withdraw(amount)\n        self.withdrawals += 1\n\n    def add_interest(self):\n        interest = round(self._balance * self.rate, 2)\n        if interest > 0:\n            self.deposit(interest)\n        return interest\n\n    def new_month(self):\n        self.withdrawals = 0\n",
+  "hints": [
+    "Keep `self._next = 1000` and add 1 each time.",
+    "In transfer, look up **both** accounts before withdrawing, so an unknown destination fails before money leaves."
+  ],
+  "solutionCode": "class InsufficientFunds(Exception):\n    pass\n\nclass Account:\n    def __init__(self, number, owner, balance=0):\n        self.number = number\n        self.owner = owner\n        self._balance = balance\n        self.history = []\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance += amount\n        self.history.append((\"deposit\", amount))\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        if amount > self._balance:\n            raise InsufficientFunds(f\"balance is {self._balance}\")\n        self._balance -= amount\n        self.history.append((\"withdraw\", amount))\n\nclass SavingsAccount(Account):\n    def __init__(self, number, owner, balance=0, rate=0.02, max_withdrawals=3):\n        super().__init__(number, owner, balance)\n        self.rate = rate\n        self.max_withdrawals = max_withdrawals\n        self.withdrawals = 0\n\n    def withdraw(self, amount):\n        if self.withdrawals >= self.max_withdrawals:\n            raise InsufficientFunds(\"withdrawal limit reached\")\n        super().withdraw(amount)\n        self.withdrawals += 1\n\n    def add_interest(self):\n        interest = round(self._balance * self.rate, 2)\n        if interest > 0:\n            self.deposit(interest)\n        return interest\n\n    def new_month(self):\n        self.withdrawals = 0\n\nclass Bank:\n    def __init__(self):\n        self.accounts = {}\n        self._next = 1000\n\n    def open(self, owner, kind=\"current\", balance=0):\n        self._next += 1\n        number = str(self._next)\n        cls = SavingsAccount if kind == \"savings\" else Account\n        self.accounts[number] = cls(number, owner, balance)\n        return number\n\n    def get(self, number):\n        if number not in self.accounts:\n            raise KeyError(f\"no account {number}\")\n        return self.accounts[number]\n\n    def transfer(self, src, dst, amount):\n        a, b = self.get(src), self.get(dst)\n        a.withdraw(amount)\n        b.deposit(amount)\n",
+  "validation": {
+    "testCode": "def test_open():\n    \"\"\"open numbers accounts\"\"\"\n    b = Bank()\n    assert b.open(\"Ada\") == \"1001\" and b.open(\"Bo\", balance=5) == \"1002\" and b.get(\"1002\").balance == 5\n\ndef test_savings():\n    \"\"\"Savings accounts\"\"\"\n    b = Bank()\n    n = b.open(\"Cy\", \"savings\", 100)\n    assert isinstance(b.get(n), SavingsAccount) and type(b.get(b.open(\"Dee\"))) is Account\n\ndef test_get():\n    \"\"\"get\"\"\"\n    try:\n        Bank().get(\"9999\")\n    except KeyError as e:\n        assert \"no account 9999\" in str(e)\n    else:\n        assert False\n\ndef test_transfer():\n    \"\"\"Safe transfers\"\"\"\n    b = Bank()\n    a, c = b.open(\"A\", balance=100), b.open(\"C\", balance=10)\n    b.transfer(a, c, 40)\n    assert (b.get(a).balance, b.get(c).balance) == (60, 50)\n    for args, err in (((a, \"nope\", 10), KeyError), ((c, a, 500), InsufficientFunds)):\n        try:\n            b.transfer(*args)\n        except err:\n            pass\n        else:\n            assert False\n    assert (b.get(a).balance, b.get(c).balance) == (60, 50), \"Failed transfers mustn't change balances.\"\n"
+  },
+  "review": [
+    {
+      "id": "bank-manager-1",
+      "prompt": "Why look up both accounts before withdrawing?",
+      "options": [
+        "Speed",
+        "So an unknown destination fails before any money leaves",
+        "get is slow",
+        "Style"
+      ],
+      "answer": 1,
+      "explanation": "Validate first, then act."
+    },
+    {
+      "id": "bank-manager-2",
+      "prompt": "What design pattern is Bank.open using?",
+      "options": [
+        "Observer",
+        "A simple factory",
+        "Singleton",
+        "Strategy"
+      ],
+      "answer": 1,
+      "explanation": "It picks which class to create."
+    }
+  ]
+}

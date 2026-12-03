@@ -1,0 +1,49 @@
+{
+  "id": "exception-hierarchy",
+  "moduleId": "exceptions-deep",
+  "order": 103,
+  "title": "The Exception Family Tree",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Catching the right thing\n\nExceptions are classes in a hierarchy. Catching a parent catches all its children:\n\n```\nBaseException\n ├─ KeyboardInterrupt, SystemExit\n └─ Exception\n     ├─ ArithmeticError → ZeroDivisionError, OverflowError\n     ├─ LookupError → KeyError, IndexError\n     ├─ ValueError, TypeError, OSError (FileNotFoundError, ...)\n     └─ ...\n```\n\n- Catch the **most specific** exception you can handle\n- Put specific `except` blocks **before** general ones (the first match wins)\n- Catch several at once with a tuple: `except (KeyError, IndexError):`\n- Never use a bare `except:`. It even swallows Ctrl+C\n",
+  "taskDescription": "Write `safe_get(data, path)` that follows a list of keys/indexes into nested data, e.g. `safe_get({\"a\": [10, 20]}, [\"a\", 1])` is `20`.\n\nReturn:\n- the value if found\n- `\"missing\"` for a missing key or index (`LookupError` covers both)\n- `\"wrong type\"` when you try to index something that can't be indexed that way (`TypeError`)\n",
+  "checklist": [
+    "Finds values",
+    "Missing keys and indexes",
+    "Wrong types"
+  ],
+  "starterCode": "def safe_get(data, path):\n    current = data\n    for step in path:\n        current = current[step]\n    return current\n",
+  "hints": [
+    "Wrap the loop in `try`, then `except LookupError: return \"missing\"` and `except TypeError: return \"wrong type\"`."
+  ],
+  "solutionCode": "def safe_get(data, path):\n    current = data\n    try:\n        for step in path:\n            current = current[step]\n    except LookupError:\n        return \"missing\"\n    except TypeError:\n        return \"wrong type\"\n    return current\n",
+  "validation": {
+    "testCode": "DATA = {\"users\": [{\"name\": \"Ada\"}, {\"name\": \"Bo\"}], \"count\": 2}\n\ndef test_found():\n    \"\"\"Finds values\"\"\"\n    assert safe_get(DATA, [\"users\", 1, \"name\"]) == \"Bo\" and safe_get(DATA, []) == DATA\n\ndef test_missing():\n    \"\"\"Missing keys and indexes\"\"\"\n    assert safe_get(DATA, [\"admins\"]) == \"missing\" and safe_get(DATA, [\"users\", 5]) == \"missing\"\n\ndef test_type():\n    \"\"\"Wrong types\"\"\"\n    assert safe_get(DATA, [\"count\", 0]) == \"wrong type\" and safe_get(DATA, [\"users\", \"x\"]) == \"wrong type\"\n    assert \"LookupError\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "exception-hierarchy-1",
+      "prompt": "Which catches both KeyError and IndexError?",
+      "options": [
+        "ValueError",
+        "LookupError",
+        "TypeError",
+        "NameError"
+      ],
+      "answer": 1,
+      "explanation": "Both inherit from LookupError."
+    },
+    {
+      "id": "exception-hierarchy-2",
+      "prompt": "Why avoid a bare `except:`?",
+      "options": [
+        "It's slower",
+        "It catches everything, even Ctrl+C and real bugs",
+        "It's a syntax error",
+        "It only catches one error"
+      ],
+      "answer": 1,
+      "explanation": "Catch what you can handle."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "regex-replace",
+  "moduleId": "js-regex",
+  "order": 113,
+  "title": "Search & Replace",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Transforming text\n\n```js\n\"2026-12-02\".replace(/(\\d+)-(\\d+)-(\\d+)/, \"$3/$2/$1\");   // \"02/12/2026\"\n\"a  b   c\".replace(/\\s+/g, \" \");                        // \"a b c\"\n\"hello world\".replace(/\\b\\w/g, (ch) => ch.toUpperCase());  // \"Hello World\"\n```\n\n- The `g` flag replaces **every** match. Without it, only the first is replaced.\n- In the replacement text, `$1` refers to a captured group, and `$<name>` to a named one.\n- A **function** as the replacement receives `(match, group1, group2, ...)` and returns the new text.\n\n`split` also accepts a regex: `\"a, b;c\".split(/[,;]\\s*/)` gives `[\"a\", \"b\", \"c\"]`.\n",
+  "taskDescription": "1. `slugify(title)`: `\"  Hello, World! JS 101 \"` → `\"hello-world-js-101\"` (lower case, runs of non-alphanumerics become one `-`, no `-` at either end)\n2. `camelToSnake(s)`: `\"userFirstName\"` → `\"user_first_name\"`\n3. `censor(text, words)`: replaces each listed word (whole words only, any case) with `*`s of the same length\n4. `fillTemplate(tpl, data)`: `\"Hi {{name}}, you owe £{{amount}}\"` uses `data`. Leave unknown keys as they are.\n",
+  "checklist": [
+    "slugify",
+    "camelToSnake",
+    "censor whole words",
+    "fillTemplate with a replacer function"
+  ],
+  "starterCode": "function slugify(title) {\n\n}\n\nfunction camelToSnake(s) {\n\n}\n\nfunction censor(text, words) {\n\n}\n\nfunction fillTemplate(tpl, data) {\n\n}\n",
+  "hints": [
+    "slugify: `title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-|-$/g, \"\")`",
+    "camelToSnake: `s.replace(/[A-Z]/g, (c) => \"_\" + c.toLowerCase())`",
+    "censor: build `new RegExp(`\\\\b(${words.join(\"|\")})\\\\b`, \"gi\")`.",
+    "fillTemplate: `tpl.replace(/\\{\\{(\\w+)\\}\\}/g, (m, key) => (key in data ? data[key] : m))`"
+  ],
+  "solutionCode": "function slugify(title) {\n  return title.toLowerCase().replace(/[^a-z0-9]+/g, \"-\").replace(/^-|-$/g, \"\");\n}\n\nfunction camelToSnake(s) {\n  return s.replace(/[A-Z]/g, (c) => \"_\" + c.toLowerCase());\n}\n\nfunction censor(text, words) {\n  if (words.length === 0) return text;\n  const re = new RegExp(`\\\\b(${words.join(\"|\")})\\\\b`, \"gi\");\n  return text.replace(re, (w) => \"*\".repeat(w.length));\n}\n\nfunction fillTemplate(tpl, data) {\n  return tpl.replace(/\\{\\{(\\w+)\\}\\}/g, (match, key) => (key in data ? String(data[key]) : match));\n}\n",
+  "validation": {
+    "testCode": "test(\"slugify\", () => { eq(slugify(\"  Hello, World! JS 101 \"), \"hello-world-js-101\"); eq(slugify(\"Already-fine\"), \"already-fine\"); });\ntest(\"camelToSnake\", () => eq(camelToSnake(\"userFirstName\"), \"user_first_name\"));\ntest(\"censor\", () => { eq(censor(\"Darn it, DARN. Darnell is fine.\", [\"darn\"]), \"**** it, ****. Darnell is fine.\"); eq(censor(\"ok\", []), \"ok\"); });\ntest(\"fillTemplate\", () => eq(fillTemplate(\"Hi {{name}}, you owe £{{amount}} {{who}}\", { name: \"Ada\", amount: 5 }), \"Hi Ada, you owe £5 {{who}}\"));\n"
+  },
+  "review": [
+    {
+      "id": "regex-replace-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"aaa\".replace(/a/, \"b\"), \"aaa\".replace(/a/g, \"b\"));",
+      "options": [
+        "baa bbb",
+        "bbb bbb",
+        "baa baa",
+        "aaa bbb"
+      ],
+      "answer": 0,
+      "explanation": "Without g only the first match is replaced.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-replace-2",
+      "prompt": "What does this print?",
+      "code": "console.log(\"Ada Lovelace\".replace(/(\\w+) (\\w+)/, \"$2, $1\"));",
+      "options": [
+        "Lovelace, Ada",
+        "Ada, Lovelace",
+        "$2, $1",
+        "Lovelace Ada"
+      ],
+      "answer": 0,
+      "explanation": "$1 and $2 insert the captured groups.",
+      "checkOutput": true
+    }
+  ]
+}

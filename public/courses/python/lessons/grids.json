@@ -1,0 +1,56 @@
+{
+  "id": "grids",
+  "moduleId": "lists-deep",
+  "order": 44,
+  "title": "2D Lists (Grids)",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Lists of lists\n\nA grid is a list of rows:\n\n```python\ngrid = [\n    [1, 2, 3],\n    [4, 5, 6],\n]\ngrid[1][2]    # 6   (row 1, column 2)\nlen(grid)     # 2 rows\nlen(grid[0])  # 3 columns\n```\n\nDon't build a grid with `[[0] * 3] * 2`: that repeats the **same** row object, so changing one row changes both. Use a comprehension:\n\n```python\ngrid = [[0] * cols for _ in range(rows)]\n```\n",
+  "taskDescription": "1. `make_grid(rows, cols, fill)` builds a grid where every cell is `fill` (rows must be independent)\n2. `column(grid, c)` returns column `c` as a list\n3. `transpose(grid)` swaps rows and columns\n4. `neighbours(grid, r, c)` counts how many of the 8 surrounding cells are `1` (ignore cells off the edge)\n",
+  "checklist": [
+    "make_grid",
+    "column",
+    "transpose",
+    "neighbours"
+  ],
+  "starterCode": "def make_grid(rows, cols, fill):\n    pass\n",
+  "hints": [
+    "`[[fill] * cols for _ in range(rows)]`",
+    "`[list(row) for row in zip(*grid)]`",
+    "Loop `dr` and `dc` over -1, 0, 1, skipping (0, 0) and checking bounds."
+  ],
+  "solutionCode": "def make_grid(rows, cols, fill):\n    return [[fill] * cols for _ in range(rows)]\n\ndef column(grid, c):\n    return [row[c] for row in grid]\n\ndef transpose(grid):\n    return [list(row) for row in zip(*grid)]\n\ndef neighbours(grid, r, c):\n    count = 0\n    for dr in (-1, 0, 1):\n        for dc in (-1, 0, 1):\n            if dr == 0 and dc == 0:\n                continue\n            rr, cc = r + dr, c + dc\n            if 0 <= rr < len(grid) and 0 <= cc < len(grid[0]) and grid[rr][cc] == 1:\n                count += 1\n    return count\n",
+  "validation": {
+    "testCode": "def test_make_grid():\n    \"\"\"make_grid has independent rows\"\"\"\n    g = make_grid(2, 3, 0)\n    assert g == [[0, 0, 0], [0, 0, 0]]\n    g[0][0] = 9\n    assert g[1][0] == 0, \"Changing one row must not change another.\"\n\ndef test_column_transpose():\n    \"\"\"column and transpose\"\"\"\n    g = [[1, 2, 3], [4, 5, 6]]\n    assert column(g, 1) == [2, 5] and transpose(g) == [[1, 4], [2, 5], [3, 6]]\n\ndef test_neighbours():\n    \"\"\"neighbours\"\"\"\n    g = [[1, 1, 0], [0, 1, 0], [1, 0, 1]]\n    assert neighbours(g, 1, 1) == 4 and neighbours(g, 0, 0) == 2 and neighbours(g, 2, 2) == 1\n"
+  },
+  "review": [
+    {
+      "id": "grids-1",
+      "prompt": "What does this print?",
+      "code": "g = [[0] * 2] * 2\ng[0][0] = 1\nprint(g)",
+      "options": [
+        "[[1, 0], [0, 0]]",
+        "[[1, 0], [1, 0]]",
+        "[[1, 1], [0, 0]]",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "Both rows are the same list.",
+      "checkOutput": true
+    },
+    {
+      "id": "grids-2",
+      "prompt": "What does this print?",
+      "code": "g = [[1, 2], [3, 4]]\nprint(g[1][0])",
+      "options": [
+        "2",
+        "3",
+        "4",
+        "1"
+      ],
+      "answer": 1,
+      "explanation": "Row 1, column 0.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "fluid-type",
+  "moduleId": "css-responsive",
+  "order": 45,
+  "title": "Fluid Typography with clamp()",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Text that scales smoothly\n\nRather than jumping sizes at breakpoints, `clamp()` scales smoothly between a minimum and a maximum:\n\n```css\nh1 {\n  font-size: clamp(2rem, 5vw, 4rem);   /* min, preferred, max */\n}\n.section {\n  padding: clamp(1rem, 4vw, 3rem);\n}\n```\n\n- On a phone, `5vw` might be under 2rem, so the minimum (2rem) is used.\n- On a huge screen, it would be enormous, so it stops at the maximum (4rem).\n- In between, it scales with the window.\n\n`min()` and `max()` work the same way: `width: min(100%, 700px)`.\n\nAlways include a `rem` value, so the text still responds to the user's browser font setting.\n",
+  "taskDescription": "1. `h1`: `font-size: clamp(2rem, 6vw, 4rem)`\n2. `p`: `clamp(1rem, 2.5vw, 1.25rem)`\n3. `.section`: padding `clamp(16px, 5vw, 48px)`\n\nCheck it at three widths: at 300px the h1 is 32px (the minimum); at 600px it's 36px; at 1200px it's 64px (the maximum).\n",
+  "checklist": [
+    "h1 clamp",
+    "p clamp",
+    "Fluid padding"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Fluid type</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  </head>\n  <body>\n    <section class=\"section\">\n      <h1>Fluid type</h1>\n      <p>Scales with the window.</p>\n    </section>\n  </body>\n</html>\n",
+  "hints": [
+    "`h1 { font-size: clamp(2rem, 6vw, 4rem); }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Fluid type</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <style>\n      h1 {\n        font-size: clamp(2rem, 6vw, 4rem);\n      }\n\n      p {\n        font-size: clamp(1rem, 2.5vw, 1.25rem);\n      }\n\n      .section {\n        padding: clamp(16px, 5vw, 48px);\n      }\n    </style>\n  </head>\n  <body>\n    <section class=\"section\">\n      <h1>Fluid type</h1>\n      <p>Scales with the window.</p>\n    </section>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const sizes = async (w) => { const v = await viewport(w); const r = [Math.round(parseFloat(v.css(\"h1\", \"font-size\"))), Math.round(parseFloat(v.css(\".section\", \"padding-left\")))]; v.close(); return r; };\ntest(\"300px\", async () => eq(await sizes(300), [32, 16], \"[h1 size, padding] at 300px\"));\ntest(\"600px\", async () => eq(await sizes(600), [36, 30], \"[h1 size, padding] at 600px\"));\ntest(\"1200px\", async () => eq(await sizes(1200), [64, 48], \"[h1 size, padding] at 1200px\"));\ntest(\"Paragraph\", () => assert(/p\\s*\\{[^}]*clamp\\(\\s*1rem\\s*,\\s*2\\.5vw\\s*,\\s*1\\.25rem\\s*\\)/.test(source), \"Give p the clamp() font size.\"));\n"
+  },
+  "review": [
+    {
+      "id": "fluid-type-1",
+      "prompt": "What does clamp(1rem, 3vw, 2rem) return on a very wide screen?",
+      "options": [
+        "1rem",
+        "3vw",
+        "2rem",
+        "It depends on the font"
+      ],
+      "answer": 2,
+      "explanation": "It's capped at the maximum."
+    },
+    {
+      "id": "fluid-type-2",
+      "prompt": "Why include rem in clamp() for font sizes?",
+      "options": [
+        "It's required",
+        "So text still respects the user's font-size setting",
+        "It's faster",
+        "vw doesn't work alone"
+      ],
+      "answer": 1,
+      "explanation": "Pure vw ignores user preferences."
+    }
+  ]
+}

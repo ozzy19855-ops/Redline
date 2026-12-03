@@ -1,0 +1,54 @@
+{
+  "id": "metamethods",
+  "moduleId": "luau-oop",
+  "order": 49,
+  "title": "Metamethods",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Operators for your own types\n\n| Metamethod | Triggered by |\n|---|---|\n| `__add` `__sub` `__mul` `__div` `__unm` | `a + b`, `a - b`, `a * b`, `a / b`, `-a` |\n| `__eq` `__lt` `__le` | `==`, `<`, `<=` |\n| `__tostring` | `tostring(x)` and `print(x)` |\n| `__len` | `#x` |\n| `__call` | calling `x(...)` like a function |\n| `__concat` | `a .. b` |\n| `__iter` | `for k, v in x do` (Luau) |\n\n```lua\nlocal Money = {}\nMoney.__index = Money\nfunction Money.new(pence) return setmetatable({ pence = pence }, Money) end\nMoney.__add = function(a, b) return Money.new(a.pence + b.pence) end\nMoney.__eq = function(a, b) return a.pence == b.pence end\nMoney.__lt = function(a, b) return a.pence < b.pence end\nMoney.__tostring = function(m) return string.format(\"£%.2f\", m.pence / 100) end\n\nprint(Money.new(150) + Money.new(75))   --> £2.25\n```\n",
+  "taskDescription": "Create a `Vector2` class (`Vector2.new(x, y)`) with:\n\n- `+` and `-` between vectors, and `*` by a number (`v * 2`)\n- `==` comparing components\n- `tostring(v)` → `\"(3, 4)\"`\n- `#v` returns the length (magnitude), so `#Vector2.new(3, 4)` is `5`\n- `:normalized()` returns a vector of length 1 (or a zero vector unchanged)\n",
+  "checklist": [
+    "__add / __sub",
+    "__mul by a number",
+    "__eq",
+    "__tostring",
+    "__len and normalized"
+  ],
+  "starterCode": "local Vector2 = {}\nVector2.__index = Vector2\n\nfunction Vector2.new(x, y)\n  return setmetatable({ x = x, y = y }, Vector2)\nend\n",
+  "hints": [
+    "`Vector2.__mul = function(v, n) return Vector2.new(v.x * n, v.y * n) end`",
+    "`Vector2.__len = function(v) return math.sqrt(v.x ^ 2 + v.y ^ 2) end`"
+  ],
+  "solutionCode": "local Vector2 = {}\nVector2.__index = Vector2\n\nfunction Vector2.new(x, y)\n  return setmetatable({ x = x, y = y }, Vector2)\nend\n\nVector2.__add = function(a, b) return Vector2.new(a.x + b.x, a.y + b.y) end\nVector2.__sub = function(a, b) return Vector2.new(a.x - b.x, a.y - b.y) end\nVector2.__mul = function(v, n) return Vector2.new(v.x * n, v.y * n) end\nVector2.__eq = function(a, b) return a.x == b.x and a.y == b.y end\nVector2.__tostring = function(v) return `({v.x}, {v.y})` end\nVector2.__len = function(v) return math.sqrt(v.x ^ 2 + v.y ^ 2) end\n\nfunction Vector2:normalized()\n  local len = #self\n  if len == 0 then return Vector2.new(0, 0) end\n  return Vector2.new(self.x / len, self.y / len)\nend\n",
+  "validation": {
+    "testCode": "local V = Vector2.new\ntest(\"Arithmetic\", function() eq(tostring(V(1, 2) + V(3, 4)), \"(4, 6)\"); eq(tostring(V(5, 5) - V(1, 2)), \"(4, 3)\"); eq(tostring(V(1, -2) * 3), \"(3, -6)\") end)\ntest(\"Equality\", function() expect(V(1, 2) == V(1, 2), \"Equal vectors should be ==.\"); expect(V(1, 2) ~= V(2, 1), \"Different vectors should not be ==.\") end)\ntest(\"Length\", function() eq(#V(3, 4), 5) end)\ntest(\"normalized\", function() local n = V(3, 4):normalized(); near(n.x, 0.6); near(n.y, 0.8); eq(tostring(V(0, 0):normalized()), \"(0, 0)\") end)\n"
+  },
+  "review": [
+    {
+      "id": "metamethods-1",
+      "prompt": "What does this print?",
+      "code": "local P = {}\nP.__tostring = function(p) return \"P\" .. p.n end\nprint(setmetatable({n = 3}, P))",
+      "options": [
+        "P3",
+        "table: P3",
+        "{n = 3}",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "print uses __tostring.",
+      "checkOutput": true
+    },
+    {
+      "id": "metamethods-2",
+      "prompt": "Which metamethod makes a table callable like a function?",
+      "options": [
+        "__index",
+        "__call",
+        "__invoke",
+        "__func"
+      ],
+      "answer": 1,
+      "explanation": "__call."
+    }
+  ]
+}

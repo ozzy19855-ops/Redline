@@ -1,0 +1,51 @@
+{
+  "id": "live-input",
+  "moduleId": "dom-interactive",
+  "order": 62,
+  "title": "Live Input & Character Counters",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Responding as the user types\n\nThe **`input`** event fires on every change to a field's value: typing, pasting or deleting.\n\n```js\nconst bio = document.querySelector(\"#bio\");\nconst counter = document.querySelector(\"#counter\");\nconst max = 140;\n\nbio.addEventListener(\"input\", () => {\n  const left = max - bio.value.length;\n  counter.textContent = `${left} characters left`;\n  counter.classList.toggle(\"over\", left < 0);\n});\n```\n\n`change` fires only when the user commits a value (on blur, or when a checkbox or select changes).\n\nLive feedback is great, but keep it calm: don't shout errors before the user has finished typing.\n",
+  "taskDescription": "1. As the user types in `#bio`, `#counter` shows `<n> characters left` out of **50**. When it's over the limit, it shows `<n> characters too many` and gets the class `over`.\n2. `#search` filters the `li`s in `#people`: items that don't include the search text (case-insensitive) are hidden with the `hidden` property\n3. `#preview` shows the bio text live, **as text** (not HTML)\n",
+  "checklist": [
+    "Counter",
+    "Over-limit message",
+    "Live filter",
+    "Safe preview"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Live input</title>\n  </head>\n  <body>\n    <textarea id=\"bio\"></textarea>\n    <p id=\"counter\">50 characters left</p>\n    <p id=\"preview\"></p>\n    <input id=\"search\" placeholder=\"Search people\">\n    <ul id=\"people\"><li>Ada Lovelace</li><li>Alan Turing</li><li>Grace Hopper</li></ul>\n    <script>\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "`bio.addEventListener(\"input\", () => { ... })`",
+    "Filter: `li.hidden = !li.textContent.toLowerCase().includes(query.toLowerCase());`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Live input</title>\n  </head>\n  <body>\n    <textarea id=\"bio\"></textarea>\n    <p id=\"counter\">50 characters left</p>\n    <p id=\"preview\"></p>\n    <input id=\"search\" placeholder=\"Search people\">\n    <ul id=\"people\"><li>Ada Lovelace</li><li>Alan Turing</li><li>Grace Hopper</li></ul>\n    <script>\n      const bio = document.querySelector(\"#bio\");\n      const counter = document.querySelector(\"#counter\");\n      const preview = document.querySelector(\"#preview\");\n      const max = 50;\n\n      bio.addEventListener(\"input\", () => {\n        const left = max - bio.value.length;\n        counter.textContent = left >= 0 ? `${left} characters left` : `${-left} characters too many`;\n        counter.classList.toggle(\"over\", left < 0);\n        preview.textContent = bio.value;\n      });\n\n      document.querySelector(\"#search\").addEventListener(\"input\", (event) => {\n        const query = event.target.value.toLowerCase();\n        for (const li of document.querySelectorAll(\"#people li\")) {\n          li.hidden = !li.textContent.toLowerCase().includes(query);\n        }\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Counter\", () => { type(\"#bio\", \"Hello\"); eq(text(\"#counter\"), \"45 characters left\"); assert(!$(\"#counter\").classList.contains(\"over\")); });\ntest(\"Over the limit\", () => { type(\"#bio\", \"x\".repeat(53)); eq(text(\"#counter\"), \"3 characters too many\"); assert($(\"#counter\").classList.contains(\"over\"), \"Add the over class.\"); });\ntest(\"Preview is text\", () => { type(\"#bio\", \"<b>hi</b>\"); eq($(\"#preview\").textContent, \"<b>hi</b>\"); eq($(\"#preview\").querySelector(\"b\"), null, \"Don't render HTML\"); });\ntest(\"Filter\", () => { type(\"#search\", \"CE\"); eq($$(\"#people li\").filter((li) => !li.hidden).map((li) => li.textContent), [\"Ada Lovelace\", \"Grace Hopper\"]); type(\"#search\", \"\"); eq($$(\"#people li\").filter((li) => !li.hidden).length, 3); });\n"
+  },
+  "review": [
+    {
+      "id": "live-input-1",
+      "prompt": "Which event fires on every keystroke in a text field?",
+      "options": [
+        "change",
+        "input",
+        "submit",
+        "blur"
+      ],
+      "answer": 1,
+      "explanation": "input fires on every value change."
+    },
+    {
+      "id": "live-input-2",
+      "prompt": "Why use textContent for a live preview of user text?",
+      "options": [
+        "It's faster",
+        "It shows the text safely without running any HTML in it",
+        "innerHTML doesn't work on <p>",
+        "It adds line breaks"
+      ],
+      "answer": 1,
+      "explanation": "textContent never parses HTML."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "all-and-reload",
+  "moduleId": "modules-packages",
+  "order": 95,
+  "title": "__all__, dir() & reload",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Controlling what a module exports\n\n`from module import *` imports every public name, which can pollute your code. Set `__all__` to list exactly what `*` should bring in:\n\n```python\n__all__ = [\"area\", \"PI\"]\n```\n\nNames starting with `_` are treated as private and skipped by `*` anyway.\n\n`dir(module)` lists everything a module defines. And `importlib.reload(module)` re-runs a module's file, which is handy when you've changed it while a program is running (Python normally imports each module only once).\n",
+  "taskDescription": "1. Write `units_lib.py` (from code, as before) with `__all__ = [\"to_cm\", \"to_m\"]`, functions `to_cm(m)`, `to_m(cm)` and `_secret()`, plus a function `helper()` that's **not** in `__all__`\n2. Run `from units_lib import *` and set `star_names` to the sorted list of those that ended up defined among `[\"to_cm\", \"to_m\", \"helper\", \"_secret\"]` (check `globals()`)\n3. Rewrite the file so `to_cm` returns a string like `\"150 cm\"`, call `importlib.reload` on the module, and set `reloaded = units_lib.to_cm(1.5)`\n",
+  "checklist": [
+    "__all__ set",
+    "star import respects __all__",
+    "reload picks up changes"
+  ],
+  "starterCode": "import importlib\nimport sys\n\ndef forget(name):\n    for loaded in list(sys.modules):\n        if loaded == name or loaded.startswith(name + \".\"):\n            del sys.modules[loaded]\n\nV1 = \"\"\"\n\"\"\"\n",
+  "hints": [
+    "`star_names = sorted(n for n in [\"to_cm\", \"to_m\", \"helper\", \"_secret\"] if n in globals())`",
+    "For reload you need the module object: `import units_lib` then `importlib.reload(units_lib)`"
+  ],
+  "solutionCode": "import importlib\nimport sys\n\ndef forget(name):\n    for loaded in list(sys.modules):\n        if loaded == name or loaded.startswith(name + \".\"):\n            del sys.modules[loaded]\n\nV1 = \"\"\"\n__all__ = [\"to_cm\", \"to_m\"]\n\ndef to_cm(m):\n    return m * 100\n\ndef to_m(cm):\n    return cm / 100\n\ndef helper():\n    return \"help\"\n\ndef _secret():\n    return \"shh\"\n\"\"\"\n\nV2 = V1.replace(\"return m * 100\", \"return f'{round(m * 100)} cm'\")\n\nwith open(\"units_lib.py\", \"w\") as f:\n    f.write(V1)\nimportlib.invalidate_caches()\nforget(\"units_lib\")\n\nfrom units_lib import *\nstar_names = sorted(n for n in [\"to_cm\", \"to_m\", \"helper\", \"_secret\"] if n in globals())\n\nimport units_lib\nwith open(\"units_lib.py\", \"w\") as f:\n    f.write(V2)\nimportlib.reload(units_lib)\nreloaded = units_lib.to_cm(1.5)\n",
+  "validation": {
+    "testCode": "def test_all():\n    \"\"\"__all__ set\"\"\"\n    import units_lib as _u\n    assert _u.__all__ == [\"to_cm\", \"to_m\"] and hasattr(_u, \"helper\") and hasattr(_u, \"_secret\")\n\ndef test_star():\n    \"\"\"star import respects __all__\"\"\"\n    assert star_names == [\"to_cm\", \"to_m\"]\n\ndef test_reload():\n    \"\"\"reload picks up changes\"\"\"\n    assert reloaded == \"150 cm\" and \"reload(\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "all-and-reload-1",
+      "prompt": "What does __all__ control?",
+      "options": [
+        "Which names `from module import *` brings in",
+        "Which functions run",
+        "The module's name",
+        "Private variables"
+      ],
+      "answer": 0,
+      "explanation": "Star imports only."
+    },
+    {
+      "id": "all-and-reload-2",
+      "prompt": "Why is importlib.reload needed to see file changes?",
+      "options": [
+        "Files are read-only",
+        "Python caches modules and only imports each once",
+        "reload is faster",
+        "It isn't needed"
+      ],
+      "answer": 1,
+      "explanation": "sys.modules caches them."
+    }
+  ]
+}

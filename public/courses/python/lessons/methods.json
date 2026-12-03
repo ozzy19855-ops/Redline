@@ -1,0 +1,54 @@
+{
+  "id": "methods",
+  "moduleId": "oop",
+  "order": 80,
+  "title": "Methods & Object State",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Giving objects behaviour\n\nA **method** is a function defined inside a class. It always takes `self` first, so it can read and change the object's attributes:\n\n```python\nclass Counter:\n    def __init__(self):\n        self.count = 0\n\n    def increment(self, by=1):\n        self.count += by\n\n    def is_big(self):\n        return self.count > 100\n\nc = Counter()\nc.increment()\nc.increment(5)\nprint(c.count)      # 6\n```\n\nThis is the heart of objects: **data and the code that works on it live together**, and each object remembers its own **state**.\n\nMethods can also protect that state by refusing bad changes:\n\n```python\ndef set_age(self, age):\n    if age < 0:\n        raise ValueError(\"age can't be negative\")\n    self.age = age\n```\n",
+  "taskDescription": "Write a `BankAccount` class:\n\n- `__init__(self, owner, balance=0)` stores both\n- `deposit(self, amount)` adds to the balance. If `amount` is 0 or less, `raise ValueError(\"amount must be positive\")`\n- `withdraw(self, amount)` subtracts from the balance. If there isn't enough money, `raise ValueError(\"insufficient funds\")`\n- `deposit` and `withdraw` both **return the new balance**\n",
+  "checklist": [
+    "`balance` defaults to 0",
+    "`deposit` rejects bad amounts",
+    "`withdraw` blocks overdrafts",
+    "Both return the new balance"
+  ],
+  "starterCode": "class BankAccount:\n    def __init__(self, owner, balance=0):\n        pass\n\n    def deposit(self, amount):\n        pass\n\n    def withdraw(self, amount):\n        pass\n",
+  "hints": [
+    "In `__init__`, store `self.owner` and `self.balance`.",
+    "In `deposit`: check `if amount <= 0: raise ValueError(...)`, then `self.balance += amount` and `return self.balance`.",
+    "In `withdraw`: `if amount > self.balance: raise ValueError(\"insufficient funds\")`."
+  ],
+  "solutionCode": "class BankAccount:\n    def __init__(self, owner, balance=0):\n        self.owner = owner\n        self.balance = balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self.balance += amount\n        return self.balance\n\n    def withdraw(self, amount):\n        if amount > self.balance:\n            raise ValueError(\"insufficient funds\")\n        self.balance -= amount\n        return self.balance\n",
+  "validation": {
+    "testCode": "def raises(fn, message):\n    try:\n        fn()\n    except ValueError as err:\n        return str(err) == message\n    return False\n\ndef test_init():\n    \"\"\"Starts with the right balance\"\"\"\n    assert BankAccount(\"Ana\").balance == 0, \"balance should default to 0.\"\n    assert BankAccount(\"Ben\", 50).balance == 50\n\ndef test_deposit():\n    \"\"\"deposit adds and returns\"\"\"\n    acct = BankAccount(\"Ana\")\n    assert acct.deposit(30) == 30 and acct.deposit(20) == 50, \"deposit should return the new balance.\"\n\ndef test_deposit_invalid():\n    \"\"\"deposit rejects 0 or less\"\"\"\n    acct = BankAccount(\"Ana\")\n    assert raises(lambda: acct.deposit(0), \"amount must be positive\"), \"deposit(0) should raise ValueError('amount must be positive').\"\n    assert acct.balance == 0\n\ndef test_withdraw():\n    \"\"\"withdraw subtracts and returns\"\"\"\n    acct = BankAccount(\"Ana\", 100)\n    assert acct.withdraw(40) == 60, \"withdraw should return the new balance.\"\n\ndef test_overdraft():\n    \"\"\"withdraw blocks overdrafts\"\"\"\n    acct = BankAccount(\"Ana\", 10)\n    assert raises(lambda: acct.withdraw(11), \"insufficient funds\"), \"Withdrawing too much should raise ValueError('insufficient funds').\"\n    assert acct.balance == 10, \"A failed withdrawal shouldn't change the balance.\"\n\ndef test_separate():\n    \"\"\"Each account is separate\"\"\"\n    a, b = BankAccount(\"A\"), BankAccount(\"B\")\n    a.deposit(5)\n    assert b.balance == 0, \"Store the balance on self, not on the class.\"\n"
+  },
+  "review": [
+    {
+      "id": "methods-1",
+      "prompt": "What does this print?",
+      "code": "class Counter:\n    def __init__(self):\n        self.n = 0\n    def hit(self):\n        self.n += 1\n        return self.n\nc = Counter()\nc.hit()\nprint(c.hit())",
+      "options": [
+        "1",
+        "2",
+        "0",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "The object remembers its state between calls.",
+      "checkOutput": true
+    },
+    {
+      "id": "methods-2",
+      "prompt": "Why might a method raise ValueError?",
+      "options": [
+        "To speed it up",
+        "To refuse a change that would break the object's rules",
+        "To print a message",
+        "Methods can't raise errors"
+      ],
+      "answer": 1,
+      "explanation": "Validating inside methods protects the object's state."
+    }
+  ]
+}

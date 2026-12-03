@@ -1,0 +1,53 @@
+{
+  "id": "yield-from",
+  "moduleId": "generators-deep",
+  "order": 116,
+  "title": "yield from",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Handing over to another generator\n\n`yield from` passes along every value from another iterable:\n\n```python\ndef numbers():\n    yield from range(3)     # same as: for x in range(3): yield x\n    yield from \"ab\"\n\nlist(numbers())   # [0, 1, 2, 'a', 'b']\n```\n\nIt's perfect for **recursive** generators, like walking nested data:\n\n```python\ndef walk(tree):\n    for item in tree:\n        if isinstance(item, list):\n            yield from walk(item)\n        else:\n            yield item\n```\n",
+  "taskDescription": "1. `chain_all(*iterables)` yields every item from each iterable in turn, using `yield from`\n2. `flatten_deep(data)` yields every non-list value from deeply nested lists, in order\n3. `countdown_then(n, words)` yields n, n-1, ... 1 and then each word\n",
+  "checklist": [
+    "chain_all",
+    "flatten_deep",
+    "countdown_then",
+    "Uses yield from"
+  ],
+  "starterCode": "def chain_all(*iterables):\n    pass\n",
+  "hints": [
+    "`for it in iterables: yield from it`",
+    "Recursive: `yield from flatten_deep(item)` for lists"
+  ],
+  "solutionCode": "def chain_all(*iterables):\n    for it in iterables:\n        yield from it\n\ndef flatten_deep(data):\n    for item in data:\n        if isinstance(item, list):\n            yield from flatten_deep(item)\n        else:\n            yield item\n\ndef countdown_then(n, words):\n    yield from range(n, 0, -1)\n    yield from words\n",
+  "validation": {
+    "testCode": "def test_chain():\n    \"\"\"chain_all\"\"\"\n    assert list(chain_all([1], \"ab\", range(2))) == [1, \"a\", \"b\", 0, 1]\n\ndef test_flatten():\n    \"\"\"flatten_deep\"\"\"\n    assert list(flatten_deep([1, [2, [3, [4]], 5], [], 6])) == [1, 2, 3, 4, 5, 6]\n\ndef test_countdown():\n    \"\"\"countdown_then\"\"\"\n    assert list(countdown_then(3, [\"go\"])) == [3, 2, 1, \"go\"]\n    assert CODE.count(\"yield from\") >= 3\n"
+  },
+  "review": [
+    {
+      "id": "yield-from-1",
+      "prompt": "What does this print?",
+      "code": "def g():\n    yield from 'hi'\n    yield '!'\nprint(list(g()))",
+      "options": [
+        "['h', 'i', '!']",
+        "['hi', '!']",
+        "['hi!']",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "yield from passes each character on.",
+      "checkOutput": true
+    },
+    {
+      "id": "yield-from-2",
+      "prompt": "Why is yield from handy for nested data?",
+      "options": [
+        "Speed",
+        "A generator can hand over to a recursive call of itself",
+        "It sorts",
+        "It removes duplicates"
+      ],
+      "answer": 1,
+      "explanation": "Recursive generators."
+    }
+  ]
+}

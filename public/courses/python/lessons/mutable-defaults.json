@@ -1,0 +1,52 @@
+{
+  "id": "mutable-defaults",
+  "moduleId": "functions-deep",
+  "order": 57,
+  "title": "The Mutable Default Trap",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# A famous Python bug\n\nDefault values are created **once**, when the function is defined, not every call:\n\n```python\ndef add_item(item, basket=[]):   # bug\n    basket.append(item)\n    return basket\n\nadd_item(\"egg\")    # ['egg']\nadd_item(\"milk\")   # ['egg', 'milk']  ... the same list again!\n```\n\nThe fix: use `None` and create a fresh list inside:\n\n```python\ndef add_item(item, basket=None):\n    if basket is None:\n        basket = []\n    basket.append(item)\n    return basket\n```\n\nThis applies to every mutable default: lists, dicts and sets.\n",
+  "taskDescription": "The two functions below have the mutable default bug. Fix them so each call without the argument starts fresh:\n\n1. `add_tag(tag, tags=[])`\n2. `count_word(word, counts={})` which adds 1 to `word` and returns the dict\n",
+  "checklist": [
+    "add_tag fixed",
+    "count_word fixed",
+    "Callers' lists still work"
+  ],
+  "starterCode": "def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags\n\ndef count_word(word, counts={}):\n    counts[word] = counts.get(word, 0) + 1\n    return counts\n",
+  "hints": [
+    "Change the default to `None` and create the list inside.",
+    "`if counts is None: counts = {}`"
+  ],
+  "solutionCode": "def add_tag(tag, tags=None):\n    if tags is None:\n        tags = []\n    tags.append(tag)\n    return tags\n\ndef count_word(word, counts=None):\n    if counts is None:\n        counts = {}\n    counts[word] = counts.get(word, 0) + 1\n    return counts\n",
+  "validation": {
+    "testCode": "def test_add_tag():\n    \"\"\"add_tag starts fresh\"\"\"\n    assert add_tag(\"a\") == [\"a\"] and add_tag(\"b\") == [\"b\"]\n\ndef test_count_word():\n    \"\"\"count_word starts fresh\"\"\"\n    assert count_word(\"x\") == {\"x\": 1} and count_word(\"x\") == {\"x\": 1}\n\ndef test_passing_own():\n    \"\"\"Passing your own list or dict still works\"\"\"\n    mine = [\"z\"]\n    assert add_tag(\"a\", mine) is mine and mine == [\"z\", \"a\"]\n    d = {\"x\": 4}\n    assert count_word(\"x\", d) == {\"x\": 5}\n"
+  },
+  "review": [
+    {
+      "id": "mutable-defaults-1",
+      "prompt": "What does this print?",
+      "code": "def f(x, acc=[]):\n    acc.append(x)\n    return acc\nf(1)\nprint(f(2))",
+      "options": [
+        "[2]",
+        "[1, 2]",
+        "[1]",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "The default list is shared between calls.",
+      "checkOutput": true
+    },
+    {
+      "id": "mutable-defaults-2",
+      "prompt": "What's the standard fix?",
+      "options": [
+        "Use a tuple",
+        "Default to None and create the list inside",
+        "Use global",
+        "Copy the list at the end"
+      ],
+      "answer": 1,
+      "explanation": "None as a sentinel."
+    }
+  ]
+}

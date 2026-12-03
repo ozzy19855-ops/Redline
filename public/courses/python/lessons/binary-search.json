@@ -1,0 +1,57 @@
+{
+  "id": "binary-search",
+  "moduleId": "algorithms",
+  "order": 166,
+  "title": "Binary Search",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Halving the problem\n\nSearching a list item by item takes up to *n* steps. If the list is **sorted**, binary search needs only about log₂(*n*): check the middle, then throw away the half that can't contain the target.\n\n```\nfind 23 in [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]\nmiddle 16 → too small, keep the right half\nmiddle 56 → too big, keep the left half\nmiddle 23 → found!\n```\n\n```python\nlow, high = 0, len(items) - 1\nwhile low <= high:\n    mid = (low + high) // 2\n    ...\n```\n\nA million sorted items need at most 20 checks. Python's `bisect` module does this for you, but writing it once is how you understand it.\n",
+  "taskDescription": "1. `binary_search(items, target)`: return the index of `target` in the sorted list `items`, or `-1` if it's missing. Don't use `in`, `.index()` or `bisect`.\n2. `steps_needed(n)`: the maximum number of checks binary search needs for a list of length `n` (that's `n.bit_length()`, or work it out with a loop that halves `n`)\n",
+  "checklist": [
+    "Loop with low/high/mid",
+    "Return -1 when missing",
+    "steps_needed"
+  ],
+  "starterCode": "def binary_search(items, target):\n    pass\n\n\ndef steps_needed(n):\n    pass\n",
+  "hints": [
+    "Compare `items[mid]` with `target`: equal → return mid; smaller → `low = mid + 1`; bigger → `high = mid - 1`.",
+    "If the loop ends without finding it, return -1.",
+    "`steps_needed`: count how many times you can halve `n` before it hits 0."
+  ],
+  "solutionCode": "def binary_search(items, target):\n    low, high = 0, len(items) - 1\n    while low <= high:\n        mid = (low + high) // 2\n        if items[mid] == target:\n            return mid\n        if items[mid] < target:\n            low = mid + 1\n        else:\n            high = mid - 1\n    return -1\n\n\ndef steps_needed(n):\n    steps = 0\n    while n > 0:\n        n //= 2\n        steps += 1\n    return steps\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "\\.index\\(|\\bbisect\\b|\\bin\\s+items\\b",
+        "message": "Write the search yourself — no .index(), in or bisect."
+      }
+    ],
+    "testCode": "def test_finds():\n    \"\"\"Finds items\"\"\"\n    data = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91]\n    for i, value in enumerate(data):\n        assert binary_search(data, value) == i, f\"binary_search(data, {value}) should be {i}.\"\n\ndef test_missing():\n    \"\"\"Returns -1 when missing\"\"\"\n    assert binary_search([1, 3, 5], 4) == -1 and binary_search([], 1) == -1\n\ndef test_fast():\n    \"\"\"Fast on huge lists\"\"\"\n    big = list(range(0, 4_000_000, 2))\n    assert binary_search(big, 3_999_998) == 1_999_999\n    assert binary_search(big, 7) == -1\n\ndef test_steps():\n    \"\"\"steps_needed\"\"\"\n    assert steps_needed(1) == 1 and steps_needed(10) == 4 and steps_needed(1_000_000) == 20\n"
+  },
+  "review": [
+    {
+      "id": "binary-search-1",
+      "prompt": "What does binary search require?",
+      "options": [
+        "A sorted list",
+        "A list of strings",
+        "No duplicates",
+        "An odd length"
+      ],
+      "answer": 0,
+      "explanation": "Halving only works if the data is in order."
+    },
+    {
+      "id": "binary-search-2",
+      "prompt": "About how many checks for 1,000,000 sorted items?",
+      "options": [
+        "20",
+        "1000",
+        "500000",
+        "1000000"
+      ],
+      "answer": 0,
+      "explanation": "2^20 is about a million."
+    }
+  ]
+}

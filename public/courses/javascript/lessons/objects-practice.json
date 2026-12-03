@@ -1,0 +1,54 @@
+{
+  "id": "objects-practice",
+  "moduleId": "js-objects-deep",
+  "order": 70,
+  "title": "Practice: Settings Merger",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Merging configuration\n\nApps often combine **default settings** with **user settings**. A deep merge copies the defaults, then overrides with user values, going into nested objects instead of replacing them whole.\n",
+  "taskDescription": "1. `deepMerge(base, override)` returns a new object: keys from both; when both values are plain objects (not arrays), merge them recursively; otherwise the override wins. Neither input may change.\n2. `getPath(obj, path)` reads a dotted path like `\"display.theme.colour\"`, returning `undefined` if any part is missing\n3. `setPath(obj, path, value)` returns a new object with that dotted path set, creating objects along the way\n",
+  "checklist": [
+    "deepMerge",
+    "Inputs unchanged",
+    "getPath",
+    "setPath"
+  ],
+  "starterCode": "function deepMerge(base, override) {\n  return { ...base, ...override };\n}\n",
+  "hints": [
+    "Helper: `const isObj = (v) => typeof v === \"object\" && v !== null && !Array.isArray(v);`",
+    "getPath: `path.split(\".\").reduce((o, k) => o?.[k], obj)`",
+    "setPath: split off the first key, then `{ ...obj, [first]: rest.length ? setPath(obj?.[first] ?? {}, rest.join(\".\"), value) : value }`"
+  ],
+  "solutionCode": "const isObj = (v) => typeof v === \"object\" && v !== null && !Array.isArray(v);\n\nfunction deepMerge(base, override) {\n  const out = { ...base };\n  for (const [k, v] of Object.entries(override)) {\n    out[k] = isObj(v) && isObj(base[k]) ? deepMerge(base[k], v) : v;\n  }\n  return out;\n}\n\nfunction getPath(obj, path) {\n  return path.split(\".\").reduce((o, k) => o?.[k], obj);\n}\n\nfunction setPath(obj, path, value) {\n  const [first, ...rest] = path.split(\".\");\n  const current = isObj(obj) ? obj : {};\n  return { ...current, [first]: rest.length ? setPath(current[first], rest.join(\".\"), value) : value };\n}\n",
+  "validation": {
+    "testCode": "const DEF = { display: { theme: \"light\", size: 12, colours: { accent: \"red\" } }, sound: true, tags: [\"a\"] };\ntest(\"deepMerge\", () => eq(deepMerge(DEF, { display: { size: 14, colours: { bg: \"black\" } }, tags: [\"b\"] }), { display: { theme: \"light\", size: 14, colours: { accent: \"red\", bg: \"black\" } }, sound: true, tags: [\"b\"] }));\ntest(\"Inputs unchanged\", () => { const o = { display: { size: 20 } }; deepMerge(DEF, o); eq(DEF.display.size, 12); eq(o, { display: { size: 20 } }); });\ntest(\"getPath\", () => { eq(getPath(DEF, \"display.colours.accent\"), \"red\"); eq(getPath(DEF, \"display.nope.x\"), undefined); });\ntest(\"setPath\", () => { const r = setPath(DEF, \"display.colours.bg\", \"blue\"); eq(r.display.colours, { accent: \"red\", bg: \"blue\" }); eq(DEF.display.colours, { accent: \"red\" }); eq(setPath({}, \"a.b.c\", 1), { a: { b: { c: 1 } } }); });\n"
+  },
+  "review": [
+    {
+      "id": "objects-practice-1",
+      "prompt": "What does this print?",
+      "code": "console.log({ ...{ a: 1, b: 2 }, ...{ b: 3 } }.b);",
+      "options": [
+        "3",
+        "2",
+        "[2, 3]",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Later spreads win.",
+      "checkOutput": true
+    },
+    {
+      "id": "objects-practice-2",
+      "prompt": "Why shouldn't deepMerge treat arrays like objects?",
+      "options": [
+        "Arrays can't be merged",
+        "Merging arrays index by index usually isn't what users mean; replacing is clearer",
+        "Speed",
+        "Arrays aren't objects"
+      ],
+      "answer": 1,
+      "explanation": "The override array replaces the default."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "mocking",
+  "moduleId": "testing-deep",
+  "order": 208,
+  "title": "Mocks & Patching",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Faking the slow or unpredictable parts\n\nCode that talks to the network, the clock or random numbers is hard to test. `unittest.mock` replaces them with fakes:\n\n```python\nfrom unittest.mock import Mock, patch\n\nfake_api = Mock()\nfake_api.get_price.return_value = 9.99\nprint(fake_api.get_price(\"pen\"))           # 9.99\nfake_api.get_price.assert_called_once_with(\"pen\")\n\nwith patch(\"random.randint\", return_value=6):\n    roll_dice()                            # always rolls 6 here\n```\n\n`side_effect` makes a mock raise an error or return values in turn: `Mock(side_effect=[1, 2, 3])`.\n",
+  "taskDescription": "The provided `checkout(cart, api)` prices a cart using an API object.\n\n1. `price_with_mock()` builds a `Mock` api whose `get_price` returns `2.5`, calls `checkout({\"pen\": 4}, api)`, and returns `(total, api.get_price.call_count)`\n2. `failing_api_total()` uses a mock whose `get_price` raises `ConnectionError` and returns what `checkout` gives back\n3. `lucky_roll()` uses `patch` to make `random.randint` return `6` and returns `roll_two()`\n",
+  "checklist": [
+    "price_with_mock",
+    "failing_api_total",
+    "lucky_roll uses patch"
+  ],
+  "starterCode": "import random\nfrom unittest.mock import Mock, patch\n\ndef checkout(cart, api):\n    try:\n        return round(sum(api.get_price(item) * qty for item, qty in cart.items()), 2)\n    except ConnectionError:\n        return None\n\ndef roll_two():\n    return random.randint(1, 6) + random.randint(1, 6)\n",
+  "hints": [
+    "`api = Mock(); api.get_price.return_value = 2.5`",
+    "`api.get_price.side_effect = ConnectionError`",
+    "`with patch(\"random.randint\", return_value=6): return roll_two()`"
+  ],
+  "solutionCode": "import random\nfrom unittest.mock import Mock, patch\n\ndef checkout(cart, api):\n    try:\n        return round(sum(api.get_price(item) * qty for item, qty in cart.items()), 2)\n    except ConnectionError:\n        return None\n\ndef roll_two():\n    return random.randint(1, 6) + random.randint(1, 6)\n\ndef price_with_mock():\n    api = Mock()\n    api.get_price.return_value = 2.5\n    total = checkout({\"pen\": 4}, api)\n    return total, api.get_price.call_count\n\ndef failing_api_total():\n    api = Mock()\n    api.get_price.side_effect = ConnectionError\n    return checkout({\"pen\": 1}, api)\n\ndef lucky_roll():\n    with patch(\"random.randint\", return_value=6):\n        return roll_two()\n",
+  "validation": {
+    "testCode": "def test_price():\n    \"\"\"price_with_mock\"\"\"\n    assert price_with_mock() == (10.0, 1)\n\ndef test_failing():\n    \"\"\"failing_api_total\"\"\"\n    assert failing_api_total() is None and \"side_effect\" in CODE\n\ndef test_patch():\n    \"\"\"lucky_roll\"\"\"\n    assert lucky_roll() == 12 and \"patch(\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "mocking-1",
+      "prompt": "What does this print?",
+      "code": "from unittest.mock import Mock\nm = Mock(return_value=3)\nprint(m(1) + m(2))",
+      "options": [
+        "6",
+        "3",
+        "Error",
+        "Mock"
+      ],
+      "answer": 0,
+      "explanation": "Each call returns 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "mocking-2",
+      "prompt": "What does side_effect=[1, 2] do?",
+      "options": [
+        "Returns [1, 2]",
+        "Returns 1, then 2 on the next call",
+        "Raises an error",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Values in turn."
+    }
+  ]
+}

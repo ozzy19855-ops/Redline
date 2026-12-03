@@ -1,0 +1,54 @@
+{
+  "id": "computed-shorthand",
+  "moduleId": "js-objects-deep",
+  "order": 67,
+  "title": "Shorthand, Computed Keys & Methods",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Writing objects quickly\n\n```js\nconst name = \"Ada\", age = 36;\nconst user = { name, age };              // shorthand: same as { name: name, age: age }\n\nconst field = \"email\";\nconst form = { [field]: \"a@b.c\" };       // computed key: { email: \"a@b.c\" }\nconst counts = { [`item_${1}`]: 5 };     // { item_1: 5 }\n\nconst shape = {\n  side: 3,\n  area() { return this.side ** 2; },     // method shorthand\n  get perimeter() { return this.side * 4; },   // getter: shape.perimeter, no ()\n};\n```\n",
+  "taskDescription": "1. `makeUser(name, email)` returns `{ name, email, createdBy: \"signup\" }` using shorthand\n2. `setField(obj, key, value)` returns a **new** object with that key set, using spread and a computed key\n3. `makeRect(w, h)` returns an object with `w`, `h`, an `area()` method, a `perimeter` getter, and a `scale(f)` method that multiplies w and h and returns the object (so calls can chain)\n",
+  "checklist": [
+    "makeUser shorthand",
+    "setField",
+    "makeRect methods",
+    "getter and chaining"
+  ],
+  "starterCode": "function makeUser(name, email) {\n\n}\n",
+  "hints": [
+    "`return { name, email, createdBy: \"signup\" };`",
+    "`return { ...obj, [key]: value };`",
+    "`scale(f) { this.w *= f; this.h *= f; return this; }`"
+  ],
+  "solutionCode": "function makeUser(name, email) {\n  return { name, email, createdBy: \"signup\" };\n}\n\nfunction setField(obj, key, value) {\n  return { ...obj, [key]: value };\n}\n\nfunction makeRect(w, h) {\n  return {\n    w,\n    h,\n    area() {\n      return this.w * this.h;\n    },\n    get perimeter() {\n      return 2 * (this.w + this.h);\n    },\n    scale(f) {\n      this.w *= f;\n      this.h *= f;\n      return this;\n    },\n  };\n}\n",
+  "validation": {
+    "testCode": "test(\"makeUser shorthand\", () => { eq(makeUser(\"Ada\", \"a@x.io\"), { name: \"Ada\", email: \"a@x.io\", createdBy: \"signup\" }); assert(/\\{\\s*name,\\s*email/.test(source)); });\ntest(\"setField\", () => { const o = { a: 1 }; eq(setField(o, \"b\", 2), { a: 1, b: 2 }); eq(o, { a: 1 }); });\ntest(\"makeRect methods\", () => eq(makeRect(2, 3).area(), 6));\ntest(\"getter and chaining\", () => { const r = makeRect(2, 3); eq(r.perimeter, 10); eq(r.scale(2).area(), 24); });\n"
+  },
+  "review": [
+    {
+      "id": "computed-shorthand-1",
+      "prompt": "What does this print?",
+      "code": "const k = \"x\";\nconsole.log(JSON.stringify({ [k + 1]: true }));",
+      "options": [
+        "{\"x1\":true}",
+        "{\"k1\":true}",
+        "{\"[k + 1]\":true}",
+        "{\"x\":true}"
+      ],
+      "answer": 0,
+      "explanation": "Computed keys are evaluated.",
+      "checkOutput": true
+    },
+    {
+      "id": "computed-shorthand-2",
+      "prompt": "How do you read a getter called total?",
+      "options": [
+        "obj.total()",
+        "obj.total",
+        "obj.get(total)",
+        "obj[total]()"
+      ],
+      "answer": 1,
+      "explanation": "Getters look like properties."
+    }
+  ]
+}

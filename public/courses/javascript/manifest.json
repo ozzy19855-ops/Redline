@@ -1,0 +1,428 @@
+{
+  "id": "javascript",
+  "title": "JavaScript",
+  "language": "javascript",
+  "runnerType": "js-sandbox",
+  "icon": "javascript",
+  "accentColor": "#EAB308",
+  "fileName": "main.js",
+  "description": "The language of the web: from console.log to classes, async / await and a full library system. Modern JavaScript, fully offline.",
+  "modules": [
+    {
+      "id": "js-foundations",
+      "title": "JavaScript Foundations",
+      "description": "console.log, comments, variables, maths and template literals.",
+      "badge": "First Steps",
+      "lessons": [
+        "hello-console",
+        "js-comments",
+        "let-const",
+        "numbers-math",
+        "template-literals"
+      ]
+    },
+    {
+      "id": "js-types",
+      "title": "Types & Values",
+      "description": "typeof, strings, numbers, conversion, truthiness, null and undefined.",
+      "badge": "Type Detective",
+      "lessons": [
+        "typeof-types",
+        "string-methods",
+        "type-conversion",
+        "truthiness",
+        "null-undefined"
+      ]
+    },
+    {
+      "id": "js-numbers-deep",
+      "title": "Numbers in Depth",
+      "description": "The Math object, parsing, formatting, whole-number maths and a loan calculator.",
+      "badge": "Number Cruncher",
+      "lessons": [
+        "math-object",
+        "parsing-numbers",
+        "number-formatting",
+        "integer-maths",
+        "numbers-practice"
+      ]
+    },
+    {
+      "id": "js-strings-deep",
+      "title": "Strings in Depth",
+      "description": "Slicing and searching, changing text, split and join, comparing characters and formatting.",
+      "badge": "Text Wrangler",
+      "lessons": [
+        "string-slicing",
+        "string-transform",
+        "string-split-join",
+        "string-compare-unicode",
+        "strings-practice"
+      ]
+    },
+    {
+      "id": "js-logic",
+      "title": "Logic & Decisions",
+      "description": "Comparisons, if / else, logical operators, switch and the ternary.",
+      "badge": "Decision Maker",
+      "lessons": [
+        "comparisons",
+        "if-else",
+        "logical-operators",
+        "switch",
+        "ternary"
+      ]
+    },
+    {
+      "id": "js-logic-deep",
+      "title": "Logic in Depth",
+      "description": "?? and ?., == versus ===, short-circuit tricks, lookup tables and form validation.",
+      "badge": "Logician",
+      "lessons": [
+        "nullish-optional",
+        "equality-pitfalls",
+        "short-circuit",
+        "decision-tables",
+        "logic-practice"
+      ]
+    },
+    {
+      "id": "js-loops",
+      "title": "Loops",
+      "description": "while, for, break, continue, nested loops and FizzBuzz.",
+      "badge": "Loop Master",
+      "lessons": [
+        "while-loops",
+        "for-loops",
+        "break-continue",
+        "nested-loops",
+        "fizzbuzz"
+      ]
+    },
+    {
+      "id": "js-loops-deep",
+      "title": "Loops in Depth",
+      "description": "for...of and for...in, do...while and labels, loop patterns, input loops and grids.",
+      "badge": "Looper",
+      "lessons": [
+        "for-of-in",
+        "do-while-labels",
+        "loop-patterns",
+        "input-loops",
+        "loops-practice"
+      ]
+    },
+    {
+      "id": "js-functions",
+      "title": "Functions",
+      "description": "Declarations, return values, arrow functions, parameters, scope and closures.",
+      "badge": "Function Builder",
+      "lessons": [
+        "functions-basics",
+        "arrow-functions",
+        "parameters",
+        "scope-closures",
+        "recursion-intro"
+      ]
+    },
+    {
+      "id": "js-functions-deep",
+      "title": "Functions in Depth",
+      "description": "Default and rest parameters, hoisting, closures, higher-order functions and a scheduler.",
+      "badge": "Function Pro",
+      "lessons": [
+        "default-rest-params",
+        "hoisting-tdz",
+        "closures-deep",
+        "callbacks-higher-order",
+        "functions-practice"
+      ]
+    },
+    {
+      "id": "js-arrays",
+      "title": "Arrays",
+      "description": "Creating, changing, looping, sorting, destructuring and spreading arrays.",
+      "badge": "Collector",
+      "lessons": [
+        "arrays-basics",
+        "array-tools",
+        "looping-arrays",
+        "sorting-arrays",
+        "destructuring-spread"
+      ]
+    },
+    {
+      "id": "js-arrays-deep",
+      "title": "Arrays in Depth",
+      "description": "slice and splice, searching, flat and Array.from, sorting properly and grids.",
+      "badge": "List Keeper",
+      "lessons": [
+        "splice-slice",
+        "array-search",
+        "flat-from",
+        "sorting-deep",
+        "arrays-practice"
+      ]
+    },
+    {
+      "id": "js-objects",
+      "title": "Objects & JSON",
+      "description": "Object literals, keys, iteration, destructuring, spread and JSON.",
+      "badge": "Object Wrangler",
+      "lessons": [
+        "objects-basics",
+        "object-keys",
+        "iterating-objects",
+        "object-destructuring",
+        "json"
+      ]
+    },
+    {
+      "id": "js-objects-deep",
+      "title": "Objects in Depth",
+      "description": "entries and fromEntries, shorthand and computed keys, copying and freezing, nested data and merging.",
+      "badge": "Object Pro",
+      "lessons": [
+        "object-entries",
+        "computed-shorthand",
+        "copying-objects",
+        "nested-data",
+        "objects-practice"
+      ]
+    },
+    {
+      "id": "js-array-methods",
+      "title": "Array Methods",
+      "description": "forEach, map, filter, reduce, find, some, every and chaining.",
+      "badge": "Pipeline Pro",
+      "lessons": [
+        "callbacks-foreach",
+        "map-filter",
+        "reduce",
+        "find-some-every",
+        "method-chaining"
+      ]
+    },
+    {
+      "id": "js-games",
+      "title": "Project: Text Games",
+      "description": "Guess the number, rock paper scissors, hangman, a quiz and a text adventure.",
+      "badge": "Game Maker",
+      "lessons": [
+        "js-guess-number",
+        "js-rock-paper-scissors",
+        "js-hangman",
+        "js-quiz-game",
+        "js-adventure"
+      ]
+    },
+    {
+      "id": "js-errors",
+      "title": "Errors & Debugging",
+      "description": "try / catch / finally, throwing, custom errors, debugging and defensive code.",
+      "badge": "Bug Hunter",
+      "lessons": [
+        "try-catch",
+        "throwing-errors",
+        "custom-errors",
+        "debugging",
+        "defensive-code"
+      ]
+    },
+    {
+      "id": "js-classes",
+      "title": "Classes & OOP",
+      "description": "Classes, getters, setters, static and private members, inheritance and prototypes.",
+      "badge": "Architect",
+      "lessons": [
+        "classes-basics",
+        "getters-setters",
+        "static-private",
+        "inheritance",
+        "prototypes-this"
+      ]
+    },
+    {
+      "id": "js-this",
+      "title": "Understanding this",
+      "description": "How this is set, arrow functions, call, apply and bind, and fixing lost-this bugs.",
+      "badge": "This Tamer",
+      "lessons": [
+        "this-basics",
+        "arrow-this",
+        "call-apply-bind",
+        "this-in-classes",
+        "this-practice"
+      ]
+    },
+    {
+      "id": "js-collections",
+      "title": "Maps, Sets & Iterators",
+      "description": "Map, Set, the iteration protocol and generators.",
+      "badge": "Data Keeper",
+      "lessons": [
+        "maps",
+        "sets",
+        "iterators",
+        "generators",
+        "collections-project"
+      ]
+    },
+    {
+      "id": "js-classes-deep",
+      "title": "Classes in Depth",
+      "description": "Statics and private methods, iterable classes, composition, abstract classes and a task board.",
+      "badge": "Class Master",
+      "lessons": [
+        "class-fields-statics",
+        "class-protocols",
+        "composition-mixins",
+        "class-errors-hierarchy",
+        "classes-practice"
+      ]
+    },
+    {
+      "id": "js-project-shop",
+      "title": "Project: Online Shop",
+      "description": "Build a shop in five parts: catalogue, cart, discount codes, checkout and a command line.",
+      "badge": "Shopkeeper",
+      "lessons": [
+        "shop-catalogue",
+        "shop-cart",
+        "shop-discounts",
+        "shop-checkout",
+        "shop-cli"
+      ]
+    },
+    {
+      "id": "js-regex",
+      "title": "Strings & Regular Expressions",
+      "description": "Patterns, groups, replace, parsing and text reports.",
+      "badge": "Pattern Hunter",
+      "lessons": [
+        "regex-basics",
+        "regex-groups",
+        "regex-replace",
+        "text-parsing",
+        "text-report"
+      ]
+    },
+    {
+      "id": "js-regex-deep",
+      "title": "Regular Expressions in Depth",
+      "description": "Named groups, lookarounds, flags, replacing with functions and a log analyser.",
+      "badge": "Regex Pro",
+      "lessons": [
+        "regex-named-groups",
+        "regex-lookaround-js",
+        "regex-flags",
+        "regex-replace-fn",
+        "regex-practice-js"
+      ]
+    },
+    {
+      "id": "js-async",
+      "title": "Asynchronous JavaScript",
+      "description": "Timers, callbacks, promises, async / await, combinators and the event loop.",
+      "badge": "Async Ace",
+      "lessons": [
+        "timers-callbacks",
+        "promises",
+        "async-await",
+        "promise-combinators",
+        "event-loop"
+      ]
+    },
+    {
+      "id": "js-async-deep",
+      "title": "Async in Depth",
+      "description": "allSettled, any and race, retries with backoff, concurrency limits, async iterators and a job queue.",
+      "badge": "Async Pro",
+      "lessons": [
+        "promise-allsettled-any",
+        "retry-backoff",
+        "async-concurrency-limit",
+        "async-iterators",
+        "async-practice"
+      ]
+    },
+    {
+      "id": "js-functional",
+      "title": "Functional Techniques",
+      "description": "Higher-order functions, memoising, debounce, composition and immutability.",
+      "badge": "Function Wizard",
+      "lessons": [
+        "higher-order",
+        "memoize",
+        "debounce-throttle",
+        "compose-curry",
+        "immutability"
+      ]
+    },
+    {
+      "id": "js-data",
+      "title": "Working with Data",
+      "description": "Grouping and totals, CSV parsing, joins, pivot tables and a report pipeline.",
+      "badge": "Data Cruncher",
+      "lessons": [
+        "js-group-aggregate",
+        "js-csv",
+        "js-joins",
+        "js-pivot",
+        "js-report-pipeline"
+      ]
+    },
+    {
+      "id": "js-advanced",
+      "title": "Dates, Numbers & Algorithms",
+      "description": "Dates, number precision, BigInt, recursion, searching, sorting and proxies.",
+      "badge": "Algorithmist",
+      "lessons": [
+        "dates",
+        "numbers-precision",
+        "searching-sorting",
+        "proxies",
+        "modules-tooling"
+      ]
+    },
+    {
+      "id": "js-ds",
+      "title": "Data Structures from Scratch",
+      "description": "Linked lists, stacks and queues, binary search trees, graphs and BFS, and an LRU cache.",
+      "badge": "Structure Builder",
+      "lessons": [
+        "js-linked-list",
+        "js-stack-queue",
+        "js-bst",
+        "js-graph-bfs",
+        "js-lru-map"
+      ]
+    },
+    {
+      "id": "js-interview",
+      "title": "Interview Problems",
+      "description": "Hash lookups, anagrams, sliding windows, intervals and a mixed problem set.",
+      "badge": "Interviewer",
+      "lessons": [
+        "js-two-sum",
+        "js-anagrams",
+        "js-sliding-window",
+        "js-intervals",
+        "js-interview-mixed"
+      ]
+    },
+    {
+      "id": "js-capstone",
+      "title": "Capstone: Library System",
+      "description": "Build a complete library app: models, storage, search, async API and a command line.",
+      "badge": "JavaScript Engineer",
+      "lessons": [
+        "capstone-models",
+        "capstone-store",
+        "capstone-queries",
+        "capstone-async",
+        "capstone-cli"
+      ]
+    }
+  ]
+}

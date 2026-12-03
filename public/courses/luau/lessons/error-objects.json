@@ -1,0 +1,52 @@
+{
+  "id": "error-objects",
+  "moduleId": "luau-errors",
+  "order": 43,
+  "title": "Error Objects",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Errors with details\n\n`error` can raise **any value**, including a table with structured details:\n\n```lua\nlocal function buy(item)\n  if not item.inStock then\n    error({ code = \"OUT_OF_STOCK\", item = item.name }, 0)\n  end\nend\n\nlocal ok, err = pcall(buy, { name = \"Sword\", inStock = false })\nif not ok and type(err) == \"table\" and err.code == \"OUT_OF_STOCK\" then\n  print(\"Sorry, \" .. err.item .. \" is sold out\")\nend\n```\n\nCodes are much easier to handle reliably than parsing message text. Re-raise errors you don't recognise: `error(err, 0)`.\n",
+  "taskDescription": "1. `purchase(shop, name, coins)` raises error **tables**:\n   - `{ code = \"NOT_FOUND\" }` if the item isn't in `shop`\n   - `{ code = \"SOLD_OUT\" }` if its `stock` is 0\n   - `{ code = \"TOO_POOR\", need = <price - coins> }` if the player can't afford it\n\n   Otherwise it decreases the stock and returns `coins - price`.\n2. `tryPurchase(shop, name, coins)` returns `true, newCoins` on success, or `false, <friendly message>`:\n   - `NOT_FOUND` → `\"No such item\"`\n   - `SOLD_OUT` → `\"Sold out\"`\n   - `TOO_POOR` → `\"Need <n> more coins\"`\n\n   Any other error must be **re-raised**.\n",
+  "checklist": [
+    "Error tables",
+    "Successful purchase",
+    "Friendly messages",
+    "Re-raise unknown errors"
+  ],
+  "starterCode": "local function purchase(shop, name, coins)\n\nend\n\nlocal function tryPurchase(shop, name, coins)\n\nend\n",
+  "hints": [
+    "`if not ok then if type(err) ~= \"table\" then error(err, 0) end ... end`"
+  ],
+  "solutionCode": "local function purchase(shop, name, coins)\n  local item = shop[name]\n  if not item then error({ code = \"NOT_FOUND\" }, 0) end\n  if item.stock <= 0 then error({ code = \"SOLD_OUT\" }, 0) end\n  if coins < item.price then error({ code = \"TOO_POOR\", need = item.price - coins }, 0) end\n  item.stock -= 1\n  return coins - item.price\nend\n\nlocal messages = {\n  NOT_FOUND = function() return \"No such item\" end,\n  SOLD_OUT = function() return \"Sold out\" end,\n  TOO_POOR = function(err) return `Need {err.need} more coins` end,\n}\n\nlocal function tryPurchase(shop, name, coins)\n  local ok, result = pcall(purchase, shop, name, coins)\n  if ok then return true, result end\n  local format = type(result) == \"table\" and messages[result.code]\n  if not format then error(result, 0) end\n  return false, format(result)\nend\n",
+  "validation": {
+    "testCode": "local function shop() return { sword = { price = 100, stock = 1 }, gem = { price = 500, stock = 0 } } end\ntest(\"Errors\", function() local ok, e = pcall(purchase, shop(), \"bow\", 10); eq(e, { code = \"NOT_FOUND\" }); ok, e = pcall(purchase, shop(), \"sword\", 30); eq(e, { code = \"TOO_POOR\", need = 70 }) end)\ntest(\"tryPurchase\", function()\n  local s = shop()\n  eq({tryPurchase(s, \"sword\", 150)}, {true, 50})\n  eq({tryPurchase(s, \"sword\", 150)}, {false, \"Sold out\"})\n  eq({tryPurchase(s, \"gem\", 999)}, {false, \"Sold out\"})\n  eq({tryPurchase(s, \"bow\", 1)}, {false, \"No such item\"})\n  eq({tryPurchase(shop(), \"sword\", 40)}, {false, \"Need 60 more coins\"})\nend)\ntest(\"Re-raises\", function() local ok = pcall(tryPurchase, nil, \"x\", 1); eq(ok, false, \"A nil shop should still error\") end)\n"
+  },
+  "review": [
+    {
+      "id": "error-objects-1",
+      "prompt": "What does this print?",
+      "code": "local ok, e = pcall(function() error({code = 7}) end)\nprint(type(e), e.code)",
+      "options": [
+        "table\t7",
+        "string\t7",
+        "table\tnil",
+        "string\tnil"
+      ],
+      "answer": 0,
+      "explanation": "error can raise a table.",
+      "checkOutput": true
+    },
+    {
+      "id": "error-objects-2",
+      "prompt": "Why use error codes instead of matching message text?",
+      "options": [
+        "They're shorter",
+        "Codes don't change when wording does, so handling is reliable",
+        "Messages can't be read",
+        "pcall needs codes"
+      ],
+      "answer": 1,
+      "explanation": "Wording changes; codes stay stable."
+    }
+  ]
+}

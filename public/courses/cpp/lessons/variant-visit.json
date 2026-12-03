@@ -1,0 +1,53 @@
+{
+  "id": "variant-visit",
+  "moduleId": "cpp-templates",
+  "order": 65,
+  "title": "std::variant & std::visit",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# One of several types\n\n`std::variant<A, B, C>` holds exactly one value of one of its types, a type-safe union:\n\n```cpp\nstd::variant<int, std::string> v = 42;\nv = std::string(\"hello\");\nstd::holds_alternative<std::string>(v);   // true\nstd::get<std::string>(v);                 // \"hello\"\n```\n\n`std::visit` calls the right code for whichever type is inside. The **overloaded** trick builds a visitor from lambdas:\n\n```cpp\ntemplate <class... Fs> struct overloaded : Fs... { using Fs::operator()...; };\n\nstd::visit(overloaded{\n    [](int i) { std::cout << \"int \" << i; },\n    [](const std::string& s) { std::cout << \"text \" << s; },\n}, v);\n```\n\nVariants are great for messages, tokens and game events: no inheritance needed.\n",
+  "taskDescription": "Model game events with `using Event = std::variant<Move, Attack, Chat>;` where:\n\n- `struct Move { int dx, dy; };`\n- `struct Attack { std::string target; int damage; };`\n- `struct Chat { std::string text; };`\n\n1. `std::string describe(const Event& e)` → `\"move 1,-2\"`, `\"attack Orc for 7\"`, `\"chat: hi\"` (use `std::visit`)\n2. `int totalDamage(const std::vector<Event>& events)`\n3. `std::pair<int, int> finalPosition(const std::vector<Event>& events)` starting from (0, 0)\n",
+  "checklist": [
+    "Event variant",
+    "describe with std::visit",
+    "totalDamage",
+    "finalPosition"
+  ],
+  "starterCode": "#include <string>\n#include <utility>\n#include <variant>\n#include <vector>\n",
+  "hints": [
+    "`std::visit(overloaded{ [](const Move& m) { ... }, [](const Attack& a) { ... }, [](const Chat& c) { ... } }, e);`",
+    "totalDamage: `if (auto a = std::get_if<Attack>(&e)) total += a->damage;`"
+  ],
+  "solutionCode": "#include <string>\n#include <utility>\n#include <variant>\n#include <vector>\n\nstruct Move { int dx, dy; };\nstruct Attack { std::string target; int damage; };\nstruct Chat { std::string text; };\nusing Event = std::variant<Move, Attack, Chat>;\n\ntemplate <class... Fs>\nstruct overloaded : Fs... {\n    using Fs::operator()...;\n};\n\nstd::string describe(const Event& e) {\n    return std::visit(overloaded{\n        [](const Move& m) { return \"move \" + std::to_string(m.dx) + \",\" + std::to_string(m.dy); },\n        [](const Attack& a) { return \"attack \" + a.target + \" for \" + std::to_string(a.damage); },\n        [](const Chat& c) { return \"chat: \" + c.text; },\n    }, e);\n}\n\nint totalDamage(const std::vector<Event>& events) {\n    int total = 0;\n    for (const auto& e : events) {\n        if (auto a = std::get_if<Attack>(&e)) total += a->damage;\n    }\n    return total;\n}\n\nstd::pair<int, int> finalPosition(const std::vector<Event>& events) {\n    int x = 0, y = 0;\n    for (const auto& e : events) {\n        if (auto m = std::get_if<Move>(&e)) {\n            x += m->dx;\n            y += m->dy;\n        }\n    }\n    return {x, y};\n}\n",
+  "validation": {
+    "testCode": "std::vector<Event> sampleEvents() { return {Move{1, -2}, Attack{\"Orc\", 7}, Chat{\"hi\"}, Move{3, 3}, Attack{\"Bat\", 2}}; }\nTEST(\"describe\") { auto l = sampleEvents(); EQ(describe(l[0]), \"move 1,-2\"); EQ(describe(l[1]), \"attack Orc for 7\"); EQ(describe(l[2]), \"chat: hi\"); EXPECT(HAS(\"visit\"), \"Use std::visit.\"); }\nTEST(\"totalDamage\") { EQ(totalDamage(sampleEvents()), 9); }\nTEST(\"finalPosition\") { EQ(finalPosition(sampleEvents()), std::pair<int, int>{4, 1}); }\n"
+  },
+  "review": [
+    {
+      "id": "variant-visit-1",
+      "prompt": "What does this print?",
+      "code": "std::variant<int, char> v = 'x';\nstd::cout << v.index() << std::holds_alternative<int>(v);",
+      "options": [
+        "10",
+        "01",
+        "11",
+        "00"
+      ],
+      "answer": 0,
+      "explanation": "char is alternative 1; it doesn't hold an int.",
+      "checkOutput": true
+    },
+    {
+      "id": "variant-visit-2",
+      "prompt": "What does std::visit do?",
+      "options": [
+        "Copies a variant",
+        "Calls the visitor overload matching the type currently stored",
+        "Checks the size",
+        "Converts types"
+      ],
+      "answer": 1,
+      "explanation": "It dispatches on the active alternative."
+    }
+  ]
+}

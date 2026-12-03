@@ -1,0 +1,52 @@
+{
+  "id": "composition-mixins",
+  "moduleId": "js-classes-deep",
+  "order": 103,
+  "title": "Composition over Inheritance",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Has-a beats is-a\n\nDeep inheritance trees get messy: a `FlyingSwimmingRobotDog`? Instead, **compose** objects from small behaviours:\n\n```js\nconst canWalk = (self) => ({ walk: () => `${self.name} walks` });\nconst canSwim = (self) => ({ swim: () => `${self.name} swims` });\n\nfunction makeDuck(name) {\n  const self = { name };\n  return Object.assign(self, canWalk(self), canSwim(self));\n}\n```\n\nClasses can do this too, by holding other objects (an `Engine` inside a `Car`) and passing work to them.\n",
+  "taskDescription": "1. Write behaviour functions `canWalk`, `canSwim` and `canFly` that each take `self` and return an object with one method (`walk`, `swim`, `fly`) returning `\"NAME walks\"` etc.\n2. `makeAnimal(name, ...abilities)` builds an object with `name` plus every ability given\n3. `class Car` has an `engine` (a `class Engine` with `start()` returning `\"vroom\"` and a `running` flag); `car.start()` delegates to the engine and returns `\"NAME: vroom\"`; `car.isRunning` getter reads the engine\n",
+  "checklist": [
+    "Ability functions",
+    "makeAnimal",
+    "Car delegates to Engine"
+  ],
+  "starterCode": "const canWalk = (self) => ({});\n",
+  "hints": [
+    "`const canWalk = (self) => ({ walk: () => `${self.name} walks` });`",
+    "`const self = { name }; for (const a of abilities) Object.assign(self, a(self)); return self;`"
+  ],
+  "solutionCode": "const canWalk = (self) => ({ walk: () => `${self.name} walks` });\nconst canSwim = (self) => ({ swim: () => `${self.name} swims` });\nconst canFly = (self) => ({ fly: () => `${self.name} flies` });\n\nfunction makeAnimal(name, ...abilities) {\n  const self = { name };\n  for (const ability of abilities) Object.assign(self, ability(self));\n  return self;\n}\n\nclass Engine {\n  running = false;\n  start() {\n    this.running = true;\n    return \"vroom\";\n  }\n}\n\nclass Car {\n  constructor(name) {\n    this.name = name;\n    this.engine = new Engine();\n  }\n  start() {\n    return `${this.name}: ${this.engine.start()}`;\n  }\n  get isRunning() {\n    return this.engine.running;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"Ability functions\", () => eq(canFly({ name: \"Kite\" }).fly(), \"Kite flies\"));\ntest(\"makeAnimal\", () => {\n  const duck = makeAnimal(\"Duck\", canWalk, canSwim, canFly);\n  eq([duck.walk(), duck.swim(), duck.fly()], [\"Duck walks\", \"Duck swims\", \"Duck flies\"]);\n  const fish = makeAnimal(\"Fish\", canSwim);\n  eq(fish.walk, undefined);\n});\ntest(\"Car delegates to Engine\", () => { const c = new Car(\"Mini\"); eq(c.isRunning, false); eq(c.start(), \"Mini: vroom\"); eq(c.isRunning, true); assert(c.engine instanceof Engine); });\n"
+  },
+  "review": [
+    {
+      "id": "composition-mixins-1",
+      "prompt": "What does 'composition over inheritance' mean?",
+      "options": [
+        "Never use classes",
+        "Build objects from smaller parts instead of deep class trees",
+        "Use more extends",
+        "Copy code"
+      ],
+      "answer": 1,
+      "explanation": "Has-a instead of is-a."
+    },
+    {
+      "id": "composition-mixins-2",
+      "prompt": "What does this print?",
+      "code": "const o = Object.assign({ a: 1 }, { b: 2 }, { a: 3 });\nconsole.log(o.a + o.b);",
+      "options": [
+        "5",
+        "3",
+        "6",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "Later sources overwrite a.",
+      "checkOutput": true
+    }
+  ]
+}

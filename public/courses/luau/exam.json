@@ -1,0 +1,284 @@
+{
+  "title": "Luau Final Exam",
+  "timeLimitSeconds": 600,
+  "questionsPerAttempt": 5,
+  "passPercent": 80,
+  "pool": [
+    {
+      "id": "fizzbuzz-luau",
+      "topic": "basics",
+      "type": "practical",
+      "title": "FizzBuzz Table",
+      "prompt": "Write `fizzbuzz(n)`, which **returns** an array of strings from 1 to `n`: `\"Fizz\"` for multiples of 3, `\"Buzz\"` for multiples of 5, `\"FizzBuzz\"` for both, otherwise the number as a string.\n",
+      "starterCode": "local function fizzbuzz(n)\n\nend\n",
+      "solutionCode": "local function fizzbuzz(n)\n  local out = {}\n  for i = 1, n do\n    if i % 15 == 0 then out[i] = \"FizzBuzz\"\n    elseif i % 3 == 0 then out[i] = \"Fizz\"\n    elseif i % 5 == 0 then out[i] = \"Buzz\"\n    else out[i] = tostring(i) end\n  end\n  return out\nend\n",
+      "validation": {
+        "testCode": "test(\"fizzbuzz(15)\", function() eq(fizzbuzz(15), {\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\", \"Fizz\", \"7\", \"8\", \"Fizz\", \"Buzz\", \"11\", \"Fizz\", \"13\", \"14\", \"FizzBuzz\"}) end)\ntest(\"fizzbuzz(0)\", function() eq(fizzbuzz(0), {}) end)\n"
+      }
+    },
+    {
+      "id": "grade-calc",
+      "topic": "conditions",
+      "type": "practical",
+      "title": "Grade Calculator",
+      "prompt": "Write `grade(score)`: 90+ is `\"A\"`, 80+ `\"B\"`, 70+ `\"C\"`, 60+ `\"D\"`, otherwise `\"F\"`. Scores outside 0–100 return `nil`.\n",
+      "starterCode": "local function grade(score)\n\nend\n",
+      "solutionCode": "local function grade(score)\n  if score < 0 or score > 100 then return nil end\n  if score >= 90 then return \"A\"\n  elseif score >= 80 then return \"B\"\n  elseif score >= 70 then return \"C\"\n  elseif score >= 60 then return \"D\" end\n  return \"F\"\nend\n",
+      "validation": {
+        "testCode": "test(\"Grades\", function() eq({grade(95), grade(80), grade(79), grade(60), grade(12)}, {\"A\", \"B\", \"C\", \"D\", \"F\"}) end)\ntest(\"Out of range\", function() eq(grade(101), nil); eq(grade(-1), nil) end)\n"
+      }
+    },
+    {
+      "id": "debug-loop",
+      "topic": "loops",
+      "type": "debug",
+      "title": "Fix: Off-by-One Sum",
+      "prompt": "`sumTo(n)` should return 1 + 2 + … + n, and `countdown(n)` should return `{n, n-1, ..., 1}`. Both have bugs. Fix them.\n",
+      "starterCode": "local function sumTo(n)\n  local total = 0\n  for i = 1, n - 1 do\n    total += i\n  end\n  return total\nend\n\nlocal function countdown(n)\n  local out = {}\n  for i = n, 1 do\n    table.insert(out, i)\n  end\n  return out\nend\n",
+      "solutionCode": "local function sumTo(n)\n  local total = 0\n  for i = 1, n do\n    total += i\n  end\n  return total\nend\n\nlocal function countdown(n)\n  local out = {}\n  for i = n, 1, -1 do\n    table.insert(out, i)\n  end\n  return out\nend\n",
+      "validation": {
+        "testCode": "test(\"sumTo\", function() eq(sumTo(10), 55); eq(sumTo(1), 1) end)\ntest(\"countdown\", function() eq(countdown(4), {4, 3, 2, 1}) end)\n"
+      }
+    },
+    {
+      "id": "word-freq",
+      "topic": "tables",
+      "type": "practical",
+      "title": "Word Frequency",
+      "prompt": "Write `topWords(text, n)`: count words (letters only, lower-cased) and return the `n` most common as `\"word:count\"` strings, highest count first, ties broken alphabetically.\n",
+      "starterCode": "local function topWords(text, n)\n\nend\n",
+      "solutionCode": "local function topWords(text, n)\n  local counts = {}\n  for w in text:lower():gmatch(\"%a+\") do counts[w] = (counts[w] or 0) + 1 end\n  local rows = {}\n  for w, c in counts do table.insert(rows, { w = w, c = c }) end\n  table.sort(rows, function(a, b)\n    if a.c ~= b.c then return a.c > b.c end\n    return a.w < b.w\n  end)\n  local out = {}\n  for i = 1, math.min(n, #rows) do table.insert(out, rows[i].w .. \":\" .. rows[i].c) end\n  return out\nend\n",
+      "validation": {
+        "testCode": "test(\"topWords\", function() eq(topWords(\"The cat and the hat. THE end, and fin.\", 3), {\"the:3\", \"and:2\", \"cat:1\"}) end)\ntest(\"Small text\", function() eq(topWords(\"hi\", 5), {\"hi:1\"}) end)\n"
+      }
+    },
+    {
+      "id": "group-by",
+      "topic": "tables",
+      "type": "practical",
+      "title": "Group Players by Team",
+      "prompt": "Write `groupByTeam(players)`, where each player is `{name, team}`. Return a dictionary of team → array of names, in their original order.\n",
+      "starterCode": "local function groupByTeam(players)\n\nend\n",
+      "solutionCode": "local function groupByTeam(players)\n  local out = {}\n  for _, p in players do\n    out[p.team] = out[p.team] or {}\n    table.insert(out[p.team], p.name)\n  end\n  return out\nend\n",
+      "validation": {
+        "testCode": "test(\"groupByTeam\", function() eq(groupByTeam({{name = \"Ada\", team = \"Red\"}, {name = \"Bo\", team = \"Blue\"}, {name = \"Cy\", team = \"Red\"}}), {Red = {\"Ada\", \"Cy\"}, Blue = {\"Bo\"}}) end)\ntest(\"Empty\", function() eq(groupByTeam({}), {}) end)\n"
+      }
+    },
+    {
+      "id": "debug-table-ref",
+      "topic": "tables",
+      "type": "debug",
+      "title": "Fix: Shared Table Bug",
+      "prompt": "`makeTeams(count)` should create `count` **separate** empty roster tables, and `addPlayer` should only affect one team. Right now every team shares the same table. Fix it.\n",
+      "starterCode": "local function makeTeams(count)\n  local roster = {}\n  local teams = {}\n  for i = 1, count do\n    teams[i] = roster\n  end\n  return teams\nend\n\nlocal function addPlayer(teams, index, name)\n  table.insert(teams[index], name)\nend\n",
+      "solutionCode": "local function makeTeams(count)\n  local teams = {}\n  for i = 1, count do\n    teams[i] = {}\n  end\n  return teams\nend\n\nlocal function addPlayer(teams, index, name)\n  table.insert(teams[index], name)\nend\n",
+      "validation": {
+        "testCode": "test(\"Separate tables\", function() local t = makeTeams(2); addPlayer(t, 1, \"Ada\"); addPlayer(t, 2, \"Bo\"); eq(t, {{\"Ada\"}, {\"Bo\"}}) end)\n"
+      }
+    },
+    {
+      "id": "closure-counter",
+      "topic": "functions",
+      "type": "practical",
+      "title": "Counter Factory",
+      "prompt": "Write `makeCounter(start, step)` returning **three** functions: `inc()` (adds step and returns the new value), `get()` and `reset()` (back to start). Each counter has its own state.\n",
+      "starterCode": "local function makeCounter(start, step)\n\nend\n",
+      "solutionCode": "local function makeCounter(start, step)\n  local value = start\n  local function inc() value += step return value end\n  local function get() return value end\n  local function reset() value = start end\n  return inc, get, reset\nend\n",
+      "validation": {
+        "testCode": "test(\"Counter\", function() local inc, get, reset = makeCounter(10, 5); eq(inc(), 15); eq(inc(), 20); eq(get(), 20); reset(); eq(get(), 10) end)\ntest(\"Independent\", function() local a = makeCounter(0, 1); local b = makeCounter(0, 1); a(); a(); eq(b(), 1) end)\n"
+      }
+    },
+    {
+      "id": "varargs-stats",
+      "topic": "functions",
+      "type": "practical",
+      "title": "Stats from Varargs",
+      "prompt": "Write `stats(...)` that returns `min, max, average` of any number of numbers. With no arguments, return `nil`.\n",
+      "starterCode": "local function stats(...)\n\nend\n",
+      "solutionCode": "local function stats(...)\n  local n = select(\"#\", ...)\n  if n == 0 then return nil end\n  local args = { ... }\n  local lo, hi, total = math.huge, -math.huge, 0\n  for _, v in args do\n    lo = math.min(lo, v)\n    hi = math.max(hi, v)\n    total += v\n  end\n  return lo, hi, total / n\nend\n",
+      "validation": {
+        "testCode": "test(\"stats\", function() eq({stats(4, 8, 15, 16, 23, 42)}, {4, 42, 18}); eq({stats(7)}, {7, 7, 7}) end)\ntest(\"No args\", function() eq(stats(), nil) end)\n"
+      }
+    },
+    {
+      "id": "recursion-flatten",
+      "topic": "functions",
+      "type": "practical",
+      "title": "Flatten Nested Tables",
+      "prompt": "Write `flatten(t)` that returns a single flat array from arbitrarily nested arrays, using recursion: `flatten({1, {2, {3, 4}}, 5})` → `{1, 2, 3, 4, 5}`.\n",
+      "starterCode": "local function flatten(t)\n\nend\n",
+      "solutionCode": "local function flatten(t)\n  local out = {}\n  local function walk(list)\n    for _, v in list do\n      if type(v) == \"table\" then walk(v) else table.insert(out, v) end\n    end\n  end\n  walk(t)\n  return out\nend\n",
+      "validation": {
+        "testCode": "test(\"flatten\", function() eq(flatten({1, {2, {3, 4}}, 5}), {1, 2, 3, 4, 5}); eq(flatten({{}, {{\"a\"}}}), {\"a\"}) end)\n"
+      }
+    },
+    {
+      "id": "map-filter",
+      "topic": "higher-order",
+      "type": "practical",
+      "title": "Shop Filter Pipeline",
+      "prompt": "Write `affordable(items, budget)`: items are `{name, price}`. Return the names of items costing at most `budget`, sorted by price (cheapest first), ties by name.\n",
+      "starterCode": "local function affordable(items, budget)\n\nend\n",
+      "solutionCode": "local function affordable(items, budget)\n  local picked = {}\n  for _, item in items do\n    if item.price <= budget then table.insert(picked, item) end\n  end\n  table.sort(picked, function(a, b)\n    if a.price ~= b.price then return a.price < b.price end\n    return a.name < b.name\n  end)\n  local names = {}\n  for _, item in picked do table.insert(names, item.name) end\n  return names\nend\n",
+      "validation": {
+        "testCode": "test(\"affordable\", function() eq(affordable({{name = \"Sword\", price = 50}, {name = \"Bow\", price = 30}, {name = \"Axe\", price = 30}, {name = \"Crown\", price = 999}}, 60), {\"Axe\", \"Bow\", \"Sword\"}) end)\n"
+      }
+    },
+    {
+      "id": "pcall-safe",
+      "topic": "errors",
+      "type": "practical",
+      "title": "Safe Division",
+      "prompt": "Write `safeDivide(a, b)` that **errors** with `\"Cannot divide by zero\"` when `b` is 0 (use `error(msg, 0)` so no position is added). Then write `tryDivide(a, b)` that uses `pcall` and returns `true, result` or `false, message`.\n",
+      "starterCode": "local function safeDivide(a, b)\n\nend\n\nlocal function tryDivide(a, b)\n\nend\n",
+      "solutionCode": "local function safeDivide(a, b)\n  if b == 0 then error(\"Cannot divide by zero\", 0) end\n  return a / b\nend\n\nlocal function tryDivide(a, b)\n  return pcall(safeDivide, a, b)\nend\n",
+      "validation": {
+        "testCode": "test(\"safeDivide\", function() eq(safeDivide(10, 4), 2.5); eq(throws(function() safeDivide(1, 0) end), \"Cannot divide by zero\") end)\ntest(\"tryDivide\", function() eq({tryDivide(9, 3)}, {true, 3}); eq({tryDivide(1, 0)}, {false, \"Cannot divide by zero\"}) end)\n"
+      }
+    },
+    {
+      "id": "debug-pcall",
+      "topic": "errors",
+      "type": "debug",
+      "title": "Fix: Validation Crash",
+      "prompt": "`loadSettings(raw)` should return a settings table, using defaults for missing values and **never crash**. If `raw.volume` isn't a number between 0 and 1, use the default. Right now it crashes on bad input. Fix it.\n",
+      "starterCode": "local DEFAULTS = { volume = 0.5, name = \"Player\" }\n\nlocal function loadSettings(raw)\n  local settings = {}\n  settings.volume = math.clamp(raw.volume, 0, 1)\n  settings.name = raw.name\n  return settings\nend\n",
+      "solutionCode": "local DEFAULTS = { volume = 0.5, name = \"Player\" }\n\nlocal function loadSettings(raw)\n  raw = if type(raw) == \"table\" then raw else {}\n  local settings = {}\n  local v = raw.volume\n  settings.volume = if type(v) == \"number\" and v >= 0 and v <= 1 then v else DEFAULTS.volume\n  settings.name = if type(raw.name) == \"string\" then raw.name else DEFAULTS.name\n  return settings\nend\n",
+      "validation": {
+        "testCode": "test(\"Good input\", function() eq(loadSettings({volume = 0.2, name = \"Ada\"}), {volume = 0.2, name = \"Ada\"}) end)\ntest(\"Bad input\", function() eq(loadSettings({volume = \"loud\"}), {volume = 0.5, name = \"Player\"}); eq(loadSettings({volume = 7}), {volume = 0.5, name = \"Player\"}); eq(loadSettings(nil), {volume = 0.5, name = \"Player\"}) end)\n"
+      }
+    },
+    {
+      "id": "class-bank",
+      "topic": "oop",
+      "type": "practical",
+      "title": "Bank Account Class",
+      "prompt": "Create a `Account` class: `Account.new(owner, balance)`, `:deposit(n)`, `:withdraw(n)` (returns `false` without changing anything if there isn't enough money, otherwise `true`), and a `__tostring` of `\"Ada: 50\"`.\n",
+      "starterCode": "local Account = {}\nAccount.__index = Account\n",
+      "solutionCode": "local Account = {}\nAccount.__index = Account\n\nfunction Account.new(owner, balance)\n  return setmetatable({ owner = owner, balance = balance or 0 }, Account)\nend\n\nfunction Account:deposit(n)\n  self.balance += n\nend\n\nfunction Account:withdraw(n)\n  if n > self.balance then return false end\n  self.balance -= n\n  return true\nend\n\nAccount.__tostring = function(a)\n  return a.owner .. \": \" .. a.balance\nend\n",
+      "validation": {
+        "testCode": "test(\"Account\", function() local a = Account.new(\"Ada\", 50); a:deposit(25); eq(a:withdraw(100), false); eq(a:withdraw(30), true); eq(tostring(a), \"Ada: 45\") end)\ntest(\"Separate instances\", function() local a, b = Account.new(\"A\", 1), Account.new(\"B\", 2); a:deposit(10); eq(b.balance, 2) end)\n"
+      }
+    },
+    {
+      "id": "inheritance-pets",
+      "topic": "oop",
+      "type": "practical",
+      "title": "Inheritance: Enemies",
+      "prompt": "Make an `Enemy` base class (`Enemy.new(name, hp)`, `:describe()` → `\"Goblin (30 hp)\"`), and a `Boss` subclass (`Boss.new(name, hp, phase)`) whose `describe` adds `\" [phase 2]\"`. Bosses must still be able to use `Enemy` methods like `:takeDamage(n)`.\n",
+      "starterCode": "local Enemy = {}\nEnemy.__index = Enemy\n\nlocal Boss = setmetatable({}, { __index = Enemy })\nBoss.__index = Boss\n",
+      "solutionCode": "local Enemy = {}\nEnemy.__index = Enemy\n\nfunction Enemy.new(name, hp)\n  return setmetatable({ name = name, hp = hp }, Enemy)\nend\n\nfunction Enemy:describe()\n  return `{self.name} ({self.hp} hp)`\nend\n\nfunction Enemy:takeDamage(n)\n  self.hp = math.max(0, self.hp - n)\nend\n\nlocal Boss = setmetatable({}, { __index = Enemy })\nBoss.__index = Boss\n\nfunction Boss.new(name, hp, phase)\n  local self = Enemy.new(name, hp)\n  self.phase = phase\n  return setmetatable(self, Boss)\nend\n\nfunction Boss:describe()\n  return Enemy.describe(self) .. ` [phase {self.phase}]`\nend\n",
+      "validation": {
+        "testCode": "test(\"Enemy\", function() eq(Enemy.new(\"Goblin\", 30):describe(), \"Goblin (30 hp)\") end)\ntest(\"Boss\", function() local b = Boss.new(\"Dragon\", 500, 2); b:takeDamage(100); eq(b:describe(), \"Dragon (400 hp) [phase 2]\") end)\n"
+      }
+    },
+    {
+      "id": "metamethod-money",
+      "topic": "oop",
+      "type": "practical",
+      "title": "Metamethods: Money",
+      "prompt": "Create `Money.new(pence)` with `+` (adds two Money values), `==`, `<`, and `__tostring` giving `\"£3.05\"` (always two decimal places).\n",
+      "starterCode": "local Money = {}\nMoney.__index = Money\n",
+      "solutionCode": "local Money = {}\nMoney.__index = Money\n\nfunction Money.new(pence)\n  return setmetatable({ pence = pence }, Money)\nend\n\nMoney.__add = function(a, b) return Money.new(a.pence + b.pence) end\nMoney.__eq = function(a, b) return a.pence == b.pence end\nMoney.__lt = function(a, b) return a.pence < b.pence end\nMoney.__tostring = function(m) return string.format(\"£%d.%02d\", m.pence // 100, m.pence % 100) end\n",
+      "validation": {
+        "testCode": "test(\"Money\", function() local a, b = Money.new(250), Money.new(55); eq(tostring(a + b), \"£3.05\"); eq(a + b == Money.new(305), true); eq(b < a, true); eq(tostring(Money.new(7)), \"£0.07\") end)\n"
+      }
+    },
+    {
+      "id": "signal-exam",
+      "topic": "patterns",
+      "type": "practical",
+      "title": "Build a Signal",
+      "prompt": "Write `Signal.new()` with `:Connect(fn)` (returns a connection with `:Disconnect()`), `:Fire(...)` (calls every listener with the arguments) and `:Once(fn)` (disconnects itself after the first fire).\n",
+      "starterCode": "local Signal = {}\nSignal.__index = Signal\n",
+      "solutionCode": "local Signal = {}\nSignal.__index = Signal\n\nfunction Signal.new()\n  return setmetatable({ listeners = {} }, Signal)\nend\n\nfunction Signal:Connect(fn)\n  table.insert(self.listeners, fn)\n  local listeners = self.listeners\n  return {\n    Disconnect = function()\n      local i = table.find(listeners, fn)\n      if i then table.remove(listeners, i) end\n    end,\n  }\nend\n\nfunction Signal:Fire(...)\n  for _, fn in table.clone(self.listeners) do fn(...) end\nend\n\nfunction Signal:Once(fn)\n  local conn\n  conn = self:Connect(function(...)\n    conn:Disconnect()\n    fn(...)\n  end)\n  return conn\nend\n",
+      "validation": {
+        "testCode": "test(\"Connect & Fire\", function() local s = Signal.new(); local got = {}; local c = s:Connect(function(a, b) table.insert(got, a + b) end); s:Fire(1, 2); c:Disconnect(); s:Fire(5, 5); eq(got, {3}) end)\ntest(\"Once\", function() local s = Signal.new(); local n = 0; s:Once(function() n += 1 end); s:Fire(); s:Fire(); eq(n, 1) end)\n"
+      }
+    },
+    {
+      "id": "state-machine-exam",
+      "topic": "patterns",
+      "type": "practical",
+      "title": "Door State Machine",
+      "prompt": "Write `Door.new()` starting in `\"closed\"`. `:send(event)` changes state using these rules and returns the new state, or `nil` (state unchanged) for invalid events:\n\n- closed + `open` → open, open + `close` → closed\n- closed + `lock` → locked, locked + `unlock` → closed\n",
+      "starterCode": "local Door = {}\nDoor.__index = Door\n",
+      "solutionCode": "local Door = {}\nDoor.__index = Door\n\nlocal RULES = {\n  closed = { open = \"open\", lock = \"locked\" },\n  open = { close = \"closed\" },\n  locked = { unlock = \"closed\" },\n}\n\nfunction Door.new()\n  return setmetatable({ state = \"closed\" }, Door)\nend\n\nfunction Door:send(event)\n  local nextState = RULES[self.state][event]\n  if not nextState then return nil end\n  self.state = nextState\n  return nextState\nend\n",
+      "validation": {
+        "testCode": "test(\"Door\", function() local d = Door.new(); eq(d:send(\"lock\"), \"locked\"); eq(d:send(\"open\"), nil); eq(d.state, \"locked\"); eq(d:send(\"unlock\"), \"closed\"); eq(d:send(\"open\"), \"open\"); eq(d:send(\"lock\"), nil) end)\n"
+      }
+    },
+    {
+      "id": "cooldown-exam",
+      "topic": "tasks",
+      "type": "practical",
+      "title": "Ability Cooldown",
+      "prompt": "Write `makeAbility(cooldown)` returning a function `use()`: it returns `true` and starts the cooldown if ready, otherwise `false`. Use `time()` to measure (it's simulated, and `task.wait` advances it).\n",
+      "starterCode": "local function makeAbility(cooldown)\n\nend\n",
+      "solutionCode": "local function makeAbility(cooldown)\n  local readyAt = 0\n  return function()\n    if time() < readyAt then return false end\n    readyAt = time() + cooldown\n    return true\n  end\nend\n",
+      "validation": {
+        "testCode": "test(\"Cooldown\", function() local use = makeAbility(3); eq(use(), true); eq(use(), false); task.wait(2); eq(use(), false); task.wait(1.5); eq(use(), true) end)\n"
+      }
+    },
+    {
+      "id": "coroutine-gen",
+      "topic": "tasks",
+      "type": "practical",
+      "title": "Wave Generator",
+      "prompt": "Write `waves(count)` using `coroutine.wrap`: each call returns the next wave as `{wave = i, enemies = i * 3}`, and `nil` after the last wave.\n",
+      "starterCode": "local function waves(count)\n\nend\n",
+      "solutionCode": "local function waves(count)\n  return coroutine.wrap(function()\n    for i = 1, count do\n      coroutine.yield({ wave = i, enemies = i * 3 })\n    end\n    return nil\n  end)\nend\n",
+      "validation": {
+        "testCode": "test(\"waves\", function() local nextWave = waves(2); eq(nextWave(), {wave = 1, enemies = 3}); eq(nextWave(), {wave = 2, enemies = 6}); eq(nextWave(), nil) end)\ntest(\"Uses coroutines\", function() expect(SOURCE:find(\"coroutine\"), \"Use coroutine.wrap.\") end)\n"
+      }
+    },
+    {
+      "id": "pattern-parse",
+      "topic": "strings",
+      "type": "practical",
+      "title": "Parse Trade Offers",
+      "prompt": "Write `parseOffer(text)` for messages like `\"trade 3 apple for 1 gem\"`. Return `{give = {item, qty}, get = {item, qty}}` with numeric quantities, or `nil` if the message doesn't match. Be case-insensitive.\n",
+      "starterCode": "local function parseOffer(text)\n\nend\n",
+      "solutionCode": "local function parseOffer(text)\n  local q1, item1, q2, item2 = text:lower():match(\"^%s*trade%s+(%d+)%s+(%a+)%s+for%s+(%d+)%s+(%a+)%s*$\")\n  if not q1 then return nil end\n  return {\n    give = { item = item1, qty = tonumber(q1) },\n    get = { item = item2, qty = tonumber(q2) },\n  }\nend\n",
+      "validation": {
+        "testCode": "test(\"parseOffer\", function() eq(parseOffer(\"Trade 3 Apple for 1 gem\"), {give = {item = \"apple\", qty = 3}, get = {item = \"gem\", qty = 1}}) end)\ntest(\"Bad input\", function() eq(parseOffer(\"trade apple for gem\"), nil); eq(parseOffer(\"hello\"), nil) end)\n"
+      }
+    },
+    {
+      "id": "debug-strings",
+      "topic": "strings",
+      "type": "debug",
+      "title": "Fix: Formatting Bugs",
+      "prompt": "`formatTime(seconds)` should return `\"mm:ss\"` (e.g. `125` → `\"02:05\"`) and `title(s)` should capitalise each word. Both are broken. Fix them.\n",
+      "starterCode": "local function formatTime(seconds)\n  return string.format(\"%d:%d\", seconds / 60, seconds % 60)\nend\n\nlocal function title(s)\n  return s:gsub(\"%a+\", function(w) return w:sub(1, 1):upper() .. w:sub(2) end)\nend\n",
+      "solutionCode": "local function formatTime(seconds)\n  return string.format(\"%02d:%02d\", seconds // 60, seconds % 60)\nend\n\nlocal function title(s)\n  return (s:gsub(\"%a+\", function(w) return w:sub(1, 1):upper() .. w:sub(2):lower() end))\nend\n",
+      "validation": {
+        "testCode": "test(\"formatTime\", function() eq(formatTime(125), \"02:05\"); eq(formatTime(9), \"00:09\") end)\ntest(\"title\", function() eq({title(\"hello wORLD\")}, {\"Hello World\"}) end)\n"
+      }
+    },
+    {
+      "id": "bfs-exam",
+      "topic": "algorithms",
+      "type": "practical",
+      "title": "Flood Fill",
+      "prompt": "Write `regionSize(grid, x, y)`: `grid` is an array of strings. Return how many cells are connected (up, down, left, right) to `(x, y)` with the **same character**, including the start cell.\n",
+      "starterCode": "local function regionSize(grid, x, y)\n\nend\n",
+      "solutionCode": "local function regionSize(grid, x, y)\n  local target = grid[y]:sub(x, x)\n  local seen = {}\n  local stack = { { x, y } }\n  local count = 0\n  while #stack > 0 do\n    local cell = table.remove(stack)\n    local cx, cy = cell[1], cell[2]\n    local key = cx .. \",\" .. cy\n    local row = grid[cy]\n    if not seen[key] and row and cx >= 1 and cx <= #row and row:sub(cx, cx) == target then\n      seen[key] = true\n      count += 1\n      table.insert(stack, { cx + 1, cy })\n      table.insert(stack, { cx - 1, cy })\n      table.insert(stack, { cx, cy + 1 })\n      table.insert(stack, { cx, cy - 1 })\n    end\n  end\n  return count\nend\n",
+      "validation": {
+        "testCode": "local g = {\"aab\", \"abb\", \"ccb\"}\ntest(\"regionSize\", function() eq(regionSize(g, 1, 1), 3); eq(regionSize(g, 3, 1), 4); eq(regionSize(g, 1, 3), 2) end)\n"
+      }
+    },
+    {
+      "id": "memo-exam",
+      "topic": "algorithms",
+      "type": "practical",
+      "title": "Memoised Paths",
+      "prompt": "Write `gridPaths(w, h)`: the number of paths from the top-left to the bottom-right of a `w × h` grid of cells, moving only right or down. It must be fast for `gridPaths(16, 16)`: the plain recursive version makes over 100 million calls, so use memoisation or a table.\n",
+      "starterCode": "local function gridPaths(w, h)\n\nend\n",
+      "solutionCode": "local cache = {}\n\nlocal function gridPaths(w, h)\n  if w == 1 or h == 1 then return 1 end\n  local key = w .. \"x\" .. h\n  if cache[key] then return cache[key] end\n  local result = gridPaths(w - 1, h) + gridPaths(w, h - 1)\n  cache[key] = result\n  return result\nend\n",
+      "validation": {
+        "testCode": "test(\"Small\", function() eq(gridPaths(2, 2), 2); eq(gridPaths(3, 3), 6) end)\ntest(\"Fast\", function() eq(gridPaths(16, 16), 155117520) end)\n"
+      }
+    }
+  ]
+}

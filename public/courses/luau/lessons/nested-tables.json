@@ -1,0 +1,51 @@
+{
+  "id": "nested-tables",
+  "moduleId": "luau-dictionaries",
+  "order": 33,
+  "title": "Nested Data",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Structuring game data\n\nReal data nests tables inside tables:\n\n```lua\nlocal save = {\n  player = { name = \"Ada\", stats = { hp = 100, mp = 30 } },\n  inventory = {\n    { id = \"sword\", qty = 1 },\n    { id = \"potion\", qty = 5 },\n  },\n  quests = { tutorial = \"done\", dragon = \"active\" },\n}\n\nprint(save.player.stats.hp)          --> 100\nprint(save.inventory[2].id)          --> potion\n```\n\nRead deep paths **safely**: if any step is `nil`, indexing it errors. Check as you go:\n\n```lua\nlocal hp = save.player and save.player.stats and save.player.stats.hp\n```\n",
+  "taskDescription": "1. `totalItems(save)` adds up every `qty` in `save.inventory`\n2. `addItem(save, id, qty)` increases the qty if that item exists, or appends `{ id = id, qty = qty }`\n3. `getPath(t, path)` follows a dotted path like `\"player.stats.hp\"`, returning `nil` if any step is missing (never erroring)\n",
+  "checklist": [
+    "totalItems",
+    "addItem",
+    "getPath"
+  ],
+  "starterCode": "local function totalItems(save)\n\nend\n\nlocal function addItem(save, id, qty)\n\nend\n\nlocal function getPath(t, path)\n\nend\n",
+  "hints": [
+    "getPath: `local current = t for _, key in path:split(\".\") do if type(current) ~= \"table\" then return nil end current = current[key] end return current`"
+  ],
+  "solutionCode": "local function totalItems(save)\n  local total = 0\n  for _, item in save.inventory do total += item.qty end\n  return total\nend\n\nlocal function addItem(save, id, qty)\n  for _, item in save.inventory do\n    if item.id == id then\n      item.qty += qty\n      return\n    end\n  end\n  table.insert(save.inventory, { id = id, qty = qty })\nend\n\nlocal function getPath(t, path)\n  local current = t\n  for _, key in path:split(\".\") do\n    if type(current) ~= \"table\" then return nil end\n    current = current[key]\n  end\n  return current\nend\n",
+  "validation": {
+    "testCode": "local function make() return { player = { name = \"Ada\", stats = { hp = 100 } }, inventory = { { id = \"sword\", qty = 1 }, { id = \"potion\", qty = 5 } } } end\ntest(\"totalItems\", function() eq(totalItems(make()), 6) end)\ntest(\"addItem\", function() local s = make(); addItem(s, \"potion\", 2); addItem(s, \"shield\", 1); eq(s.inventory, { { id = \"sword\", qty = 1 }, { id = \"potion\", qty = 7 }, { id = \"shield\", qty = 1 } }) end)\ntest(\"getPath\", function() local s = make(); eq(getPath(s, \"player.stats.hp\"), 100); eq(getPath(s, \"player.pet.name\"), nil); eq(getPath(s, \"player.name.first\"), nil) end)\n"
+  },
+  "review": [
+    {
+      "id": "nested-tables-1",
+      "prompt": "What does this print?",
+      "code": "local d = {a = {b = {c = 7}}}\nprint(d.a.b.c, d.x and d.x.y)",
+      "options": [
+        "7\tnil",
+        "7\tError",
+        "nil\tnil",
+        "7\tfalse"
+      ],
+      "answer": 0,
+      "explanation": "and stops at the missing d.x.",
+      "checkOutput": true
+    },
+    {
+      "id": "nested-tables-2",
+      "prompt": "What happens when you index nil, e.g. nil.x?",
+      "options": [
+        "You get nil",
+        "An error: attempt to index nil",
+        "You get 0",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Check each step first."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "closures-deep",
+  "moduleId": "js-functions-deep",
+  "order": 48,
+  "title": "Closures in Practice",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions that remember\n\nA function keeps access to the variables around where it was **created**, even after that outer function has finished:\n\n```js\nfunction makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\nconst next = makeCounter();\nnext(); next();   // 2\n```\n\nEach call to `makeCounter` makes a separate `count`. Closures give you **private state** without classes, and they power callbacks, event handlers and many library functions.\n",
+  "taskDescription": "1. `makeAccumulator(start)` returns a function that adds its argument to a running total and returns it\n2. `once(fn)` returns a function that calls `fn` the first time only, then keeps returning that first result\n3. `makeRateLimiter(max)` returns a function `tryAction()` that returns `true` for the first `max` calls and `false` after, plus a `reset()` method on that function\n4. `makeIdGenerator(prefix)` returns a function giving `\"prefix-1\"`, `\"prefix-2\"`, ...\n",
+  "checklist": [
+    "makeAccumulator",
+    "once",
+    "makeRateLimiter",
+    "makeIdGenerator"
+  ],
+  "starterCode": "function makeAccumulator(start) {\n\n}\n",
+  "hints": [
+    "once: `let called = false, result;`",
+    "Functions are objects, so `tryAction.reset = () => { used = 0; };` works"
+  ],
+  "solutionCode": "function makeAccumulator(start) {\n  let total = start;\n  return (n) => (total += n);\n}\n\nfunction once(fn) {\n  let called = false, result;\n  return (...args) => {\n    if (!called) {\n      called = true;\n      result = fn(...args);\n    }\n    return result;\n  };\n}\n\nfunction makeRateLimiter(max) {\n  let used = 0;\n  const tryAction = () => {\n    if (used >= max) return false;\n    used++;\n    return true;\n  };\n  tryAction.reset = () => { used = 0; };\n  return tryAction;\n}\n\nfunction makeIdGenerator(prefix) {\n  let n = 0;\n  return () => `${prefix}-${++n}`;\n}\n",
+  "validation": {
+    "testCode": "test(\"makeAccumulator\", () => { const a = makeAccumulator(10); a(5); eq(a(2), 17); const b = makeAccumulator(0); eq(b(1), 1); });\ntest(\"once\", () => { let calls = 0; const f = once((x) => { calls++; return x * 2; }); eq(f(5), 10); eq(f(99), 10); eq(calls, 1); });\ntest(\"makeRateLimiter\", () => { const t = makeRateLimiter(2); eq([t(), t(), t()], [true, true, false]); t.reset(); eq(t(), true); });\ntest(\"makeIdGenerator\", () => { const u = makeIdGenerator(\"user\"), o = makeIdGenerator(\"order\"); eq([u(), u(), o()], [\"user-1\", \"user-2\", \"order-1\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "closures-deep-1",
+      "prompt": "What does this print?",
+      "code": "function mk() { let n = 0; return () => ++n; }\nconst a = mk(), b = mk();\na(); a();\nconsole.log(b());",
+      "options": [
+        "1",
+        "3",
+        "2",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "Each call to mk has its own n.",
+      "checkOutput": true
+    },
+    {
+      "id": "closures-deep-2",
+      "prompt": "What does a closure capture?",
+      "options": [
+        "A copy of values at creation",
+        "The variables themselves from where it was created",
+        "Only globals",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Live variables, not snapshots."
+    }
+  ]
+}

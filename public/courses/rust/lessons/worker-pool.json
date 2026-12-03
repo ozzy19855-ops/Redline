@@ -1,0 +1,49 @@
+{
+  "id": "worker-pool",
+  "moduleId": "rust-concurrency",
+  "order": 70,
+  "title": "Project: A Worker Pool",
+  "xpReward": 40,
+  "estimatedMinutes": 25,
+  "theoryMarkdown": "# Putting concurrency together\n\nA **worker pool** keeps a fixed number of threads that take jobs from a shared queue:\n\n```\nmain ──jobs──▶ [ channel ] ──▶ worker 1 ┐\n                           ──▶ worker 2 ├──results──▶ main\n                           ──▶ worker 3 ┘\n```\n\nThe job receiver is shared between workers with `Arc<Mutex<Receiver<Job>>>`; each worker locks it just long enough to take one job. When the job sender is dropped, workers' `recv()` fails and they exit cleanly.\n",
+  "taskDescription": "Write `fn run_pool(workers: usize, jobs: Vec<u64>) -> (Vec<u64>, usize)`:\n\n- create a job channel and a result channel\n- spawn `workers` threads; each loops taking `(index, n)` jobs from the shared receiver until it closes, sending back `(index, collatz_steps(n), worker_id)`\n- send every job, drop the job sender, collect all results\n- return the step counts **in job order**, and how many distinct workers did at least one job\n\nAlso write `fn collatz_steps(n: u64) -> u64`.\n",
+  "checklist": [
+    "collatz_steps",
+    "All jobs processed in order",
+    "Several workers used"
+  ],
+  "starterCode": "use std::collections::HashSet;\nuse std::sync::mpsc;\nuse std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn collatz_steps(n: u64) -> u64 {\n    todo!()\n}\n\nfn run_pool(workers: usize, jobs: Vec<u64>) -> (Vec<u64>, usize) {\n    todo!()\n}\n",
+  "hints": [
+    "Worker loop: `loop { let job = rx.lock().unwrap().recv(); match job { Ok((i, n)) => res_tx.send((i, collatz_steps(n), id)).unwrap(), Err(_) => break } }`, the lock is released at the end of the `let` statement."
+  ],
+  "solutionCode": "use std::collections::HashSet;\nuse std::sync::mpsc;\nuse std::sync::{Arc, Mutex};\nuse std::thread;\n\nfn collatz_steps(n: u64) -> u64 {\n    let mut n = n;\n    let mut steps = 0;\n    while n > 1 {\n        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };\n        steps += 1;\n    }\n    steps\n}\n\nfn run_pool(workers: usize, jobs: Vec<u64>) -> (Vec<u64>, usize) {\n    let (job_tx, job_rx) = mpsc::channel::<(usize, u64)>();\n    let (res_tx, res_rx) = mpsc::channel::<(usize, u64, usize)>();\n    let job_rx = Arc::new(Mutex::new(job_rx));\n    let mut handles = Vec::new();\n    for id in 0..workers {\n        let rx = Arc::clone(&job_rx);\n        let tx = res_tx.clone();\n        handles.push(thread::spawn(move || loop {\n            let job = rx.lock().unwrap().recv();\n            match job {\n                Ok((i, n)) => {\n                    tx.send((i, collatz_steps(n), id)).unwrap();\n                    thread::yield_now();\n                }\n                Err(_) => break,\n            }\n        }));\n    }\n    drop(res_tx);\n    let count = jobs.len();\n    for (i, n) in jobs.into_iter().enumerate() {\n        job_tx.send((i, n)).unwrap();\n    }\n    drop(job_tx);\n    let mut results: Vec<(usize, u64, usize)> = res_rx.into_iter().collect();\n    for h in handles {\n        h.join().unwrap();\n    }\n    results.sort();\n    assert_eq!(results.len(), count);\n    let used: HashSet<usize> = results.iter().map(|r| r.2).collect();\n    (results.into_iter().map(|r| r.1).collect(), used.len())\n}\n",
+  "validation": {
+    "testCode": "check!(\"collatz_steps\", { eq!(collatz_steps(27), 111); eq!(collatz_steps(1), 0); });\ncheck!(\"Jobs in order\", { let jobs: Vec<u64> = (1..=200).collect(); let (steps, _) = run_pool(4, jobs.clone()); eq!(steps.len(), 200); eq!(steps[26], 111); eq!(steps[0], 0); });\ncheck!(\"Workers\", { let (_, used) = run_pool(3, (1..=3000).collect()); expect!(used >= 1 && used <= 3, \"Between 1 and 3 workers should do jobs.\"); expect!(has!(\"Arc\") && has!(\"Mutex\") && has!(\"mpsc\"), \"Share the job receiver with Arc<Mutex<..>>.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "worker-pool-1",
+      "prompt": "Why wrap the job Receiver in Arc<Mutex<..>>?",
+      "options": [
+        "Receivers are slow",
+        "A Receiver can't be cloned, so workers share one, taking turns via the lock",
+        "To make jobs ordered",
+        "It's required for channels"
+      ],
+      "answer": 1,
+      "explanation": "mpsc has a single consumer."
+    },
+    {
+      "id": "worker-pool-2",
+      "prompt": "How do workers know there are no more jobs?",
+      "options": [
+        "A special job",
+        "recv() returns Err once every job sender is dropped",
+        "A timeout",
+        "They don't"
+      ],
+      "answer": 1,
+      "explanation": "Closing the channel ends the loop."
+    }
+  ]
+}

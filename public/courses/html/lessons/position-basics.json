@@ -1,0 +1,51 @@
+{
+  "id": "position-basics",
+  "moduleId": "css-position",
+  "order": 36,
+  "title": "position: relative & absolute",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Taking control of placement\n\n| `position` | Behaviour |\n|---|---|\n| `static` | the default: normal flow |\n| `relative` | normal flow, but nudged with `top`/`left`/…, and it becomes an anchor for absolute children |\n| `absolute` | removed from the flow and placed relative to the nearest **positioned** ancestor |\n| `fixed` | placed relative to the viewport, so it stays put when you scroll |\n| `sticky` | normal until you scroll past it, then it sticks |\n\n```css\n.card { position: relative; }          /* the anchor */\n.badge {\n  position: absolute;\n  top: 8px;\n  right: 8px;                          /* 8px from the card's top-right corner */\n}\n```\n\n`inset: 0` is shorthand for `top: 0; right: 0; bottom: 0; left: 0;`.\n",
+  "taskDescription": "1. Make `.card` the positioning anchor (`relative`)\n2. Put `.badge` in the card's **top-right** corner: `10px` from the top and right\n3. Make `.overlay` cover the **whole** card exactly, using `inset: 0`\n4. Nudge `.nudge` `5px` down from where it would normally be, without affecting anything else\n",
+  "checklist": [
+    "Card is relative",
+    "Badge top-right",
+    "Overlay covers the card",
+    "Relative nudge"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Position</title>\n  </head>\n  <body>\n    <div class=\"card\" style=\"width: 300px; height: 200px; background: #eee; margin: 40px\">\n      <span class=\"badge\">New</span>\n      <div class=\"overlay\"></div>\n    </div>\n    <p><span class=\"nudge\">Nudged</span> text</p>\n  </body>\n</html>\n",
+  "hints": [
+    "`.badge { position: absolute; top: 10px; right: 10px; }`",
+    "`.overlay { position: absolute; inset: 0; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Position</title>\n    <style>\n      .card {\n        position: relative;\n      }\n\n      .badge {\n        position: absolute;\n        top: 10px;\n        right: 10px;\n      }\n\n      .overlay {\n        position: absolute;\n        inset: 0;\n        background: rgb(0 0 0 / 20%);\n      }\n\n      .nudge {\n        position: relative;\n        top: 5px;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"card\" style=\"width: 300px; height: 200px; background: #eee; margin: 40px\">\n      <span class=\"badge\">New</span>\n      <div class=\"overlay\"></div>\n    </div>\n    <p><span class=\"nudge\">Nudged</span> text</p>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Anchor\", () => eq(css(\".card\", \"position\"), \"relative\"));\ntest(\"Badge\", () => { const c = rect(\".card\"), b = rect(\".badge\"); eq(Math.round(b.top - c.top), 10, \"From the top\"); eq(Math.round(c.right - b.right), 10, \"From the right\"); });\ntest(\"Overlay\", () => { const c = rect(\".card\"), o = rect(\".overlay\"); eq([o.left, o.top, o.width, o.height].map(Math.round), [c.left, c.top, c.width, c.height].map(Math.round)); assert(/inset\\s*:\\s*0/.test(source), \"Use inset: 0.\"); });\ntest(\"Nudge\", () => { eq(css(\".nudge\", \"position\"), \"relative\"); eq(css(\".nudge\", \"top\"), \"5px\"); });\n"
+  },
+  "review": [
+    {
+      "id": "position-basics-1",
+      "prompt": "An absolute element is positioned relative to…",
+      "options": [
+        "The page always",
+        "Its nearest positioned ancestor",
+        "Its previous sibling",
+        "The mouse"
+      ],
+      "answer": 1,
+      "explanation": "The nearest ancestor with a position other than static."
+    },
+    {
+      "id": "position-basics-2",
+      "prompt": "What is inset: 0 shorthand for?",
+      "options": [
+        "margin: 0",
+        "top, right, bottom and left all 0",
+        "padding: 0",
+        "z-index: 0"
+      ],
+      "answer": 1,
+      "explanation": "inset sets all four offsets."
+    }
+  ]
+}

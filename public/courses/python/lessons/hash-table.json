@@ -1,0 +1,53 @@
+{
+  "id": "hash-table",
+  "moduleId": "ds-from-scratch",
+  "order": 249,
+  "title": "How Dicts Work: Hash Tables",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Buckets and hashes\n\nA dict is a **hash table**. `hash(key)` turns the key into a number; that number picks a **bucket**. Looking up a key jumps straight to its bucket instead of searching everything.\n\nTwo keys can land in the same bucket (a **collision**), so each bucket holds a small list of `(key, value)` pairs. When the table gets too full, it **grows** and re-sorts every pair into new buckets.\n\nThis is why dict keys must be hashable (unchanging): if a key changed, its hash would point to the wrong bucket.\n",
+  "taskDescription": "Write `class HashMap` with a list of buckets (start with 8), without using a dict internally:\n\n1. `put(key, value)` adds or updates; `get(key, default=None)`\n2. `delete(key)` removes it or raises `KeyError`\n3. `__len__` counts pairs\n4. when `len > 0.75 × buckets`, double the buckets and re-insert everything\n5. `keys()` returns all keys (any order)\n",
+  "checklist": [
+    "put and get",
+    "Updating",
+    "delete",
+    "Grows when full",
+    "No dict used"
+  ],
+  "starterCode": "class HashMap:\n    def __init__(self):\n        self.buckets = [[] for _ in range(8)]\n        self.size = 0\n",
+  "hints": [
+    "`bucket = self.buckets[hash(key) % len(self.buckets)]`",
+    "put: if the key is already in the bucket, replace that pair; otherwise append and grow if needed",
+    "grow: save all pairs, make twice as many empty buckets, reset size, put each pair again"
+  ],
+  "solutionCode": "class HashMap:\n    def __init__(self):\n        self.buckets = [[] for _ in range(8)]\n        self.size = 0\n\n    def _bucket(self, key):\n        return self.buckets[hash(key) % len(self.buckets)]\n\n    def put(self, key, value):\n        bucket = self._bucket(key)\n        for i, (k, _) in enumerate(bucket):\n            if k == key:\n                bucket[i] = (key, value)\n                return\n        bucket.append((key, value))\n        self.size += 1\n        if self.size > 0.75 * len(self.buckets):\n            self._grow()\n\n    def _grow(self):\n        pairs = [pair for bucket in self.buckets for pair in bucket]\n        self.buckets = [[] for _ in range(len(self.buckets) * 2)]\n        self.size = 0\n        for k, v in pairs:\n            self.put(k, v)\n\n    def get(self, key, default=None):\n        for k, v in self._bucket(key):\n            if k == key:\n                return v\n        return default\n\n    def delete(self, key):\n        bucket = self._bucket(key)\n        for i, (k, _) in enumerate(bucket):\n            if k == key:\n                del bucket[i]\n                self.size -= 1\n                return\n        raise KeyError(key)\n\n    def __len__(self):\n        return self.size\n\n    def keys(self):\n        return [k for bucket in self.buckets for k, _ in bucket]\n",
+  "validation": {
+    "testCode": "def test_put_get():\n    \"\"\"put and get\"\"\"\n    m = HashMap()\n    m.put(\"a\", 1)\n    m.put((\"x\", 2), \"tuple key\")\n    assert m.get(\"a\") == 1 and m.get((\"x\", 2)) == \"tuple key\" and m.get(\"zz\") is None and m.get(\"zz\", 0) == 0\n\ndef test_update():\n    \"\"\"Updating\"\"\"\n    m = HashMap()\n    m.put(\"a\", 1)\n    m.put(\"a\", 2)\n    assert m.get(\"a\") == 2 and len(m) == 1\n\ndef test_delete():\n    \"\"\"delete\"\"\"\n    m = HashMap()\n    m.put(\"a\", 1)\n    m.delete(\"a\")\n    assert len(m) == 0 and m.get(\"a\") is None\n    try:\n        m.delete(\"a\")\n    except KeyError:\n        pass\n    else:\n        assert False\n\ndef test_grow():\n    \"\"\"Grows when full\"\"\"\n    m = HashMap()\n    for i in range(100):\n        m.put(f\"k{i}\", i)\n    assert len(m) == 100 and len(m.buckets) >= 128 and all(m.get(f\"k{i}\") == i for i in range(100)) and sorted(m.keys()) == sorted(f\"k{i}\" for i in range(100))\n\ndef test_no_dict():\n    \"\"\"No dict used\"\"\"\n    assert \"{}\" not in CODE and \"dict(\" not in CODE\n"
+  },
+  "review": [
+    {
+      "id": "hash-table-1",
+      "prompt": "What is a hash collision?",
+      "options": [
+        "A crash",
+        "Two keys landing in the same bucket",
+        "A duplicate key",
+        "A deleted key"
+      ],
+      "answer": 1,
+      "explanation": "Buckets hold several pairs to cope."
+    },
+    {
+      "id": "hash-table-2",
+      "prompt": "Why can't a list be a dict key?",
+      "options": [
+        "Lists are too long",
+        "Lists can change, so their hash wouldn't stay valid",
+        "Lists are slow",
+        "It's a bug"
+      ],
+      "answer": 1,
+      "explanation": "Keys must be hashable."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "assertion-functions",
+  "moduleId": "ts-guards",
+  "order": 33,
+  "title": "Assertion Functions",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# asserts: narrow or throw\n\nAn **assertion function** throws if a condition fails. Afterwards TypeScript knows the condition is true:\n\n```ts\nfunction assertIsDefined<T>(value: T): asserts value is NonNullable<T> {\n  if (value == null) throw new Error(\"Value is missing\");\n}\n\nconst el = document.getElementById(\"app\");   // HTMLElement | null\nassertIsDefined(el);\nel.innerHTML = \"hi\";                         // el: HTMLElement\n```\n\nSimple form, `asserts condition`:\n\n```ts\nfunction check(cond: unknown, msg: string): asserts cond {\n  if (!cond) throw new Error(msg);\n}\n```\n\nAssertion functions must be declared with `function` (or have an explicit type) to work.\n",
+  "taskDescription": "1. `function ensure(cond: unknown, msg: string): asserts cond` throws `Error(msg)` when `cond` is falsy\n2. `function assertNumber(x: unknown): asserts x is number` throws `TypeError(\"Expected a number\")`\n3. `addAll(values: unknown[]): number` asserts each value is a number and sums them\n",
+  "checklist": [
+    "ensure",
+    "assertNumber",
+    "addAll"
+  ],
+  "starterCode": "function ensure(cond: unknown, msg: string): asserts cond {\n\n}\n\nfunction assertNumber(x: unknown): asserts x is number {\n\n}\n\nfunction addAll(values: unknown[]): number {\n\n}\n",
+  "hints": [
+    "`if (!cond) throw new Error(msg);`",
+    "In addAll, call `assertNumber(v)` then `total += v`."
+  ],
+  "solutionCode": "function ensure(cond: unknown, msg: string): asserts cond {\n  if (!cond) throw new Error(msg);\n}\n\nfunction assertNumber(x: unknown): asserts x is number {\n  if (typeof x !== \"number\") throw new TypeError(\"Expected a number\");\n}\n\nfunction addAll(values: unknown[]): number {\n  let total = 0;\n  for (const v of values) {\n    assertNumber(v);\n    total += v;\n  }\n  return total;\n}\n",
+  "validation": {
+    "testCode": "test(\"ensure\", async () => { ensure(1, \"x\"); eq((await throwsError(() => ensure(\"\", \"empty\")))?.message, \"empty\"); });\ntest(\"assertNumber\", async () => { const e = await throwsError(() => assertNumber(\"1\")); assert(e instanceof TypeError, \"Throw a TypeError\"); eq(e?.message, \"Expected a number\"); });\ntest(\"addAll\", async () => { eq(addAll([1, 2, 3.5]), 6.5); eq((await throwsError(() => addAll([1, \"2\"])))?.message, \"Expected a number\"); });\naccepts(`const __v: unknown = 3; assertNumber(__v); __v.toFixed(1);`, \"After assertNumber, the value is a number\");\n"
+  },
+  "review": [
+    {
+      "id": "assertion-functions-1",
+      "prompt": "What does `asserts x is string` promise?",
+      "options": [
+        "Returns a string",
+        "If it returns at all, x is a string",
+        "x becomes a string",
+        "Nothing at runtime"
+      ],
+      "answer": 1,
+      "explanation": "It throws otherwise."
+    },
+    {
+      "id": "assertion-functions-2",
+      "prompt": "What is the difference from a type predicate?",
+      "options": [
+        "None",
+        "Predicates return a boolean; assertions throw instead",
+        "Assertions return booleans",
+        "Predicates throw"
+      ],
+      "answer": 1,
+      "explanation": "Use a predicate in an if, an assertion as a statement."
+    }
+  ]
+}

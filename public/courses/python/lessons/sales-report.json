@@ -1,0 +1,40 @@
+{
+  "id": "sales-report",
+  "moduleId": "data-structures",
+  "order": 132,
+  "title": "Practice: Sales Report",
+  "xpReward": 40,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Picking the right structure\n\nReal data problems usually need more than one tool:\n\n| Need | Reach for |\n|---|---|\n| Tally things | `Counter` |\n| Group things | `defaultdict(list)` / `defaultdict(set)` |\n| Process in order of arrival | `deque` |\n| Process by priority / top N | `heapq` |\n| Small fixed records | `namedtuple` / dataclass |\n\nThis lesson combines them on a small sales log.\n",
+  "taskDescription": "`sales` is a list of `(customer, product, units)` tuples. Build:\n\n1. `units_by_product`: a `Counter` of total units per product\n2. `buyers`: a `defaultdict(set)` of which customers bought each product\n3. `best_seller`: the product with the most units\n4. `loyal`: a sorted list of customers who bought **3 or more different** products\n",
+  "checklist": [
+    "Counter for units",
+    "defaultdict(set) for buyers",
+    "best_seller",
+    "loyal customers"
+  ],
+  "starterCode": "from collections import Counter, defaultdict\n\nsales = [\n    (\"ana\", \"tea\", 3), (\"ben\", \"coffee\", 1), (\"ana\", \"cake\", 2),\n    (\"cy\", \"tea\", 5), (\"ana\", \"coffee\", 2), (\"ben\", \"tea\", 1),\n    (\"cy\", \"cake\", 1), (\"cy\", \"juice\", 4), (\"ben\", \"coffee\", 2),\n]\n\n# Build units_by_product, buyers, best_seller and loyal\n",
+  "hints": [
+    "Loop once: `units_by_product[product] += units` and `buyers[product].add(customer)`.",
+    "`best_seller = units_by_product.most_common(1)[0][0]`",
+    "Count products per customer with another `defaultdict(set)`."
+  ],
+  "solutionCode": "from collections import Counter, defaultdict\n\nsales = [\n    (\"ana\", \"tea\", 3), (\"ben\", \"coffee\", 1), (\"ana\", \"cake\", 2),\n    (\"cy\", \"tea\", 5), (\"ana\", \"coffee\", 2), (\"ben\", \"tea\", 1),\n    (\"cy\", \"cake\", 1), (\"cy\", \"juice\", 4), (\"ben\", \"coffee\", 2),\n]\n\nunits_by_product = Counter()\nbuyers = defaultdict(set)\nproducts_by_customer = defaultdict(set)\nfor customer, product, units in sales:\n    units_by_product[product] += units\n    buyers[product].add(customer)\n    products_by_customer[customer].add(product)\n\nbest_seller = units_by_product.most_common(1)[0][0]\nloyal = sorted(c for c, products in products_by_customer.items() if len(products) >= 3)\n",
+  "validation": {
+    "testCode": "from collections import Counter as _C\n\ndef test_units():\n    \"\"\"units_by_product\"\"\"\n    assert isinstance(units_by_product, _C), \"Use a Counter.\"\n    assert dict(units_by_product) == {\"tea\": 9, \"coffee\": 5, \"cake\": 3, \"juice\": 4}, f\"Got {dict(units_by_product)!r}.\"\n\ndef test_buyers():\n    \"\"\"buyers\"\"\"\n    assert dict(buyers) == {\"tea\": {\"ana\", \"cy\", \"ben\"}, \"coffee\": {\"ben\", \"ana\"}, \"cake\": {\"ana\", \"cy\"}, \"juice\": {\"cy\"}}, f\"Got {dict(buyers)!r}.\"\n\ndef test_best_and_loyal():\n    \"\"\"best_seller and loyal\"\"\"\n    assert best_seller == \"tea\", f\"best_seller should be tea, got {best_seller!r}.\"\n    assert loyal == [\"ana\", \"cy\"], f\"loyal should be ['ana', 'cy'], got {loyal!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "sales-report-1",
+      "prompt": "You need units per product and the set of buyers per product. Which pair fits best?",
+      "options": [
+        "list and tuple",
+        "Counter and defaultdict(set)",
+        "deque and heapq",
+        "two plain dicts with if-checks"
+      ],
+      "answer": 1,
+      "explanation": "Counter tallies; defaultdict(set) collects unique values."
+    }
+  ]
+}

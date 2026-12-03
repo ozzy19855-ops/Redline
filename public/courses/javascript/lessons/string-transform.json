@@ -1,0 +1,57 @@
+{
+  "id": "string-transform",
+  "moduleId": "js-strings-deep",
+  "order": 17,
+  "title": "Changing Strings",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Making new strings\n\n```js\n\"  hi  \".trim();          // \"hi\"     (also trimStart, trimEnd)\n\"ab\".repeat(3);           // \"ababab\"\n\"7\".padStart(3, \"0\");     // \"007\"\n\"a-b-c\".replaceAll(\"-\", \"+\");  // \"a+b+c\"\n\"Hello\".toUpperCase();    // \"HELLO\"\n[...\"abc\"].reverse().join(\"\");   // \"cba\"\n```\n\n`replace` only changes the **first** match (unless you use a regex with `g`); `replaceAll` changes every one.\n",
+  "taskDescription": "1. `capitalise(text)` makes the first letter upper case and the rest lower case\n2. `titleCase(text)` capitalises every word\n3. `padId(n)` returns the number as a 5-digit string with leading zeros (`42` gives `\"00042\"`)\n4. `isPalindrome(text)` ignores case, spaces and punctuation (keep only letters and digits)\n5. `censor(text, word)` replaces every case-sensitive occurrence of `word` with the same number of `*`\n",
+  "checklist": [
+    "capitalise",
+    "titleCase",
+    "padId",
+    "isPalindrome",
+    "censor"
+  ],
+  "starterCode": "function capitalise(text) {\n\n}\n",
+  "hints": [
+    "`text[0].toUpperCase() + text.slice(1).toLowerCase()`",
+    "isPalindrome: `const clean = text.toLowerCase().replace(/[^a-z0-9]/g, \"\")`",
+    "censor: `text.replaceAll(word, \"*\".repeat(word.length))`"
+  ],
+  "solutionCode": "function capitalise(text) {\n  return text ? text[0].toUpperCase() + text.slice(1).toLowerCase() : \"\";\n}\n\nfunction titleCase(text) {\n  return text.split(\" \").map(capitalise).join(\" \");\n}\n\nfunction padId(n) {\n  return String(n).padStart(5, \"0\");\n}\n\nfunction isPalindrome(text) {\n  const clean = text.toLowerCase().replace(/[^a-z0-9]/g, \"\");\n  return clean === [...clean].reverse().join(\"\");\n}\n\nfunction censor(text, word) {\n  return text.replaceAll(word, \"*\".repeat(word.length));\n}\n",
+  "validation": {
+    "testCode": "test(\"capitalise\", () => { eq(capitalise(\"hELLO\"), \"Hello\"); eq(capitalise(\"\"), \"\"); });\ntest(\"titleCase\", () => eq(titleCase(\"the GREAT gatsby\"), \"The Great Gatsby\"));\ntest(\"padId\", () => { eq(padId(42), \"00042\"); eq(padId(123456), \"123456\"); });\ntest(\"isPalindrome\", () => { assert(isPalindrome(\"A man, a plan, a canal: Panama\")); assert(!isPalindrome(\"hello\")); });\ntest(\"censor\", () => eq(censor(\"darn it, darn\", \"darn\"), \"**** it, ****\"));\n"
+  },
+  "review": [
+    {
+      "id": "string-transform-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"5\".padStart(3, \"*\"));",
+      "options": [
+        "**5",
+        "5**",
+        "*5*",
+        "5"
+      ],
+      "answer": 0,
+      "explanation": "Pads on the left.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-transform-2",
+      "prompt": "What does this print?",
+      "code": "console.log(\"a.b.c\".replace(\".\", \"-\"));",
+      "options": [
+        "a-b.c",
+        "a-b-c",
+        "a.b-c",
+        "abc"
+      ],
+      "answer": 0,
+      "explanation": "replace only changes the first match.",
+      "checkOutput": true
+    }
+  ]
+}

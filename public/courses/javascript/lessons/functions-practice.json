@@ -1,0 +1,51 @@
+{
+  "id": "functions-practice",
+  "moduleId": "js-functions-deep",
+  "order": 50,
+  "title": "Practice: Event Scheduler",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Closures plus callbacks\n\nA tiny scheduler stores callbacks and runs them later. It uses everything from this module: closures for private state, rest parameters for extra arguments, and functions passed as values.\n",
+  "taskDescription": "Write `createScheduler()` returning an object with:\n\n1. `add(name, fn, ...args)` stores a job; returns a function that removes that job\n2. `run()` calls every job in the order added with its stored args, and returns an array of `\"name: result\"` strings\n3. `runOnly(...names)` runs just the named jobs (in the order added)\n4. `count()` returns how many jobs are stored\n\nKeep the job list private (not a property on the object).\n",
+  "checklist": [
+    "add and run",
+    "Removing jobs",
+    "runOnly",
+    "count and privacy"
+  ],
+  "starterCode": "function createScheduler() {\n\n}\n",
+  "hints": [
+    "`let jobs = [];` inside createScheduler",
+    "add: `const job = { name, fn, args }; jobs.push(job); return () => { jobs = jobs.filter((j) => j !== job); };`"
+  ],
+  "solutionCode": "function createScheduler() {\n  let jobs = [];\n  const runJobs = (list) => list.map((j) => `${j.name}: ${j.fn(...j.args)}`);\n  return {\n    add(name, fn, ...args) {\n      const job = { name, fn, args };\n      jobs.push(job);\n      return () => { jobs = jobs.filter((j) => j !== job); };\n    },\n    run: () => runJobs(jobs),\n    runOnly: (...names) => runJobs(jobs.filter((j) => names.includes(j.name))),\n    count: () => jobs.length,\n  };\n}\n",
+  "validation": {
+    "testCode": "test(\"add and run\", () => {\n  const s = createScheduler();\n  s.add(\"sum\", (a, b) => a + b, 2, 3);\n  s.add(\"hello\", () => \"hi\");\n  eq(s.run(), [\"sum: 5\", \"hello: hi\"]);\n});\ntest(\"Removing jobs\", () => {\n  const s = createScheduler();\n  const off = s.add(\"a\", () => 1);\n  s.add(\"b\", () => 2);\n  off();\n  eq(s.run(), [\"b: 2\"]);\n});\ntest(\"runOnly\", () => {\n  const s = createScheduler();\n  s.add(\"a\", () => 1); s.add(\"b\", () => 2); s.add(\"c\", () => 3);\n  eq(s.runOnly(\"c\", \"a\"), [\"a: 1\", \"c: 3\"]);\n});\ntest(\"count and privacy\", () => {\n  const s = createScheduler();\n  s.add(\"a\", () => 1);\n  eq(s.count(), 1);\n  assert(!Object.values(s).some(Array.isArray), \"Keep the jobs array private.\");\n});\n"
+  },
+  "review": [
+    {
+      "id": "functions-practice-1",
+      "prompt": "How does the job list stay private?",
+      "options": [
+        "A # field",
+        "It's a local variable captured by closures",
+        "Object.freeze",
+        "It's global"
+      ],
+      "answer": 1,
+      "explanation": "Only the returned functions can reach it."
+    },
+    {
+      "id": "functions-practice-2",
+      "prompt": "Why does add return a remover function?",
+      "options": [
+        "Style",
+        "The caller gets an easy way to undo exactly that job",
+        "To run the job",
+        "Required by JavaScript"
+      ],
+      "answer": 1,
+      "explanation": "A common pattern for subscriptions."
+    }
+  ]
+}

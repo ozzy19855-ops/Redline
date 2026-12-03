@@ -1,0 +1,39 @@
+{
+  "id": "star-shapes",
+  "moduleId": "pen-maths",
+  "order": 41,
+  "title": "Star Polygons",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Turning past 90\n\nA five-pointed star is a \"polygon\" that turns **144°** at each point:\n\n```\nrepeat (5)\n  move (150) steps\n  turn ↻ (144) degrees\nend\n```\n\n5 × 144 = 720, it goes round twice! For a star with **n** points (n odd), turning `180 − 180 / n` works.\n",
+  "taskDescription": "Draw a yellow five-pointed star with sides of **150**, pen size **3**, starting at x: −75, y: 30 facing right.\n",
+  "checklist": [
+    "Yellow, size 3",
+    "Turn 144",
+    "5 sides"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Set colour and size before pen down.",
+    "Turn 144° at each point.",
+    "Lift the pen before moving to the start."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"pen_clear\", \"next\": {\"block\": {\"type\": \"pen_penup\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -75}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 30}}}}, \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}, \"next\": {\"block\": {\"type\": \"pen_setpencolorto\", \"fields\": {\"COLOR\": \"yellow\"}, \"next\": {\"block\": {\"type\": \"pen_setpensizeto\", \"inputs\": {\"SIZE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 3}}}}, \"next\": {\"block\": {\"type\": \"pen_pendown\", \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 5}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 150}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 144}}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Five sides of 150\", () => assert(result.lines.length === 5 && result.lines.every((l) => near(Math.hypot(l.x2 - l.x1, l.y2 - l.y1), 150, 1)), `Drew ${result.lines.length} lines.`));\ntest(\"Closes\", () => assert(near(result.lines[0].x1, result.lines.at(-1).x2, 1) && near(result.lines[0].y1, result.lines.at(-1).y2, 1), \"Turn 144° each time so the star closes.\"));\ntest(\"Yellow, size 3\", () => assert(result.lines.every((l) => l.color === \"#facc15\" && l.size === 3), \"Use a yellow pen of size 3.\"));\n"
+  },
+  "review": [
+    {
+      "id": "star-shapes-1",
+      "prompt": "Why does a 5-point star turn 144° instead of 72°?",
+      "options": [
+        "It's a mistake",
+        "Turning 72° draws a pentagon; 144° skips every other corner",
+        "144 is random",
+        "To go faster"
+      ],
+      "answer": 1,
+      "explanation": "Turning further makes the lines cross into a star."
+    }
+  ]
+}

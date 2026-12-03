@@ -1,0 +1,52 @@
+{
+  "id": "indexes",
+  "moduleId": "sql-design",
+  "order": 48,
+  "title": "Indexes",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Making lookups fast\n\nWithout an index, finding rows means scanning the **whole table**. An index is a sorted lookup structure, like the index at the back of a book:\n\n```sql\nCREATE INDEX idx_orders_customer ON orders(customer_id);\nCREATE UNIQUE INDEX idx_customers_email ON customers(email);\nCREATE INDEX idx_plays_listener_time ON plays(listener, played_at);   -- multi-column\n```\n\n`EXPLAIN QUERY PLAN` shows whether a query uses one:\n\n```sql\nEXPLAIN QUERY PLAN SELECT * FROM orders WHERE customer_id = 3;\n-- SEARCH orders USING INDEX idx_orders_customer (customer_id=?)   fast\n-- SCAN orders                                                     slow\n```\n\nIndex columns you **filter, join or sort** on often. Every index makes writes a little slower and uses space, so don't index everything.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `artists` | id, name, country, formed |\n| `albums` | id, artist_id, title, released |\n| `tracks` | id, album_id, title, seconds, genre |\n| `plays` | track_id, listener, played_at |\n",
+  "taskDescription": "1. Create an index `idx_plays_track` on `plays(track_id)`\n2. Create a **unique** index `idx_artists_name` on `artists(name)`\n3. Create an index `idx_plays_listener_time` on `plays(listener, played_at)`\n4. Finish with `SELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx%' ORDER BY name;`\n",
+  "checklist": [
+    "Track index",
+    "Unique artist names",
+    "Composite index",
+    "Final select"
+  ],
+  "starterCode": "-- Your statements here\n",
+  "hints": [
+    "`CREATE INDEX idx_plays_track ON plays(track_id);`",
+    "`CREATE UNIQUE INDEX idx_artists_name ON artists(name);`"
+  ],
+  "solutionCode": "CREATE INDEX idx_plays_track ON plays(track_id);\nCREATE UNIQUE INDEX idx_artists_name ON artists(name);\nCREATE INDEX idx_plays_listener_time ON plays(listener, played_at);\nSELECT name, tbl_name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx%' ORDER BY name;\n",
+  "validation": {
+    "testCode": "test(\"Indexes\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"tbl_name\"], \"Column names\"); eq(s.rows, [[\"idx_artists_name\",\"artists\"],[\"idx_plays_listener_time\",\"plays\"],[\"idx_plays_track\",\"plays\"]]); });\nconst rejects = (sql) => { try { query(sql); return false; } catch { return true; } };\ntest(\"Unique index enforced\", () => assert(rejects(\"INSERT INTO artists (name) VALUES ('Lumen')\"), \"A second 'Lumen' should be rejected.\"));\ntest(\"Index used for track lookups\", () => assert(query(\"EXPLAIN QUERY PLAN SELECT * FROM plays WHERE track_id = 4\").some((r) => String(r[3]).includes(\"idx_plays_track\")), \"The plan should use idx_plays_track.\"));\ntest(\"Composite index column order\", () => eq(query(\"SELECT name FROM pragma_index_info('idx_plays_listener_time') ORDER BY seqno\"), [[\"listener\"], [\"played_at\"]]));\n",
+    "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+  },
+  "review": [
+    {
+      "id": "indexes-1",
+      "prompt": "What's the cost of an index?",
+      "options": [
+        "None",
+        "Slower writes and extra space",
+        "Slower reads",
+        "Fewer rows allowed"
+      ],
+      "answer": 1,
+      "explanation": "Each write must update the index too."
+    },
+    {
+      "id": "indexes-2",
+      "prompt": "In `EXPLAIN QUERY PLAN`, what does SCAN usually mean?",
+      "options": [
+        "An index was used",
+        "The whole table is read",
+        "An error",
+        "A join"
+      ],
+      "answer": 1,
+      "explanation": "SEARCH ... USING INDEX is the fast path."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "string-checks",
+  "moduleId": "strings-deep",
+  "order": 17,
+  "title": "Checking Strings",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# What's in this string?\n\n```python\n\"123\".isdigit()      # True\n\"abc\".isalpha()      # True\n\"abc123\".isalnum()   # True  (letters or digits)\n\"   \".isspace()      # True\n\"HELLO\".isupper()    # True\n\"hello\".islower()    # True\n\"\".isdigit()         # False (empty strings are False for all of these)\n```\n\nThey're perfect for validating input before converting it:\n\n```python\ntext = input(\"Age: \")\nif text.isdigit():\n    age = int(text)\n```\n\n`any()` and `all()` combine checks over each character: `any(c.isdigit() for c in pw)`.\n",
+  "taskDescription": "1. `is_valid_username(s)`: 3 to 16 characters, starts with a letter, and only letters, digits or `_`\n2. `password_strength(pw)` returns:\n   - `\"weak\"` if shorter than 8\n   - `\"strong\"` if 8+ and it has a lowercase letter, an uppercase letter **and** a digit\n   - `\"ok\"` otherwise\n",
+  "checklist": [
+    "Username length",
+    "Username characters",
+    "Weak",
+    "Strong",
+    "Ok"
+  ],
+  "starterCode": "def is_valid_username(s):\n    pass\n\ndef password_strength(pw):\n    pass\n",
+  "hints": [
+    "`all(c.isalnum() or c == \"_\" for c in s)`",
+    "`any(c.isupper() for c in pw)`"
+  ],
+  "solutionCode": "def is_valid_username(s):\n    return (\n        3 <= len(s) <= 16\n        and s[0].isalpha()\n        and all(c.isalnum() or c == \"_\" for c in s)\n    )\n\ndef password_strength(pw):\n    if len(pw) < 8:\n        return \"weak\"\n    if any(c.islower() for c in pw) and any(c.isupper() for c in pw) and any(c.isdigit() for c in pw):\n        return \"strong\"\n    return \"ok\"\n",
+  "validation": {
+    "testCode": "def test_username():\n    \"\"\"is_valid_username\"\"\"\n    assert [is_valid_username(s) for s in (\"ada_99\", \"ab\", \"9lives\", \"has space\", \"a\" * 17, \"Bo_\")] == [True, False, False, False, False, True]\n\ndef test_password():\n    \"\"\"password_strength\"\"\"\n    assert [password_strength(p) for p in (\"Ab1\", \"abcdefgh\", \"Abcdefg1\", \"ABCDEFG1\")] == [\"weak\", \"ok\", \"strong\", \"ok\"]\n"
+  },
+  "review": [
+    {
+      "id": "string-checks-1",
+      "prompt": "What does this print?",
+      "code": "print(\"\".isdigit())",
+      "options": [
+        "True",
+        "False",
+        "None",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "Empty strings fail these checks.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-checks-2",
+      "prompt": "What does this print?",
+      "code": "print(\"3.5\".isdigit())",
+      "options": [
+        "True",
+        "False",
+        "3.5",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "The dot isn't a digit.",
+      "checkOutput": true
+    }
+  ]
+}

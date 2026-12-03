@@ -1,0 +1,54 @@
+{
+  "id": "do-while-labels",
+  "moduleId": "js-loops-deep",
+  "order": 37,
+  "title": "do...while & Labelled Breaks",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Loops that run at least once\n\nA `do...while` checks its condition **after** each run, so the body always runs once:\n\n```js\nlet answer;\ndo {\n  answer = prompt(\"Type yes:\");\n} while (answer !== \"yes\");\n```\n\nTo break out of **nested** loops in one go, label the outer loop:\n\n```js\nouter: for (const row of grid) {\n  for (const cell of row) {\n    if (cell === target) break outer;   // leaves both loops\n  }\n}\n```\n\n`continue outer` skips to the next turn of the outer loop.\n",
+  "taskDescription": "1. `collatzSteps(n)` counts steps until `n` reaches 1 (if even halve it, if odd do `3n + 1`), using `do...while` (1 takes 0 steps)\n2. `findInGrid(grid, target)` returns `[row, col]` of the first match or `null`, using a labelled `break`\n3. `rowsWithoutZero(grid)` returns how many rows contain no `0`, using `continue` with a label\n",
+  "checklist": [
+    "collatzSteps",
+    "findInGrid",
+    "rowsWithoutZero",
+    "Uses do...while and labels"
+  ],
+  "starterCode": "function collatzSteps(n) {\n\n}\n",
+  "hints": [
+    "collatzSteps: `if (n === 1) return 0;` then `do { ... steps++; } while (n !== 1);`",
+    "findInGrid: set `found` before `break outer`",
+    "rowsWithoutZero: `outer: for (...) { for (...) if (cell === 0) continue outer; count++; }`"
+  ],
+  "solutionCode": "function collatzSteps(n) {\n  if (n === 1) return 0;\n  let steps = 0;\n  do {\n    n = n % 2 === 0 ? n / 2 : 3 * n + 1;\n    steps++;\n  } while (n !== 1);\n  return steps;\n}\n\nfunction findInGrid(grid, target) {\n  let found = null;\n  outer: for (let r = 0; r < grid.length; r++) {\n    for (let c = 0; c < grid[r].length; c++) {\n      if (grid[r][c] === target) {\n        found = [r, c];\n        break outer;\n      }\n    }\n  }\n  return found;\n}\n\nfunction rowsWithoutZero(grid) {\n  let count = 0;\n  outer: for (const row of grid) {\n    for (const cell of row) {\n      if (cell === 0) continue outer;\n    }\n    count++;\n  }\n  return count;\n}\n",
+  "validation": {
+    "testCode": "test(\"collatzSteps\", () => { eq(collatzSteps(1), 0); eq(collatzSteps(6), 8); eq(collatzSteps(27), 111); });\ntest(\"findInGrid\", () => { eq(findInGrid([[1, 2], [3, 4], [4, 4]], 4), [1, 1]); eq(findInGrid([[1]], 9), null); });\ntest(\"rowsWithoutZero\", () => eq(rowsWithoutZero([[1, 2], [0, 3], [4, 5], [6, 0]]), 2));\ntest(\"Uses do...while and labels\", () => assert(/do\\s*\\{/.test(source) && /break\\s+\\w+/.test(source) && /continue\\s+\\w+/.test(source)));\n"
+  },
+  "review": [
+    {
+      "id": "do-while-labels-1",
+      "prompt": "What does this print?",
+      "code": "let i = 10;\ndo { i++; } while (i < 5);\nconsole.log(i);",
+      "options": [
+        "11",
+        "10",
+        "5",
+        "6"
+      ],
+      "answer": 0,
+      "explanation": "The body runs once before the check.",
+      "checkOutput": true
+    },
+    {
+      "id": "do-while-labels-2",
+      "prompt": "What does `break outer` do?",
+      "options": [
+        "Breaks the inner loop only",
+        "Leaves the loop labelled outer, ending both loops",
+        "Restarts outer",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Labels target a specific loop."
+    }
+  ]
+}

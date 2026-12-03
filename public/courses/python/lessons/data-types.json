@@ -1,0 +1,58 @@
+{
+  "id": "data-types",
+  "moduleId": "types-strings",
+  "order": 5,
+  "title": "Core Data Types",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# What kind of value is it?\n\nEvery value in Python has a **type**:\n\n| Type | Name | Examples |\n|---|---|---|\n| `int` | whole number | `7`, `-3`, `0` |\n| `float` | decimal number | `3.14`, `0.5`, `2.0` |\n| `str` | text (string) | `\"hi\"`, `'42'` |\n| `bool` | true/false | `True`, `False` |\n\nAsk Python with `type()`:\n\n```python\nprint(type(7))       # <class 'int'>\nprint(type(\"7\"))     # <class 'str'>\nprint(type(7.0))     # <class 'float'>\nprint(type(True))    # <class 'bool'>\n```\n\nThe type decides what you can do: `3 + 4` is `7`, but `\"3\" + \"4\"` joins text into `\"34\"`.\n",
+  "taskDescription": "Create four variables describing a shop item:\n\n- `name`: a `str`: `\"Headphones\"`\n- `quantity`: an `int`: `12`\n- `price`: a `float`: `59.99`\n- `on_sale`: a `bool`: `True`\n\nThen print the type of `price`.\n",
+  "checklist": [
+    "`name` is a str",
+    "`quantity` is an int",
+    "`price` is a float",
+    "`on_sale` is a bool",
+    "Print `type(price)`"
+  ],
+  "starterCode": "# Create name, quantity, price and on_sale here\n",
+  "hints": [
+    "Strings need quotes; numbers and booleans don't.",
+    "`True` must have a capital T and no quotes.",
+    "Finish with `print(type(price))`."
+  ],
+  "solutionCode": "name = \"Headphones\"\nquantity = 12\nprice = 59.99\non_sale = True\n\nprint(type(price))\n",
+  "validation": {
+    "expectedStdout": "<class 'float'>\n",
+    "testCode": "def test_name():\n    \"\"\"name is the string Headphones\"\"\"\n    assert isinstance(name, str) and name == \"Headphones\", \"name should be the string \\\"Headphones\\\".\"\n\ndef test_quantity():\n    \"\"\"quantity is the int 12\"\"\"\n    assert type(quantity) is int and quantity == 12, \"quantity should be the whole number 12 (no quotes).\"\n\ndef test_price():\n    \"\"\"price is the float 59.99\"\"\"\n    assert type(price) is float and price == 59.99, \"price should be 59.99 as a decimal number.\"\n\ndef test_on_sale():\n    \"\"\"on_sale is the bool True\"\"\"\n    assert on_sale is True, \"on_sale should be True — capital T, no quotes.\"\n"
+  },
+  "review": [
+    {
+      "id": "data-types-1",
+      "prompt": "What does this print?",
+      "code": "print(type(7.0).__name__, type(\"7\").__name__)",
+      "options": [
+        "int str",
+        "float str",
+        "float int",
+        "str str"
+      ],
+      "answer": 1,
+      "explanation": "7.0 has a decimal point so it's a float; anything in quotes is a str.",
+      "checkOutput": true
+    },
+    {
+      "id": "data-types-2",
+      "prompt": "What does this print?",
+      "code": "print(\"3\" + \"4\")",
+      "options": [
+        "7",
+        "34",
+        "\"34\"",
+        "3 4"
+      ],
+      "answer": 1,
+      "explanation": "Adding strings joins them.",
+      "checkOutput": true
+    }
+  ]
+}

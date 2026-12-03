@@ -1,0 +1,54 @@
+{
+  "id": "calendar-module",
+  "moduleId": "dates-deep",
+  "order": 181,
+  "title": "The calendar Module",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Calendars and leap years\n\n```python\nimport calendar\ncalendar.isleap(2024)              # True\ncalendar.monthrange(2024, 2)       # (3, 29): first weekday, number of days\ncalendar.month_name[6]             # 'June'\ncalendar.day_name[0]               # 'Monday'\nprint(calendar.month(2024, 6))     # a printed calendar\n```\n\nLeap years: divisible by 4, except centuries, unless divisible by 400 (2000 was a leap year, 1900 wasn't).\n",
+  "taskDescription": "1. `is_leap(year)` using the rule (without `calendar.isleap`)\n2. `days_in_month(year, month)` using `calendar.monthrange`\n3. `fridays_13th(year)` returns the months (as names like `\"September\"`) where the 13th is a Friday\n4. `last_weekday(year, month, weekday)` returns the day number of the last given weekday (0 = Monday) in a month\n",
+  "checklist": [
+    "is_leap",
+    "days_in_month",
+    "fridays_13th",
+    "last_weekday"
+  ],
+  "starterCode": "import calendar\nfrom datetime import date\n",
+  "hints": [
+    "`year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)`",
+    "`date(year, m, 13).weekday() == 4`",
+    "last_weekday: start at the last day and step back until the weekday matches"
+  ],
+  "solutionCode": "import calendar\nfrom datetime import date\n\ndef is_leap(year):\n    return year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)\n\ndef days_in_month(year, month):\n    return calendar.monthrange(year, month)[1]\n\ndef fridays_13th(year):\n    return [calendar.month_name[m] for m in range(1, 13) if date(year, m, 13).weekday() == 4]\n\ndef last_weekday(year, month, weekday):\n    day = days_in_month(year, month)\n    while date(year, month, day).weekday() != weekday:\n        day -= 1\n    return day\n",
+  "validation": {
+    "testCode": "def test_leap():\n    \"\"\"is_leap\"\"\"\n    assert [is_leap(y) for y in (2024, 2023, 1900, 2000)] == [True, False, False, True]\n    assert \"isleap\" not in CODE\n\ndef test_days():\n    \"\"\"days_in_month\"\"\"\n    assert days_in_month(2024, 2) == 29 and days_in_month(2023, 2) == 28 and days_in_month(2024, 4) == 30\n\ndef test_fridays():\n    \"\"\"fridays_13th\"\"\"\n    assert fridays_13th(2024) == [\"September\", \"December\"]\n\ndef test_last():\n    \"\"\"last_weekday\"\"\"\n    assert last_weekday(2024, 5, 0) == 27 and last_weekday(2024, 6, 6) == 30\n"
+  },
+  "review": [
+    {
+      "id": "calendar-module-1",
+      "prompt": "Was 1900 a leap year?",
+      "options": [
+        "Yes",
+        "No",
+        "Only in the UK",
+        "It depends"
+      ],
+      "answer": 1,
+      "explanation": "Centuries aren't, unless divisible by 400."
+    },
+    {
+      "id": "calendar-module-2",
+      "prompt": "What does this print?",
+      "code": "import calendar\nprint(calendar.monthrange(2024, 2)[1])",
+      "options": [
+        "28",
+        "29",
+        "30",
+        "31"
+      ],
+      "answer": 1,
+      "explanation": "2024 is a leap year.",
+      "checkOutput": true
+    }
+  ]
+}

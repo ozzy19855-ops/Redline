@@ -1,0 +1,53 @@
+{
+  "id": "string-vs-str",
+  "moduleId": "rust-strings",
+  "order": 21,
+  "title": "String vs &str",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Two kinds of text\n\n| | `String` | `&str` |\n|---|---|---|\n| Owns its data | yes | no (a borrowed view) |\n| Can grow | yes (`push_str`, `push`) | no |\n| Typical use | building and storing text | function parameters, literals |\n\n```rust\nlet literal: &str = \"hello\";            // baked into the program\nlet mut owned: String = String::from(\"hello\");\nowned.push_str(\" world\");\nlet view: &str = &owned;                 // borrow a String as &str\nlet back: String = view.to_string();     // or .to_owned() / String::from\n```\n\nRule of thumb: take `&str` as a parameter, return `String` when you create new text.\n",
+  "taskDescription": "1. `fn greet(name: &str) -> String` → `\"Hello, Ada!\"`\n2. `fn initials(first: &str, last: &str) -> String` → `\"A.L.\"`\n3. `fn join_words(words: &[&str], sep: &str) -> String` (use `join`)\n4. `fn build_list(items: &[&str]) -> String`: each item on its own line as `\"- item\"`, built with `push_str`, no trailing newline\n",
+  "checklist": [
+    "greet",
+    "initials",
+    "join_words",
+    "build_list"
+  ],
+  "starterCode": "fn greet(name: &str) -> String {\n    todo!()\n}\n\nfn initials(first: &str, last: &str) -> String {\n    todo!()\n}\n\nfn join_words(words: &[&str], sep: &str) -> String {\n    todo!()\n}\n\nfn build_list(items: &[&str]) -> String {\n    todo!()\n}\n",
+  "hints": [
+    "initials: `format!(\"{}.{}.\", first.chars().next().unwrap(), last.chars().next().unwrap())`",
+    "build_list: push `\"\\n\"` before every item except the first."
+  ],
+  "solutionCode": "fn greet(name: &str) -> String {\n    format!(\"Hello, {}!\", name)\n}\n\nfn initials(first: &str, last: &str) -> String {\n    format!(\"{}.{}.\", first.chars().next().unwrap(), last.chars().next().unwrap())\n}\n\nfn join_words(words: &[&str], sep: &str) -> String {\n    words.join(sep)\n}\n\nfn build_list(items: &[&str]) -> String {\n    let mut out = String::new();\n    for (i, item) in items.iter().enumerate() {\n        if i > 0 {\n            out.push('\\n');\n        }\n        out.push_str(\"- \");\n        out.push_str(item);\n    }\n    out\n}\n",
+  "validation": {
+    "testCode": "check!(\"greet\", { eq!(greet(\"Ada\"), \"Hello, Ada!\"); });\ncheck!(\"initials\", { eq!(initials(\"Ada\", \"Lovelace\"), \"A.L.\"); eq!(initials(\"Émile\", \"Zola\"), \"É.Z.\"); });\ncheck!(\"join_words\", { eq!(join_words(&[\"a\", \"b\", \"c\"], \", \"), \"a, b, c\"); });\ncheck!(\"build_list\", { eq!(build_list(&[\"tea\", \"jam\"]), \"- tea\\n- jam\"); eq!(build_list(&[]), \"\"); });\n"
+  },
+  "review": [
+    {
+      "id": "string-vs-str-1",
+      "prompt": "Which type owns its text and can grow?",
+      "options": [
+        "&str",
+        "String",
+        "char",
+        "[u8]"
+      ],
+      "answer": 1,
+      "explanation": "String is the owned, growable type."
+    },
+    {
+      "id": "string-vs-str-2",
+      "prompt": "What does this print?",
+      "code": "let mut s = String::from(\"ab\");\ns.push('c');\ns.push_str(\"de\");\nlet t: &str = &s[1..];\nprintln!(\"{t} {}\", s.len());",
+      "options": [
+        "bcde 5",
+        "abcde 5",
+        "bcde 4",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The slice starts at byte 1.",
+      "checkOutput": true
+    }
+  ]
+}

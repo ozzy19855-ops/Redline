@@ -1,0 +1,51 @@
+{
+  "id": "indexed-access",
+  "moduleId": "ts-type-ops",
+  "order": 48,
+  "title": "Indexed Access Types",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Reaching into types\n\nUse `Type[\"key\"]` to get a property's type:\n\n```ts\ntype Order = {\n  id: number;\n  customer: { name: string; vip: boolean };\n  lines: { sku: string; qty: number }[];\n};\n\ntype Customer = Order[\"customer\"];        // { name: string; vip: boolean }\ntype Line = Order[\"lines\"][number];       // { sku: string; qty: number }\ntype IdOrVip = Order[\"id\" | \"customer\"];  // number | { ... }\n```\n\n`[number]` means \"any element of this array type\", which is perfect for pulling item types out of arrays.\n",
+  "taskDescription": "```ts\ntype Library = {\n  name: string;\n  shelves: { label: string; books: { title: string; year: number }[] }[];\n};\n```\n\n1. `type Shelf = Library[\"shelves\"][number];`\n2. `type Book = Shelf[\"books\"][number];`\n3. `allBooks(lib: Library): Book[]`\n4. `oldest(lib: Library): Book | undefined`\n",
+  "checklist": [
+    "Shelf",
+    "Book",
+    "allBooks",
+    "oldest"
+  ],
+  "starterCode": "type Library = {\n  name: string;\n  shelves: { label: string; books: { title: string; year: number }[] }[];\n};\n",
+  "hints": [
+    "`lib.shelves.flatMap((s) => s.books)`",
+    "Reduce over allBooks comparing year."
+  ],
+  "solutionCode": "type Library = {\n  name: string;\n  shelves: { label: string; books: { title: string; year: number }[] }[];\n};\n\ntype Shelf = Library[\"shelves\"][number];\ntype Book = Shelf[\"books\"][number];\n\nfunction allBooks(lib: Library): Book[] {\n  return lib.shelves.flatMap((s) => s.books);\n}\n\nfunction oldest(lib: Library): Book | undefined {\n  let best: Book | undefined;\n  for (const b of allBooks(lib)) if (!best || b.year < best.year) best = b;\n  return best;\n}\n",
+  "validation": {
+    "testCode": "const lib = { name: \"Town\", shelves: [{ label: \"A\", books: [{ title: \"X\", year: 1990 }] }, { label: \"B\", books: [{ title: \"Y\", year: 1850 }, { title: \"Z\", year: 2001 }] }] };\ntest(\"allBooks\", () => eq(allBooks(lib).map((b) => b.title), [\"X\", \"Y\", \"Z\"]));\ntest(\"oldest\", () => { eq(oldest(lib)?.title, \"Y\"); eq(oldest({ name: \"Empty\", shelves: [] }), undefined); });\naccepts(`const __b: Book = { title: \"T\", year: 1 };`, \"Book has title and year\");\nrejects(`const __s: Shelf = { label: \"x\" };`, \"A Shelf has books\");\n"
+  },
+  "review": [
+    {
+      "id": "indexed-access-1",
+      "prompt": "What does `string[][number]` give?",
+      "options": [
+        "number",
+        "string",
+        "string[]",
+        "never"
+      ],
+      "answer": 1,
+      "explanation": "The element type."
+    },
+    {
+      "id": "indexed-access-2",
+      "prompt": "What is `{ a: 1; b: \"x\" }[\"a\" | \"b\"]`?",
+      "options": [
+        "\"a\" | \"b\"",
+        "1 | \"x\"",
+        "never",
+        "unknown"
+      ],
+      "answer": 1,
+      "explanation": "Indexing with a union gives a union of property types."
+    }
+  ]
+}

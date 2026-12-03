@@ -1,0 +1,52 @@
+{
+  "id": "counting-grouping",
+  "moduleId": "luau-dictionaries",
+  "order": 32,
+  "title": "Counting & Grouping",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Tables as counters\n\nDictionaries make counting easy:\n\n```lua\nlocal counts = {}\nfor _, word in {\"a\", \"b\", \"a\"} do\n  counts[word] = (counts[word] or 0) + 1\nend\n-- counts = {a = 2, b = 1}\n```\n\nAnd grouping:\n\n```lua\nlocal byTeam = {}\nfor _, p in players do\n  byTeam[p.team] = byTeam[p.team] or {}\n  table.insert(byTeam[p.team], p.name)\nend\n```\n",
+  "taskDescription": "1. `wordCounts(text)` counts words (split on spaces, lower-cased)\n2. `groupBy(list, key)` groups items by `item[key]` into arrays\n3. `mostCommon(list)` returns the item that appears most often (the first one to reach the top count wins a tie), and its count\n",
+  "checklist": [
+    "wordCounts",
+    "groupBy",
+    "mostCommon"
+  ],
+  "starterCode": "local function wordCounts(text)\n\nend\n\nlocal function groupBy(list, key)\n\nend\n\nlocal function mostCommon(list)\n\nend\n",
+  "hints": [
+    "`for _, w in text:lower():split(\" \") do if w ~= \"\" then counts[w] = (counts[w] or 0) + 1 end end`",
+    "mostCommon: count in one loop, and track the best as you go (`if counts[v] > bestCount then ...`)."
+  ],
+  "solutionCode": "local function wordCounts(text)\n  local counts = {}\n  for _, w in text:lower():split(\" \") do\n    if w ~= \"\" then counts[w] = (counts[w] or 0) + 1 end\n  end\n  return counts\nend\n\nlocal function groupBy(list, key)\n  local groups = {}\n  for _, item in list do\n    local k = item[key]\n    groups[k] = groups[k] or {}\n    table.insert(groups[k], item)\n  end\n  return groups\nend\n\nlocal function mostCommon(list)\n  local counts, best, bestCount = {}, nil, 0\n  for _, v in list do\n    counts[v] = (counts[v] or 0) + 1\n    if counts[v] > bestCount then\n      best, bestCount = v, counts[v]\n    end\n  end\n  return best, bestCount\nend\n",
+  "validation": {
+    "testCode": "test(\"wordCounts\", function() eq(wordCounts(\"The cat the  dog\"), {the = 2, cat = 1, dog = 1}) end)\ntest(\"groupBy\", function() local a, b, c = {n = 1, t = \"red\"}, {n = 2, t = \"blue\"}, {n = 3, t = \"red\"}; eq(groupBy({a, b, c}, \"t\"), {red = {a, c}, blue = {b}}) end)\ntest(\"mostCommon\", function() eq({mostCommon({\"x\", \"y\", \"y\", \"x\", \"y\"})}, {\"y\", 3}); eq({mostCommon({\"a\", \"b\"})}, {\"a\", 1}) end)\n"
+  },
+  "review": [
+    {
+      "id": "counting-grouping-1",
+      "prompt": "What does this print?",
+      "code": "local c = {}\nfor _, v in {\"a\", \"b\", \"a\", \"a\"} do c[v] = (c[v] or 0) + 1 end\nprint(c.a, c.b, c.z)",
+      "options": [
+        "3\t1\tnil",
+        "3\t1\t0",
+        "2\t1\tnil",
+        "3\t2\tnil"
+      ],
+      "answer": 0,
+      "explanation": "Each word's count goes up; z was never counted.",
+      "checkOutput": true
+    },
+    {
+      "id": "counting-grouping-2",
+      "prompt": "Why write (counts[k] or 0) + 1?",
+      "options": [
+        "Speed",
+        "counts[k] is nil the first time, and nil + 1 errors",
+        "To reset it",
+        "It's required syntax"
+      ],
+      "answer": 1,
+      "explanation": "or 0 supplies a starting value."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "input-cin",
+  "moduleId": "cpp-foundations",
+  "order": 5,
+  "title": "Reading Input",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Talking to the user\n\n`std::cin` reads input. `>>` reads one word or number, skipping spaces:\n\n```cpp\nint age;\nstd::cout << \"Age? \";\nstd::cin >> age;\n```\n\nTo read a whole line (with spaces), use `std::getline`:\n\n```cpp\nstd::string name;\nstd::getline(std::cin, name);\n```\n\nCareful when mixing them: `std::cin >> age` leaves the Enter key in the input, so a following `getline` reads an empty line. Fix it with `std::cin >> std::ws` (skip whitespace) before `getline`.\n",
+  "taskDescription": "Ask for a full name (a whole line), then an age (a number). Print:\n\n```\nHello, Ada Lovelace!\nNext year you will be 37.\n```\n\nThe checks type `Ada Lovelace` and `36`.\n",
+  "checklist": [
+    "Read the name with getline",
+    "Read the age with >>",
+    "Print both lines"
+  ],
+  "starterCode": "#include <iostream>\n#include <string>\n\nint main() {\n\n    return 0;\n}\n",
+  "hints": [
+    "Read the name first with `std::getline(std::cin, name);`",
+    "Then `std::cin >> age;`"
+  ],
+  "solutionCode": "#include <iostream>\n#include <string>\n\nint main() {\n    std::string name;\n    int age;\n    std::cout << \"Name? \";\n    std::getline(std::cin, name);\n    std::cout << \"Age? \";\n    std::cin >> age;\n    std::cout << \"Hello, \" << name << \"!\\n\";\n    std::cout << \"Next year you will be \" << age + 1 << \".\\n\";\n    return 0;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"Greeting\") { EXPECT(PRINTED(\"Hello, Ada Lovelace!\"), \"Greet the full name: Hello, Ada Lovelace!\"); }\nTEST(\"Next year\") { EXPECT(PRINTED(\"Next year you will be 37.\"), \"Print: Next year you will be 37.\"); }\nTEST(\"Other input\") { std::string out = RUN(\"Grace Hopper\\n85\\n\"); EXPECT(redline::count(out, \"Grace Hopper\") == 1 && redline::count(out, \"86\") == 1, \"Use the input, not fixed values.\"); }\n",
+    "stdin": [
+      "Ada Lovelace",
+      "36"
+    ]
+  },
+  "review": [
+    {
+      "id": "input-cin-1",
+      "prompt": "What does std::cin >> word read from \"hello world\"?",
+      "options": [
+        "hello world",
+        "hello",
+        "world",
+        "h"
+      ],
+      "answer": 1,
+      "explanation": ">> stops at whitespace."
+    },
+    {
+      "id": "input-cin-2",
+      "prompt": "Which reads a whole line including spaces?",
+      "options": [
+        "std::cin >> s",
+        "std::getline(std::cin, s)",
+        "std::cout",
+        "std::read(s)"
+      ],
+      "answer": 1,
+      "explanation": "getline reads up to the newline."
+    }
+  ]
+}

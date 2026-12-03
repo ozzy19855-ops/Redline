@@ -1,0 +1,52 @@
+{
+  "id": "hello-console",
+  "moduleId": "js-foundations",
+  "order": 1,
+  "title": "Hello, Console",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# Your first JavaScript\n\nJavaScript is the language every web browser speaks. It also runs servers, phone apps and games.\n\nTo show something, use `console.log()`:\n\n```js\nconsole.log(\"Hello!\");\nconsole.log(42);\nconsole.log(\"Score:\", 10);   // values separated by commas get a space between them\n```\n\n- Text goes inside quotes: `\"double\"` or `'single'` both work.\n- Each `console.log` prints on its own line.\n- Statements usually end with a semicolon `;`. JavaScript adds missing ones for you, but it's a good habit.\n- JavaScript is **case-sensitive**: `Console.Log` won't work.\n",
+  "taskDescription": "Print exactly these two lines:\n\n```\nHello, World!\nI am learning JavaScript\n```\n",
+  "checklist": [
+    "Print Hello, World!",
+    "Print the second line"
+  ],
+  "starterCode": "// Write your code below\n",
+  "hints": [
+    "`console.log(\"Hello, World!\");`",
+    "Use a second console.log for the second line."
+  ],
+  "solutionCode": "console.log(\"Hello, World!\");\nconsole.log(\"I am learning JavaScript\");\n",
+  "validation": {
+    "testCode": "test(\"Uses console.log\", () => assert(/console\\.log\\s*\\(/.test(source), \"Use console.log() to print.\"));\n",
+    "expectedStdout": "Hello, World!\nI am learning JavaScript\n"
+  },
+  "review": [
+    {
+      "id": "hello-console-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"Level\", 3);",
+      "options": [
+        "Level3",
+        "Level 3",
+        "Level, 3",
+        "\"Level\" 3"
+      ],
+      "answer": 1,
+      "explanation": "Values separated by commas are printed with a space between them.",
+      "checkOutput": true
+    },
+    {
+      "id": "hello-console-2",
+      "prompt": "Which line prints the word Hi?",
+      "options": [
+        "console.log(Hi);",
+        "console.log(\"Hi\");",
+        "Console.log(\"Hi\");",
+        "print(\"Hi\");"
+      ],
+      "answer": 1,
+      "explanation": "Text needs quotes, and JavaScript is case-sensitive."
+    }
+  ]
+}

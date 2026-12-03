@@ -1,0 +1,50 @@
+{
+  "id": "memoize-luau",
+  "moduleId": "luau-higher-order",
+  "order": 39,
+  "title": "Memoisation",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Remember expensive answers\n\n```lua\nlocal function memoize(fn)\n  local cache = {}\n  return function(n)\n    local hit = cache[n]\n    if hit ~= nil then return hit end\n    local result = fn(n)\n    cache[n] = result\n    return result\n  end\nend\n```\n\nA recursive function must call the **memoised** version of itself to benefit:\n\n```lua\nlocal fib\nfib = memoize(function(n)\n  if n < 2 then return n end\n  return fib(n - 1) + fib(n - 2)\nend)\n```\n\nNote the `local fib` first, then the assignment, so the function body can see `fib`.\n",
+  "taskDescription": "1. `memoize(fn)` as above, plus a counter: the returned table has `call(n)` and `misses()` (how many times `fn` actually ran)\n2. `fib(n)` uses memoisation, so `fib(80)` is instant\n3. `pathCount(r, c)`: the number of grid routes moving only right or down from the top-left to cell `(r, c)` (`pathCount(r, c) = pathCount(r - 1, c) + pathCount(r, c - 1)`, with 1 on the edges), memoised by a `\"r,c\"` key\n",
+  "checklist": [
+    "memoize with misses()",
+    "Fast fib",
+    "Memoised pathCount"
+  ],
+  "starterCode": "local function memoize(fn)\n\nend\n\n-- Make fib memoised so fib(80) is instant\nlocal function fib(n)\n  return 0\nend\n\nlocal function pathCount(r, c)\n  return 0\nend\n",
+  "hints": [
+    "`local m = memoize(function(n) ... end)` then `fib = function(n) return m.call(n) end`",
+    "pathCount: keep a `cache` table keyed by `r .. \",\" .. c`."
+  ],
+  "solutionCode": "local function memoize(fn)\n  local cache, misses = {}, 0\n  return {\n    call = function(n)\n      local hit = cache[n]\n      if hit ~= nil then return hit end\n      misses += 1\n      local result = fn(n)\n      cache[n] = result\n      return result\n    end,\n    misses = function() return misses end,\n  }\nend\n\nlocal fib\nlocal fibMemo = memoize(function(n)\n  if n < 2 then return n end\n  return fib(n - 1) + fib(n - 2)\nend)\nfib = fibMemo.call\n\nlocal cache = {}\nlocal function pathCount(r, c)\n  if r == 1 or c == 1 then return 1 end\n  local key = r .. \",\" .. c\n  if cache[key] then return cache[key] end\n  local result = pathCount(r - 1, c) + pathCount(r, c - 1)\n  cache[key] = result\n  return result\nend\n",
+  "validation": {
+    "testCode": "test(\"memoize\", function() local m = memoize(function(n) return n * n end); eq(m.call(4), 16); eq(m.call(4), 16); eq(m.call(5), 25); eq(m.misses(), 2) end)\ntest(\"fib\", function() eq(fib(10), 55); eq(fib(80), 23416728348467685) end)\ntest(\"pathCount\", function() eq(pathCount(3, 3), 6); eq(pathCount(18, 18), 2333606220) end)\n"
+  },
+  "review": [
+    {
+      "id": "memoize-luau-1",
+      "prompt": "Which functions are safe to memoise?",
+      "options": [
+        "Any function",
+        "Pure functions that always give the same output for the same input",
+        "Functions using math.random",
+        "Functions that print"
+      ],
+      "answer": 1,
+      "explanation": "Only pure functions."
+    },
+    {
+      "id": "memoize-luau-2",
+      "prompt": "Why declare local fib before assigning the memoised function?",
+      "options": [
+        "Style",
+        "So the function body can refer to fib",
+        "Speed",
+        "It's optional"
+      ],
+      "answer": 1,
+      "explanation": "The body needs to see the name."
+    }
+  ]
+}

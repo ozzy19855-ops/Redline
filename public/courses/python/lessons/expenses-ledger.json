@@ -1,0 +1,53 @@
+{
+  "id": "expenses-ledger",
+  "moduleId": "project-expenses",
+  "order": 108,
+  "title": "Project: Expense Tracker 2, The Ledger",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# A class to hold everything\n\nThe `Ledger` owns the list of expenses and answers questions about them. Callers shouldn't touch the list directly, so keep it \"private\" with a leading underscore and offer methods instead.\n\n```python\nclass Ledger:\n    def __init__(self):\n        self._expenses = []\n    def add(self, expense): ...\n    def total(self): ...\n```\n",
+  "taskDescription": "Keep your `Expense` code, then add `class Ledger`:\n\n- `add(expense)` and `add_line(line)` (uses `parse_expense`)\n- `total(category=None)` sums everything, or one category, rounded to 2 places\n- `by_category()` returns `{category: total}` sorted by total, biggest first (as a dict)\n- `between(start, end)` returns expenses with `start <= day <= end`, in date order\n",
+  "checklist": [
+    "add and add_line",
+    "total",
+    "by_category",
+    "between"
+  ],
+  "starterCode": "from dataclasses import dataclass\nfrom datetime import date\n\n@dataclass\nclass Expense:\n    day: str\n    amount: float\n    category: str\n    note: str = \"\"\n\n    def __post_init__(self):\n        if self.amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        date.fromisoformat(self.day)\n        self.category = self.category.strip().lower()\n\ndef parse_expense(line):\n    parts = [p.strip() for p in line.split(\",\")]\n    day, amount, category = parts[0], float(parts[1]), parts[2]\n    note = parts[3] if len(parts) > 3 else \"\"\n    return Expense(day, amount, category, note)\n\nclass Ledger:\n    pass\n",
+  "hints": [
+    "ISO dates compare correctly as strings, so `start <= e.day <= end` works.",
+    "by_category: build totals, then `dict(sorted(totals.items(), key=lambda kv: -kv[1]))`"
+  ],
+  "solutionCode": "from dataclasses import dataclass\nfrom datetime import date\n\n@dataclass\nclass Expense:\n    day: str\n    amount: float\n    category: str\n    note: str = \"\"\n\n    def __post_init__(self):\n        if self.amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        date.fromisoformat(self.day)\n        self.category = self.category.strip().lower()\n\ndef parse_expense(line):\n    parts = [p.strip() for p in line.split(\",\")]\n    day, amount, category = parts[0], float(parts[1]), parts[2]\n    note = parts[3] if len(parts) > 3 else \"\"\n    return Expense(day, amount, category, note)\n\nclass Ledger:\n    def __init__(self):\n        self._expenses = []\n\n    def add(self, expense):\n        self._expenses.append(expense)\n\n    def add_line(self, line):\n        self.add(parse_expense(line))\n\n    def total(self, category=None):\n        return round(sum(e.amount for e in self._expenses if category is None or e.category == category), 2)\n\n    def by_category(self):\n        totals = {}\n        for e in self._expenses:\n            totals[e.category] = round(totals.get(e.category, 0) + e.amount, 2)\n        return dict(sorted(totals.items(), key=lambda kv: -kv[1]))\n\n    def between(self, start, end):\n        return sorted((e for e in self._expenses if start <= e.day <= end), key=lambda e: e.day)\n",
+  "validation": {
+    "testCode": "def _ledger():\n    l = Ledger()\n    for line in [\"2024-06-03, 4.50, food\", \"2024-06-01, 30, travel, train\", \"2024-06-02, 12.25, food, lunch\", \"2024-07-01, 9.99, fun\"]:\n        l.add_line(line)\n    return l\n\ndef test_total():\n    \"\"\"total\"\"\"\n    l = _ledger()\n    assert l.total() == 56.74 and l.total(\"food\") == 16.75 and l.total(\"rent\") == 0\n\ndef test_by_category():\n    \"\"\"by_category\"\"\"\n    assert list(_ledger().by_category().items()) == [(\"travel\", 30.0), (\"food\", 16.75), (\"fun\", 9.99)]\n\ndef test_between():\n    \"\"\"between\"\"\"\n    assert [e.day for e in _ledger().between(\"2024-06-01\", \"2024-06-30\")] == [\"2024-06-01\", \"2024-06-02\", \"2024-06-03\"]\n"
+  },
+  "review": [
+    {
+      "id": "expenses-ledger-1",
+      "prompt": "What does a leading underscore like `_expenses` mean?",
+      "options": [
+        "It's deleted",
+        "It's meant for use inside the class only",
+        "It's a constant",
+        "It's faster"
+      ],
+      "answer": 1,
+      "explanation": "A convention for 'private'."
+    },
+    {
+      "id": "expenses-ledger-2",
+      "prompt": "What does this print?",
+      "code": "print('2024-06-10' < '2024-06-9')",
+      "options": [
+        "True",
+        "False",
+        "Error",
+        "None"
+      ],
+      "answer": 0,
+      "explanation": "Text compares character by character, which is why dates are zero-padded.",
+      "checkOutput": true
+    }
+  ]
+}

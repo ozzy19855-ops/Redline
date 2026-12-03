@@ -1,0 +1,392 @@
+{
+  "title": "JavaScript Final Exam",
+  "timeLimitSeconds": 600,
+  "questionsPerAttempt": 5,
+  "passPercent": 80,
+  "pool": [
+    {
+      "id": "fizzbuzz",
+      "topic": "basics",
+      "type": "practical",
+      "title": "FizzBuzz Array",
+      "prompt": "Write `fizzbuzz(n)`, which **returns** an array of strings from 1 to `n`: `\"Fizz\"` for multiples of 3, `\"Buzz\"` for multiples of 5, `\"FizzBuzz\"` for both, and otherwise the number as a string.\n",
+      "starterCode": "function fizzbuzz(n) {\n\n}\n",
+      "solutionCode": "function fizzbuzz(n) {\n  const out = [];\n  for (let i = 1; i <= n; i++) {\n    out.push(i % 15 === 0 ? \"FizzBuzz\" : i % 3 === 0 ? \"Fizz\" : i % 5 === 0 ? \"Buzz\" : String(i));\n  }\n  return out;\n}\n",
+      "validation": {
+        "testCode": "test(\"fizzbuzz(15)\", () => eq(fizzbuzz(15), [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\", \"Fizz\", \"7\", \"8\", \"Fizz\", \"Buzz\", \"11\", \"Fizz\", \"13\", \"14\", \"FizzBuzz\"]));\ntest(\"fizzbuzz(0)\", () => eq(fizzbuzz(0), []));\n"
+      }
+    },
+    {
+      "id": "grade-bug",
+      "topic": "basics",
+      "type": "debug",
+      "title": "Fix: Grade Calculator",
+      "prompt": "`grade(score)` should return `\"A\"` for 70+, `\"B\"` for 60–69, `\"C\"` for 50–59 and `\"F\"` below 50. Scores can arrive as strings, like `\"65\"`. It gives the wrong answers. Fix it.\n",
+      "starterCode": "function grade(score) {\n  if (score > 50) return \"C\";\n  else if (score > 60) return \"B\";\n  else if (score > 70) return \"A\";\n  return \"F\";\n}\n",
+      "solutionCode": "function grade(score) {\n  const s = Number(score);\n  if (s >= 70) return \"A\";\n  if (s >= 60) return \"B\";\n  if (s >= 50) return \"C\";\n  return \"F\";\n}\n",
+      "validation": {
+        "testCode": "test(\"Boundaries\", () => eq([95, 70, 69, 60, 59, 50, 49, 0].map(grade), [\"A\", \"A\", \"B\", \"B\", \"C\", \"C\", \"F\", \"F\"]));\ntest(\"Strings\", () => eq(grade(\"65\"), \"B\"));\n"
+      }
+    },
+    {
+      "id": "palindrome",
+      "topic": "strings",
+      "type": "practical",
+      "title": "Palindromes",
+      "prompt": "Write `isPalindrome(text)`. It returns `true` if the text reads the same backwards, **ignoring case, spaces and punctuation**. For example, `\"A man, a plan, a canal: Panama\"` is a palindrome.\n",
+      "starterCode": "function isPalindrome(text) {\n\n}\n",
+      "solutionCode": "function isPalindrome(text) {\n  const clean = text.toLowerCase().replace(/[^a-z0-9]/g, \"\");\n  return clean === [...clean].reverse().join(\"\");\n}\n",
+      "validation": {
+        "testCode": "test(\"Palindromes\", () => { eq(isPalindrome(\"A man, a plan, a canal: Panama\"), true); eq(isPalindrome(\"Racecar\"), true); eq(isPalindrome(\"\"), true); });\ntest(\"Not palindromes\", () => { eq(isPalindrome(\"JavaScript\"), false); eq(isPalindrome(\"ab\"), false); });\n"
+      }
+    },
+    {
+      "id": "title-case-bug",
+      "topic": "strings",
+      "type": "debug",
+      "title": "Fix: Title Case",
+      "prompt": "`titleCase(\"the LORD of the rings\")` should return `\"The Lord Of The Rings\"`: every word with a capital first letter and the rest lower case. Fix the bugs.\n",
+      "starterCode": "function titleCase(text) {\n  const words = text.split(\"\");\n  words.map((w) => w[0].toUpperCase() + w.slice(1));\n  return words.join(\" \");\n}\n",
+      "solutionCode": "function titleCase(text) {\n  return text\n    .split(\" \")\n    .map((w) => (w ? w[0].toUpperCase() + w.slice(1).toLowerCase() : w))\n    .join(\" \");\n}\n",
+      "validation": {
+        "testCode": "test(\"Title case\", () => { eq(titleCase(\"the LORD of the rings\"), \"The Lord Of The Rings\"); eq(titleCase(\"x\"), \"X\"); });\n"
+      }
+    },
+    {
+      "id": "chunk-array",
+      "topic": "arrays",
+      "type": "practical",
+      "title": "Chunk an Array",
+      "prompt": "Write `chunk(arr, size)`, which splits an array into groups of `size`. The last group can be smaller. It must not change `arr`. For example, `chunk([1, 2, 3, 4, 5], 2)` gives `[[1, 2], [3, 4], [5]]`.\n",
+      "starterCode": "function chunk(arr, size) {\n\n}\n",
+      "solutionCode": "function chunk(arr, size) {\n  const out = [];\n  for (let i = 0; i < arr.length; i += size) out.push(arr.slice(i, i + size));\n  return out;\n}\n",
+      "validation": {
+        "testCode": "test(\"chunk\", () => { const a = [1, 2, 3, 4, 5]; eq(chunk(a, 2), [[1, 2], [3, 4], [5]]); eq(a.length, 5); eq(chunk([], 3), []); eq(chunk([1, 2], 5), [[1, 2]]); });\n"
+      }
+    },
+    {
+      "id": "median-bug",
+      "topic": "arrays",
+      "type": "debug",
+      "title": "Fix: Median",
+      "prompt": "`median(nums)` should return the middle value of the **sorted** numbers, or the average of the two middle values when there's an even count. It must not reorder the caller's array. Fix it.\n",
+      "starterCode": "function median(nums) {\n  nums.sort();\n  const mid = nums.length / 2;\n  return nums[mid];\n}\n",
+      "solutionCode": "function median(nums) {\n  const s = [...nums].sort((a, b) => a - b);\n  const mid = Math.floor(s.length / 2);\n  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;\n}\n",
+      "validation": {
+        "testCode": "test(\"Odd count\", () => eq(median([9, 1, 100]), 9));\ntest(\"Even count\", () => eq(median([10, 2, 4, 30]), 7));\ntest(\"No mutation\", () => { const a = [3, 1, 2]; median(a); eq(a, [3, 1, 2]); });\n"
+      }
+    },
+    {
+      "id": "deep-get",
+      "topic": "objects",
+      "type": "practical",
+      "title": "Safe Deep Get",
+      "prompt": "Write `get(obj, path, fallback)`. `path` is a string like `\"user.address.city\"`. Return the value at that path, or `fallback` if any part is missing (`undefined` or `null`). Array indexes work too, like `\"items.0.name\"`.\n",
+      "starterCode": "function get(obj, path, fallback) {\n\n}\n",
+      "solutionCode": "function get(obj, path, fallback) {\n  let current = obj;\n  for (const key of path.split(\".\")) {\n    if (current === null || current === undefined) return fallback;\n    current = current[key];\n  }\n  return current ?? fallback;\n}\n",
+      "validation": {
+        "testCode": "const data = { user: { address: { city: \"Leeds\" }, age: 0 }, items: [{ name: \"pen\" }] };\ntest(\"Found\", () => { eq(get(data, \"user.address.city\"), \"Leeds\"); eq(get(data, \"items.0.name\"), \"pen\"); eq(get(data, \"user.age\", 5), 0); });\ntest(\"Missing\", () => { eq(get(data, \"user.phone.number\", \"none\"), \"none\"); eq(get(null, \"a\", 1), 1); });\n"
+      }
+    },
+    {
+      "id": "merge-bug",
+      "topic": "objects",
+      "type": "debug",
+      "title": "Fix: Settings Merge",
+      "prompt": "`mergeSettings(defaults, user)` should return a **new** object combining both, where the user's values win, including nested `theme` settings. Neither input may change. Fix it.\n",
+      "starterCode": "function mergeSettings(defaults, user) {\n  const result = defaults;\n  for (const key in user) result[key] = user[key];\n  return result;\n}\n",
+      "solutionCode": "function mergeSettings(defaults, user) {\n  return { ...defaults, ...user, theme: { ...defaults.theme, ...user.theme } };\n}\n",
+      "validation": {
+        "testCode": "test(\"Merge\", () => {\n  const defaults = { volume: 5, theme: { colour: \"red\", font: 12 } };\n  const user = { volume: 0, theme: { font: 16 } };\n  eq(mergeSettings(defaults, user), { volume: 0, theme: { colour: \"red\", font: 16 } });\n  eq(defaults, { volume: 5, theme: { colour: \"red\", font: 12 } }, \"defaults\");\n  eq(user, { volume: 0, theme: { font: 16 } }, \"user\");\n});\n"
+      }
+    },
+    {
+      "id": "group-count",
+      "topic": "array-methods",
+      "type": "practical",
+      "title": "Count by Category",
+      "prompt": "`sales` is an array like `{ item: \"tea\", category: \"drinks\", amount: 2.5 }`. Write `totals(sales)`, which returns an object of category → total amount, with each total rounded to 2 decimal places. Use `reduce`.\n",
+      "starterCode": "function totals(sales) {\n\n}\n",
+      "solutionCode": "function totals(sales) {\n  const raw = sales.reduce((acc, s) => {\n    acc[s.category] = (acc[s.category] ?? 0) + s.amount;\n    return acc;\n  }, {});\n  return Object.fromEntries(Object.entries(raw).map(([k, v]) => [k, Math.round(v * 100) / 100]));\n}\n",
+      "validation": {
+        "testCode": "test(\"totals\", () => eq(totals([{ item: \"tea\", category: \"drinks\", amount: 2.5 }, { item: \"cake\", category: \"food\", amount: 3.1 }, { item: \"coffee\", category: \"drinks\", amount: 2.7 }]), { drinks: 5.2, food: 3.1 }));\ntest(\"Empty\", () => eq(totals([]), {}));\ntest(\"Uses reduce\", () => assert(source.includes(\".reduce(\"), \"Use reduce.\"));\n"
+      }
+    },
+    {
+      "id": "pipeline-bug",
+      "topic": "array-methods",
+      "type": "debug",
+      "title": "Fix: Top Scorers",
+      "prompt": "`topScorers(players, n)` should return the **names** of the `n` highest-scoring players, highest first, without changing `players`. Fix it.\n",
+      "starterCode": "function topScorers(players, n) {\n  return players\n    .sort((a, b) => a.score - b.score)\n    .map((p) => { p.name; })\n    .slice(0, n);\n}\n",
+      "solutionCode": "function topScorers(players, n) {\n  return players\n    .toSorted((a, b) => b.score - a.score)\n    .map((p) => p.name)\n    .slice(0, n);\n}\n",
+      "validation": {
+        "testCode": "test(\"topScorers\", () => { const p = [{ name: \"a\", score: 5 }, { name: \"b\", score: 50 }, { name: \"c\", score: 20 }]; eq(topScorers(p, 2), [\"b\", \"c\"]); eq(p[0].name, \"a\", \"players order\"); });\n"
+      }
+    },
+    {
+      "id": "memo-once",
+      "topic": "functions",
+      "type": "practical",
+      "title": "Call Limit",
+      "prompt": "Write `limit(fn, max)`. It returns a function that calls `fn` (passing through all the arguments) for the first `max` calls only. After that, it returns the result of the **last** real call.\n",
+      "starterCode": "function limit(fn, max) {\n\n}\n",
+      "solutionCode": "function limit(fn, max) {\n  let calls = 0;\n  let last;\n  return (...args) => {\n    if (calls < max) {\n      calls++;\n      last = fn(...args);\n    }\n    return last;\n  };\n}\n",
+      "validation": {
+        "testCode": "test(\"limit\", () => { let n = 0; const f = limit((a, b) => (n++, a + b), 2); eq([f(1, 1), f(2, 2), f(3, 3)], [2, 4, 4]); eq(n, 2); });\ntest(\"max 0\", () => eq(limit(() => 1, 0)(), undefined));\n"
+      }
+    },
+    {
+      "id": "closure-bug",
+      "topic": "functions",
+      "type": "debug",
+      "title": "Fix: Button Handlers",
+      "prompt": "`makeHandlers(labels)` should return an array of functions, where function `i` returns `\"Clicked <labels[i]>\"`. Every handler currently returns the same wrong text. Fix it.\n",
+      "starterCode": "function makeHandlers(labels) {\n  const handlers = [];\n  var i;\n  for (i = 0; i < labels.length; i++) {\n    handlers.push(function () {\n      return \"Clicked \" + labels[i];\n    });\n  }\n  return handlers;\n}\n",
+      "solutionCode": "function makeHandlers(labels) {\n  const handlers = [];\n  for (let i = 0; i < labels.length; i++) {\n    handlers.push(() => \"Clicked \" + labels[i]);\n  }\n  return handlers;\n}\n",
+      "validation": {
+        "testCode": "test(\"Each handler has its own label\", () => eq(makeHandlers([\"Save\", \"Load\", \"Quit\"]).map((h) => h()), [\"Clicked Save\", \"Clicked Load\", \"Clicked Quit\"]));\n"
+      }
+    },
+    {
+      "id": "parse-int-strict",
+      "topic": "errors",
+      "type": "practical",
+      "title": "Strict Number Parser",
+      "prompt": "Write `parseAge(text)`. It returns the age as a number for strings of 1–3 digits (spaces around it are fine) from 0 to 130. Otherwise it **throws** a `RangeError` with the message `\"Invalid age: <text>\"`.\n",
+      "starterCode": "function parseAge(text) {\n\n}\n",
+      "solutionCode": "function parseAge(text) {\n  const t = String(text).trim();\n  const n = Number(t);\n  if (!/^\\d{1,3}$/.test(t) || n > 130) throw new RangeError(`Invalid age: ${text}`);\n  return n;\n}\n",
+      "validation": {
+        "testCode": "test(\"Valid\", () => { eq(parseAge(\" 42 \"), 42); eq(parseAge(\"0\"), 0); });\ntest(\"Invalid\", async () => { for (const bad of [\"\", \"4.5\", \"-1\", \"131\", \"abc\", \"1e2\"]) { const e = await throwsError(() => parseAge(bad)); assert(e instanceof RangeError && e.message === `Invalid age: ${bad}`, `parseAge(${JSON.stringify(bad)}) should throw RangeError(\"Invalid age: ${bad}\").`); } });\n"
+      }
+    },
+    {
+      "id": "finally-bug",
+      "topic": "errors",
+      "type": "debug",
+      "title": "Fix: Resource Cleanup",
+      "prompt": "`useResource(resource, work)` must call `resource.open()`, run `work(resource)` and return its result, and **always** call `resource.close()`, even if `work` throws. Errors from `work` must still reach the caller. Fix it.\n",
+      "starterCode": "function useResource(resource, work) {\n  resource.open();\n  try {\n    const result = work(resource);\n    resource.close();\n    return result;\n  } catch (err) {\n    return null;\n  }\n}\n",
+      "solutionCode": "function useResource(resource, work) {\n  resource.open();\n  try {\n    return work(resource);\n  } finally {\n    resource.close();\n  }\n}\n",
+      "validation": {
+        "testCode": "const make = () => ({ log: [], open() { this.log.push(\"open\"); }, close() { this.log.push(\"close\"); } });\ntest(\"Success\", () => { const r = make(); eq(useResource(r, () => 7), 7); eq(r.log, [\"open\", \"close\"]); });\ntest(\"Failure\", async () => { const r = make(); const e = await throwsError(() => useResource(r, () => { throw new Error(\"boom\"); })); eq(e?.message, \"boom\"); eq(r.log, [\"open\", \"close\"]); });\n"
+      }
+    },
+    {
+      "id": "stack-class",
+      "topic": "classes",
+      "type": "practical",
+      "title": "Stack Class",
+      "prompt": "Write `class Stack` with `push(x)` (returns the new size), `pop()` (throws `Error(\"Empty stack\")` when empty), `peek()` (`undefined` when empty), `get size()` and `isEmpty()`. Store the items in a **private** `#items` field.\n",
+      "starterCode": "class Stack {\n\n}\n",
+      "solutionCode": "class Stack {\n  #items = [];\n\n  push(x) {\n    return this.#items.push(x);\n  }\n\n  pop() {\n    if (this.#items.length === 0) throw new Error(\"Empty stack\");\n    return this.#items.pop();\n  }\n\n  peek() {\n    return this.#items.at(-1);\n  }\n\n  get size() {\n    return this.#items.length;\n  }\n\n  isEmpty() {\n    return this.#items.length === 0;\n  }\n}\n",
+      "validation": {
+        "testCode": "test(\"Stack\", async () => { const s = new Stack(); eq(s.isEmpty(), true); eq(s.push(\"a\"), 1); s.push(\"b\"); eq([s.peek(), s.size], [\"b\", 2]); eq(s.pop(), \"b\"); eq(s.pop(), \"a\"); eq((await throwsError(() => s.pop()))?.message, \"Empty stack\"); eq(s.peek(), undefined); });\ntest(\"Private\", () => { eq(Object.keys(new Stack()), []); assert(source.includes(\"#items\"), \"Use a private #items field.\"); });\n"
+      }
+    },
+    {
+      "id": "inherit-bug",
+      "topic": "classes",
+      "type": "debug",
+      "title": "Fix: Shapes",
+      "prompt": "`Square` should extend `Rectangle` so that `new Square(3).area()` is `9` and `String(new Square(3))` is `\"Square 3x3\"`. Fix the classes.\n",
+      "starterCode": "class Rectangle {\n  constructor(w, h) {\n    this.w = w;\n    this.h = h;\n  }\n  area() {\n    return w * h;\n  }\n  toString() {\n    return `${this.constructor.name} ${this.w}x${this.h}`;\n  }\n}\n\nclass Square extends Rectangle {\n  constructor(side) {\n    this.side = side;\n  }\n}\n",
+      "solutionCode": "class Rectangle {\n  constructor(w, h) {\n    this.w = w;\n    this.h = h;\n  }\n  area() {\n    return this.w * this.h;\n  }\n  toString() {\n    return `${this.constructor.name} ${this.w}x${this.h}`;\n  }\n}\n\nclass Square extends Rectangle {\n  constructor(side) {\n    super(side, side);\n  }\n}\n",
+      "validation": {
+        "testCode": "test(\"Square\", () => { const s = new Square(3); eq(s.area(), 9); eq(String(s), \"Square 3x3\"); assert(s instanceof Rectangle); });\ntest(\"Rectangle\", () => eq(new Rectangle(2, 5).area(), 10));\n"
+      }
+    },
+    {
+      "id": "lru-cache",
+      "topic": "collections",
+      "type": "practical",
+      "title": "LRU Cache",
+      "prompt": "Write `class LRUCache` with `constructor(capacity)`, `get(key)` (returns `undefined` if missing) and `set(key, value)`. When it's full, `set` removes the **least recently used** key. Both `get` and `set` count as \"using\" a key. Use a `Map`: it remembers insertion order.\n",
+      "starterCode": "class LRUCache {\n  constructor(capacity) {\n    this.capacity = capacity;\n  }\n}\n",
+      "solutionCode": "class LRUCache {\n  constructor(capacity) {\n    this.capacity = capacity;\n    this.map = new Map();\n  }\n\n  get(key) {\n    if (!this.map.has(key)) return undefined;\n    const value = this.map.get(key);\n    this.map.delete(key);\n    this.map.set(key, value);\n    return value;\n  }\n\n  set(key, value) {\n    this.map.delete(key);\n    this.map.set(key, value);\n    if (this.map.size > this.capacity) this.map.delete(this.map.keys().next().value);\n  }\n}\n",
+      "validation": {
+        "testCode": "test(\"LRU\", () => { const c = new LRUCache(2); c.set(\"a\", 1); c.set(\"b\", 2); eq(c.get(\"a\"), 1); c.set(\"c\", 3); eq(c.get(\"b\"), undefined); eq(c.get(\"a\"), 1); eq(c.get(\"c\"), 3); c.set(\"a\", 10); c.set(\"d\", 4); eq(c.get(\"c\"), undefined); eq(c.get(\"a\"), 10); });\n"
+      }
+    },
+    {
+      "id": "anagram-groups",
+      "topic": "collections",
+      "type": "practical",
+      "title": "Group Anagrams",
+      "prompt": "Write `groupAnagrams(words)`. Words with the same letters go together. Return an array of groups, each keeping the original word order, with the groups in order of their first word's appearance. Treat words as lower case.\n",
+      "starterCode": "function groupAnagrams(words) {\n\n}\n",
+      "solutionCode": "function groupAnagrams(words) {\n  const groups = new Map();\n  for (const word of words) {\n    const key = [...word.toLowerCase()].sort().join(\"\");\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(word);\n  }\n  return [...groups.values()];\n}\n",
+      "validation": {
+        "testCode": "test(\"groups\", () => eq(groupAnagrams([\"listen\", \"google\", \"Silent\", \"enlist\", \"gogole\", \"cat\"]), [[\"listen\", \"Silent\", \"enlist\"], [\"google\", \"gogole\"], [\"cat\"]]));\n"
+      }
+    },
+    {
+      "id": "hex-colours",
+      "topic": "regex",
+      "type": "practical",
+      "title": "Find Hex Colours",
+      "prompt": "Write `hexColours(css)`, which returns every hex colour (`#abc` or `#aabbcc`, any case) found in the text, lower-cased and without duplicates, in order. Don't match longer runs like `#abcd`.\n",
+      "starterCode": "function hexColours(css) {\n\n}\n",
+      "solutionCode": "function hexColours(css) {\n  const found = css.match(/#(?:[0-9a-f]{6}|[0-9a-f]{3})\\b/gi) ?? [];\n  return [...new Set(found.map((c) => c.toLowerCase()))];\n}\n",
+      "validation": {
+        "testCode": "test(\"hexColours\", () => eq(hexColours(\"a{color:#FFF;background:#1a2B3c} b{border:1px solid #fff} c{x:#abcd; y:#123456}\"), [\"#fff\", \"#1a2b3c\", \"#123456\"]));\ntest(\"None\", () => eq(hexColours(\"no colours\"), []));\n"
+      }
+    },
+    {
+      "id": "email-bug",
+      "topic": "regex",
+      "type": "debug",
+      "title": "Fix: Email Masking",
+      "prompt": "`maskEmails(text)` should replace every email address in the text with its first letter, then `***`, then the domain: `\"ada@x.com\"` becomes `\"a***@x.com\"`. It only handles the first email, and keeps the whole username. Fix it.\n",
+      "starterCode": "function maskEmails(text) {\n  return text.replace(/(\\w)(\\w*)@([\\w.]+)/, \"$1$2***@$3\");\n}\n",
+      "solutionCode": "function maskEmails(text) {\n  return text.replace(/(\\w)[\\w.]*@([\\w-]+(?:\\.[\\w-]+)+)/g, \"$1***@$2\");\n}\n",
+      "validation": {
+        "testCode": "test(\"mask\", () => eq(maskEmails(\"Contact ada@x.com or bob.smith@mail.co.uk.\"), \"Contact a***@x.com or b***@mail.co.uk.\"));\n"
+      }
+    },
+    {
+      "id": "parallel-load",
+      "topic": "async",
+      "type": "practical",
+      "title": "Parallel Loader",
+      "prompt": "`load(id)` (provided) resolves after 100 ms, or rejects for odd ids. Write `async function loadAll(ids)`, which loads them **in parallel** and returns `{ loaded: [values of successes in order], errors: <number of failures> }`.\n",
+      "starterCode": "const load = (id) => new Promise((resolve, reject) => setTimeout(() => (id % 2 ? reject(new Error(\"odd\")) : resolve(`item${id}`)), 100));\n\nasync function loadAll(ids) {\n\n}\n",
+      "solutionCode": "const load = (id) => new Promise((resolve, reject) => setTimeout(() => (id % 2 ? reject(new Error(\"odd\")) : resolve(`item${id}`)), 100));\n\nasync function loadAll(ids) {\n  const results = await Promise.allSettled(ids.map(load));\n  return {\n    loaded: results.filter((r) => r.status === \"fulfilled\").map((r) => r.value),\n    errors: results.filter((r) => r.status === \"rejected\").length,\n  };\n}\n",
+      "validation": {
+        "testCode": "test(\"loadAll\", async () => { const start = clock(); eq(await loadAll([2, 3, 4, 5, 6]), { loaded: [\"item2\", \"item4\", \"item6\"], errors: 2 }); eq(clock() - start, 100, \"Time: run them in parallel\"); });\n"
+      }
+    },
+    {
+      "id": "await-bug",
+      "topic": "async",
+      "type": "debug",
+      "title": "Fix: Async Sum",
+      "prompt": "`sumPrices(ids)` should fetch every price with `getPrice` (provided) **at the same time**, and resolve with the total. It currently resolves too early with the wrong value. Fix it.\n",
+      "starterCode": "const getPrice = (id) => new Promise((r) => setTimeout(() => r(id * 10), 200));\n\nasync function sumPrices(ids) {\n  let total = 0;\n  ids.forEach(async (id) => {\n    total += await getPrice(id);\n  });\n  return total;\n}\n",
+      "solutionCode": "const getPrice = (id) => new Promise((r) => setTimeout(() => r(id * 10), 200));\n\nasync function sumPrices(ids) {\n  const prices = await Promise.all(ids.map(getPrice));\n  return prices.reduce((a, b) => a + b, 0);\n}\n",
+      "validation": {
+        "testCode": "test(\"sumPrices\", async () => { const start = clock(); eq(await sumPrices([1, 2, 3]), 60); eq(clock() - start, 200, \"Time taken\"); });\n"
+      }
+    },
+    {
+      "id": "compose-pipe",
+      "topic": "functional",
+      "type": "practical",
+      "title": "Pipeline",
+      "prompt": "Write `pipeline(...fns)`, which returns a function that passes its input through each function from left to right. Any function may be `async`, so the pipeline always returns a **promise**.\n",
+      "starterCode": "function pipeline(...fns) {\n\n}\n",
+      "solutionCode": "function pipeline(...fns) {\n  return async (input) => {\n    let value = input;\n    for (const fn of fns) value = await fn(value);\n    return value;\n  };\n}\n",
+      "validation": {
+        "testCode": "test(\"pipeline\", async () => { const p = pipeline((x) => x + 1, async (x) => x * 2, (x) => `=${x}`); const r = p(3); assert(r instanceof Promise, \"Return a promise.\"); eq(await r, \"=8\"); eq(await pipeline()(5), 5); });\n"
+      }
+    },
+    {
+      "id": "binary-search",
+      "topic": "algorithms",
+      "type": "practical",
+      "title": "Insert Position",
+      "prompt": "Write `insertPosition(sorted, target)`. It returns the index where `target` should be inserted to keep the array sorted (before any equal values). It must use **binary search**: no `indexOf`, `findIndex` or full loops over the array.\n",
+      "starterCode": "function insertPosition(sorted, target) {\n\n}\n",
+      "solutionCode": "function insertPosition(sorted, target) {\n  let lo = 0;\n  let hi = sorted.length;\n  while (lo < hi) {\n    const mid = (lo + hi) >> 1;\n    if (sorted[mid] < target) lo = mid + 1;\n    else hi = mid;\n  }\n  return lo;\n}\n",
+      "validation": {
+        "testCode": "test(\"positions\", () => { const a = [1, 3, 3, 5, 9]; eq([0, 1, 3, 4, 9, 10].map((t) => insertPosition(a, t)), [0, 0, 1, 3, 4, 5]); eq(insertPosition([], 4), 0); });\ntest(\"Binary search\", () => assert(!/indexOf|findIndex|\\.find\\(/.test(source) && /while/.test(source), \"Use a binary search loop.\"));\n"
+      }
+    },
+    {
+      "id": "nullish-defaults",
+      "topic": "logic",
+      "type": "debug",
+      "title": "Fix: Settings Defaults",
+      "prompt": "`withDefaults(s)` should fill in `volume` (default 50) and `name` (default `\"Player\"`) only when they're missing (`null` or `undefined`). A volume of `0` or an empty name must be kept. Fix it.\n",
+      "starterCode": "function withDefaults(s) {\n  return { volume: s.volume || 50, name: s.name || \"Player\" };\n}\n",
+      "solutionCode": "function withDefaults(s) {\n  return { volume: s.volume ?? 50, name: s.name ?? \"Player\" };\n}\n",
+      "validation": {
+        "testCode": "test(\"defaults\", () => { eq(withDefaults({}), { volume: 50, name: \"Player\" }); eq(withDefaults({ volume: 0, name: \"\" }), { volume: 0, name: \"\" }); });\n"
+      }
+    },
+    {
+      "id": "group-by",
+      "topic": "data",
+      "type": "practical",
+      "title": "Group By",
+      "prompt": "Write `groupBy(items, keyFn)` returning an object where each key (from `keyFn(item)`) holds an array of the matching items, in their original order.\n",
+      "starterCode": "function groupBy(items, keyFn) {\n\n}\n",
+      "solutionCode": "function groupBy(items, keyFn) {\n  const out = {};\n  for (const item of items) (out[keyFn(item)] ??= []).push(item);\n  return out;\n}\n",
+      "validation": {
+        "testCode": "test(\"groupBy\", () => { eq(groupBy([1, 2, 3, 4, 5], (n) => (n % 2 ? \"odd\" : \"even\")), { odd: [1, 3, 5], even: [2, 4] }); eq(groupBy([], (x) => x), {}); });\n"
+      }
+    },
+    {
+      "id": "bind-bug",
+      "topic": "this",
+      "type": "debug",
+      "title": "Fix: Lost this",
+      "prompt": "`counter.addAll(nums)` should add every number to `counter.total` using `this.add`. It crashes. Fix it without changing `add`.\n",
+      "starterCode": "const counter = {\n  total: 0,\n  add(n) { this.total += n; },\n  addAll(nums) {\n    nums.forEach(function (n) { this.add(n); });\n  },\n};\n",
+      "solutionCode": "const counter = {\n  total: 0,\n  add(n) { this.total += n; },\n  addAll(nums) {\n    nums.forEach((n) => this.add(n));\n  },\n};\n",
+      "validation": {
+        "testCode": "test(\"addAll\", () => { counter.total = 0; counter.addAll([1, 2, 3]); eq(counter.total, 6); });\n"
+      }
+    },
+    {
+      "id": "iterable-range",
+      "topic": "classes",
+      "type": "practical",
+      "title": "Iterable Range",
+      "prompt": "Write `class Range(start, end)` that works with `for...of` and spread, producing whole numbers from `start` up to (not including) `end`.\n",
+      "starterCode": "class Range {\n  constructor(start, end) {\n    this.start = start;\n    this.end = end;\n  }\n}\n",
+      "solutionCode": "class Range {\n  constructor(start, end) {\n    this.start = start;\n    this.end = end;\n  }\n  *[Symbol.iterator]() {\n    for (let i = this.start; i < this.end; i++) yield i;\n  }\n}\n",
+      "validation": {
+        "testCode": "test(\"Range\", () => { eq([...new Range(2, 5)], [2, 3, 4]); eq([...new Range(3, 3)], []); });\n"
+      }
+    },
+    {
+      "id": "retry",
+      "topic": "async",
+      "type": "practical",
+      "title": "Retry",
+      "prompt": "Write `async function retry(fn, tries)` that calls the async `fn()` and returns its result. If it throws, try again, up to `tries` attempts in total, then throw the last error.\n",
+      "starterCode": "async function retry(fn, tries) {\n\n}\n",
+      "solutionCode": "async function retry(fn, tries) {\n  let last;\n  for (let i = 0; i < tries; i++) {\n    try {\n      return await fn();\n    } catch (err) {\n      last = err;\n    }\n  }\n  throw last;\n}\n",
+      "validation": {
+        "testCode": "test(\"succeeds\", async () => { let n = 0; eq(await retry(async () => { if (++n < 3) throw new Error(\"x\"); return \"ok\"; }, 5), \"ok\"); });\ntest(\"gives up\", async () => { let n = 0; const e = await throwsError(() => retry(async () => { throw new Error(`fail ${++n}`); }, 3)); eq(e?.message, \"fail 3\"); });\n"
+      }
+    },
+    {
+      "id": "merge-intervals",
+      "topic": "algorithms",
+      "type": "practical",
+      "title": "Merge Intervals",
+      "prompt": "Write `merge(intervals)` that merges overlapping or touching `[start, end]` pairs and returns them sorted by start.\n",
+      "starterCode": "function merge(intervals) {\n\n}\n",
+      "solutionCode": "function merge(intervals) {\n  const out = [];\n  for (const [s, e] of [...intervals].sort((a, b) => a[0] - b[0])) {\n    const last = out.at(-1);\n    if (last && s <= last[1]) last[1] = Math.max(last[1], e);\n    else out.push([s, e]);\n  }\n  return out;\n}\n",
+      "validation": {
+        "testCode": "test(\"merge\", () => { eq(merge([[8, 10], [1, 3], [2, 6]]), [[1, 6], [8, 10]]); eq(merge([[1, 2], [2, 3]]), [[1, 3]]); eq(merge([]), []); });\n"
+      }
+    },
+    {
+      "id": "named-groups",
+      "topic": "regex",
+      "type": "practical",
+      "title": "Parse a Log Line",
+      "prompt": "Write `parseLine(line)` for lines like `\"2024-06-01 [ERROR] disk full\"`, returning `{ date, level, message }`, or `null` if the line doesn't match. Use a regular expression.\n",
+      "starterCode": "function parseLine(line) {\n\n}\n",
+      "solutionCode": "function parseLine(line) {\n  const m = line.match(/^(?<date>\\d{4}-\\d{2}-\\d{2}) \\[(?<level>[A-Z]+)\\] (?<message>.+)$/);\n  return m ? { ...m.groups } : null;\n}\n",
+      "validation": {
+        "testCode": "test(\"parseLine\", () => { eq(parseLine(\"2024-06-01 [ERROR] disk full\"), { date: \"2024-06-01\", level: \"ERROR\", message: \"disk full\" }); eq(parseLine(\"nope\"), null); });\n"
+      }
+    },
+    {
+      "id": "lru",
+      "topic": "data-structures",
+      "type": "practical",
+      "title": "LRU Cache",
+      "prompt": "Write `class LRU(capacity)` with `get(key)` (returns `undefined` if missing) and `set(key, value)`. Both mark the key as recently used; when over capacity, `set` removes the least recently used key.\n",
+      "starterCode": "class LRU {\n\n}\n",
+      "solutionCode": "class LRU {\n  #map = new Map();\n  constructor(capacity) {\n    this.capacity = capacity;\n  }\n  get(key) {\n    if (!this.#map.has(key)) return undefined;\n    const v = this.#map.get(key);\n    this.#map.delete(key);\n    this.#map.set(key, v);\n    return v;\n  }\n  set(key, value) {\n    this.#map.delete(key);\n    this.#map.set(key, value);\n    if (this.#map.size > this.capacity) this.#map.delete(this.#map.keys().next().value);\n  }\n}\n",
+      "validation": {
+        "testCode": "test(\"LRU\", () => { const c = new LRU(2); c.set(\"a\", 1); c.set(\"b\", 2); c.get(\"a\"); c.set(\"c\", 3); eq([c.get(\"b\"), c.get(\"a\"), c.get(\"c\")], [undefined, 1, 3]); });\n"
+      }
+    }
+  ]
+}

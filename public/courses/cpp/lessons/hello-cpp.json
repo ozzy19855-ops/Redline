@@ -1,0 +1,52 @@
+{
+  "id": "hello-cpp",
+  "moduleId": "cpp-foundations",
+  "order": 1,
+  "title": "Hello, C++",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# Your first C++ program\n\nC++ powers game engines, browsers, operating systems and robots. Every C++ program starts running at a function called `main`:\n\n```cpp\n#include <iostream>\n\nint main() {\n    std::cout << \"Hello, world!\\n\";\n    return 0;\n}\n```\n\n- `#include <iostream>` brings in input/output tools\n- `std::cout` is the console output stream. `<<` sends things into it.\n- `\"\\n\"` ends the line (`std::endl` does too, and also flushes the output)\n- `return 0;` tells the operating system the program finished successfully\n- Every statement ends with a semicolon `;`\n\nC++ is **compiled**: the compiler turns your code into a program first, then it runs. Redline's compiler runs right here in the app.\n",
+  "taskDescription": "Print exactly these two lines:\n\n```\nHello, C++!\nI am learning to code.\n```\n",
+  "checklist": [
+    "Print Hello, C++!",
+    "Print the second line",
+    "Return 0"
+  ],
+  "starterCode": "#include <iostream>\n\nint main() {\n    // print here\n\n    return 0;\n}\n",
+  "hints": [
+    "Use `std::cout << \"Hello, C++!\\n\";`",
+    "Each line needs its own `\\n` at the end."
+  ],
+  "solutionCode": "#include <iostream>\n\nint main() {\n    std::cout << \"Hello, C++!\\n\";\n    std::cout << \"I am learning to code.\\n\";\n    return 0;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"First line\") { EXPECT(!LINES().empty() && redline::loose(LINES()[0]) == redline::loose(\"Hello, C++!\"), \"The first line should be: Hello, C++!\"); }\nTEST(\"Second line\") { EXPECT(LINES().size() >= 2 && redline::loose(LINES()[1]) == redline::loose(\"I am learning to code.\"), \"The second line should be: I am learning to code.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "hello-cpp-1",
+      "prompt": "What does this print?",
+      "code": "std::cout << \"A\" << \"B\" << \"\\n\" << \"C\";",
+      "options": [
+        "AB\nC",
+        "A B C",
+        "ABC",
+        "A\nB\nC"
+      ],
+      "answer": 0,
+      "explanation": "<< chains outputs; \\n starts a new line.",
+      "checkOutput": true
+    },
+    {
+      "id": "hello-cpp-2",
+      "prompt": "Where does every C++ program start running?",
+      "options": [
+        "The first line",
+        "The main function",
+        "The #include",
+        "A function called start"
+      ],
+      "answer": 1,
+      "explanation": "Execution begins in main()."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "regex-groups",
+  "moduleId": "js-regex",
+  "order": 112,
+  "title": "Capture Groups & matchAll",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Pulling out pieces\n\nBrackets **capture** parts of a match:\n\n```js\nconst m = \"2026-12-02\".match(/(\\d{4})-(\\d{2})-(\\d{2})/);\nm[0];   // \"2026-12-02\"  the whole match\nm[1];   // \"2026\"\n```\n\n**Named groups** are clearer:\n\n```js\nconst { groups } = \"Ada <ada@x.com>\".match(/(?<name>\\w+) <(?<email>[^>]+)>/);\ngroups.name;    // \"Ada\"\ngroups.email;   // \"ada@x.com\"\n```\n\nTo get **every** match together with its groups, use `matchAll` with the `g` flag:\n\n```js\nconst text = \"x=1, y=20\";\nfor (const m of text.matchAll(/(\\w)=(\\d+)/g)) {\n  console.log(m[1], Number(m[2]));\n}\n```\n\n`(?:...)` groups without capturing. `|` means \"or\": `/cat|dog/`.\n",
+  "taskDescription": "1. `parseLogLine(line)` takes `\"[2026-12-02 14:03:11] ERROR (auth): Bad token\"` and returns `{ date: \"2026-12-02\", time: \"14:03:11\", level: \"ERROR\", module: \"auth\", message: \"Bad token\" }`, or `null` if the line doesn't match. Use named groups.\n2. `parseQuery(url)` takes `\"/search?q=js&page=2&sort=new\"` and returns `{ q: \"js\", page: \"2\", sort: \"new\" }`, using `matchAll`\n3. `extractMentions(text)`: the `@usernames` (letters, digits and `_`), lower-cased and without duplicates, in order of appearance\n",
+  "checklist": [
+    "parseLogLine with named groups",
+    "Returns null on no match",
+    "parseQuery with matchAll",
+    "extractMentions"
+  ],
+  "starterCode": "function parseLogLine(line) {\n\n}\n\nfunction parseQuery(url) {\n\n}\n\nfunction extractMentions(text) {\n\n}\n",
+  "hints": [
+    "`/^\\[(?<date>[\\d-]+) (?<time>[\\d:]+)\\] (?<level>[A-Z]+) \\((?<module>\\w+)\\): (?<message>.*)$/`",
+    "parseQuery: `/[?&]([^=&]+)=([^&]*)/g`",
+    "mentions: `[...text.matchAll(/@(\\w+)/g)].map((m) => m[1].toLowerCase())`, then remove duplicates."
+  ],
+  "solutionCode": "function parseLogLine(line) {\n  const m = line.match(/^\\[(?<date>[\\d-]+) (?<time>[\\d:]+)\\] (?<level>[A-Z]+) \\((?<module>\\w+)\\): (?<message>.*)$/);\n  return m ? { ...m.groups } : null;\n}\n\nfunction parseQuery(url) {\n  const out = {};\n  for (const m of url.matchAll(/[?&]([^=&]+)=([^&]*)/g)) out[m[1]] = m[2];\n  return out;\n}\n\nfunction extractMentions(text) {\n  return [...new Set([...text.matchAll(/@(\\w+)/g)].map((m) => m[1].toLowerCase()))];\n}\n",
+  "validation": {
+    "testCode": "test(\"parseLogLine\", () => eq(parseLogLine(\"[2026-12-02 14:03:11] ERROR (auth): Bad token\"), { date: \"2026-12-02\", time: \"14:03:11\", level: \"ERROR\", module: \"auth\", message: \"Bad token\" }));\ntest(\"Non-matching line\", () => eq(parseLogLine(\"garbage\"), null));\ntest(\"Named groups\", () => assert(source.includes(\"(?<\"), \"Use named groups (?<name>...).\"));\ntest(\"parseQuery\", () => { eq(parseQuery(\"/search?q=js&page=2&sort=new\"), { q: \"js\", page: \"2\", sort: \"new\" }); eq(parseQuery(\"/home\"), {}); assert(source.includes(\"matchAll\"), \"Use matchAll.\"); });\ntest(\"extractMentions\", () => eq(extractMentions(\"hi @Ada and @bo_1, cc @ada\"), [\"ada\", \"bo_1\"]));\n"
+  },
+  "review": [
+    {
+      "id": "regex-groups-1",
+      "prompt": "What does this print?",
+      "code": "const m = \"John Smith\".match(/(\\w+) (\\w+)/);\nconsole.log(m[2], m[1]);",
+      "options": [
+        "Smith John",
+        "John Smith",
+        "John Smith Smith",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Group 1 is John, group 2 is Smith.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-groups-2",
+      "prompt": "What does this print?",
+      "code": "const all = [...\"a1b2\".matchAll(/([a-z])(\\d)/g)].map((m) => m[2] + m[1]);\nconsole.log(all);",
+      "options": [
+        "[ '1a', '2b' ]",
+        "[ 'a1', 'b2' ]",
+        "[ '1', '2' ]",
+        "1a2b"
+      ],
+      "answer": 0,
+      "explanation": "Each match's groups are swapped.",
+      "checkOutput": true
+    }
+  ]
+}

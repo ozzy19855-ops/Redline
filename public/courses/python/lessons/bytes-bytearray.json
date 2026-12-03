@@ -1,0 +1,55 @@
+{
+  "id": "bytes-bytearray",
+  "moduleId": "bits-bytes",
+  "order": 239,
+  "title": "bytes & bytearray",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Raw data\n\n`bytes` is an unchangeable sequence of numbers 0-255; `bytearray` is the changeable version:\n\n```python\nb = b\"ABC\"\nb[0]            # 65   (indexing gives an int)\nlist(b)         # [65, 66, 67]\nbytes([72, 105])   # b'Hi'\nba = bytearray(b\"cat\")\nba[0] = ord(\"b\")   # bytearray(b'bat')\nb.hex()         # '414243'\nbytes.fromhex(\"414243\")   # b'ABC'\n```\n\n`ord(\"A\")` is 65 and `chr(65)` is `\"A\"`. Bytes are what files, images and network messages are made of.\n",
+  "taskDescription": "1. `checksum(data)` returns the sum of all bytes modulo 256\n2. `xor_cipher(data, key)` XORs every byte with the single-byte `key` and returns `bytes` (running it twice gives the original back)\n3. `caesar_bytes(text, shift)` shifts letters A-Z only (wrapping around) by working on a `bytearray` of the ASCII text, returning a string\n",
+  "checklist": [
+    "checksum",
+    "xor_cipher",
+    "caesar_bytes"
+  ],
+  "starterCode": "def checksum(data):\n    pass\n\ndef xor_cipher(data, key):\n    pass\n\ndef caesar_bytes(text, shift):\n    pass\n",
+  "hints": [
+    "`sum(data) % 256`",
+    "`bytes(b ^ key for b in data)`",
+    "For each index: `if 65 <= ba[i] <= 90: ba[i] = (ba[i] - 65 + shift) % 26 + 65`"
+  ],
+  "solutionCode": "def checksum(data):\n    return sum(data) % 256\n\ndef xor_cipher(data, key):\n    return bytes(b ^ key for b in data)\n\ndef caesar_bytes(text, shift):\n    ba = bytearray(text, \"ascii\")\n    for i, b in enumerate(ba):\n        if 65 <= b <= 90:\n            ba[i] = (b - 65 + shift) % 26 + 65\n    return ba.decode(\"ascii\")\n",
+  "validation": {
+    "testCode": "def test_checksum():\n    \"\"\"checksum\"\"\"\n    assert checksum(b\"ABC\") == (65 + 66 + 67) % 256 and checksum(bytes([200, 100])) == 44\n\ndef test_xor():\n    \"\"\"xor_cipher\"\"\"\n    secret = xor_cipher(b\"hello\", 42)\n    assert isinstance(secret, bytes) and secret != b\"hello\" and xor_cipher(secret, 42) == b\"hello\"\n\ndef test_caesar():\n    \"\"\"caesar_bytes\"\"\"\n    assert caesar_bytes(\"HELLO, WORLD\", 3) == \"KHOOR, ZRUOG\" and caesar_bytes(\"XYZ\", 2) == \"ZAB\"\n    assert \"bytearray\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "bytes-bytearray-1",
+      "prompt": "What does this print?",
+      "code": "print(b\"A\"[0])",
+      "options": [
+        "A",
+        "b'A'",
+        "65",
+        "Error"
+      ],
+      "answer": 2,
+      "explanation": "Indexing bytes gives an int.",
+      "checkOutput": true
+    },
+    {
+      "id": "bytes-bytearray-2",
+      "prompt": "What does this print?",
+      "code": "print(bytes([72, 105]))",
+      "options": [
+        "[72, 105]",
+        "b'Hi'",
+        "Hi",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "Numbers become bytes.",
+      "checkOutput": true
+    }
+  ]
+}

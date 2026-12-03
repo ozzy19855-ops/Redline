@@ -1,0 +1,52 @@
+{
+  "id": "binary-search-cpp",
+  "moduleId": "cpp-dsa",
+  "order": 71,
+  "title": "Binary Search",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Halving the problem\n\nIn a **sorted** range, binary search finds a value in O(log n) steps:\n\n```cpp\nint lo = 0, hi = static_cast<int>(v.size()) - 1;\nwhile (lo <= hi) {\n    int mid = lo + (hi - lo) / 2;      // avoids overflow of (lo + hi)\n    if (v[mid] == target) return mid;\n    if (v[mid] < target) lo = mid + 1; else hi = mid - 1;\n}\nreturn -1;\n```\n\nThe STL versions: `std::binary_search` (true/false), `std::lower_bound` (first element ≥ value) and `std::upper_bound` (first element > value).\n\nBinary search also works on **answers**: \"what's the smallest speed that finishes in time?\" if the check is monotonic.\n",
+  "taskDescription": "1. `int search(const std::vector<int>& v, int target)` by hand (index or -1)\n2. `int countInRange(const std::vector<int>& sorted, int lo, int hi)`: how many values are in [lo, hi], using `lower_bound` and `upper_bound`\n3. `int minEatingSpeed(const std::vector<int>& piles, int hours)`: the smallest whole speed k so that eating each pile takes `ceil(pile / k)` hours and the total is ≤ hours. Binary search the answer between 1 and the biggest pile.\n",
+  "checklist": [
+    "search by hand",
+    "countInRange",
+    "minEatingSpeed"
+  ],
+  "starterCode": "#include <vector>\n\nint search(const std::vector<int>& v, int target) {\n    return -1;\n}\n\nint countInRange(const std::vector<int>& sorted, int lo, int hi) {\n    return 0;\n}\n\nint minEatingSpeed(const std::vector<int>& piles, int hours) {\n    return 0;\n}\n",
+  "hints": [
+    "countInRange: `std::upper_bound(..., hi) - std::lower_bound(..., lo)`",
+    "minEatingSpeed: if speed `mid` finishes in time, try slower (`hi = mid`), else faster (`lo = mid + 1`)."
+  ],
+  "solutionCode": "#include <algorithm>\n#include <vector>\n\nint search(const std::vector<int>& v, int target) {\n    int lo = 0, hi = static_cast<int>(v.size()) - 1;\n    while (lo <= hi) {\n        int mid = lo + (hi - lo) / 2;\n        if (v[mid] == target) return mid;\n        if (v[mid] < target) lo = mid + 1;\n        else hi = mid - 1;\n    }\n    return -1;\n}\n\nint countInRange(const std::vector<int>& sorted, int lo, int hi) {\n    return static_cast<int>(std::upper_bound(sorted.begin(), sorted.end(), hi) - std::lower_bound(sorted.begin(), sorted.end(), lo));\n}\n\nint minEatingSpeed(const std::vector<int>& piles, int hours) {\n    int lo = 1, hi = *std::max_element(piles.begin(), piles.end());\n    while (lo < hi) {\n        int mid = lo + (hi - lo) / 2;\n        long long needed = 0;\n        for (int p : piles) needed += (p + mid - 1) / mid;\n        if (needed <= hours) hi = mid;\n        else lo = mid + 1;\n    }\n    return lo;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"search\") { std::vector<int> v; for (int i = 0; i < 1000; i++) v.push_back(i * 3); EQ(search(v, 2997), 999); EQ(search(v, 4), -1); EQ(search({}, 1), -1); }\nTEST(\"countInRange\") { EQ(countInRange({1, 2, 2, 3, 5, 8, 8, 9}, 2, 8), 6); EQ(countInRange({1, 2}, 5, 9), 0); }\nTEST(\"minEatingSpeed\") { EQ(minEatingSpeed({3, 6, 7, 11}, 8), 4); EQ(minEatingSpeed({30, 11, 23, 4, 20}, 5), 30); EQ(minEatingSpeed({30, 11, 23, 4, 20}, 6), 23); }\n"
+  },
+  "review": [
+    {
+      "id": "binary-search-cpp-1",
+      "prompt": "Why write lo + (hi - lo) / 2 instead of (lo + hi) / 2?",
+      "options": [
+        "Style",
+        "lo + hi can overflow for huge indexes",
+        "It's faster",
+        "It rounds up"
+      ],
+      "answer": 1,
+      "explanation": "A classic overflow bug."
+    },
+    {
+      "id": "binary-search-cpp-2",
+      "prompt": "What does this print?",
+      "code": "std::vector<int> v = {1, 3, 3, 5};\nstd::cout << (std::lower_bound(v.begin(), v.end(), 3) - v.begin()) << (std::upper_bound(v.begin(), v.end(), 3) - v.begin());",
+      "options": [
+        "13",
+        "12",
+        "23",
+        "24"
+      ],
+      "answer": 0,
+      "explanation": "First 3 is at index 1; first value > 3 is at index 3.",
+      "checkOutput": true
+    }
+  ]
+}

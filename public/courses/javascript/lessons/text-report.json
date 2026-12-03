@@ -1,0 +1,57 @@
+{
+  "id": "text-report",
+  "moduleId": "js-regex",
+  "order": 115,
+  "title": "Project: Word Frequency Report",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# A text-analysis tool\n\nYou now have everything you need to analyse text:\n\n- **regex** to find the words\n- **Map** or an object to count them\n- **sort** to rank them\n- **padEnd / padStart** to line up the output\n\n```js\nconst words = text.toLowerCase().match(/[a-z']+/g) ?? [];\n```\n\nChoosing **stop words** (like \"the\" and \"and\") to ignore makes the results much more interesting.\n",
+  "taskDescription": "Write `wordReport(text, top = 3)`. It **returns** a multi-line string:\n\n```\nWords: 12\nUnique: 9\nLongest: elephants\nTop:\n  the ...... 3\n  cat ...... 2\n  sat ...... 1\n```\n\n- Words are runs of letters and apostrophes, made lower case\n- `Longest`: the first of the longest words\n- `Top`: the most frequent words. **Ties go alphabetically.** Each line is two spaces, then the word padded with ` ` + dots to 10 characters (`\"the \".padEnd(10, \".\")`), then a space and the count.\n- For text with no words, return just `\"Words: 0\"`\n",
+  "checklist": [
+    "Counts words",
+    "Unique and longest",
+    "Top with alphabetical ties",
+    "Formatting",
+    "Empty text"
+  ],
+  "starterCode": "function wordReport(text, top = 3) {\n\n}\n",
+  "hints": [
+    "`const words = text.toLowerCase().match(/[a-z']+/g) ?? [];`",
+    "Sort the entries with `(a, b) => b[1] - a[1] || a[0].localeCompare(b[0])`.",
+    "`` `  ${(word + \" \").padEnd(10, \".\")} ${count}` ``"
+  ],
+  "solutionCode": "function wordReport(text, top = 3) {\n  const words = text.toLowerCase().match(/[a-z']+/g) ?? [];\n  if (words.length === 0) return \"Words: 0\";\n  const counts = new Map();\n  for (const w of words) counts.set(w, (counts.get(w) ?? 0) + 1);\n  const longest = words.reduce((best, w) => (w.length > best.length ? w : best), \"\");\n  const ranked = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, top);\n  return [\n    `Words: ${words.length}`,\n    `Unique: ${counts.size}`,\n    `Longest: ${longest}`,\n    \"Top:\",\n    ...ranked.map(([w, n]) => `  ${(w + \" \").padEnd(10, \".\")} ${n}`),\n  ].join(\"\\n\");\n}\n",
+  "validation": {
+    "testCode": "test(\"Example\", () => eq(wordReport(\"The cat sat. The CAT ran past the dog's pen, it's true.\"), \"Words: 12\\nUnique: 9\\nLongest: dog's\\nTop:\\n  the ...... 3\\n  cat ...... 2\\n  dog's .... 1\"));\ntest(\"top parameter\", () => eq(wordReport(\"b a b\", 1), \"Words: 3\\nUnique: 2\\nLongest: b\\nTop:\\n  b ........ 2\"));\ntest(\"Empty\", () => eq(wordReport(\"123 !!!\"), \"Words: 0\"));\n"
+  },
+  "review": [
+    {
+      "id": "text-report-1",
+      "prompt": "What does this print?",
+      "code": "console.log((\"ab \" ).padEnd(6, \".\") + \"|\");",
+      "options": [
+        "ab ...|",
+        "ab...|",
+        "ab ......|",
+        "...ab |"
+      ],
+      "answer": 0,
+      "explanation": "padEnd fills up to 6 characters with dots.",
+      "checkOutput": true
+    },
+    {
+      "id": "text-report-2",
+      "prompt": "What does this print?",
+      "code": "console.log([[\"b\", 2], [\"a\", 2], [\"c\", 3]].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0])).map((p) => p[0]).join(\"\"));",
+      "options": [
+        "cab",
+        "cba",
+        "abc",
+        "bac"
+      ],
+      "answer": 0,
+      "explanation": "Highest count first, then alphabetical.",
+      "checkOutput": true
+    }
+  ]
+}

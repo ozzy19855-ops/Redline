@@ -1,0 +1,52 @@
+{
+  "id": "building-text",
+  "moduleId": "rust-strings",
+  "order": 25,
+  "title": "Building Text Efficiently",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Writing into a String\n\nRepeated `+` creates many temporary strings. Better options:\n\n```rust\nlet mut s = String::with_capacity(100);   // reserve space up front\ns.push_str(\"abc\");\n\nuse std::fmt::Write;\nwrite!(s, \"{} + {} = {}\", 1, 2, 3).unwrap();   // format straight into s\nwriteln!(s).unwrap();\n\nlet joined = names.join(\", \");\nlet collected: String = chars.iter().rev().collect();\n```\n\nCollecting an iterator of `char` or `&str` into a `String` is very idiomatic.\n",
+  "taskDescription": "1. `fn times_table(n: u32) -> String`: lines `\"1 x 7 = 7\"` … `\"10 x 7 = 70\"` joined by `\"\\n\"`, built with `write!`/`writeln!` (no trailing newline)\n2. `fn acronym(phrase: &str) -> String`: first letter of each word, upper-cased, collected (`\"portable network graphics\"` → `\"PNG\"`)\n3. `fn compress(s: &str) -> String`: run-length encoding (`\"aaabcc\"` → `\"a3b1c2\"`)\n",
+  "checklist": [
+    "times_table with write!",
+    "acronym",
+    "compress"
+  ],
+  "starterCode": "fn times_table(n: u32) -> String {\n    todo!()\n}\n\nfn acronym(phrase: &str) -> String {\n    todo!()\n}\n\nfn compress(s: &str) -> String {\n    todo!()\n}\n",
+  "hints": [
+    "Add `use std::fmt::Write;` at the top.",
+    "acronym: `phrase.split_whitespace().filter_map(|w| w.chars().next()).flat_map(|c| c.to_uppercase()).collect()`"
+  ],
+  "solutionCode": "use std::fmt::Write;\n\nfn times_table(n: u32) -> String {\n    let mut s = String::new();\n    for i in 1..=10 {\n        if i > 1 {\n            writeln!(s).unwrap();\n        }\n        write!(s, \"{} x {} = {}\", i, n, i * n).unwrap();\n    }\n    s\n}\n\nfn acronym(phrase: &str) -> String {\n    phrase.split_whitespace().filter_map(|w| w.chars().next()).flat_map(|c| c.to_uppercase()).collect()\n}\n\nfn compress(s: &str) -> String {\n    let mut out = String::new();\n    let chars: Vec<char> = s.chars().collect();\n    let mut i = 0;\n    while i < chars.len() {\n        let mut j = i;\n        while j < chars.len() && chars[j] == chars[i] {\n            j += 1;\n        }\n        write!(out, \"{}{}\", chars[i], j - i).unwrap();\n        i = j;\n    }\n    out\n}\n",
+  "validation": {
+    "testCode": "check!(\"times_table\", { let t = times_table(7); let l: Vec<&str> = t.lines().collect(); eq!(l.len(), 10); eq!(l[0], \"1 x 7 = 7\"); eq!(l[9], \"10 x 7 = 70\"); expect!(!t.ends_with('\\n'), \"No trailing newline.\"); expect!(has!(\"write!\"), \"Use write! or writeln!.\"); });\ncheck!(\"acronym\", { eq!(acronym(\"portable network graphics\"), \"PNG\"); eq!(acronym(\"as soon as possible\"), \"ASAP\"); });\ncheck!(\"compress\", { eq!(compress(\"aaabcc\"), \"a3b1c2\"); eq!(compress(\"\"), \"\"); });\n"
+  },
+  "review": [
+    {
+      "id": "building-text-1",
+      "prompt": "What does this print?",
+      "code": "let s: String = vec!['r', 'u', 's', 't'].into_iter().rev().collect();\nprintln!(\"{s}\");",
+      "options": [
+        "tsur",
+        "rust",
+        "['t', 's', 'u', 'r']",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Collecting chars builds a String.",
+      "checkOutput": true
+    },
+    {
+      "id": "building-text-2",
+      "prompt": "Why use String::with_capacity?",
+      "options": [
+        "It's required",
+        "It reserves memory up front, avoiding repeated reallocations",
+        "It limits the length",
+        "It makes the String immutable"
+      ],
+      "answer": 1,
+      "explanation": "A performance hint."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "svg-graphics",
+  "moduleId": "web-components",
+  "order": 75,
+  "title": "Inline SVG",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Scalable vector graphics\n\nSVG describes shapes as **markup**. It stays sharp at any size, can be styled with CSS, and changed with JavaScript:\n\n```html\n<svg viewBox=\"0 0 100 100\" width=\"200\" role=\"img\" aria-label=\"Logo\">\n  <circle cx=\"50\" cy=\"50\" r=\"40\" fill=\"crimson\" />\n  <rect x=\"30\" y=\"30\" width=\"40\" height=\"40\" rx=\"6\" fill=\"white\" />\n  <path d=\"M10 90 L50 10 L90 90 Z\" fill=\"none\" stroke=\"black\" stroke-width=\"3\" />\n  <text x=\"50\" y=\"95\" text-anchor=\"middle\" font-size=\"10\">Hi</text>\n</svg>\n```\n\n- `viewBox` sets up an internal coordinate system that scales to the element's size.\n- CSS works on SVG: `circle:hover { fill: gold; }`. Use `currentColor` to match the text colour.\n- Path commands: `M` move, `L` line, `C` curve, `Z` close.\n",
+  "taskDescription": "Build an inline SVG icon (`viewBox=\"0 0 100 100\"`, `width=\"120\"`):\n\n1. a `circle` in the centre with radius `45` and `fill=\"currentColor\"`\n2. a white `path` drawing a tick (`M30 52 L45 67 L72 36`): no fill, `stroke=\"white\"`, `stroke-width=\"8\"`\n3. give the svg `role=\"img\"` and `aria-label=\"Done\"`\n4. use CSS to make `.icon` `seagreen` (so `currentColor` follows), and `gold` on hover\n",
+  "checklist": [
+    "viewBox and size",
+    "Circle",
+    "Tick path",
+    "Accessible",
+    "currentColor styling"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>SVG</title>\n  </head>\n  <body>\n    <p>Status: <!-- svg here --></p>\n  </body>\n</html>\n",
+  "hints": [
+    "`<svg class=\"icon\" viewBox=\"0 0 100 100\" width=\"120\" role=\"img\" aria-label=\"Done\">...</svg>`",
+    "`.icon { color: seagreen; } .icon:hover { color: gold; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>SVG</title>\n    <style>\n      .icon {\n        color: seagreen;\n      }\n\n      .icon:hover {\n        color: gold;\n      }\n    </style>\n  </head>\n  <body>\n    <p>Status:\n      <svg class=\"icon\" viewBox=\"0 0 100 100\" width=\"120\" role=\"img\" aria-label=\"Done\">\n        <circle cx=\"50\" cy=\"50\" r=\"45\" fill=\"currentColor\" />\n        <path d=\"M30 52 L45 67 L72 36\" fill=\"none\" stroke=\"white\" stroke-width=\"8\" />\n      </svg>\n    </p>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"SVG\", () => { const s = $(\"svg.icon\"); assert(s, \"Add <svg class=\\\"icon\\\">.\"); eq(s.getAttribute(\"viewBox\"), \"0 0 100 100\"); eq(Math.round(rect(s).width), 120); });\ntest(\"Circle\", () => { const c = $(\"svg.icon circle\"); assert(c, \"Add the circle.\"); eq([c.getAttribute(\"cx\"), c.getAttribute(\"cy\"), c.getAttribute(\"r\")], [\"50\", \"50\", \"45\"]); eq(css(c, \"fill\"), rgb(\"seagreen\")); });\ntest(\"Tick\", () => { const p = $(\"svg.icon path\"); assert(p && /M\\s*30\\s*52/.test(p.getAttribute(\"d\")), \"Add the tick path.\"); eq(css(p, \"stroke\"), rgb(\"white\")); eq(css(p, \"fill\"), \"none\"); eq(css(p, \"stroke-width\"), \"8px\"); });\ntest(\"Accessible\", () => { eq(attr(\"svg.icon\", \"role\"), \"img\"); eq(attr(\"svg.icon\", \"aria-label\"), \"Done\"); });\ntest(\"Hover\", () => assert(rules().some((r) => /\\.icon:hover/.test(r.selector) && r.style.color === \"gold\"), \"Add .icon:hover { color: gold; }.\"));\n"
+  },
+  "review": [
+    {
+      "id": "svg-graphics-1",
+      "prompt": "What does viewBox=\"0 0 100 100\" do?",
+      "options": [
+        "Sets the size in pixels",
+        "Defines the internal coordinate system that scales to fit",
+        "Adds a border",
+        "Crops the page"
+      ],
+      "answer": 1,
+      "explanation": "Shapes use viewBox coordinates."
+    },
+    {
+      "id": "svg-graphics-2",
+      "prompt": "Why use fill=\"currentColor\"?",
+      "options": [
+        "It's black",
+        "The shape follows the CSS color property",
+        "It's random",
+        "It's faster"
+      ],
+      "answer": 1,
+      "explanation": "Icons can then match the surrounding text."
+    }
+  ]
+}

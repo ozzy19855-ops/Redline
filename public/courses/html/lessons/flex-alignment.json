@@ -1,0 +1,51 @@
+{
+  "id": "flex-alignment",
+  "moduleId": "css-flexbox",
+  "order": 27,
+  "title": "Aligning with Flexbox",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# justify-content & align-items\n\n```css\n.bar {\n  display: flex;\n  justify-content: space-between;   /* along the MAIN axis */\n  align-items: center;              /* along the CROSS axis */\n}\n```\n\n| `justify-content` | |\n|---|---|\n| `flex-start` / `flex-end` / `center` | pack items at the start / end / middle |\n| `space-between` | first and last at the edges, equal gaps between |\n| `space-around` / `space-evenly` | space around the items too |\n\n| `align-items` | |\n|---|---|\n| `stretch` (the default) | fill the container's height |\n| `flex-start` / `center` / `flex-end` | |\n| `baseline` | line up the text baselines |\n\nOne item can override with `align-self`. The famous **perfect centring**:\n\n```css\n.centre { display: flex; justify-content: center; align-items: center; min-height: 100vh; }\n```\n",
+  "taskDescription": "1. `.header`: logo on the left and links on the right (`space-between`), vertically centred\n2. `.hero`: `300px` tall, with its `.message` centred both horizontally and vertically\n3. `.actions`: buttons packed at the **end** (right)\n4. In `.row`, the `.top` item aligns itself to the **top** (`flex-start`) while the others stay centred\n",
+  "checklist": [
+    "space-between header",
+    "Perfect centring",
+    "Packed at the end",
+    "align-self"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Alignment</title>\n  </head>\n  <body>\n    <header class=\"header\"><strong class=\"logo\">Logo</strong><nav><a href=\"#\">Home</a> <a href=\"#\">About</a></nav></header>\n    <section class=\"hero\"><p class=\"message\">Centred!</p></section>\n    <div class=\"actions\"><button>Cancel</button><button>Save</button></div>\n    <div class=\"row\" style=\"height: 120px; display: flex; align-items: center\"><div>A</div><div class=\"top\">B</div><div>C</div></div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.hero { display: flex; justify-content: center; align-items: center; height: 300px; }`",
+    "`.top { align-self: flex-start; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Alignment</title>\n    <style>\n      .header {\n        display: flex;\n        justify-content: space-between;\n        align-items: center;\n      }\n\n      .hero {\n        display: flex;\n        justify-content: center;\n        align-items: center;\n        height: 300px;\n      }\n\n      .actions {\n        display: flex;\n        justify-content: flex-end;\n      }\n\n      .top {\n        align-self: flex-start;\n      }\n    </style>\n  </head>\n  <body>\n    <header class=\"header\"><strong class=\"logo\">Logo</strong><nav><a href=\"#\">Home</a> <a href=\"#\">About</a></nav></header>\n    <section class=\"hero\"><p class=\"message\">Centred!</p></section>\n    <div class=\"actions\"><button>Cancel</button><button>Save</button></div>\n    <div class=\"row\" style=\"height: 120px; display: flex; align-items: center\"><div>A</div><div class=\"top\">B</div><div>C</div></div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Header\", () => { const h = rect(\".header\"), logo = rect(\".logo\"), nav = rect(\".header nav\"); assert(Math.abs(logo.left - h.left) < 1 && Math.abs(nav.right - h.right) < 1, \"Push the logo and nav to opposite edges.\"); eq(css(\".header\", \"align-items\"), \"center\"); });\ntest(\"Centred hero\", () => { const h = rect(\".hero\"), m = rect(\".message\"); eq(Math.round(h.height), 300); assert(Math.abs((m.left + m.right) / 2 - (h.left + h.right) / 2) < 2 && Math.abs((m.top + m.bottom) / 2 - (h.top + h.bottom) / 2) < 2, \"Centre the message both ways.\"); });\ntest(\"Actions at the end\", () => assert(Math.abs($$(\".actions button\")[1].getBoundingClientRect().right - rect(\".actions\").right) < 1, \"Pack the buttons on the right.\"));\ntest(\"align-self\", () => { eq(Math.round(rect(\".top\").top), Math.round(rect(\".row\").top), \"B's top\"); assert(rect(\".row div\").top > rect(\".row\").top + 10, \"The others should stay centred.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "flex-alignment-1",
+      "prompt": "In a row, which property positions items horizontally?",
+      "options": [
+        "align-items",
+        "justify-content",
+        "align-content",
+        "text-align"
+      ],
+      "answer": 1,
+      "explanation": "justify-content works on the main axis."
+    },
+    {
+      "id": "flex-alignment-2",
+      "prompt": "Which value puts the first and last items at the edges with equal gaps between?",
+      "options": [
+        "space-around",
+        "space-between",
+        "center",
+        "stretch"
+      ],
+      "answer": 1,
+      "explanation": "space-between."
+    }
+  ]
+}

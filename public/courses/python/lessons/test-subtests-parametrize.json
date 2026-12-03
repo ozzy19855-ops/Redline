@@ -1,0 +1,51 @@
+{
+  "id": "test-subtests-parametrize",
+  "moduleId": "testing-deep",
+  "order": 207,
+  "title": "Many Cases with subTest",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# One test, many inputs\n\nInstead of copying a test ten times, loop over cases. `self.subTest` reports **each** failing case separately instead of stopping at the first:\n\n```python\ndef test_squares(self):\n    cases = [(2, 4), (3, 9), (-1, 1)]\n    for n, expected in cases:\n        with self.subTest(n=n):\n            self.assertEqual(square(n), expected)\n```\n\nOther handy assertions: `assertIn`, `assertIsNone`, `assertAlmostEqual` (for floats), `assertCountEqual` (same items, any order).\n",
+  "taskDescription": "For the provided `grade(score)`:\n\n1. write `class GradeTests(unittest.TestCase)` with one test method that checks **at least 8** `(score, expected)` pairs using `self.subTest`, including the edges (exactly 90, 89, 70, 69, 50, 49) and a score over 100 raising `ValueError`\n2. `failing_cases()` runs the tests and returns how many subtests failed (failures are listed in `result.failures`)\n",
+  "checklist": [
+    "Uses subTest",
+    "At least 8 cases",
+    "Tests pass",
+    "Edge bugs caught"
+  ],
+  "starterCode": "import io\nimport unittest\n\ndef grade(score):\n    if not 0 <= score <= 100:\n        raise ValueError(\"score must be 0-100\")\n    if score >= 90:\n        return \"A\"\n    if score >= 70:\n        return \"B\"\n    if score >= 50:\n        return \"C\"\n    return \"F\"\n\nclass GradeTests(unittest.TestCase):\n    pass\n\ndef failing_cases():\n    pass\n",
+  "hints": [
+    "Put the cases in a list, loop, and wrap each assert in `with self.subTest(score=score):`",
+    "Test the ValueError in its own method with `assertRaises`."
+  ],
+  "solutionCode": "import io\nimport unittest\n\ndef grade(score):\n    if not 0 <= score <= 100:\n        raise ValueError(\"score must be 0-100\")\n    if score >= 90:\n        return \"A\"\n    if score >= 70:\n        return \"B\"\n    if score >= 50:\n        return \"C\"\n    return \"F\"\n\nclass GradeTests(unittest.TestCase):\n    def test_grades(self):\n        cases = [(100, \"A\"), (90, \"A\"), (89, \"B\"), (70, \"B\"), (69, \"C\"), (50, \"C\"), (49, \"F\"), (0, \"F\")]\n        for score, expected in cases:\n            with self.subTest(score=score):\n                self.assertEqual(grade(score), expected)\n\n    def test_too_high(self):\n        with self.assertRaises(ValueError):\n            grade(101)\n\ndef failing_cases():\n    suite = unittest.defaultTestLoader.loadTestsFromTestCase(GradeTests)\n    result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)\n    return len(result.failures) + len(result.errors)\n",
+  "validation": {
+    "testCode": "def test_subtest():\n    \"\"\"Uses subTest\"\"\"\n    assert \"subTest(\" in CODE\n\ndef test_passes():\n    \"\"\"Tests pass\"\"\"\n    assert failing_cases() == 0\n\ndef test_edges():\n    \"\"\"Edge bugs caught\"\"\"\n    global grade\n    real = grade\n    def off_by_one(score):\n        if score == 90:\n            return \"B\"\n        return real(score)\n    def no_check(score):\n        return \"A\" if score >= 90 else real(score)\n    try:\n        grade = off_by_one\n        assert failing_cases() >= 1, \"Test exactly 90.\"\n        grade = no_check\n        assert failing_cases() >= 1, \"Test that 101 raises ValueError.\"\n        grade = lambda s: real(s) if s != 50 else \"F\"\n        assert failing_cases() >= 1, \"Test exactly 50.\"\n    finally:\n        grade = real\n"
+  },
+  "review": [
+    {
+      "id": "test-subtests-parametrize-1",
+      "prompt": "What's the benefit of subTest?",
+      "options": [
+        "Speed",
+        "Each failing case is reported instead of stopping at the first",
+        "It runs in parallel",
+        "It skips slow tests"
+      ],
+      "answer": 1,
+      "explanation": "You see every broken case."
+    },
+    {
+      "id": "test-subtests-parametrize-2",
+      "prompt": "Which assertion is best for floats?",
+      "options": [
+        "assertEqual",
+        "assertAlmostEqual",
+        "assertTrue",
+        "assertIs"
+      ],
+      "answer": 1,
+      "explanation": "Floats have tiny rounding errors."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "numbers-math",
+  "moduleId": "js-foundations",
+  "order": 4,
+  "title": "Numbers & Maths",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Doing maths\n\n| Operator | Meaning | Example | Result |\n|---|---|---|---|\n| `+ - * /` | add, subtract, multiply, divide | `7 / 2` | `3.5` |\n| `%` | remainder | `17 % 5` | `2` |\n| `**` | power | `2 ** 10` | `1024` |\n\nJavaScript has one number type for whole numbers and decimals alike.\n\n```js\nMath.floor(7 / 2);   // 3   round down\nMath.round(2.5);     // 3   nearest\nMath.ceil(2.1);      // 3   round up\nMath.max(4, 9, 1);   // 9\nMath.sqrt(81);       // 9\nMath.PI;             // 3.141592653589793\n```\n\n`*`, `/` and `%` happen before `+` and `-`. Use brackets to change the order: `(2 + 3) * 4` is `20`.\n",
+  "taskDescription": "`totalMinutes` is `135`.\n\n1. Work out `hours` (whole hours) and `minutes` (what's left over).\n2. Print `135 minutes is 2 hours and 15 minutes` using your variables.\n3. A circle has radius `4`. Print its area **rounded to the nearest whole number**: `Area: 50`.\n",
+  "checklist": [
+    "hours with Math.floor",
+    "minutes with %",
+    "Print the time",
+    "Rounded circle area"
+  ],
+  "starterCode": "const totalMinutes = 135;\nconst radius = 4;\n",
+  "hints": [
+    "`Math.floor(totalMinutes / 60)` gives whole hours.",
+    "`totalMinutes % 60` gives the remainder.",
+    "Area is `Math.PI * radius ** 2`. Wrap it in `Math.round()`."
+  ],
+  "solutionCode": "const totalMinutes = 135;\nconst radius = 4;\n\nconst hours = Math.floor(totalMinutes / 60);\nconst minutes = totalMinutes % 60;\nconsole.log(totalMinutes, \"minutes is\", hours, \"hours and\", minutes, \"minutes\");\nconsole.log(\"Area:\", Math.round(Math.PI * radius ** 2));\n",
+  "validation": {
+    "testCode": "test(\"hours and minutes are calculated\", () => { eq(hours, 2, \"hours\"); eq(minutes, 15, \"minutes\"); });\ntest(\"Uses % for the remainder\", () => assert(source.includes(\"%\"), \"Use the remainder operator %.\"));\n",
+    "expectedStdout": "135 minutes is 2 hours and 15 minutes\nArea: 50\n"
+  },
+  "review": [
+    {
+      "id": "numbers-math-1",
+      "prompt": "What does this print?",
+      "code": "console.log(17 % 5, 2 ** 3);",
+      "options": [
+        "2 8",
+        "3 8",
+        "2 6",
+        "3.4 8"
+      ],
+      "answer": 0,
+      "explanation": "17 % 5 is the remainder 2; 2 ** 3 is 8.",
+      "checkOutput": true
+    },
+    {
+      "id": "numbers-math-2",
+      "prompt": "What does this print?",
+      "code": "console.log(2 + 3 * 4);",
+      "options": [
+        "20",
+        "14",
+        "24",
+        "9"
+      ],
+      "answer": 1,
+      "explanation": "Multiplication happens before addition.",
+      "checkOutput": true
+    }
+  ]
+}

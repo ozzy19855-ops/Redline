@@ -1,0 +1,53 @@
+{
+  "id": "hashing-equality",
+  "moduleId": "internals",
+  "order": 228,
+  "title": "Equality, Hashing & Ordering",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Objects as dictionary keys\n\nBy default, two objects are equal only if they're the **same** object. Define `__eq__` to compare values, and then define `__hash__` too, so equal objects can be used in sets and as dict keys:\n\n```python\nclass Point:\n    def __init__(self, x, y): self.x, self.y = x, y\n    def __eq__(self, other):\n        if not isinstance(other, Point):\n            return NotImplemented\n        return (self.x, self.y) == (other.x, other.y)\n    def __hash__(self):\n        return hash((self.x, self.y))\n```\n\nThe rule: **equal objects must have equal hashes**. Only hash things that don't change, mutating a key inside a set breaks it.\n\n`functools.total_ordering` fills in `<=`, `>` and `>=` if you write `__eq__` and `__lt__`. (A `@dataclass(frozen=True, order=True)` can do all of this for you.)\n",
+  "taskDescription": "Write `class Version` for strings like `\"1.10.2\"`:\n\n- `Version(text)` stores the parts as a tuple of ints\n- `__eq__` and `__hash__` (so `{Version(\"1.0.0\"), Version(\"1.0.0\")}` has one item)\n- `__lt__` plus `@total_ordering` so all comparisons work and `sorted` orders `1.2.0 < 1.10.0`\n- `__repr__` → `\"Version('1.10.2')\"`\n- `def latest(versions)` returns the highest from a list of strings, as a string\n",
+  "checklist": [
+    "Equality",
+    "Hashing",
+    "Ordering",
+    "__repr__ and latest"
+  ],
+  "starterCode": "from functools import total_ordering\n\n\nclass Version:\n    def __init__(self, text):\n        self.text = text\n",
+  "hints": [
+    "`self.parts = tuple(int(p) for p in text.split(\".\"))`",
+    "`def __lt__(self, other): return self.parts < other.parts`"
+  ],
+  "solutionCode": "from functools import total_ordering\n\n\n@total_ordering\nclass Version:\n    def __init__(self, text):\n        self.text = text\n        self.parts = tuple(int(p) for p in text.split(\".\"))\n\n    def __eq__(self, other):\n        if not isinstance(other, Version):\n            return NotImplemented\n        return self.parts == other.parts\n\n    def __hash__(self):\n        return hash(self.parts)\n\n    def __lt__(self, other):\n        if not isinstance(other, Version):\n            return NotImplemented\n        return self.parts < other.parts\n\n    def __repr__(self):\n        return f\"Version({self.text!r})\"\n\n\ndef latest(versions):\n    return max(versions, key=Version)\n",
+  "validation": {
+    "testCode": "def test_eq():\n    \"\"\"Equality\"\"\"\n    assert Version(\"1.2.3\") == Version(\"1.2.3\") and Version(\"1.2.3\") != Version(\"1.2.4\")\n\ndef test_hash():\n    \"\"\"Hashing\"\"\"\n    assert len({Version(\"1.0.0\"), Version(\"1.0.0\"), Version(\"2.0.0\")}) == 2\n    assert {Version(\"3.1.0\"): \"ok\"}[Version(\"3.1.0\")] == \"ok\"\n\ndef test_order():\n    \"\"\"Ordering\"\"\"\n    assert Version(\"1.2.0\") < Version(\"1.10.0\") and Version(\"2.0.0\") >= Version(\"1.99.99\")\n    assert [v.text for v in sorted([Version(\"1.10.0\"), Version(\"1.2.0\"), Version(\"1.9.9\")])] == [\"1.2.0\", \"1.9.9\", \"1.10.0\"]\n\ndef test_repr():\n    \"\"\"__repr__ and latest\"\"\"\n    assert repr(Version(\"1.10.2\")) == \"Version('1.10.2')\"\n    assert latest([\"1.9.0\", \"1.10.0\", \"1.2.11\"]) == \"1.10.0\"\n"
+  },
+  "review": [
+    {
+      "id": "hashing-equality-1",
+      "prompt": "What's the rule linking __eq__ and __hash__?",
+      "options": [
+        "None",
+        "Equal objects must have equal hashes",
+        "Hashes must be unique",
+        "Unequal objects must have equal hashes"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise sets and dicts misbehave."
+    },
+    {
+      "id": "hashing-equality-2",
+      "prompt": "What does this print?",
+      "code": "class P:\n    pass\nprint(P() == P())",
+      "options": [
+        "False",
+        "True",
+        "None",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "By default, objects are only equal to themselves.",
+      "checkOutput": true
+    }
+  ]
+}

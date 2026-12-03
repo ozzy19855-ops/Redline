@@ -1,0 +1,57 @@
+{
+  "id": "object-destructuring",
+  "moduleId": "js-objects",
+  "order": 64,
+  "title": "Object Destructuring & Spread",
+  "xpReward": 20,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Unpacking objects\n\n```js\nconst user = { name: \"Ada\", age: 36, address: { city: \"London\" } };\n\nconst { name, age } = user;\nconst { name: fullName } = user;               // rename\nconst { role = \"member\" } = user;              // default\nconst { address: { city } } = user;            // nested\nconst { name: _, ...rest } = user;             // rest = { age, address }\n\nfunction greet({ name, age = 0 }) {            // destructure parameters\n  return `${name} is ${age}`;\n}\n```\n\n**Object spread** copies and merges:\n\n```js\nconst updated = { ...user, age: 37 };          // later keys win\nconst merged = { ...defaults, ...options };\n```\n\nSpread is a **shallow** copy: nested objects are still shared.\n",
+  "taskDescription": "1. `formatUser({ name, email, role = \"member\" })` returns `\"Ada <ada@x.com> [member]\"`. Destructure in the parameter list!\n2. `withDefaults(options)` returns a new object merging `{ theme: \"dark\", fontSize: 14, sound: true }` with `options`. The options win.\n3. `withoutPassword(user)` returns a copy of `user` without its `password` property, using rest destructuring\n4. `rename(obj, from, to)` returns a copy with the key `from` renamed to `to`\n",
+  "checklist": [
+    "formatUser destructures its parameter",
+    "withDefaults merges",
+    "withoutPassword uses rest",
+    "rename"
+  ],
+  "starterCode": "function formatUser(user) {\n\n}\n\nfunction withDefaults(options) {\n\n}\n\nfunction withoutPassword(user) {\n\n}\n\nfunction rename(obj, from, to) {\n\n}\n",
+  "hints": [
+    "`function formatUser({ name, email, role = \"member\" })`",
+    "`return { theme: \"dark\", fontSize: 14, sound: true, ...options };`",
+    "`const { password, ...safe } = user; return safe;`",
+    "rename: `const { [from]: value, ...rest } = obj; return { ...rest, [to]: value };`"
+  ],
+  "solutionCode": "function formatUser({ name, email, role = \"member\" }) {\n  return `${name} <${email}> [${role}]`;\n}\n\nfunction withDefaults(options) {\n  return { theme: \"dark\", fontSize: 14, sound: true, ...options };\n}\n\nfunction withoutPassword(user) {\n  const { password, ...safe } = user;\n  return safe;\n}\n\nfunction rename(obj, from, to) {\n  const { [from]: value, ...rest } = obj;\n  return { ...rest, [to]: value };\n}\n",
+  "validation": {
+    "testCode": "test(\"formatUser\", () => { eq(formatUser({ name: \"Ada\", email: \"ada@x.com\" }), \"Ada <ada@x.com> [member]\"); eq(formatUser({ name: \"Bo\", email: \"b@y\", role: \"admin\" }), \"Bo <b@y> [admin]\"); assert(/formatUser\\s*\\(\\s*\\{/.test(source), \"Destructure in the parameter list.\"); });\ntest(\"withDefaults\", () => eq(withDefaults({ fontSize: 18 }), { theme: \"dark\", fontSize: 18, sound: true }));\ntest(\"withoutPassword\", () => { const u = { id: 1, name: \"x\", password: \"secret\" }; eq(withoutPassword(u), { id: 1, name: \"x\" }); eq(u.password, \"secret\"); });\ntest(\"rename\", () => eq(rename({ a: 1, b: 2 }, \"a\", \"z\"), { b: 2, z: 1 }));\n"
+  },
+  "review": [
+    {
+      "id": "object-destructuring-1",
+      "prompt": "What does this print?",
+      "code": "const { a, b = 5, ...r } = { a: 1, c: 3, d: 4 };\nconsole.log(a, b, r);",
+      "options": [
+        "1 5 { c: 3, d: 4 }",
+        "1 undefined { c: 3, d: 4 }",
+        "1 5 { b: 5, c: 3, d: 4 }",
+        "1 5 [ 3, 4 ]"
+      ],
+      "answer": 0,
+      "explanation": "b gets its default, and rest gathers the remaining keys.",
+      "checkOutput": true
+    },
+    {
+      "id": "object-destructuring-2",
+      "prompt": "What does this print?",
+      "code": "const base = { x: 1, inner: { y: 1 } };\nconst copy = { ...base };\ncopy.x = 2;\ncopy.inner.y = 2;\nconsole.log(base.x, base.inner.y);",
+      "options": [
+        "1 2",
+        "1 1",
+        "2 2",
+        "2 1"
+      ],
+      "answer": 0,
+      "explanation": "Spread is shallow: inner is still shared.",
+      "checkOutput": true
+    }
+  ]
+}

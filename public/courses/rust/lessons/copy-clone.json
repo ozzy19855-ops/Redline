@@ -1,0 +1,54 @@
+{
+  "id": "copy-clone",
+  "moduleId": "rust-ownership",
+  "order": 17,
+  "title": "Copy & Clone",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# When values are duplicated\n\nSmall, simple types like integers, floats, `bool`, `char` and tuples of them are **Copy**: assigning duplicates them, and the original stays usable.\n\n```rust\nlet x = 5;\nlet y = x;      // a copy\nprintln!(\"{x} {y}\");   // fine\n```\n\nHeap types like `String` and `Vec` are not Copy. If you really want a second independent copy, call `.clone()`, it's explicit because it can be expensive:\n\n```rust\nlet a = vec![1, 2, 3];\nlet b = a.clone();\n```\n\nYour own structs can be Copy or Clone with `#[derive(Clone, Copy)]`.\n",
+  "taskDescription": "1. `fn duplicate(v: &Vec<String>) -> Vec<String>` returns a deep copy with every string doubled (`\"ab\"` → `\"abab\"`), leaving the original untouched\n2. `#[derive(Clone, Copy, Debug, PartialEq)] struct Point { x: i32, y: i32 }` and `fn mirrored(p: Point) -> Point` (negate x). The test will keep using `p` after calling it.\n3. `fn both(s: String) -> (String, String)` returns the string and an independent clone of it\n",
+  "checklist": [
+    "duplicate",
+    "Point is Copy",
+    "both"
+  ],
+  "starterCode": "fn duplicate(v: &Vec<String>) -> Vec<String> {\n    todo!()\n}\n\nstruct Point {\n    x: i32,\n    y: i32,\n}\n\nfn mirrored(p: Point) -> Point {\n    todo!()\n}\n\nfn both(s: String) -> (String, String) {\n    todo!()\n}\n",
+  "hints": [
+    "duplicate: `v.iter().map(|s| s.repeat(2)).collect()` or a loop pushing `s.repeat(2)`.",
+    "both: `(s.clone(), s)`"
+  ],
+  "solutionCode": "fn duplicate(v: &Vec<String>) -> Vec<String> {\n    let mut out = Vec::new();\n    for s in v {\n        out.push(s.repeat(2));\n    }\n    out\n}\n\n#[derive(Clone, Copy, Debug, PartialEq)]\nstruct Point {\n    x: i32,\n    y: i32,\n}\n\nfn mirrored(p: Point) -> Point {\n    Point { x: -p.x, y: p.y }\n}\n\nfn both(s: String) -> (String, String) {\n    (s.clone(), s)\n}\n",
+  "validation": {
+    "testCode": "check!(\"duplicate\", { let v = vec![\"ab\".to_string(), \"c\".to_string()]; eq!(duplicate(&v), vec![\"abab\", \"cc\"]); eq!(v, vec![\"ab\", \"c\"]); });\ncheck!(\"Point\", { let p = Point { x: 3, y: 4 }; let m = mirrored(p); eq!(m, Point { x: -3, y: 4 }); eq!(p.x, 3); });\ncheck!(\"both\", { let (a, mut b) = both(\"hi\".to_string()); b.push('!'); eq!(a, \"hi\"); eq!(b, \"hi!\"); });\n"
+  },
+  "review": [
+    {
+      "id": "copy-clone-1",
+      "prompt": "What does this print?",
+      "code": "let a = 10;\nlet mut b = a;\nb += 1;\nprintln!(\"{a} {b}\");",
+      "options": [
+        "10 11",
+        "11 11",
+        "10 10",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Integers are Copy: b is independent.",
+      "checkOutput": true
+    },
+    {
+      "id": "copy-clone-2",
+      "prompt": "What does this print?",
+      "code": "let a = vec![1, 2];\nlet mut b = a.clone();\nb.push(3);\nprintln!(\"{} {}\", a.len(), b.len());",
+      "options": [
+        "2 3",
+        "3 3",
+        "2 2",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "clone makes an independent copy.",
+      "checkOutput": true
+    }
+  ]
+}

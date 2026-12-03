@@ -1,0 +1,53 @@
+{
+  "id": "shared-ptr",
+  "moduleId": "cpp-memory",
+  "order": 53,
+  "title": "shared_ptr & weak_ptr",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Shared ownership\n\n`std::shared_ptr` lets several owners share one object. It keeps a **reference count** and deletes the object when the last owner goes away:\n\n```cpp\nauto a = std::make_shared<Texture>(\"grass.png\");\nauto b = a;              // both own it; a.use_count() == 2\n```\n\nTwo objects holding `shared_ptr`s to each other form a **cycle** and are never freed. Break cycles with `std::weak_ptr`, which observes without owning:\n\n```cpp\nstd::weak_ptr<Player> owner = a;\nif (auto p = owner.lock()) { /* still alive: use p */ }\n```\n\nPrefer `unique_ptr`; reach for `shared_ptr` only when ownership is genuinely shared.\n",
+  "taskDescription": "Build a tiny texture cache:\n\n- `struct Texture { std::string file; };`\n- `class TextureCache` with `std::shared_ptr<Texture> get(const std::string& file)`: returns the cached texture if it's **still alive**, otherwise creates a new one. The cache holds `std::weak_ptr`s so it doesn't keep textures alive by itself.\n- `int loads() const`: how many textures have been created\n- `int alive() const`: how many cached textures are still in use\n",
+  "checklist": [
+    "Shares live textures",
+    "Reloads expired textures",
+    "loads count",
+    "alive count"
+  ],
+  "starterCode": "#include <map>\n#include <memory>\n#include <string>\n\nstruct Texture {\n    std::string file;\n};\n\nclass TextureCache {\npublic:\n\nprivate:\n};\n",
+  "hints": [
+    "`if (auto existing = cache[file].lock()) return existing;` then make a new one and store it in the weak_ptr.",
+    "alive: count entries where `!weak.expired()`."
+  ],
+  "solutionCode": "#include <map>\n#include <memory>\n#include <string>\n\nstruct Texture {\n    std::string file;\n};\n\nclass TextureCache {\npublic:\n    std::shared_ptr<Texture> get(const std::string& file) {\n        if (auto existing = cache[file].lock()) return existing;\n        auto fresh = std::make_shared<Texture>(Texture{file});\n        cache[file] = fresh;\n        loadCount++;\n        return fresh;\n    }\n\n    int loads() const { return loadCount; }\n\n    int alive() const {\n        int n = 0;\n        for (const auto& [file, weak] : cache) {\n            if (!weak.expired()) n++;\n        }\n        return n;\n    }\n\nprivate:\n    std::map<std::string, std::weak_ptr<Texture>> cache;\n    int loadCount = 0;\n};\n",
+  "validation": {
+    "testCode": "TEST(\"Shares\") { TextureCache c; auto a = c.get(\"grass.png\"); auto b = c.get(\"grass.png\"); EXPECT(a == b, \"The same file should give the same texture.\"); EQ(c.loads(), 1); EQ(a.use_count(), 2L); }\nTEST(\"Reloads expired\") { TextureCache c; { auto t = c.get(\"sky.png\"); } EQ(c.alive(), 0); auto t2 = c.get(\"sky.png\"); EQ(c.loads(), 2); EQ(t2->file, \"sky.png\"); }\nTEST(\"alive\") { TextureCache c; auto a = c.get(\"a\"); { auto b = c.get(\"b\"); EQ(c.alive(), 2); } EQ(c.alive(), 1); }\nTEST(\"weak_ptr\") { EXPECT(HAS(\"weak_ptr\"), \"Store std::weak_ptr in the cache.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "shared-ptr-1",
+      "prompt": "What does this print?",
+      "code": "auto a = std::make_shared<int>(1);\n{\n    auto b = a;\n    std::cout << a.use_count();\n}\nstd::cout << a.use_count();",
+      "options": [
+        "21",
+        "12",
+        "22",
+        "11"
+      ],
+      "answer": 0,
+      "explanation": "b adds an owner, then goes away.",
+      "checkOutput": true
+    },
+    {
+      "id": "shared-ptr-2",
+      "prompt": "What problem does weak_ptr solve?",
+      "options": [
+        "Speed",
+        "Reference cycles that would never be freed",
+        "Copying",
+        "Thread safety"
+      ],
+      "answer": 1,
+      "explanation": "weak_ptr observes without owning."
+    }
+  ]
+}

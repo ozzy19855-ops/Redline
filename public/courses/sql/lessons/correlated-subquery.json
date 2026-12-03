@@ -1,0 +1,50 @@
+{
+  "id": "correlated-subquery",
+  "moduleId": "sql-subqueries",
+  "order": 29,
+  "title": "Correlated Subqueries",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Per-row calculations\n\nA correlated subquery is re-evaluated for **each** outer row, which lets you compare a row with its own group:\n\n```sql\n-- products priced above the average of their own category\nSELECT name, category, price\nFROM products p\nWHERE price > (SELECT AVG(price) FROM products WHERE category = p.category);\n```\n\nThey work in `SELECT` too:\n\n```sql\nSELECT name,\n       (SELECT COUNT(*) FROM orders o WHERE o.customer_id = c.id) AS orders\nFROM customers c;\n```\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `departments` | id, name, budget |\n| `employees` | id, name, title, department_id, manager_id, salary, hired |\n\n`manager_id` points at another row in `employees`.\n",
+  "taskDescription": "Write **two** queries:\n\n1. `name`, `salary` of employees who earn more than the average salary of their **own department**, by name (skip people with no department)\n2. `name` and `reports`: how many employees have them as manager (a correlated subquery in SELECT), for everyone with at least one report, most reports first, then by name\n",
+  "checklist": [
+    "Above department average",
+    "Report counts"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`WHERE salary > (SELECT AVG(salary) FROM employees x WHERE x.department_id = e.department_id)`",
+    "`(SELECT COUNT(*) FROM employees r WHERE r.manager_id = e.id) AS reports`, then filter with WHERE using the same subquery or wrap in a derived table."
+  ],
+  "solutionCode": "SELECT name, salary\nFROM employees e\nWHERE salary > (SELECT AVG(salary) FROM employees x WHERE x.department_id = e.department_id)\nORDER BY name;\nSELECT name, reports FROM (\n  SELECT name, (SELECT COUNT(*) FROM employees r WHERE r.manager_id = e.id) AS reports\n  FROM employees e\n)\nWHERE reports > 0\nORDER BY reports DESC, name;\n",
+  "validation": {
+    "testCode": "test(\"Above department average\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"name\",\"salary\"], \"Column names\"); eq(s.rows, [[\"Mia\",120000],[\"Noah\",160000],[\"Ruby\",81000],[\"Sam\",58000]]); });\ntest(\"Reports\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"name\",\"reports\"], \"Column names\"); eq(s.rows, [[\"Noah\",3],[\"Mia\",2],[\"Olivia\",2],[\"Ava\",1],[\"Ivy\",1],[\"Max\",1],[\"Sam\",1]]); });\n",
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, budget INTEGER);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT, department_id INTEGER REFERENCES departments(id), manager_id INTEGER REFERENCES employees(id), salary INTEGER, hired TEXT);\nINSERT INTO departments VALUES (1,'Engineering',900000),(2,'Sales',400000),(3,'Design',250000),(4,'Support',200000),(5,'Research',NULL);\nINSERT INTO employees VALUES\n (1,'Olivia','CEO',NULL,NULL,180000,'2015-03-01'),\n (2,'Noah','CTO',1,1,160000,'2016-01-11'),\n (3,'Mia','Head of Sales',2,1,120000,'2016-07-04'),\n (4,'Leo','Engineer',1,2,95000,'2018-02-19'),\n (5,'Ava','Engineer',1,2,105000,'2017-09-30'),\n (6,'Zoe','Engineer',1,5,82000,'2021-05-17'),\n (7,'Eli','Sales Rep',2,8,66000,'2019-11-02'),\n (8,'Ivy','Sales Rep',2,3,64000,'2020-03-23'),\n (9,'Max','Designer',3,2,78000,'2019-06-10'),\n (10,'Ruby','Designer',3,9,81000,'2022-01-03'),\n (11,'Sam','Support Lead',4,3,58000,'2018-08-08'),\n (12,'Tia','Support',4,11,42000,'2023-02-14');\n"
+  },
+  "review": [
+    {
+      "id": "correlated-subquery-1",
+      "prompt": "How often does a correlated subquery run (conceptually)?",
+      "options": [
+        "Once",
+        "Once per outer row",
+        "Twice",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "It depends on the outer row's values."
+    },
+    {
+      "id": "correlated-subquery-2",
+      "prompt": "Can a SELECT-list subquery return several rows?",
+      "options": [
+        "Yes",
+        "No, it must be a single value",
+        "Only with LIMIT",
+        "Only with IN"
+      ],
+      "answer": 1,
+      "explanation": "It's a scalar subquery."
+    }
+  ]
+}

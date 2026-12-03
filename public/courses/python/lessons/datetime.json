@@ -1,0 +1,57 @@
+{
+  "id": "datetime",
+  "moduleId": "algorithms",
+  "order": 162,
+  "title": "Dates & Times",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Working with dates\n\n```python\nfrom datetime import date, datetime, timedelta\n\nlaunch = date(2027, 8, 1)\ntoday = date(2026, 12, 1)\n(launch - today).days              # 243 days to go\ntoday + timedelta(weeks=2)         # date(2026, 12, 15)\ntoday.weekday()                    # 0 = Monday … 6 = Sunday\n```\n\nTurn dates into text with `strftime`, and text into dates with `strptime`:\n\n```python\ntoday.strftime(\"%d %B %Y\")                          # '01 December 2026'\ndatetime.strptime(\"01/12/2026 18:30\", \"%d/%m/%Y %H:%M\")\n```\n\n| Code | Meaning |\n|---|---|\n| `%d` `%m` `%Y` | day, month, 4-digit year |\n| `%H` `%M` | hour (24h), minute |\n| `%A` `%B` | weekday name, month name |\n",
+  "taskDescription": "1. `days_until(start, end)`: whole days from `start` to `end` (both `date` objects)\n2. `due_date(start, weeks)`: the date `weeks` weeks after `start`\n3. `pretty(d)`: format a date like `\"Tuesday 01 December 2026\"`\n4. `parse_uk(text)`: turn `\"25/12/2026\"` into a `date`\n5. `is_weekend(d)`: `True` on Saturday or Sunday\n",
+  "checklist": [
+    "Subtract dates",
+    "Add a timedelta",
+    "strftime",
+    "strptime",
+    "weekday()"
+  ],
+  "starterCode": "from datetime import date, datetime, timedelta\n\n\ndef days_until(start, end):\n    pass\n\n\ndef due_date(start, weeks):\n    pass\n\n\ndef pretty(d):\n    pass\n\n\ndef parse_uk(text):\n    pass\n\n\ndef is_weekend(d):\n    pass\n",
+  "hints": [
+    "`(end - start).days`",
+    "`start + timedelta(weeks=weeks)`",
+    "`datetime.strptime(text, \"%d/%m/%Y\").date()`, and `d.weekday() >= 5` for weekends."
+  ],
+  "solutionCode": "from datetime import date, datetime, timedelta\n\n\ndef days_until(start, end):\n    return (end - start).days\n\n\ndef due_date(start, weeks):\n    return start + timedelta(weeks=weeks)\n\n\ndef pretty(d):\n    return d.strftime(\"%A %d %B %Y\")\n\n\ndef parse_uk(text):\n    return datetime.strptime(text, \"%d/%m/%Y\").date()\n\n\ndef is_weekend(d):\n    return d.weekday() >= 5\n",
+  "validation": {
+    "testCode": "from datetime import date as _d\n\ndef test_days_until():\n    \"\"\"days_until\"\"\"\n    assert days_until(_d(2026, 12, 1), _d(2027, 8, 1)) == 243\n\ndef test_due_date():\n    \"\"\"due_date\"\"\"\n    assert due_date(_d(2026, 12, 25), 2) == _d(2027, 1, 8)\n\ndef test_pretty():\n    \"\"\"pretty\"\"\"\n    assert pretty(_d(2026, 12, 1)) == \"Tuesday 01 December 2026\", f\"Got {pretty(_d(2026, 12, 1))!r}.\"\n\ndef test_parse_and_weekend():\n    \"\"\"parse_uk and is_weekend\"\"\"\n    assert parse_uk(\"25/12/2026\") == _d(2026, 12, 25)\n    assert is_weekend(_d(2026, 12, 5)) and not is_weekend(_d(2026, 12, 7))\n"
+  },
+  "review": [
+    {
+      "id": "datetime-1",
+      "prompt": "What does this print?",
+      "code": "from datetime import date, timedelta\nprint(date(2026, 12, 30) + timedelta(days=3))",
+      "options": [
+        "2027-01-02",
+        "2026-12-33",
+        "2027-01-03",
+        "2026-01-02"
+      ],
+      "answer": 0,
+      "explanation": "timedelta rolls over months and years correctly.",
+      "checkOutput": true
+    },
+    {
+      "id": "datetime-2",
+      "prompt": "What does this print?",
+      "code": "from datetime import date\nprint(date(2026, 12, 1).strftime('%d/%m/%y'))",
+      "options": [
+        "01/12/26",
+        "1/12/2026",
+        "12/01/26",
+        "01/12/2026"
+      ],
+      "answer": 0,
+      "explanation": "%y is the two-digit year.",
+      "checkOutput": true
+    }
+  ]
+}

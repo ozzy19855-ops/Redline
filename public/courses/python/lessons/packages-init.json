@@ -1,0 +1,50 @@
+{
+  "id": "packages-init",
+  "moduleId": "modules-packages",
+  "order": 94,
+  "title": "Packages & __init__.py",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Folders of modules\n\nA **package** is a folder of modules with an `__init__.py` file:\n\n```text\ngame/\n    __init__.py\n    player.py\n    enemies.py\n```\n\n```python\nfrom game.player import Player\nfrom game import enemies\n```\n\n`__init__.py` runs when the package is first imported. It can be empty, or it can import things so users can write `from game import Player` directly. **Relative imports** inside a package use dots: `from .player import Player`.\n",
+  "taskDescription": "Create a package `toolbox_pkg` with:\n\n1. `toolbox_pkg/text.py` defining `shout(s)` (upper case plus `\"!\"`)\n2. `toolbox_pkg/maths.py` defining `double(n)`\n3. `toolbox_pkg/__init__.py` that does `from .text import shout` and `from .maths import double`, and sets `VERSION = \"1.0\"`\n4. then `from toolbox_pkg import shout, double, VERSION` and set `result = f\"{shout('hi')} {double(21)} {VERSION}\"`\n",
+  "checklist": [
+    "Folder and files",
+    "Relative imports in __init__",
+    "Package import works"
+  ],
+  "starterCode": "import os\nimport importlib\nimport sys\n\ndef forget(name):\n    for loaded in list(sys.modules):\n        if loaded == name or loaded.startswith(name + \".\"):\n            del sys.modules[loaded]\n\nos.makedirs(\"toolbox_pkg\", exist_ok=True)\nforget(\"toolbox_pkg\")\n\ndef write(path, text):\n    with open(path, \"w\") as f:\n        f.write(text)\n",
+  "hints": [
+    "`write(\"toolbox_pkg/text.py\", \"def shout(s):\\n    return s.upper() + '!'\\n\")`",
+    "Call `importlib.invalidate_caches()` after writing all the files, then import."
+  ],
+  "solutionCode": "import os\nimport importlib\nimport sys\n\ndef forget(name):\n    for loaded in list(sys.modules):\n        if loaded == name or loaded.startswith(name + \".\"):\n            del sys.modules[loaded]\n\nos.makedirs(\"toolbox_pkg\", exist_ok=True)\nforget(\"toolbox_pkg\")\n\ndef write(path, text):\n    with open(path, \"w\") as f:\n        f.write(text)\n\nwrite(\"toolbox_pkg/text.py\", \"def shout(s):\\n    return s.upper() + '!'\\n\")\nwrite(\"toolbox_pkg/maths.py\", \"def double(n):\\n    return n * 2\\n\")\nwrite(\"toolbox_pkg/__init__.py\", \"from .text import shout\\nfrom .maths import double\\n\\nVERSION = '1.0'\\n\")\nimportlib.invalidate_caches()\n\nfrom toolbox_pkg import shout, double, VERSION\nresult = f\"{shout('hi')} {double(21)} {VERSION}\"\n",
+  "validation": {
+    "testCode": "import os as _os\n\ndef test_files():\n    \"\"\"Folder and files\"\"\"\n    for f in (\"__init__.py\", \"text.py\", \"maths.py\"):\n        assert _os.path.exists(_os.path.join(\"toolbox_pkg\", f)), f\"Missing toolbox_pkg/{f}.\"\n\ndef test_relative():\n    \"\"\"Relative imports in __init__\"\"\"\n    init = open(\"toolbox_pkg/__init__.py\").read()\n    assert \"from .text import\" in init and \"from .maths import\" in init\n\ndef test_result():\n    \"\"\"Package import works\"\"\"\n    assert result == \"HI! 42 1.0\"\n"
+  },
+  "review": [
+    {
+      "id": "packages-init-1",
+      "prompt": "What makes a folder a regular package?",
+      "options": [
+        "A README",
+        "An __init__.py file",
+        "A setup.py",
+        "Its name"
+      ],
+      "answer": 1,
+      "explanation": "__init__.py marks it."
+    },
+    {
+      "id": "packages-init-2",
+      "prompt": "What does `from .text import shout` mean inside a package?",
+      "options": [
+        "Import from the internet",
+        "Import from the text module in the same package",
+        "Import a hidden file",
+        "A syntax error"
+      ],
+      "answer": 1,
+      "explanation": "The dot means this package."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "captures",
+  "moduleId": "luau-strings",
+  "order": 62,
+  "title": "Captures",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Pulling out pieces\n\nBrackets in a pattern **capture** parts of the match, and `match` returns them:\n\n```lua\nlocal name, level = string.match(\"Ada:42\", \"(%a+):(%d+)\")\nprint(name, tonumber(level))     --> Ada  42\n\nlocal y, m, d = (\"2026-12-02\"):match(\"(%d+)-(%d+)-(%d+)\")\n\n-- %1 refers back to a capture: find doubled letters\n(\"bookkeeper\"):match(\"(%a)%1\")   --> \"o\"\n```\n\n`()` (empty brackets) captures a **position**: `(\"hello\"):match(\"()ll\")` gives `3`.\n",
+  "taskDescription": "1. `parseCommand(text)` takes `\"/give Ada sword 3\"` and returns `command, args`: `\"give\"` and `{\"Ada\", \"sword\", \"3\"}`. Text that doesn't start with `/` returns `nil`.\n2. `parseTime(text)` takes `\"12:05:09\"` and returns the total seconds. Bad input returns `nil`.\n3. `parseKeyValue(text)` takes `\"speed=16\"` and returns `\"speed\", 16` (a number if possible, otherwise the string)\n",
+  "checklist": [
+    "parseCommand",
+    "parseTime",
+    "parseKeyValue"
+  ],
+  "starterCode": "local function parseCommand(text)\n\nend\n\nlocal function parseTime(text)\n\nend\n\nlocal function parseKeyValue(text)\n\nend\n",
+  "hints": [
+    "`local cmd, rest = text:match(\"^/(%w+)%s*(.*)$\")` then split `rest` into words.",
+    "`local h, m, s = text:match(\"^(%d+):(%d+):(%d+)$\")`"
+  ],
+  "solutionCode": "local function parseCommand(text)\n  local cmd, rest = text:match(\"^/(%w+)%s*(.*)$\")\n  if not cmd then return nil end\n  local args = {}\n  for word in rest:gmatch(\"%S+\") do table.insert(args, word) end\n  return cmd, args\nend\n\nlocal function parseTime(text)\n  local h, m, s = text:match(\"^(%d+):(%d+):(%d+)$\")\n  if not h then return nil end\n  return tonumber(h) * 3600 + tonumber(m) * 60 + tonumber(s)\nend\n\nlocal function parseKeyValue(text)\n  local key, value = text:match(\"^%s*([%w_]+)%s*=%s*(.-)%s*$\")\n  if not key then return nil end\n  return key, tonumber(value) or value\nend\n",
+  "validation": {
+    "testCode": "test(\"parseCommand\", function() eq({parseCommand(\"/give Ada sword 3\")}, {\"give\", {\"Ada\", \"sword\", \"3\"}}); eq({parseCommand(\"/help\")}, {\"help\", {}}); eq(parseCommand(\"hello\"), nil) end)\ntest(\"parseTime\", function() eq(parseTime(\"12:05:09\"), 43509); eq(parseTime(\"1:2\"), nil) end)\ntest(\"parseKeyValue\", function() eq({parseKeyValue(\"speed=16\")}, {\"speed\", 16}); eq({parseKeyValue(\" name = Nova \")}, {\"name\", \"Nova\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "captures-1",
+      "prompt": "What does this print?",
+      "code": "local a, b = (\"x=10\"):match(\"(%a)=(%d+)\")\nprint(a, b + 1)",
+      "options": [
+        "x\t11",
+        "x\t101",
+        "x=\t11",
+        "nil\tnil"
+      ],
+      "answer": 0,
+      "explanation": "Two captures; \"10\" + 1 auto-converts to 11.",
+      "checkOutput": true
+    },
+    {
+      "id": "captures-2",
+      "prompt": "What does this print?",
+      "code": "print((\"hello\"):match(\"(l+)\"))",
+      "options": [
+        "ll",
+        "l",
+        "hello",
+        "nil"
+      ],
+      "answer": 0,
+      "explanation": "+ is greedy, so it grabs both l's.",
+      "checkOutput": true
+    }
+  ]
+}

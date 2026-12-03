@@ -1,0 +1,50 @@
+{
+  "id": "map-filter-reduce",
+  "moduleId": "luau-higher-order",
+  "order": 37,
+  "title": "map, filter & reduce",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# The big three\n\nLuau doesn't have these built in, but they're easy to write and very useful:\n\n```lua\nlocal function map(list, fn)\n  local out = table.create(#list)\n  for i, v in list do out[i] = fn(v, i) end\n  return out\nend\n\nlocal function filter(list, keep)\n  local out = {}\n  for _, v in list do\n    if keep(v) then table.insert(out, v) end\n  end\n  return out\nend\n\nlocal function reduce(list, fn, initial)\n  local acc = initial\n  for _, v in list do acc = fn(acc, v) end\n  return acc\nend\n```\n\nChain them: `reduce(map(filter(items, isWeapon), getDamage), add, 0)`.\n",
+  "taskDescription": "Write `map`, `filter` and `reduce` as above, then use them:\n\n1. `names(players)`: just the names\n2. `aliveCount(players)`: how many have `hp > 0` (filter, then `#`)\n3. `totalDamage(players)`: the sum of `damage` for alive players only (filter, then reduce)\n",
+  "checklist": [
+    "map",
+    "filter",
+    "reduce",
+    "Uses them together"
+  ],
+  "starterCode": "local function map(list, fn)\n\nend\n\nlocal function filter(list, keep)\n\nend\n\nlocal function reduce(list, fn, initial)\n\nend\n\nlocal function names(players)\n\nend\n\nlocal function aliveCount(players)\n\nend\n\nlocal function totalDamage(players)\n\nend\n",
+  "hints": [
+    "`return #filter(players, function(p) return p.hp > 0 end)`"
+  ],
+  "solutionCode": "local function map(list, fn)\n  local out = table.create(#list)\n  for i, v in list do out[i] = fn(v, i) end\n  return out\nend\n\nlocal function filter(list, keep)\n  local out = {}\n  for _, v in list do\n    if keep(v) then table.insert(out, v) end\n  end\n  return out\nend\n\nlocal function reduce(list, fn, initial)\n  local acc = initial\n  for _, v in list do acc = fn(acc, v) end\n  return acc\nend\n\nlocal isAlive = function(p) return p.hp > 0 end\n\nlocal function names(players)\n  return map(players, function(p) return p.name end)\nend\n\nlocal function aliveCount(players)\n  return #filter(players, isAlive)\nend\n\nlocal function totalDamage(players)\n  return reduce(filter(players, isAlive), function(sum, p) return sum + p.damage end, 0)\nend\n",
+  "validation": {
+    "testCode": "local players = {{name = \"Ada\", hp = 50, damage = 10}, {name = \"Bo\", hp = 0, damage = 99}, {name = \"Cy\", hp = 5, damage = 7}}\ntest(\"map/filter/reduce\", function() eq(map({1, 2, 3}, function(v) return v * 2 end), {2, 4, 6}); eq(filter({1, 2, 3, 4}, function(v) return v % 2 == 0 end), {2, 4}); eq(reduce({1, 2, 3}, function(a, b) return a + b end, 10), 16) end)\ntest(\"names\", function() eq(names(players), {\"Ada\", \"Bo\", \"Cy\"}) end)\ntest(\"aliveCount\", function() eq(aliveCount(players), 2) end)\ntest(\"totalDamage\", function() eq(totalDamage(players), 17) end)\n"
+  },
+  "review": [
+    {
+      "id": "map-filter-reduce-1",
+      "prompt": "Which of map, filter and reduce can return a list that's shorter than the input?",
+      "options": [
+        "map",
+        "filter",
+        "neither",
+        "both"
+      ],
+      "answer": 1,
+      "explanation": "filter drops items; map keeps the length."
+    },
+    {
+      "id": "map-filter-reduce-2",
+      "prompt": "What does reduce return?",
+      "options": [
+        "Always a table",
+        "A single combined value",
+        "The first item",
+        "nil"
+      ],
+      "answer": 1,
+      "explanation": "It boils the list down to one value."
+    }
+  ]
+}

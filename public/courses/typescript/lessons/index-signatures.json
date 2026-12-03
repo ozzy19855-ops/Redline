@@ -1,0 +1,49 @@
+{
+  "id": "index-signatures",
+  "moduleId": "ts-objects",
+  "order": 18,
+  "title": "Index Signatures",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Objects used as dictionaries\n\nWhen you don't know the keys in advance, use an **index signature**:\n\n```ts\ntype Stock = { [item: string]: number };\n\nconst shop: Stock = { apples: 4, pears: 0 };\nshop.bananas = 12;        // ok: any string key\nshop.kiwis = \"lots\";      // error: values must be numbers\n```\n\nReading a key you haven't set still gives `undefined` at runtime, so be careful:\n\n```ts\nconst n = shop.melons;   // TypeScript says number... but it's undefined!\nconst safe = shop.melons ?? 0;\n```\n\n`Record<string, number>` is a shorter way to write the same type.\n",
+  "taskDescription": "1. `countWords(text: string): { [word: string]: number }` counts each lowercase word (split on spaces)\n2. `restock(stock: Record<string, number>, item: string, amount: number): void` adds `amount`, starting from 0 if the item is new\n",
+  "checklist": [
+    "countWords",
+    "restock handles new items"
+  ],
+  "starterCode": "function countWords(text: string): { [word: string]: number } {\n\n}\n\nfunction restock(stock: Record<string, number>, item: string, amount: number): void {\n\n}\n",
+  "hints": [
+    "Start with `const counts: { [word: string]: number } = {};`",
+    "`counts[w] = (counts[w] ?? 0) + 1;`"
+  ],
+  "solutionCode": "function countWords(text: string): { [word: string]: number } {\n  const counts: { [word: string]: number } = {};\n  for (const w of text.toLowerCase().split(\" \")) {\n    if (w) counts[w] = (counts[w] ?? 0) + 1;\n  }\n  return counts;\n}\n\nfunction restock(stock: Record<string, number>, item: string, amount: number): void {\n  stock[item] = (stock[item] ?? 0) + amount;\n}\n",
+  "validation": {
+    "testCode": "test(\"countWords\", () => eq(countWords(\"The cat and the hat\"), { the: 2, cat: 1, and: 1, hat: 1 }));\ntest(\"restock\", () => { const s = { apples: 2 }; restock(s, \"apples\", 3); restock(s, \"pears\", 4); eq(s, { apples: 5, pears: 4 }); });\nrejects(`countWords(\"a\").a = \"x\";`, \"Counts are numbers\");\n"
+  },
+  "review": [
+    {
+      "id": "index-signatures-1",
+      "prompt": "Which is the same as `{ [key: string]: boolean }`?",
+      "options": [
+        "Map<string, boolean>",
+        "Record<string, boolean>",
+        "boolean[]",
+        "Set<string>"
+      ],
+      "answer": 1,
+      "explanation": "Record<K, V> is the shorthand."
+    },
+    {
+      "id": "index-signatures-2",
+      "prompt": "What does `stock.missing` give at runtime when it isn't set?",
+      "options": [
+        "0",
+        "undefined",
+        "An error",
+        "null"
+      ],
+      "answer": 1,
+      "explanation": "Index signatures don't make missing keys exist."
+    }
+  ]
+}

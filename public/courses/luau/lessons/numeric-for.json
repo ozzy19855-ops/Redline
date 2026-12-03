@@ -1,0 +1,57 @@
+{
+  "id": "numeric-for",
+  "moduleId": "luau-loops",
+  "order": 17,
+  "title": "Numeric for Loops",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Counting loops\n\n```lua\nfor i = 1, 5 do          -- 1, 2, 3, 4, 5  (the end is included!)\n  print(i)\nend\n\nfor i = 10, 0, -2 do     -- start, stop, step: 10, 8, 6, 4, 2, 0\n  print(i)\nend\n```\n\n- Both the start and the end are **included**.\n- The loop variable `i` is local to the loop.\n- Don't change `i` inside the loop. Use `while` if you need that kind of control.\n",
+  "taskDescription": "1. `timesTable(n)` returns a table of strings `\"7 x 1 = 7\"` … `\"7 x 10 = 70\"` (use `table.insert`)\n2. `sumOdd(limit)` returns the sum of the odd numbers from 1 to `limit`, using a step of `2`\n3. Print the numbers `10, 8, 6, 4, 2` on one line, separated by spaces, by building up a string\n",
+  "checklist": [
+    "timesTable",
+    "sumOdd with a step",
+    "Counting down"
+  ],
+  "starterCode": "local function timesTable(n)\n\nend\n\nlocal function sumOdd(limit)\n\nend\n",
+  "hints": [
+    "`for i = 1, 10 do table.insert(rows, `{n} x {i} = {n * i}`) end`",
+    "`for i = 1, limit, 2 do total += i end`",
+    "Count down with `for i = 10, 2, -2 do`."
+  ],
+  "solutionCode": "local function timesTable(n)\n  local rows = {}\n  for i = 1, 10 do\n    table.insert(rows, `{n} x {i} = {n * i}`)\n  end\n  return rows\nend\n\nlocal function sumOdd(limit)\n  local total = 0\n  for i = 1, limit, 2 do\n    total += i\n  end\n  return total\nend\n\nlocal line = \"\"\nfor i = 10, 2, -2 do\n  line ..= (if line == \"\" then \"\" else \" \") .. i\nend\nprint(line)\n",
+  "validation": {
+    "testCode": "test(\"timesTable\", function() local t = timesTable(7); eq(#t, 10); eq(t[1], \"7 x 1 = 7\"); eq(t[10], \"7 x 10 = 70\") end)\ntest(\"sumOdd\", function() eq(sumOdd(9), 25); eq(sumOdd(10), 25); eq(sumOdd(1), 1) end)\n",
+    "expectedStdout": "10 8 6 4 2\n",
+    "strictOutput": true
+  },
+  "review": [
+    {
+      "id": "numeric-for-1",
+      "prompt": "What does this print?",
+      "code": "local s = \"\"\nfor i = 1, 3 do s ..= i end\nprint(s)",
+      "options": [
+        "123",
+        "12",
+        "0123",
+        "6"
+      ],
+      "answer": 0,
+      "explanation": "1 to 3 inclusive.",
+      "checkOutput": true
+    },
+    {
+      "id": "numeric-for-2",
+      "prompt": "What does this print?",
+      "code": "local n = 0\nfor i = 5, 1, -2 do n += 1 end\nprint(n)",
+      "options": [
+        "3",
+        "2",
+        "5",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "5, 3, 1: three times.",
+      "checkOutput": true
+    }
+  ]
+}

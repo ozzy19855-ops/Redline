@@ -1,0 +1,51 @@
+{
+  "id": "centering",
+  "moduleId": "css-position",
+  "order": 39,
+  "title": "Centring Things",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# The many ways to centre\n\n| Want to centre… | Use |\n|---|---|\n| inline text | `text-align: center` |\n| a block with a width | `margin: 0 auto` |\n| anything, both ways | flexbox: `display: flex; justify-content: center; align-items: center;` |\n| anything, both ways | grid: `display: grid; place-items: center;` |\n| an absolute element | `top: 50%; left: 50%; transform: translate(-50%, -50%);` |\n\n```css\n.screen { display: grid; place-items: center; min-height: 100vh; }\n```\n\n`translate(-50%, -50%)` moves an element back by half its **own** size, so its centre lands on the point.\n",
+  "taskDescription": "Centre each item **both horizontally and vertically** in its `200px` × `200px` box, using a different technique each time:\n\n1. `.a`: flexbox\n2. `.b`: grid with `place-items`\n3. `.c`: absolute positioning with `transform` (`.box3` is already `position: relative`)\n",
+  "checklist": [
+    "Flexbox centring",
+    "Grid place-items",
+    "Absolute + transform"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Centring</title>\n    <style>\n      .box {\n        width: 200px;\n        height: 200px;\n        border: 1px solid #ccc;\n        margin-bottom: 10px;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"box box1\"><span class=\"a\">A</span></div>\n    <div class=\"box box2\"><span class=\"b\">B</span></div>\n    <div class=\"box box3\" style=\"position: relative\"><span class=\"c\">C</span></div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.box1 { display: flex; justify-content: center; align-items: center; }`",
+    "`.box2 { display: grid; place-items: center; }`",
+    "`.c { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Centring</title>\n    <style>\n      .box {\n        width: 200px;\n        height: 200px;\n        border: 1px solid #ccc;\n        margin-bottom: 10px;\n      }\n\n      .box1 {\n        display: flex;\n        justify-content: center;\n        align-items: center;\n      }\n\n      .box2 {\n        display: grid;\n        place-items: center;\n      }\n\n      .c {\n        position: absolute;\n        top: 50%;\n        left: 50%;\n        transform: translate(-50%, -50%);\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"box box1\"><span class=\"a\">A</span></div>\n    <div class=\"box box2\"><span class=\"b\">B</span></div>\n    <div class=\"box box3\" style=\"position: relative\"><span class=\"c\">C</span></div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const centred = (inner, outer) => { const i = rect(inner), o = rect(outer); return Math.abs((i.left + i.right) / 2 - (o.left + o.right) / 2) < 1.5 && Math.abs((i.top + i.bottom) / 2 - (o.top + o.bottom) / 2) < 1.5; };\ntest(\"Flexbox\", () => { assert(centred(\".a\", \".box1\"), \"Centre A.\"); eq(css(\".box1\", \"display\"), \"flex\"); });\ntest(\"Grid\", () => { assert(centred(\".b\", \".box2\"), \"Centre B.\"); eq(css(\".box2\", \"display\"), \"grid\"); assert(/place-items\\s*:\\s*center/.test(source), \"Use place-items: center.\"); });\ntest(\"Absolute + transform\", () => { assert(centred(\".c\", \".box3\"), \"Centre C.\"); eq(css(\".c\", \"position\"), \"absolute\"); assert(css(\".c\", \"transform\") !== \"none\", \"Use transform: translate(-50%, -50%).\"); });\n"
+  },
+  "review": [
+    {
+      "id": "centering-1",
+      "prompt": "What does transform: translate(-50%, -50%) move an element by?",
+      "options": [
+        "Half the parent's size",
+        "Half its own size",
+        "50px",
+        "Half the screen"
+      ],
+      "answer": 1,
+      "explanation": "Percentages in translate refer to the element itself."
+    },
+    {
+      "id": "centering-2",
+      "prompt": "Which one-liner centres a grid's children?",
+      "options": [
+        "align: center",
+        "place-items: center",
+        "center: both",
+        "justify: middle"
+      ],
+      "answer": 1,
+      "explanation": "place-items sets align-items and justify-items."
+    }
+  ]
+}

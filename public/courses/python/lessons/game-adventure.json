@@ -1,0 +1,52 @@
+{
+  "id": "game-adventure",
+  "moduleId": "text-games",
+  "order": 64,
+  "title": "Text Game: Mini Adventure",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# A world made of dicts\n\nText adventures are rooms connected by exits:\n\n```python\nROOMS = {\n    \"hall\": {\"desc\": \"A dusty hall.\", \"exits\": {\"north\": \"library\"}},\n    \"library\": {\"desc\": \"Shelves of books.\", \"exits\": {\"south\": \"hall\"}},\n}\n```\n\nThe player's position is just a room name. A command like `go north` looks up the exit and changes the position. This \"state machine\" idea is behind every game.\n",
+  "taskDescription": "Write `move(rooms, current, command)` returning the new room name:\n\n- `\"go <direction>\"` moves if that exit exists, otherwise stays put\n- anything else stays put\n\nThen write `walk(rooms, start, commands)` that applies every command and returns the list of rooms visited, including the start (don't add a room again when the player didn't move).\n",
+  "checklist": [
+    "move follows exits",
+    "Invalid moves stay put",
+    "walk records the path"
+  ],
+  "starterCode": "ROOMS = {\n    \"hall\": {\"desc\": \"A dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}},\n    \"library\": {\"desc\": \"Shelves of books.\", \"exits\": {\"south\": \"hall\"}},\n    \"kitchen\": {\"desc\": \"It smells of bread.\", \"exits\": {\"west\": \"hall\"}},\n}\n\ndef move(rooms, current, command):\n    pass\n\ndef walk(rooms, start, commands):\n    pass\n",
+  "hints": [
+    "`verb, _, direction = command.partition(\" \")`",
+    "`return rooms[current][\"exits\"].get(direction, current)`"
+  ],
+  "solutionCode": "ROOMS = {\n    \"hall\": {\"desc\": \"A dusty hall.\", \"exits\": {\"north\": \"library\", \"east\": \"kitchen\"}},\n    \"library\": {\"desc\": \"Shelves of books.\", \"exits\": {\"south\": \"hall\"}},\n    \"kitchen\": {\"desc\": \"It smells of bread.\", \"exits\": {\"west\": \"hall\"}},\n}\n\ndef move(rooms, current, command):\n    verb, _, direction = command.partition(\" \")\n    if verb != \"go\":\n        return current\n    return rooms[current][\"exits\"].get(direction, current)\n\ndef walk(rooms, start, commands):\n    path = [start]\n    current = start\n    for command in commands:\n        new = move(rooms, current, command)\n        if new != current:\n            path.append(new)\n            current = new\n    return path\n",
+  "validation": {
+    "testCode": "def test_move():\n    \"\"\"move\"\"\"\n    assert move(ROOMS, \"hall\", \"go north\") == \"library\" and move(ROOMS, \"hall\", \"go west\") == \"hall\" and move(ROOMS, \"hall\", \"dance\") == \"hall\"\n\ndef test_walk():\n    \"\"\"walk\"\"\"\n    assert walk(ROOMS, \"hall\", [\"go north\", \"go north\", \"go south\", \"go east\", \"look\", \"go west\"]) == [\"hall\", \"library\", \"hall\", \"kitchen\", \"hall\"]\n"
+  },
+  "review": [
+    {
+      "id": "game-adventure-1",
+      "prompt": "In this adventure, what is the player's state?",
+      "options": [
+        "The whole ROOMS dict",
+        "The current room's name",
+        "The commands",
+        "The descriptions"
+      ],
+      "answer": 1,
+      "explanation": "Just where they are."
+    },
+    {
+      "id": "game-adventure-2",
+      "prompt": "What does this print?",
+      "code": "e = {\"north\": \"attic\"}\nprint(e.get(\"south\", \"here\"))",
+      "options": [
+        "attic",
+        "here",
+        "None",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "No south exit, so stay here.",
+      "checkOutput": true
+    }
+  ]
+}

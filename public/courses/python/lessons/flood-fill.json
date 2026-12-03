@@ -1,0 +1,51 @@
+{
+  "id": "flood-fill",
+  "moduleId": "recursion-deep",
+  "order": 173,
+  "title": "Practice: Flood Fill",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Filling regions\n\nPaint programs' \"bucket fill\" spreads to every connected cell of the same colour. Recursively: fill this cell, then fill its four neighbours.\n\n```python\ndef fill(grid, r, c, old, new):\n    if not (0 <= r < len(grid) and 0 <= c < len(grid[0])):\n        return\n    if grid[r][c] != old:\n        return\n    grid[r][c] = new\n    for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n        fill(grid, r + dr, c + dc, old, new)\n```\n\nThe same idea counts islands on a map or finds rooms in a dungeon.\n",
+  "taskDescription": "Grids are lists of strings' characters, given as lists of lists.\n\n1. `fill(grid, r, c, new)` replaces the connected region containing `(r, c)` with `new` (do nothing if it's already `new`)\n2. `count_islands(grid)` counts separate groups of `\"#\"` cells (connected up, down, left, right). Don't change the caller's grid: work on a copy\n",
+  "checklist": [
+    "fill",
+    "fill does nothing when already filled",
+    "count_islands",
+    "Grid not changed"
+  ],
+  "starterCode": "def fill(grid, r, c, new):\n    pass\n\ndef count_islands(grid):\n    pass\n",
+  "hints": [
+    "Store `old = grid[r][c]`; if `old == new` return straight away.",
+    "count_islands: copy with `[row[:] for row in grid]`, and every time you find a `#`, count it and fill it with `.`"
+  ],
+  "solutionCode": "def fill(grid, r, c, new):\n    old = grid[r][c]\n    if old == new:\n        return\n    stack = [(r, c)]\n    while stack:\n        y, x = stack.pop()\n        if 0 <= y < len(grid) and 0 <= x < len(grid[0]) and grid[y][x] == old:\n            grid[y][x] = new\n            stack += [(y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)]\n\ndef count_islands(grid):\n    g = [row[:] for row in grid]\n    count = 0\n    for r in range(len(g)):\n        for c in range(len(g[0])):\n            if g[r][c] == \"#\":\n                count += 1\n                fill(g, r, c, \".\")\n    return count\n",
+  "validation": {
+    "testCode": "def _g(*rows):\n    return [list(r) for r in rows]\n\ndef test_fill():\n    \"\"\"fill\"\"\"\n    g = _g(\"..#\", \".##\", \"#..\")\n    fill(g, 0, 0, \"o\")\n    assert [\"\".join(r) for r in g] == [\"oo#\", \"o##\", \"#..\"]\n    g = _g(\"...\", \"...\")\n    fill(g, 1, 1, \"x\")\n    assert [\"\".join(r) for r in g] == [\"xxx\", \"xxx\"]\n\ndef test_noop():\n    \"\"\"Already filled\"\"\"\n    g = _g(\"ab\")\n    fill(g, 0, 0, \"a\")\n    assert g == [[\"a\", \"b\"]]\n\ndef test_islands():\n    \"\"\"count_islands\"\"\"\n    g = _g(\"##..#\", \"#...#\", \"..#..\", \"....#\")\n    assert count_islands(g) == 4 and g[0][0] == \"#\"\n"
+  },
+  "review": [
+    {
+      "id": "flood-fill-1",
+      "prompt": "What does flood fill spread to?",
+      "options": [
+        "Every cell",
+        "Connected cells with the same value",
+        "Only the row",
+        "Diagonal cells only"
+      ],
+      "answer": 1,
+      "explanation": "Connected, same colour."
+    },
+    {
+      "id": "flood-fill-2",
+      "prompt": "Why copy the grid in count_islands?",
+      "options": [
+        "Speed",
+        "So the caller's grid isn't changed",
+        "Lists can't be filled",
+        "Required by Python"
+      ],
+      "answer": 1,
+      "explanation": "Avoid surprising side effects."
+    }
+  ]
+}

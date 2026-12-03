@@ -1,0 +1,52 @@
+{
+  "id": "async-basics",
+  "moduleId": "modern",
+  "order": 189,
+  "title": "async & await",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Waiting without blocking\n\nPrograms often wait, for a download, a file, a timer. **Async** code lets one task wait while others carry on.\n\n```python\nimport asyncio\n\nasync def brew(drink, seconds):\n    print(f\"start {drink}\")\n    await asyncio.sleep(seconds)     # pause this task, let others run\n    print(f\"{drink} ready\")\n    return drink\n\nasyncio.run(brew(\"tea\", 3))\n```\n\n- `async def` makes a **coroutine** function\n- `await` pauses until something finishes\n- `asyncio.run(...)` starts the event loop and runs a coroutine to completion\n\n`asyncio.get_running_loop().time()` reads the loop's clock.\n\nIn Redline, `asyncio.sleep` runs on a **simulated clock**: waits finish instantly, but the loop's clock still moves forward correctly, so you can measure what *would* happen.\n",
+  "taskDescription": "1. `async def fetch(name, delay)`: sleep for `delay` seconds, then return `f\"{name} done\"`\n2. `async def one_by_one()`: await `fetch(\"a\", 1)`, then `fetch(\"b\", 2)`, and return a tuple of `(results_list, elapsed_seconds)` measured with the loop's clock\n3. Set `sequential = asyncio.run(one_by_one())`\n",
+  "checklist": [
+    "async def fetch",
+    "await each call",
+    "measure with loop.time()",
+    "asyncio.run"
+  ],
+  "starterCode": "import asyncio\n\n\nasync def fetch(name, delay):\n    pass\n\n\nasync def one_by_one():\n    pass\n",
+  "hints": [
+    "`await asyncio.sleep(delay)` then return the string.",
+    "`loop = asyncio.get_running_loop(); start = loop.time()` at the beginning.",
+    "Elapsed is `loop.time() - start`, it should be 3 seconds."
+  ],
+  "solutionCode": "import asyncio\n\n\nasync def fetch(name, delay):\n    await asyncio.sleep(delay)\n    return f\"{name} done\"\n\n\nasync def one_by_one():\n    loop = asyncio.get_running_loop()\n    start = loop.time()\n    results = [await fetch(\"a\", 1), await fetch(\"b\", 2)]\n    return results, loop.time() - start\n\n\nsequential = asyncio.run(one_by_one())\n",
+  "validation": {
+    "testCode": "import asyncio as _a, inspect\n\ndef test_coroutines():\n    \"\"\"fetch and one_by_one are coroutines\"\"\"\n    assert inspect.iscoroutinefunction(fetch) and inspect.iscoroutinefunction(one_by_one), \"Use async def.\"\n\ndef test_fetch():\n    \"\"\"fetch returns after sleeping\"\"\"\n    assert _a.run(fetch(\"x\", 5)) == \"x done\"\n\ndef test_sequential():\n    \"\"\"one_by_one takes 3 seconds\"\"\"\n    results, elapsed = sequential\n    assert results == [\"a done\", \"b done\"], f\"Got {results!r}.\"\n    assert abs(elapsed - 3) < 0.01, f\"Waiting one after the other should take 3 seconds, took {elapsed}.\"\n"
+  },
+  "review": [
+    {
+      "id": "async-basics-1",
+      "prompt": "What does await do?",
+      "options": [
+        "Blocks the whole program",
+        "Pauses this coroutine until the awaited thing finishes",
+        "Starts a thread",
+        "Ends the event loop"
+      ],
+      "answer": 1,
+      "explanation": "Other tasks can run while this one waits."
+    },
+    {
+      "id": "async-basics-2",
+      "prompt": "Calling an async def function without await gives you…",
+      "options": [
+        "Its return value",
+        "A coroutine object",
+        "None",
+        "An error"
+      ],
+      "answer": 1,
+      "explanation": "The body only runs when awaited or scheduled."
+    }
+  ]
+}

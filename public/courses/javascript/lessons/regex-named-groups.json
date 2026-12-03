@@ -1,0 +1,53 @@
+{
+  "id": "regex-named-groups",
+  "moduleId": "js-regex-deep",
+  "order": 116,
+  "title": "Named Groups & matchAll",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Readable captures\n\nName your groups with `(?<name>...)`, then read them from `match.groups`:\n\n```js\nconst m = \"2024-06-01\".match(/(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/);\nm.groups.year;    // \"2024\"\n```\n\n`matchAll` with the `g` flag gives every match **with** its groups (plain `match` with `g` only gives the matched text):\n\n```js\nfor (const m of text.matchAll(/(?<key>\\w+)=(?<value>\\w+)/g)) {\n  console.log(m.groups.key, m.groups.value, m.index);\n}\n```\n\nIn `replace`, use `$<name>` to insert a named group.\n",
+  "taskDescription": "1. `parseDate(text)` returns `{ year, month, day }` as numbers from a `YYYY-MM-DD` string, or `null`\n2. `parseQuery(text)` turns `\"a=1&b=hello\"` into `{ a: \"1\", b: \"hello\" }` using `matchAll` with named groups\n3. `toUK(text)` rewrites every `YYYY-MM-DD` date in a sentence as `DD/MM/YYYY` using `$<name>` in `replace`\n",
+  "checklist": [
+    "parseDate",
+    "parseQuery",
+    "toUK"
+  ],
+  "starterCode": "function parseDate(text) {\n\n}\n",
+  "hints": [
+    "`const m = text.match(/^(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})$/);`",
+    "parseQuery: `Object.fromEntries([...text.matchAll(re)].map((m) => [m.groups.key, m.groups.value]))`",
+    "toUK: `.replace(re, \"$<day>/$<month>/$<year>\")`"
+  ],
+  "solutionCode": "function parseDate(text) {\n  const m = text.match(/^(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})$/);\n  if (!m) return null;\n  const { year, month, day } = m.groups;\n  return { year: Number(year), month: Number(month), day: Number(day) };\n}\n\nfunction parseQuery(text) {\n  return Object.fromEntries([...text.matchAll(/(?<key>\\w+)=(?<value>[^&]*)/g)].map((m) => [m.groups.key, m.groups.value]));\n}\n\nfunction toUK(text) {\n  return text.replace(/(?<year>\\d{4})-(?<month>\\d{2})-(?<day>\\d{2})/g, \"$<day>/$<month>/$<year>\");\n}\n",
+  "validation": {
+    "testCode": "test(\"parseDate\", () => { eq(parseDate(\"2024-06-01\"), { year: 2024, month: 6, day: 1 }); eq(parseDate(\"01/06/2024\"), null); });\ntest(\"parseQuery\", () => { eq(parseQuery(\"a=1&b=hello&c=\"), { a: \"1\", b: \"hello\", c: \"\" }); assert(source.includes(\"matchAll\")); });\ntest(\"toUK\", () => eq(toUK(\"From 2024-06-01 to 2024-12-25.\"), \"From 01/06/2024 to 25/12/2024.\"));\n"
+  },
+  "review": [
+    {
+      "id": "regex-named-groups-1",
+      "prompt": "What does this print?",
+      "code": "const m = \"id:42\".match(/id:(?<n>\\d+)/);\nconsole.log(m.groups.n);",
+      "options": [
+        "42",
+        "id:42",
+        "n",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Named group n.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-named-groups-2",
+      "prompt": "Why use matchAll instead of match with g?",
+      "options": [
+        "Speed",
+        "matchAll keeps the groups and index for every match",
+        "match can't use g",
+        "No difference"
+      ],
+      "answer": 1,
+      "explanation": "match with g only returns the text."
+    }
+  ]
+}

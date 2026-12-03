@@ -1,0 +1,55 @@
+{
+  "id": "input-loops",
+  "moduleId": "loops-deep",
+  "order": 35,
+  "title": "Asking Until It's Right",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Validating input\n\nUsers type nonsense. Keep asking until the answer is valid:\n\n```python\nwhile True:\n    text = input(\"Pick 1-3: \")\n    if text in (\"1\", \"2\", \"3\"):\n        break\n    print(\"Try again\")\nchoice = int(text)\n```\n\nPattern: `while True`, read, check, `break` when it's good, otherwise explain and loop. Check **before** converting, or catch the `ValueError` from `int()`.\n",
+  "taskDescription": "Write a program that asks `Age: ` until it gets a whole number from 0 to 120.\n\n- For anything that isn't a whole number, print `Not a number`\n- For a number outside 0-120, print `Out of range`\n- When it's valid, print `You are N`\n\nThe checker types `abc`, `200`, then `42`.\n",
+  "checklist": [
+    "Not a number",
+    "Out of range",
+    "Valid age"
+  ],
+  "starterCode": "# Ask for an age until it's valid\n",
+  "hints": [
+    "`text.isdigit()` tells you if it's a whole number (no minus signs needed here).",
+    "`if not 0 <= age <= 120:`"
+  ],
+  "solutionCode": "while True:\n    text = input(\"Age: \")\n    if not text.isdigit():\n        print(\"Not a number\")\n        continue\n    age = int(text)\n    if not 0 <= age <= 120:\n        print(\"Out of range\")\n        continue\n    break\nprint(f\"You are {age}\")\n",
+  "validation": {
+    "testCode": "def test_sequence():\n    \"\"\"abc, 200, 42\"\"\"\n    assert \"Not a number\" in OUTPUT and \"Out of range\" in OUTPUT and \"You are 42\" in OUTPUT\n\ndef test_first_try():\n    \"\"\"Valid straight away\"\"\"\n    out = run_program([\"7\"])\n    assert out.count(\"Age:\") == 1 and \"You are 7\" in out\n\ndef test_many_bad():\n    \"\"\"Keeps asking\"\"\"\n    out = run_program([\"\", \"-5\", \"121\", \"x1\", \"120\"])\n    assert out.count(\"Age:\") == 5 and out.count(\"Not a number\") == 3 and out.count(\"Out of range\") == 1 and \"You are 120\" in out\n",
+    "stdin": [
+      "abc",
+      "200",
+      "42"
+    ]
+  },
+  "review": [
+    {
+      "id": "input-loops-1",
+      "prompt": "Why check `isdigit()` before `int(text)`?",
+      "options": [
+        "Speed",
+        "int() raises an error on text that isn't a number",
+        "isdigit converts it",
+        "It's required"
+      ],
+      "answer": 1,
+      "explanation": "Validate, then convert."
+    },
+    {
+      "id": "input-loops-2",
+      "prompt": "What does `continue` do in a while loop?",
+      "options": [
+        "Ends the loop",
+        "Jumps back to the top for the next turn",
+        "Skips the else",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Next iteration."
+    }
+  ]
+}

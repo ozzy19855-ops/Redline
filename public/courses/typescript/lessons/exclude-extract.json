@@ -1,0 +1,51 @@
+{
+  "id": "exclude-extract",
+  "moduleId": "ts-utility",
+  "order": 55,
+  "title": "Exclude, Extract & NonNullable",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Filtering unions\n\n```ts\ntype Shape = \"circle\" | \"square\" | \"triangle\" | \"line\";\n\ntype Polygon = Exclude<Shape, \"circle\" | \"line\">;   // \"square\" | \"triangle\"\ntype Round = Extract<Shape, \"circle\" | \"oval\">;     // \"circle\"\n\ntype MaybeName = string | null | undefined;\ntype Name = NonNullable<MaybeName>;                 // string\n```\n\nWith discriminated unions, `Extract` pulls out members by their tag:\n\n```ts\ntype Event = { type: \"click\"; x: number } | { type: \"key\"; key: string };\ntype ClickEvent = Extract<Event, { type: \"click\" }>;\n```\n",
+  "taskDescription": "```ts\ntype Msg =\n  | { kind: \"text\"; body: string }\n  | { kind: \"image\"; url: string }\n  | { kind: \"deleted\" };\n```\n\n1. `type Visible = Exclude<Msg, { kind: \"deleted\" }>;`\n2. `type Text = Extract<Msg, { kind: \"text\" }>;`\n3. `visible(list: Msg[]): Visible[]` (a predicate in `filter`)\n4. `texts(list: Msg[]): string[]` returns the bodies of text messages\n",
+  "checklist": [
+    "Visible",
+    "Text",
+    "visible",
+    "texts"
+  ],
+  "starterCode": "type Msg =\n  | { kind: \"text\"; body: string }\n  | { kind: \"image\"; url: string }\n  | { kind: \"deleted\" };\n",
+  "hints": [
+    "`list.filter((m): m is Visible => m.kind !== \"deleted\")`",
+    "`list.filter((m): m is Text => m.kind === \"text\").map((m) => m.body)`"
+  ],
+  "solutionCode": "type Msg =\n  | { kind: \"text\"; body: string }\n  | { kind: \"image\"; url: string }\n  | { kind: \"deleted\" };\n\ntype Visible = Exclude<Msg, { kind: \"deleted\" }>;\ntype Text = Extract<Msg, { kind: \"text\" }>;\n\nfunction visible(list: Msg[]): Visible[] {\n  return list.filter((m): m is Visible => m.kind !== \"deleted\");\n}\n\nfunction texts(list: Msg[]): string[] {\n  return list.filter((m): m is Text => m.kind === \"text\").map((m) => m.body);\n}\n",
+  "validation": {
+    "testCode": "const msgs = [{ kind: \"text\", body: \"hi\" }, { kind: \"deleted\" }, { kind: \"image\", url: \"a.png\" }, { kind: \"text\", body: \"bye\" }];\ntest(\"visible\", () => eq(visible(msgs).length, 3));\ntest(\"texts\", () => eq(texts(msgs), [\"hi\", \"bye\"]));\nrejects(`const __v: Visible = { kind: \"deleted\" };`, \"Visible excludes deleted messages\");\naccepts(`const __t: Text = { kind: \"text\", body: \"x\" };`, \"Text is the text member\");\n"
+  },
+  "review": [
+    {
+      "id": "exclude-extract-1",
+      "prompt": "What is `Exclude<\"a\" | \"b\" | \"c\", \"a\">`?",
+      "options": [
+        "\"a\"",
+        "\"b\" | \"c\"",
+        "never",
+        "\"a\" | \"b\" | \"c\""
+      ],
+      "answer": 1,
+      "explanation": "Remove the matching members."
+    },
+    {
+      "id": "exclude-extract-2",
+      "prompt": "What is `NonNullable<number | null | undefined>`?",
+      "options": [
+        "number",
+        "number | null",
+        "never",
+        "unknown"
+      ],
+      "answer": 0,
+      "explanation": "null and undefined are removed."
+    }
+  ]
+}

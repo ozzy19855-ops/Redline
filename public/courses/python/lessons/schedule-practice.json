@@ -1,0 +1,50 @@
+{
+  "id": "schedule-practice",
+  "moduleId": "dates-deep",
+  "order": 183,
+  "title": "Practice: Booking Calendar",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Do these times clash?\n\nTwo time ranges **overlap** when each one starts before the other ends:\n\n```python\ndef overlaps(a_start, a_end, b_start, b_end):\n    return a_start < b_end and b_start < a_end\n```\n\nRanges that only touch (one ends exactly when the next starts) don't overlap. Sorting bookings by start time makes it easy to find gaps.\n",
+  "taskDescription": "Bookings are `(start, end)` tuples of `datetime`s on one day.\n\n1. `clashes(bookings)` returns `True` if any two bookings overlap\n2. `free_slots(bookings, day_start, day_end)` returns the free gaps as `(start, end)` tuples, in order (ignore zero-length gaps)\n3. `can_book(bookings, start, minutes)` returns `True` if a new booking of that length starting at `start` wouldn't clash\n",
+  "checklist": [
+    "clashes",
+    "free_slots",
+    "can_book"
+  ],
+  "starterCode": "from datetime import datetime, timedelta\n",
+  "hints": [
+    "Sort by start, then check each booking against the next one.",
+    "free_slots: walk through sorted bookings keeping a `cursor` time"
+  ],
+  "solutionCode": "from datetime import datetime, timedelta\n\ndef clashes(bookings):\n    ordered = sorted(bookings)\n    return any(a_end > b_start for (_, a_end), (b_start, _) in zip(ordered, ordered[1:]))\n\ndef free_slots(bookings, day_start, day_end):\n    slots = []\n    cursor = day_start\n    for start, end in sorted(bookings):\n        if start > cursor:\n            slots.append((cursor, start))\n        cursor = max(cursor, end)\n    if cursor < day_end:\n        slots.append((cursor, day_end))\n    return slots\n\ndef can_book(bookings, start, minutes):\n    end = start + timedelta(minutes=minutes)\n    return all(not (start < b_end and b_start < end) for b_start, b_end in bookings)\n",
+  "validation": {
+    "testCode": "from datetime import datetime as DT\n\ndef t(h, m=0):\n    return DT(2024, 6, 3, h, m)\n\nB = [(t(9), t(10)), (t(13), t(14, 30)), (t(10, 30), t(12))]\n\ndef test_clashes():\n    \"\"\"clashes\"\"\"\n    assert not clashes(B) and clashes(B + [(t(11), t(11, 15))]) and not clashes([(t(9), t(10)), (t(10), t(11))])\n\ndef test_free():\n    \"\"\"free_slots\"\"\"\n    assert free_slots(B, t(8), t(17)) == [(t(8), t(9)), (t(10), t(10, 30)), (t(12), t(13)), (t(14, 30), t(17))]\n\ndef test_can_book():\n    \"\"\"can_book\"\"\"\n    assert can_book(B, t(12), 60) and not can_book(B, t(12), 61) and can_book(B, t(10), 30)\n"
+  },
+  "review": [
+    {
+      "id": "schedule-practice-1",
+      "prompt": "When do ranges A and B overlap?",
+      "options": [
+        "A starts before B starts",
+        "A starts before B ends and B starts before A ends",
+        "They have the same length",
+        "A ends after B ends"
+      ],
+      "answer": 1,
+      "explanation": "Each starts before the other ends."
+    },
+    {
+      "id": "schedule-practice-2",
+      "prompt": "Do 9:00-10:00 and 10:00-11:00 overlap?",
+      "options": [
+        "Yes",
+        "No, they only touch",
+        "Only by a minute",
+        "It depends on the date"
+      ],
+      "answer": 1,
+      "explanation": "Touching isn't overlapping."
+    }
+  ]
+}

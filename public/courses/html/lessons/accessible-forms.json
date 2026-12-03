@@ -1,0 +1,50 @@
+{
+  "id": "accessible-forms",
+  "moduleId": "html-forms",
+  "order": 15,
+  "title": "Accessible Forms",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Forms everyone can use\n\n- Every control has a visible **label**.\n- Related controls are grouped in a **`<fieldset>`** with a **`<legend>`**.\n- Hints and errors are connected with **`aria-describedby`**, so they're read out with the field.\n- **`autocomplete`** values help browsers and password managers fill fields in.\n- Mark required fields visibly, not just with colour.\n\n```html\n<label for=\"pw\">Password <span aria-hidden=\"true\">*</span></label>\n<input id=\"pw\" type=\"password\" required autocomplete=\"new-password\"\n       aria-describedby=\"pw-hint\">\n<p id=\"pw-hint\">At least 8 characters, including a number.</p>\n\n<p id=\"err\" role=\"alert\">Please enter your email.</p>\n<input aria-invalid=\"true\" aria-describedby=\"err\">\n```\n\n`aria-describedby` can list several ids, separated by spaces.\n",
+  "taskDescription": "Improve the checkout form:\n\n1. Wrap the three address inputs in a `<fieldset>` with `<legend>Delivery address</legend>`\n2. Give the inputs `autocomplete` values: `name`, `street-address`, `postal-code`, `email`\n3. Connect the email input to the hint paragraph with `aria-describedby`\n4. Add a `<p id=\"email-error\" role=\"alert\">` with an error message, and mark the email input `aria-invalid=\"true\"`. Its `aria-describedby` should then list **both** the hint and the error ids.\n",
+  "checklist": [
+    "fieldset & legend",
+    "autocomplete values",
+    "aria-describedby hint",
+    "Error with role=alert and aria-invalid"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Checkout</title>\n  </head>\n  <body>\n    <h1>Checkout</h1>\n    <form>\n      <label for=\"fullname\">Full name</label>\n      <input id=\"fullname\" name=\"fullname\">\n      <label for=\"street\">Street</label>\n      <input id=\"street\" name=\"street\">\n      <label for=\"postcode\">Postcode</label>\n      <input id=\"postcode\" name=\"postcode\">\n\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\" type=\"email\">\n      <p id=\"email-hint\">We'll send your receipt here.</p>\n      <button>Pay</button>\n    </form>\n  </body>\n</html>\n",
+  "hints": [
+    "`<input id=\"email\" ... aria-describedby=\"email-hint email-error\" aria-invalid=\"true\">`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Checkout</title>\n  </head>\n  <body>\n    <h1>Checkout</h1>\n    <form>\n      <fieldset>\n        <legend>Delivery address</legend>\n        <label for=\"fullname\">Full name</label>\n        <input id=\"fullname\" name=\"fullname\" autocomplete=\"name\">\n        <label for=\"street\">Street</label>\n        <input id=\"street\" name=\"street\" autocomplete=\"street-address\">\n        <label for=\"postcode\">Postcode</label>\n        <input id=\"postcode\" name=\"postcode\" autocomplete=\"postal-code\">\n      </fieldset>\n\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" aria-invalid=\"true\" aria-describedby=\"email-hint email-error\">\n      <p id=\"email-hint\">We'll send your receipt here.</p>\n      <p id=\"email-error\" role=\"alert\">Please enter a valid email address.</p>\n      <button>Pay</button>\n    </form>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"fieldset\", () => { const f = $(\"fieldset\"); assert(f && same(f.querySelector(\"legend\")?.textContent, \"Delivery address\"), \"Add the fieldset and legend.\"); eq([...f.querySelectorAll(\"input\")].map((i) => i.id), [\"fullname\", \"street\", \"postcode\"]); });\ntest(\"autocomplete\", () => eq([\"fullname\", \"street\", \"postcode\", \"email\"].map((id) => $(\"#\" + id).getAttribute(\"autocomplete\")), [\"name\", \"street-address\", \"postal-code\", \"email\"]));\ntest(\"Error message\", () => { const e = $(\"#email-error\"); assert(e && e.getAttribute(\"role\") === \"alert\" && e.textContent.trim().length > 5, \"Add <p id=\\\"email-error\\\" role=\\\"alert\\\"> with a message.\"); eq($(\"#email\").getAttribute(\"aria-invalid\"), \"true\"); });\ntest(\"aria-describedby\", () => eq(($(\"#email\").getAttribute(\"aria-describedby\") ?? \"\").split(/\\s+/).sort(), [\"email-error\", \"email-hint\"]));\n"
+  },
+  "review": [
+    {
+      "id": "accessible-forms-1",
+      "prompt": "What does aria-describedby do?",
+      "options": [
+        "Hides the element",
+        "Links extra description text that screen readers announce with the field",
+        "Validates the field",
+        "Adds a tooltip"
+      ],
+      "answer": 1,
+      "explanation": "It points to the ids of descriptive text."
+    },
+    {
+      "id": "accessible-forms-2",
+      "prompt": "Why use autocomplete attributes?",
+      "options": [
+        "Security",
+        "Browsers and password managers can fill fields correctly",
+        "Validation",
+        "Styling"
+      ],
+      "answer": 1,
+      "explanation": "They help autofill."
+    }
+  ]
+}

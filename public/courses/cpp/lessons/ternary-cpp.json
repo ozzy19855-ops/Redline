@@ -1,0 +1,53 @@
+{
+  "id": "ternary-cpp",
+  "moduleId": "cpp-logic",
+  "order": 15,
+  "title": "The Ternary Operator",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Short decisions\n\n`condition ? valueIfTrue : valueIfFalse` picks one of two **values**:\n\n```cpp\nstd::string label = (count == 1) ? \"item\" : \"items\";\nint biggest = (a > b) ? a : b;\nstd::cout << (hp > 0 ? \"Alive\" : \"Defeated\") << \"\\n\";\n```\n\nUse it for simple choices. For anything complicated, `if` is clearer.\n\n`std::max(a, b)`, `std::min(a, b)` and `std::clamp(x, lo, hi)` (from `<algorithm>`) replace many ternaries.\n",
+  "taskDescription": "1. `std::string plural(int n, const std::string& word)` → `\"1 apple\"`, `\"3 apples\"`, `\"0 apples\"` (use a ternary)\n2. `int clampHealth(int hp)` keeps hp between 0 and 100 (use `std::clamp`)\n3. `std::string sign(int n)` → `\"positive\"`, `\"negative\"` or `\"zero\"` using a nested ternary\n",
+  "checklist": [
+    "plural with a ternary",
+    "clampHealth with std::clamp",
+    "sign"
+  ],
+  "starterCode": "#include <string>\n\nstd::string plural(int n, const std::string& word) {\n    return \"\";\n}\n\nint clampHealth(int hp) {\n    return hp;\n}\n\nstd::string sign(int n) {\n    return \"\";\n}\n",
+  "hints": [
+    "`return std::to_string(n) + \" \" + word + (n == 1 ? \"\" : \"s\");`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <string>\n\nstd::string plural(int n, const std::string& word) {\n    return std::to_string(n) + \" \" + word + (n == 1 ? \"\" : \"s\");\n}\n\nint clampHealth(int hp) {\n    return std::clamp(hp, 0, 100);\n}\n\nstd::string sign(int n) {\n    return n > 0 ? \"positive\" : n < 0 ? \"negative\" : \"zero\";\n}\n",
+  "validation": {
+    "testCode": "TEST(\"plural\") { EQ(plural(1, \"apple\"), \"1 apple\"); EQ(plural(3, \"apple\"), \"3 apples\"); EQ(plural(0, \"cat\"), \"0 cats\"); EXPECT(HAS(\"?\"), \"Use the ternary operator.\"); }\nTEST(\"clampHealth\") { EQ(clampHealth(150), 100); EQ(clampHealth(-3), 0); EQ(clampHealth(42), 42); EXPECT(HAS(\"clamp\"), \"Use std::clamp.\"); }\nTEST(\"sign\") { EQ(sign(5), \"positive\"); EQ(sign(-2), \"negative\"); EQ(sign(0), \"zero\"); }\n"
+  },
+  "review": [
+    {
+      "id": "ternary-cpp-1",
+      "prompt": "What does this print?",
+      "code": "int a = 4, b = 9;\nstd::cout << (a > b ? a : b) << std::max(a, b) << std::min(a, b);",
+      "options": [
+        "994",
+        "499",
+        "944",
+        "49"
+      ],
+      "answer": 0,
+      "explanation": "Both pick 9 as the max; min is 4.",
+      "checkOutput": true
+    },
+    {
+      "id": "ternary-cpp-2",
+      "prompt": "What does this print?",
+      "code": "std::cout << std::clamp(15, 0, 10) << std::clamp(-1, 0, 10);",
+      "options": [
+        "100",
+        "150",
+        "10-1",
+        "010"
+      ],
+      "answer": 0,
+      "explanation": "15 clamps to 10, -1 clamps to 0.",
+      "checkOutput": true
+    }
+  ]
+}

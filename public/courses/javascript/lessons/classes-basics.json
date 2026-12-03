@@ -1,0 +1,56 @@
+{
+  "id": "classes-basics",
+  "moduleId": "js-classes",
+  "order": 86,
+  "title": "Classes",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Blueprints for objects\n\nA **class** describes a type of object, and you make **instances** with `new`:\n\n```js\nclass Dog {\n  constructor(name, breed) {\n    this.name = name;        // instance properties\n    this.breed = breed;\n    this.tricks = [];\n  }\n\n  learn(trick) {             // methods are shared by every Dog\n    this.tricks.push(trick);\n    return this;             // returning this allows chaining\n  }\n\n  describe() {\n    return `${this.name} the ${this.breed} knows ${this.tricks.length} tricks`;\n  }\n}\n\nconst rex = new Dog(\"Rex\", \"collie\");\nrex.learn(\"sit\").learn(\"roll\");\nrex.describe();   // \"Rex the collie knows 2 tricks\"\n```\n\nEach instance has its own properties, but they all share the same methods.\n",
+  "taskDescription": "Create `class Playlist`:\n\n- `constructor(name)`: stores `name` and an empty `songs` array\n- `add(title, seconds)`: adds `{ title, seconds }` and returns `this`\n- `remove(title)`: removes that song, and returns `true` if it was found, otherwise `false`\n- `duration()`: returns total length as `\"m:ss\"`, e.g. `\"7:05\"`\n- `shuffle(random = Math.random)`: returns a **new** array of titles in a random order. Use the Fisher–Yates algorithm with the given `random` function.\n",
+  "checklist": [
+    "constructor",
+    "add chains",
+    "remove",
+    "duration formatting",
+    "shuffle with Fisher–Yates"
+  ],
+  "starterCode": "class Playlist {\n\n}\n",
+  "hints": [
+    "`duration`: total the seconds, then `` `${Math.floor(t / 60)}:${String(t % 60).padStart(2, \"0\")}` ``",
+    "Fisher–Yates: `for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }`"
+  ],
+  "solutionCode": "class Playlist {\n  constructor(name) {\n    this.name = name;\n    this.songs = [];\n  }\n\n  add(title, seconds) {\n    this.songs.push({ title, seconds });\n    return this;\n  }\n\n  remove(title) {\n    const i = this.songs.findIndex((s) => s.title === title);\n    if (i === -1) return false;\n    this.songs.splice(i, 1);\n    return true;\n  }\n\n  duration() {\n    const t = this.songs.reduce((sum, s) => sum + s.seconds, 0);\n    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, \"0\")}`;\n  }\n\n  shuffle(random = Math.random) {\n    const a = this.songs.map((s) => s.title);\n    for (let i = a.length - 1; i > 0; i--) {\n      const j = Math.floor(random() * (i + 1));\n      [a[i], a[j]] = [a[j], a[i]];\n    }\n    return a;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"add and duration\", () => { const p = new Playlist(\"Mix\"); eq(p.name, \"Mix\"); eq(p.add(\"A\", 200).add(\"B\", 225), p, \"add should return this\"); eq(p.duration(), \"7:05\"); });\ntest(\"remove\", () => { const p = new Playlist(\"x\").add(\"A\", 1).add(\"B\", 2); eq(p.remove(\"A\"), true); eq(p.remove(\"Z\"), false); eq(p.songs, [{ title: \"B\", seconds: 2 }]); });\ntest(\"shuffle\", () => {\n  const p = new Playlist(\"x\").add(\"A\", 1).add(\"B\", 1).add(\"C\", 1).add(\"D\", 1);\n  eq(p.shuffle(() => 0), [\"B\", \"C\", \"D\", \"A\"]);\n  eq(p.shuffle(() => 0.999), [\"A\", \"B\", \"C\", \"D\"]);\n  eq(p.songs.map((s) => s.title), [\"A\", \"B\", \"C\", \"D\"], \"The playlist itself\");\n});\ntest(\"Methods are shared\", () => assert(new Playlist(\"a\").add === new Playlist(\"b\").add, \"Define methods in the class body.\"));\n"
+  },
+  "review": [
+    {
+      "id": "classes-basics-1",
+      "prompt": "What does this print?",
+      "code": "class Counter {\n  constructor() {\n    this.n = 0;\n  }\n  hit() {\n    this.n++;\n    return this;\n  }\n}\nconsole.log(new Counter().hit().hit().n);",
+      "options": [
+        "2",
+        "1",
+        "0",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "hit returns this, so calls chain.",
+      "checkOutput": true
+    },
+    {
+      "id": "classes-basics-2",
+      "prompt": "What does this print?",
+      "code": "class P {\n  constructor(x) {\n    this.x = x;\n  }\n}\nconsole.log(new P(3));",
+      "options": [
+        "P { x: 3 }",
+        "{ x: 3 }",
+        "P(3)",
+        "[object Object]"
+      ],
+      "answer": 0,
+      "explanation": "Node-style output shows the class name before the properties.",
+      "checkOutput": true
+    }
+  ]
+}

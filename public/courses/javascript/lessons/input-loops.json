@@ -1,0 +1,61 @@
+{
+  "id": "input-loops",
+  "moduleId": "js-loops-deep",
+  "order": 39,
+  "title": "Reading Input in a Loop",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Keep asking until done\n\n`prompt()` reads a line of input. It returns `null` when there's no more input. A common loop:\n\n```js\nlet line;\nwhile ((line = prompt(\"> \")) !== null && line !== \"quit\") {\n  console.log(\"You said\", line);\n}\n```\n\nAlways check the input before using it: convert numbers with `Number()` and handle bad values instead of crashing.\n",
+  "taskDescription": "Write a program that reads numbers until the user types `done` (or input runs out):\n\n- valid numbers are added to a list; anything else prints `Not a number: X` and is skipped\n- at the end print `Count: N`, `Total: T` and `Average: A` (average to 2 decimal places), or `No numbers` if none were entered\n",
+  "checklist": [
+    "Reads until done",
+    "Skips bad input",
+    "Prints summary",
+    "Handles no numbers"
+  ],
+  "starterCode": "const numbers = [];\n",
+  "hints": [
+    "`while ((line = prompt(\"Number: \")) !== null && line !== \"done\")`",
+    "`const n = Number(line); if (line.trim() === \"\" || Number.isNaN(n)) { ... }`"
+  ],
+  "solutionCode": "const numbers = [];\nlet line;\nwhile ((line = prompt(\"Number: \")) !== null && line !== \"done\") {\n  const n = Number(line);\n  if (line.trim() === \"\" || Number.isNaN(n)) {\n    console.log(`Not a number: ${line}`);\n  } else {\n    numbers.push(n);\n  }\n}\nif (numbers.length === 0) {\n  console.log(\"No numbers\");\n} else {\n  const total = numbers.reduce((a, b) => a + b, 0);\n  console.log(`Count: ${numbers.length}`);\n  console.log(`Total: ${total}`);\n  console.log(`Average: ${(total / numbers.length).toFixed(2)}`);\n}\n",
+  "validation": {
+    "testCode": "test(\"Reads until done\", () => assert(output().includes(\"Count: 3\")));\ntest(\"Skips bad input\", () => assert(output().includes(\"Not a number: abc\")));\ntest(\"Prints summary\", () => assert(output().includes(\"Total: 15\") && output().includes(\"Average: 5.00\")));\ntest(\"Handles no numbers\", async () => {\n  const out = await run([\"x\", \"done\"]);\n  assert(out.includes(\"No numbers\"));\n  const out2 = await run([\"1\", \"2\"]);\n  assert(out2.includes(\"Average: 1.50\"), \"Stop when input runs out too.\");\n});\n",
+    "stdin": [
+      "4",
+      "abc",
+      "10",
+      "1",
+      "done",
+      "99"
+    ]
+  },
+  "review": [
+    {
+      "id": "input-loops-1",
+      "prompt": "What does prompt() return when input runs out here?",
+      "options": [
+        "\"\"",
+        "null",
+        "undefined",
+        "0"
+      ],
+      "answer": 1,
+      "explanation": "Check for null."
+    },
+    {
+      "id": "input-loops-2",
+      "prompt": "What does this print?",
+      "code": "console.log(Number(\"\"));",
+      "options": [
+        "0",
+        "NaN",
+        "null",
+        "\"\""
+      ],
+      "answer": 0,
+      "explanation": "An empty string becomes 0, so check for blanks.",
+      "checkOutput": true
+    }
+  ]
+}

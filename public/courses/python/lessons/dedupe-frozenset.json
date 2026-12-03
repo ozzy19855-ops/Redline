@@ -1,0 +1,51 @@
+{
+  "id": "dedupe-frozenset",
+  "moduleId": "dicts-sets-deep",
+  "order": 50,
+  "title": "Removing Duplicates & frozenset",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Unique values\n\n`set(items)` removes duplicates but **loses the order**. To keep the order, use a dict (dicts remember insertion order):\n\n```python\nlist(dict.fromkeys([\"b\", \"a\", \"b\", \"c\"]))   # ['b', 'a', 'c']\n```\n\nSets can only hold **hashable** (unchangeable) things. A `set` itself can't go inside a set or be a dict key, but a `frozenset` can:\n\n```python\nseen = {frozenset({\"ada\", \"bo\"})}\nfrozenset({\"bo\", \"ada\"}) in seen   # True, order doesn't matter\n```\n",
+  "taskDescription": "1. `unique(items)` returns the items without duplicates, keeping the first-seen order\n2. `unique_pairs(pairs)` takes a list of 2-tuples and removes pairs that are the same two people in either order, keeping the first one seen. Return a list of tuples\n",
+  "checklist": [
+    "unique keeps order",
+    "unique_pairs ignores order"
+  ],
+  "starterCode": "def unique(items):\n    pass\n\ndef unique_pairs(pairs):\n    pass\n",
+  "hints": [
+    "`list(dict.fromkeys(items))`",
+    "Keep a `seen` set of `frozenset(pair)`."
+  ],
+  "solutionCode": "def unique(items):\n    return list(dict.fromkeys(items))\n\ndef unique_pairs(pairs):\n    seen = set()\n    result = []\n    for pair in pairs:\n        key = frozenset(pair)\n        if key not in seen:\n            seen.add(key)\n            result.append(pair)\n    return result\n",
+  "validation": {
+    "testCode": "def test_unique():\n    \"\"\"unique keeps order\"\"\"\n    assert unique([\"b\", \"a\", \"b\", \"c\", \"a\"]) == [\"b\", \"a\", \"c\"] and unique([]) == []\n\ndef test_pairs():\n    \"\"\"unique_pairs\"\"\"\n    assert unique_pairs([(\"ada\", \"bo\"), (\"cy\", \"dee\"), (\"bo\", \"ada\"), (\"ada\", \"cy\")]) == [(\"ada\", \"bo\"), (\"cy\", \"dee\"), (\"ada\", \"cy\")]\n"
+  },
+  "review": [
+    {
+      "id": "dedupe-frozenset-1",
+      "prompt": "What does this print?",
+      "code": "print(list(dict.fromkeys([3, 1, 3, 2])))",
+      "options": [
+        "[1, 2, 3]",
+        "[3, 1, 2]",
+        "[3, 1, 3, 2]",
+        "{3, 1, 2}"
+      ],
+      "answer": 1,
+      "explanation": "First-seen order.",
+      "checkOutput": true
+    },
+    {
+      "id": "dedupe-frozenset-2",
+      "prompt": "Which can be a dict key?",
+      "options": [
+        "[1, 2]",
+        "{1, 2}",
+        "frozenset({1, 2})",
+        "{'a': 1}"
+      ],
+      "answer": 2,
+      "explanation": "Only hashable values."
+    }
+  ]
+}

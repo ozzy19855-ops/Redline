@@ -1,0 +1,56 @@
+{
+  "id": "objects-basics",
+  "moduleId": "js-objects",
+  "order": 61,
+  "title": "Objects",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Grouping related data\n\nAn **object** stores named values called **properties**:\n\n```js\nconst book = {\n  title: \"Dune\",\n  author: \"Frank Herbert\",\n  year: 1965,\n  tags: [\"sci-fi\", \"classic\"],\n  describe() {                      // a method\n    return `${this.title} (${this.year})`;\n  },\n};\n\nbook.title;          // \"Dune\"\nbook.year = 1966;    // change\nbook.rating = 5;     // add a new property\ndelete book.rating;  // remove it\nbook.describe();     // \"Dune (1966)\"\n```\n\nShorthand: `const name = \"Ada\"; const user = { name };` is the same as `{ name: name }`.\n\n`this` inside a method means the object the method was called on.\n",
+  "taskDescription": "Write `createCart()`. It returns an object with:\n\n- `items`: an empty array\n- `add(name, price, qty = 1)`: pushes `{ name, price, qty }` onto `items`\n- `total()`: returns the sum of `price * qty`, rounded to 2 decimal places as a number\n- `count()`: returns the total quantity of items\n\nUse `this` inside the methods.\n",
+  "checklist": [
+    "items array",
+    "add with default qty",
+    "total",
+    "count",
+    "Uses this"
+  ],
+  "starterCode": "function createCart() {\n  return {\n\n  };\n}\n",
+  "hints": [
+    "`add(name, price, qty = 1) { this.items.push({ name, price, qty }); }`",
+    "Round with `Math.round(t * 100) / 100`."
+  ],
+  "solutionCode": "function createCart() {\n  return {\n    items: [],\n    add(name, price, qty = 1) {\n      this.items.push({ name, price, qty });\n    },\n    total() {\n      let t = 0;\n      for (const item of this.items) t += item.price * item.qty;\n      return Math.round(t * 100) / 100;\n    },\n    count() {\n      let n = 0;\n      for (const item of this.items) n += item.qty;\n      return n;\n    },\n  };\n}\n",
+  "validation": {
+    "testCode": "test(\"Starts empty\", () => { const c = createCart(); eq(c.items, []); eq(c.total(), 0); eq(c.count(), 0); });\ntest(\"add and total\", () => { const c = createCart(); c.add(\"Pen\", 1.2, 3); c.add(\"Book\", 7.99); eq(c.items[1], { name: \"Book\", price: 7.99, qty: 1 }); eq(c.total(), 11.59); eq(c.count(), 4); });\ntest(\"Carts are separate\", () => { const a = createCart(), b = createCart(); a.add(\"x\", 1); eq(b.items.length, 0); });\ntest(\"Uses this\", () => assert(source.includes(\"this.items\"), \"Use this.items inside the methods.\"));\n"
+  },
+  "review": [
+    {
+      "id": "objects-basics-1",
+      "prompt": "What does this print?",
+      "code": "const p = { name: \"Ada\", age: 36 };\np.age++;\np.city = \"London\";\nconsole.log(p);",
+      "options": [
+        "{ name: 'Ada', age: 37, city: 'London' }",
+        "{ name: 'Ada', age: 36 }",
+        "{ name: 'Ada', age: 37 }",
+        "{ city: 'London', name: 'Ada', age: 37 }"
+      ],
+      "answer": 0,
+      "explanation": "Properties can be changed and added, even on a const object.",
+      "checkOutput": true
+    },
+    {
+      "id": "objects-basics-2",
+      "prompt": "What does this print?",
+      "code": "const dog = {\n  name: \"Rex\",\n  speak() {\n    return this.name + \" says woof\";\n  },\n};\nconsole.log(dog.speak());",
+      "options": [
+        "Rex says woof",
+        "undefined says woof",
+        "this.name says woof",
+        "TypeError"
+      ],
+      "answer": 0,
+      "explanation": "this is dog, because speak was called as dog.speak().",
+      "checkOutput": true
+    }
+  ]
+}

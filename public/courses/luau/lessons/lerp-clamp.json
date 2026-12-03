@@ -1,0 +1,55 @@
+{
+  "id": "lerp-clamp",
+  "moduleId": "luau-game-math",
+  "order": 68,
+  "title": "Lerp, Clamp & Map",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Smooth values\n\n**Lerp** (linear interpolation) blends between two values:\n\n```lua\nlocal function lerp(a, b, t) return a + (b - a) * t end\nlerp(0, 100, 0.25)   --> 25\n```\n\n**Clamp** keeps a value in range: `math.clamp(x, 0, 100)`.\n\n**Inverse lerp** finds `t`: `(x - a) / (b - a)`.\n\n**Remap** converts between ranges, for example health 0–100 to a bar width of 0–200 pixels.\n\nGames use these everywhere: health bars, camera smoothing, colour fades and difficulty curves.\n",
+  "taskDescription": "1. `lerp(a, b, t)` and `inverseLerp(a, b, x)`\n2. `remap(x, inMin, inMax, outMin, outMax)` with the result **clamped** to the output range\n3. `approach(current, target, step)` moves `current` towards `target` by at most `step`, without overshooting\n4. `healthColour(hp)` lerps from red `{255, 0, 0}` at 0 hp to green `{0, 255, 0}` at 100 hp (clamped), rounding each channel\n",
+  "checklist": [
+    "lerp & inverseLerp",
+    "remap clamps",
+    "approach",
+    "healthColour"
+  ],
+  "starterCode": "local function lerp(a, b, t)\n\nend\n\nlocal function inverseLerp(a, b, x)\n\nend\n\nlocal function remap(x, inMin, inMax, outMin, outMax)\n\nend\n\nlocal function approach(current, target, step)\n\nend\n\nlocal function healthColour(hp)\n\nend\n",
+  "hints": [
+    "remap: `local t = math.clamp(inverseLerp(inMin, inMax, x), 0, 1) return lerp(outMin, outMax, t)`",
+    "approach: `if current < target then return math.min(current + step, target) end return math.max(current - step, target)`"
+  ],
+  "solutionCode": "local function lerp(a, b, t)\n  return a + (b - a) * t\nend\n\nlocal function inverseLerp(a, b, x)\n  return (x - a) / (b - a)\nend\n\nlocal function remap(x, inMin, inMax, outMin, outMax)\n  local t = math.clamp(inverseLerp(inMin, inMax, x), 0, 1)\n  return lerp(outMin, outMax, t)\nend\n\nlocal function approach(current, target, step)\n  if current < target then return math.min(current + step, target) end\n  return math.max(current - step, target)\nend\n\nlocal function healthColour(hp)\n  local t = math.clamp(hp / 100, 0, 1)\n  return { math.round(lerp(255, 0, t)), math.round(lerp(0, 255, t)), 0 }\nend\n",
+  "validation": {
+    "testCode": "test(\"lerp\", function() eq(lerp(0, 100, 0.25), 25); eq(inverseLerp(10, 20, 15), 0.5) end)\ntest(\"remap\", function() eq(remap(50, 0, 100, 0, 200), 100); eq(remap(150, 0, 100, 0, 200), 200); eq(remap(-5, 0, 100, 0, 200), 0) end)\ntest(\"approach\", function() eq(approach(0, 10, 3), 3); eq(approach(9, 10, 3), 10); eq(approach(10, 2, 5), 5) end)\ntest(\"healthColour\", function() eq(healthColour(100), {0, 255, 0}); eq(healthColour(50), {128, 128, 0}); eq(healthColour(-20), {255, 0, 0}) end)\n"
+  },
+  "review": [
+    {
+      "id": "lerp-clamp-1",
+      "prompt": "What does this print?",
+      "code": "local function lerp(a, b, t) return a + (b - a) * t end\nprint(lerp(10, 20, 0.5), lerp(10, 20, 2))",
+      "options": [
+        "15\t30",
+        "15\t20",
+        "5\t30",
+        "15\t10"
+      ],
+      "answer": 0,
+      "explanation": "t outside 0–1 extrapolates.",
+      "checkOutput": true
+    },
+    {
+      "id": "lerp-clamp-2",
+      "prompt": "What does this print?",
+      "code": "print(math.clamp(150, 0, 100), math.clamp(-3, 0, 100))",
+      "options": [
+        "100\t0",
+        "150\t-3",
+        "100\t-3",
+        "0\t100"
+      ],
+      "answer": 0,
+      "explanation": "clamp keeps values in range.",
+      "checkOutput": true
+    }
+  ]
+}

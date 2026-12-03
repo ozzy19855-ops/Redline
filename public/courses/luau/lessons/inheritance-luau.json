@@ -1,0 +1,51 @@
+{
+  "id": "inheritance-luau",
+  "moduleId": "luau-oop",
+  "order": 48,
+  "title": "Inheritance",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Building on a class\n\n```lua\nlocal Animal = {}\nAnimal.__index = Animal\n\nfunction Animal.new(name)\n  return setmetatable({ name = name }, Animal)\nend\nfunction Animal:speak() return self.name .. \" makes a sound\" end\nfunction Animal:intro() return \"I am \" .. self.name .. \". \" .. self:speak() end\n\nlocal Cat = setmetatable({}, { __index = Animal })   -- Cat falls back to Animal\nCat.__index = Cat\n\nfunction Cat.new(name, lives)\n  local self = Animal.new(name)       -- build the base object\n  self.lives = lives\n  return setmetatable(self, Cat)      -- then make it a Cat\nend\nfunction Cat:speak() return self.name .. \" meows\" end   -- override\n\nprint(Cat.new(\"Tom\", 9):intro())   --> I am Tom. Tom meows\n```\n\nThe lookup chain is: instance → `Cat` → `Animal`. Call the parent version explicitly with `Animal.speak(self)`.\n",
+  "taskDescription": "1. `Enemy.new(name, hp)` with `:takeDamage(n)` (hp never goes below 0, and it returns the hp) and `:isAlive()`\n2. `Boss` inherits from `Enemy`: `Boss.new(name, hp, armour)`. Its `:takeDamage(n)` reduces the damage by `armour` (minimum 1), then calls **`Enemy.takeDamage`**.\n3. Both have `:describe()`: `\"Goblin (30 hp)\"`, and for a boss `\"BOSS Dragon (500 hp)\"`, built using `Enemy.describe(self)`\n",
+  "checklist": [
+    "Enemy class",
+    "Boss inherits",
+    "Armour & parent call",
+    "describe override"
+  ],
+  "starterCode": "local Enemy = {}\nEnemy.__index = Enemy\n\nlocal Boss = {}\n",
+  "hints": [
+    "`local Boss = setmetatable({}, { __index = Enemy })` and `Boss.__index = Boss`.",
+    "`function Boss:takeDamage(n) return Enemy.takeDamage(self, math.max(1, n - self.armour)) end`"
+  ],
+  "solutionCode": "local Enemy = {}\nEnemy.__index = Enemy\n\nfunction Enemy.new(name, hp)\n  return setmetatable({ name = name, hp = hp }, Enemy)\nend\n\nfunction Enemy:takeDamage(n)\n  self.hp = math.max(0, self.hp - n)\n  return self.hp\nend\n\nfunction Enemy:isAlive()\n  return self.hp > 0\nend\n\nfunction Enemy:describe()\n  return `{self.name} ({self.hp} hp)`\nend\n\nlocal Boss = setmetatable({}, { __index = Enemy })\nBoss.__index = Boss\n\nfunction Boss.new(name, hp, armour)\n  local self = Enemy.new(name, hp)\n  self.armour = armour\n  return setmetatable(self, Boss)\nend\n\nfunction Boss:takeDamage(n)\n  return Enemy.takeDamage(self, math.max(1, n - self.armour))\nend\n\nfunction Boss:describe()\n  return \"BOSS \" .. Enemy.describe(self)\nend\n",
+  "validation": {
+    "testCode": "test(\"Enemy\", function() local g = Enemy.new(\"Goblin\", 30); eq(g:takeDamage(10), 20); eq(g:describe(), \"Goblin (20 hp)\"); g:takeDamage(99); eq({g.hp, g:isAlive()}, {0, false}) end)\ntest(\"Boss\", function() local d = Boss.new(\"Dragon\", 500, 20); eq(d:takeDamage(50), 470); eq(d:takeDamage(5), 469); eq(d:describe(), \"BOSS Dragon (469 hp)\"); eq(d:isAlive(), true) end)\ntest(\"Inheritance\", function() local d = Boss.new(\"x\", 1, 0); eq(rawget(Boss, \"isAlive\"), nil, \"isAlive should be inherited\"); expect(string.find(SOURCE, \"Enemy.takeDamage(self\", 1, true), \"Call Enemy.takeDamage(self, ...).\") end)\n"
+  },
+  "review": [
+    {
+      "id": "inheritance-luau-1",
+      "prompt": "In Cat → Animal inheritance, where is a method looked up first?",
+      "options": [
+        "Animal",
+        "The instance itself, then Cat, then Animal",
+        "Cat only",
+        "A global table"
+      ],
+      "answer": 1,
+      "explanation": "The __index chain is followed in order."
+    },
+    {
+      "id": "inheritance-luau-2",
+      "prompt": "How do you call the parent's version of an overridden method?",
+      "options": [
+        "super:speak()",
+        "Animal.speak(self)",
+        "self:Animal()",
+        "parent.speak()"
+      ],
+      "answer": 1,
+      "explanation": "Call it explicitly, passing self."
+    }
+  ]
+}

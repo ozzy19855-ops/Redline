@@ -1,0 +1,50 @@
+{
+  "id": "async-await-typed",
+  "moduleId": "ts-async",
+  "order": 63,
+  "title": "async / await with Types",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Typed async code\n\nTypes make async code much easier to follow:\n\n```ts\ntype User = { id: number; name: string };\ntype Post = { userId: number; title: string };\n\nasync function fetchUser(id: number): Promise<User> { ... }\nasync function fetchPosts(userId: number): Promise<Post[]> { ... }\n\nasync function summary(id: number): Promise<string> {\n  const user = await fetchUser(id);\n  const posts = await fetchPosts(user.id);\n  return `${user.name} wrote ${posts.length} posts`;\n}\n```\n\nRun independent work in parallel with `Promise.all`, which keeps each type:\n\n```ts\nconst [user, posts] = await Promise.all([fetchUser(1), fetchPosts(1)]);   // [User, Post[]]\n```\n",
+  "taskDescription": "The fake API below takes 100ms per call.\n\n1. `profile(id: number): Promise<string>` returns `\"Ada (3 posts)\"` by fetching the user and posts **in parallel** (100ms total)\n2. `safeProfile(id: number): Promise<string>` returns `\"Unknown user\"` if the user doesn't exist\n3. `totalPosts(ids: number[]): Promise<number>` fetches every user's posts in parallel and adds them up\n",
+  "checklist": [
+    "profile in parallel",
+    "safeProfile",
+    "totalPosts"
+  ],
+  "starterCode": "type User = { id: number; name: string };\nconst USERS: User[] = [{ id: 1, name: \"Ada\" }, { id: 2, name: \"Bo\" }];\nconst POSTS: Record<number, string[]> = { 1: [\"a\", \"b\", \"c\"], 2: [\"x\"] };\n\nfunction fetchUser(id: number): Promise<User> {\n  return new Promise((resolve, reject) =>\n    setTimeout(() => {\n      const u = USERS.find((x) => x.id === id);\n      u ? resolve(u) : reject(new Error(`No user ${id}`));\n    }, 100),\n  );\n}\n\nfunction fetchPosts(userId: number): Promise<string[]> {\n  return new Promise((resolve) => setTimeout(() => resolve(POSTS[userId] ?? []), 100));\n}\n",
+  "hints": [
+    "`const [user, posts] = await Promise.all([fetchUser(id), fetchPosts(id)]);`",
+    "safeProfile: wrap `await profile(id)` in try/catch."
+  ],
+  "solutionCode": "type User = { id: number; name: string };\nconst USERS: User[] = [{ id: 1, name: \"Ada\" }, { id: 2, name: \"Bo\" }];\nconst POSTS: Record<number, string[]> = { 1: [\"a\", \"b\", \"c\"], 2: [\"x\"] };\n\nfunction fetchUser(id: number): Promise<User> {\n  return new Promise((resolve, reject) =>\n    setTimeout(() => {\n      const u = USERS.find((x) => x.id === id);\n      u ? resolve(u) : reject(new Error(`No user ${id}`));\n    }, 100),\n  );\n}\n\nfunction fetchPosts(userId: number): Promise<string[]> {\n  return new Promise((resolve) => setTimeout(() => resolve(POSTS[userId] ?? []), 100));\n}\n\nasync function profile(id: number): Promise<string> {\n  const [user, posts] = await Promise.all([fetchUser(id), fetchPosts(id)]);\n  return `${user.name} (${posts.length} posts)`;\n}\n\nasync function safeProfile(id: number): Promise<string> {\n  try {\n    return await profile(id);\n  } catch {\n    return \"Unknown user\";\n  }\n}\n\nasync function totalPosts(ids: number[]): Promise<number> {\n  const lists = await Promise.all(ids.map(fetchPosts));\n  return lists.reduce((sum, l) => sum + l.length, 0);\n}\n",
+  "validation": {
+    "testCode": "test(\"profile\", async () => { const t = clock(); eq(await profile(1), \"Ada (3 posts)\"); eq(clock() - t, 100, \"Time taken\"); });\ntest(\"safeProfile\", async () => eq([await safeProfile(2), await safeProfile(9)], [\"Bo (1 posts)\", \"Unknown user\"]));\ntest(\"totalPosts\", async () => { const t = clock(); eq(await totalPosts([1, 2, 3]), 4); eq(clock() - t, 100, \"Time taken\"); });\n"
+  },
+  "review": [
+    {
+      "id": "async-await-typed-1",
+      "prompt": "What type does `await Promise.all([Promise.resolve(1), Promise.resolve(\"a\")])` have?",
+      "options": [
+        "(number | string)[]",
+        "[number, string]",
+        "Promise<any>",
+        "unknown[]"
+      ],
+      "answer": 1,
+      "explanation": "Promise.all keeps the tuple types."
+    },
+    {
+      "id": "async-await-typed-2",
+      "prompt": "Two independent 100ms calls awaited one after another take...",
+      "options": [
+        "100ms",
+        "200ms",
+        "0ms",
+        "50ms"
+      ],
+      "answer": 1,
+      "explanation": "Sequential awaits add up; use Promise.all."
+    }
+  ]
+}

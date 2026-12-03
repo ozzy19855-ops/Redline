@@ -1,0 +1,51 @@
+{
+  "id": "tdd-cycle",
+  "moduleId": "testing-deep",
+  "order": 209,
+  "title": "Test-Driven Development",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Red, green, refactor\n\nTDD flips the usual order:\n\n1. **Red**: write a test for behaviour that doesn't exist yet. Watch it fail.\n2. **Green**: write the simplest code that passes.\n3. **Refactor**: tidy the code while the tests keep you safe.\n\nWriting the test first forces you to decide exactly what the function should do, including edge cases, before getting lost in how.\n",
+  "taskDescription": "The tests for `roman(n)` are already written (they're in the checker and listed below). Write `roman(n)` to pass them all:\n\n- `roman(1)` is `\"I\"`, `roman(4)` is `\"IV\"`, `roman(9)` is `\"IX\"`, `roman(14)` is `\"XIV\"`\n- `roman(40)` is `\"XL\"`, `roman(90)` is `\"XC\"`, `roman(400)` is `\"CD\"`, `roman(1994)` is `\"MCMXCIV\"`, `roman(3999)` is `\"MMMCMXCIX\"`\n- numbers below 1 or above 3999 raise `ValueError`\n",
+  "checklist": [
+    "Simple numerals",
+    "Subtractive pairs",
+    "Big numbers",
+    "Range check"
+  ],
+  "starterCode": "def roman(n):\n    pass\n",
+  "hints": [
+    "A list of pairs from biggest to smallest including the special ones: `[(1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"), ...]`",
+    "For each pair, while n >= value: add the letters and subtract."
+  ],
+  "solutionCode": "PAIRS = [(1000, \"M\"), (900, \"CM\"), (500, \"D\"), (400, \"CD\"), (100, \"C\"), (90, \"XC\"),\n         (50, \"L\"), (40, \"XL\"), (10, \"X\"), (9, \"IX\"), (5, \"V\"), (4, \"IV\"), (1, \"I\")]\n\ndef roman(n):\n    if not 1 <= n <= 3999:\n        raise ValueError(\"out of range\")\n    result = \"\"\n    for value, letters in PAIRS:\n        while n >= value:\n            result += letters\n            n -= value\n    return result\n",
+  "validation": {
+    "testCode": "def test_simple():\n    \"\"\"Simple numerals\"\"\"\n    assert [roman(n) for n in (1, 3, 5, 8, 10)] == [\"I\", \"III\", \"V\", \"VIII\", \"X\"]\n\ndef test_subtractive():\n    \"\"\"Subtractive pairs\"\"\"\n    assert [roman(n) for n in (4, 9, 14, 40, 90, 400)] == [\"IV\", \"IX\", \"XIV\", \"XL\", \"XC\", \"CD\"]\n\ndef test_big():\n    \"\"\"Big numbers\"\"\"\n    assert roman(1994) == \"MCMXCIV\" and roman(3999) == \"MMMCMXCIX\" and roman(2024) == \"MMXXIV\"\n\ndef test_range():\n    \"\"\"Range check\"\"\"\n    for bad in (0, 4000, -5):\n        try:\n            roman(bad)\n        except ValueError:\n            continue\n        assert False, f\"roman({bad}) should raise ValueError.\"\n"
+  },
+  "review": [
+    {
+      "id": "tdd-cycle-1",
+      "prompt": "What is the 'red' step in TDD?",
+      "options": [
+        "Delete code",
+        "Write a test that fails because the feature doesn't exist yet",
+        "Fix a bug",
+        "Run the linter"
+      ],
+      "answer": 1,
+      "explanation": "Fail first."
+    },
+    {
+      "id": "tdd-cycle-2",
+      "prompt": "When do you refactor in TDD?",
+      "options": [
+        "Before writing tests",
+        "After tests pass, keeping them green",
+        "Never",
+        "Only at the end of a project"
+      ],
+      "answer": 1,
+      "explanation": "Tests make refactoring safe."
+    }
+  ]
+}

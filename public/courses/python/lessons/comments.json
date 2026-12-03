@@ -1,0 +1,54 @@
+{
+  "id": "comments",
+  "moduleId": "foundations",
+  "order": 2,
+  "title": "Comments",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# Notes for humans\n\nA **comment** starts with `#`. Python ignores everything from the `#` to the end of the line.\n\n```python\n# Work out the total cost\nprint(3 * 4)  # comments can also sit after code\n```\n\nComments explain *why* code exists. They're also handy for switching a line off without deleting it, this is called **commenting out**:\n\n```python\nprint(\"This runs\")\n# print(\"This does not\")\n```\n\nGood comments are short and say something the code doesn't already make obvious.\n",
+  "taskDescription": "The starter program prints a leftover debugging line.\n\n1. Comment out the line that prints `DEBUG: checking values` so it no longer runs.\n2. Add a comment of your own on the first line of the file describing what the program does.\n",
+  "checklist": [
+    "The `DEBUG` line no longer prints",
+    "Your file starts with a comment",
+    "The two greeting lines still print"
+  ],
+  "starterCode": "print(\"Welcome to the arcade!\")\nprint(\"DEBUG: checking values\")\nprint(\"Insert a coin to play.\")\n",
+  "hints": [
+    "Put a `#` at the very start of the debug line.",
+    "Your own comment goes above everything else and must also begin with `#`.",
+    "Don't delete or change the other two `print()` lines."
+  ],
+  "solutionCode": "# Shows the arcade welcome screen\nprint(\"Welcome to the arcade!\")\n# print(\"DEBUG: checking values\")\nprint(\"Insert a coin to play.\")\n",
+  "validation": {
+    "expectedStdout": "Welcome to the arcade!\nInsert a coin to play.\n",
+    "testCode": "def test_debug_line_silenced():\n    \"\"\"The DEBUG line is commented out\"\"\"\n    assert \"DEBUG\" not in OUTPUT, \"The DEBUG line is still printing.\"\n\ndef test_starts_with_comment():\n    \"\"\"The first line is a comment\"\"\"\n    first = SOURCE.strip().splitlines()[0].strip()\n    assert first.startswith(\"#\") and len(first) > 2, \"Start your file with a comment that describes the program.\"\n"
+  },
+  "review": [
+    {
+      "id": "comments-1",
+      "prompt": "What does this print?",
+      "code": "print(\"A\")  # print(\"B\")\n# print(\"C\")\nprint(\"D\")",
+      "options": [
+        "A\nD",
+        "A\nB\nD",
+        "A\nB\nC\nD",
+        "D"
+      ],
+      "answer": 0,
+      "explanation": "Everything after # on a line is ignored.",
+      "checkOutput": true
+    },
+    {
+      "id": "comments-2",
+      "prompt": "What does Python do with a line that starts with #?",
+      "options": [
+        "Prints it",
+        "Ignores it",
+        "Raises an error",
+        "Runs it last"
+      ],
+      "answer": 1,
+      "explanation": "Comments are notes for humans, Python skips them."
+    }
+  ]
+}

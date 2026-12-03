@@ -1,0 +1,51 @@
+{
+  "id": "lru-cache",
+  "moduleId": "functools-more",
+  "order": 145,
+  "title": "lru_cache & Memoisation",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Remembering answers\n\n`@lru_cache` stores results, so calling a function again with the same arguments is instant:\n\n```python\nfrom functools import lru_cache\n\n@lru_cache(maxsize=128)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nfib(100)            # instant\nfib.cache_info()    # hits, misses, size\nfib.cache_clear()\n```\n\n`maxsize` limits memory (least-recently-used results are thrown away first); `maxsize=None` keeps everything (that's what `@cache` is). Arguments must be hashable, so no lists.\n",
+  "taskDescription": "1. `ways(n)` counts how many ways you can climb `n` stairs taking 1 or 2 steps at a time (`ways(0)` is 1, `ways(1)` is 1). Use `@lru_cache(maxsize=None)` so `ways(80)` is fast\n2. `grid_paths(r, c)` counts paths from the top-left to cell (r, c) moving only right or down, also cached. `grid_paths(0, 0)` is 1\n",
+  "checklist": [
+    "ways",
+    "ways(80) is fast",
+    "grid_paths",
+    "Uses lru_cache"
+  ],
+  "starterCode": "from functools import lru_cache\n\ndef ways(n):\n    pass\n",
+  "hints": [
+    "Recursion: `ways(n - 1) + ways(n - 2)`, with `@lru_cache(maxsize=None)` above `def ways`.",
+    "grid_paths: `if r == 0 or c == 0: return 1` else the sum of the cell above and the cell to the left."
+  ],
+  "solutionCode": "from functools import lru_cache\n\n@lru_cache(maxsize=None)\ndef ways(n):\n    if n <= 1:\n        return 1\n    return ways(n - 1) + ways(n - 2)\n\n@lru_cache(maxsize=None)\ndef grid_paths(r, c):\n    if r == 0 or c == 0:\n        return 1\n    return grid_paths(r - 1, c) + grid_paths(r, c - 1)\n",
+  "validation": {
+    "testCode": "def test_ways():\n    \"\"\"ways\"\"\"\n    assert [ways(n) for n in range(6)] == [1, 1, 2, 3, 5, 8]\n\ndef test_fast():\n    \"\"\"ways(80) is fast\"\"\"\n    assert ways(80) == 37889062373143906\n\ndef test_grid():\n    \"\"\"grid_paths\"\"\"\n    assert grid_paths(0, 0) == 1 and grid_paths(2, 2) == 6 and grid_paths(16, 16) == 601080390\n\ndef test_cache():\n    \"\"\"Uses lru_cache\"\"\"\n    assert hasattr(ways, \"cache_info\") and hasattr(grid_paths, \"cache_info\")\n"
+  },
+  "review": [
+    {
+      "id": "lru-cache-1",
+      "prompt": "What does lru_cache need from the arguments?",
+      "options": [
+        "Nothing",
+        "They must be hashable",
+        "They must be numbers",
+        "They must be strings"
+      ],
+      "answer": 1,
+      "explanation": "They're used as dict keys."
+    },
+    {
+      "id": "lru-cache-2",
+      "prompt": "What does LRU stand for?",
+      "options": [
+        "Last Run Used",
+        "Least Recently Used",
+        "Long Running Update",
+        "List Reuse Unit"
+      ],
+      "answer": 1,
+      "explanation": "Old results are dropped first when it's full."
+    }
+  ]
+}

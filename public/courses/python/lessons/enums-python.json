@@ -1,0 +1,53 @@
+{
+  "id": "enums-python",
+  "moduleId": "advanced-oop",
+  "order": 215,
+  "title": "Enums",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Named constants that can't be mixed up\n\n```python\nfrom enum import Enum, auto\n\nclass Status(Enum):\n    PENDING = auto()\n    SHIPPED = auto()\n    DELIVERED = auto()\n\ns = Status.SHIPPED\ns.name            # 'SHIPPED'\ns is Status.SHIPPED\nStatus[\"PENDING\"] # lookup by name\nlist(Status)      # every member, in order\n```\n\nEnums stop typos (`\"shiped\"`) and make `match` statements clear. Members can have values and methods:\n\n```python\nclass Coin(Enum):\n    PENNY = 1\n    POUND = 100\n    def __str__(self): return self.name.title()\n```\n\n`IntEnum` and `StrEnum` members also behave like ints or strings; `Flag` members combine with `|`.\n",
+  "taskDescription": "1. `class Suit(Enum)` with `CLUBS, DIAMONDS, HEARTS, SPADES` (values `\"♣\", \"♦\", \"♥\", \"♠\"`) and a property `colour` returning `\"red\"` or `\"black\"`\n2. `class OrderStatus(Enum)` with `PENDING, PAID, SHIPPED, DELIVERED, CANCELLED` (use `auto()`), and a function `next_status(status)` using `match`: PENDING→PAID→SHIPPED→DELIVERED; DELIVERED and CANCELLED stay as they are\n3. `def parse_status(text)`: case-insensitive lookup by name, returning `None` for unknown names\n",
+  "checklist": [
+    "Suit values",
+    "Suit.colour",
+    "next_status",
+    "parse_status"
+  ],
+  "starterCode": "from enum import Enum, auto\n",
+  "hints": [
+    "`@property\ndef colour(self): return \"red\" if self in (Suit.DIAMONDS, Suit.HEARTS) else \"black\"`",
+    "parse_status: `try: return OrderStatus[text.upper()] except KeyError: return None`"
+  ],
+  "solutionCode": "from enum import Enum, auto\n\n\nclass Suit(Enum):\n    CLUBS = \"♣\"\n    DIAMONDS = \"♦\"\n    HEARTS = \"♥\"\n    SPADES = \"♠\"\n\n    @property\n    def colour(self):\n        return \"red\" if self in (Suit.DIAMONDS, Suit.HEARTS) else \"black\"\n\n\nclass OrderStatus(Enum):\n    PENDING = auto()\n    PAID = auto()\n    SHIPPED = auto()\n    DELIVERED = auto()\n    CANCELLED = auto()\n\n\ndef next_status(status):\n    match status:\n        case OrderStatus.PENDING:\n            return OrderStatus.PAID\n        case OrderStatus.PAID:\n            return OrderStatus.SHIPPED\n        case OrderStatus.SHIPPED:\n            return OrderStatus.DELIVERED\n        case _:\n            return status\n\n\ndef parse_status(text):\n    try:\n        return OrderStatus[text.strip().upper()]\n    except KeyError:\n        return None\n",
+  "validation": {
+    "testCode": "def test_suit():\n    \"\"\"Suit values\"\"\"\n    assert Suit.HEARTS.value == \"♥\" and Suit(\"♠\") is Suit.SPADES\n    assert [s.name for s in Suit] == [\"CLUBS\", \"DIAMONDS\", \"HEARTS\", \"SPADES\"]\n\ndef test_colour():\n    \"\"\"Suit.colour\"\"\"\n    assert Suit.HEARTS.colour == \"red\" and Suit.CLUBS.colour == \"black\"\n\ndef test_next():\n    \"\"\"next_status\"\"\"\n    assert next_status(OrderStatus.PENDING) is OrderStatus.PAID\n    assert next_status(OrderStatus.SHIPPED) is OrderStatus.DELIVERED\n    assert next_status(OrderStatus.CANCELLED) is OrderStatus.CANCELLED\n    assert len(set(s.value for s in OrderStatus)) == 5\n\ndef test_parse():\n    \"\"\"parse_status\"\"\"\n    assert parse_status(\" shipped \") is OrderStatus.SHIPPED\n    assert parse_status(\"lost\") is None\n"
+  },
+  "review": [
+    {
+      "id": "enums-python-1",
+      "prompt": "What does this print?",
+      "code": "from enum import Enum\nclass Colour(Enum):\n    RED = 1\n    BLUE = 2\nprint(Colour.BLUE.name, Colour(1).name)",
+      "options": [
+        "BLUE RED",
+        "2 1",
+        "Colour.BLUE RED",
+        "BLUE 1"
+      ],
+      "answer": 0,
+      "explanation": ".name is the member's name; Colour(1) looks up by value.",
+      "checkOutput": true
+    },
+    {
+      "id": "enums-python-2",
+      "prompt": "Why use an Enum instead of plain strings?",
+      "options": [
+        "They're faster",
+        "Typos become errors and the set of valid values is explicit",
+        "Strings can't be compared",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "\"shiped\" silently passes; Status.SHIPED fails loudly."
+    }
+  ]
+}

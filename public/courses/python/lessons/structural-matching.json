@@ -1,0 +1,53 @@
+{
+  "id": "structural-matching",
+  "moduleId": "modern",
+  "order": 188,
+  "title": "Matching Shapes: Sequences, Dicts & Classes",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Matching on structure\n\nPatterns can look **inside** data and pull pieces out:\n\n```python\nmatch command.split():\n    case [\"go\", direction]:\n        ...                       # captures the second word\n    case [\"take\", *items]:\n        ...                       # captures the rest as a list\n    case []:\n        ...\n```\n\nDictionaries match on the keys you list (extra keys are fine):\n\n```python\nmatch event:\n    case {\"type\": \"click\", \"x\": x, \"y\": y}:\n        ...\n```\n\nClasses match on attributes:\n\n```python\nmatch shape:\n    case Circle(radius=r):\n        ...\n    case Rect(w=w, h=h) if w == h:\n        ...                       # a square\n```\n",
+  "taskDescription": "1. `run(command)`: split the string and match:\n   - `\"go <dir>\"` → `\"You go <dir>\"`\n   - `\"take <item> <item>…\"` → `\"Taken: <items joined by ', '>\"`\n   - `\"look\"` → `\"You look around\"`\n   - `\"quit\"` or `\"exit\"` → `\"Bye\"`\n   - anything else → `\"Unknown command\"`\n2. `handle(event)`: match dicts:\n   - `{\"type\": \"click\", \"x\": x, \"y\": y}` → `\"Click at x,y\"`\n   - `{\"type\": \"key\", \"key\": k}` → `\"Key k\"`\n   - anything else → `\"Ignored\"`\n3. `area(shape)`: using the provided dataclasses: `Circle(r)` → `3.14 * r * r`, `Rect(w, h)` → `w * h`\n",
+  "checklist": [
+    "Sequence patterns with *rest",
+    "Mapping patterns",
+    "Class patterns"
+  ],
+  "starterCode": "from dataclasses import dataclass\n\n\n@dataclass\nclass Circle:\n    r: float\n\n\n@dataclass\nclass Rect:\n    w: float\n    h: float\n\n\ndef run(command):\n    pass\n\n\ndef handle(event):\n    pass\n\n\ndef area(shape):\n    pass\n",
+  "hints": [
+    "`match command.split():` then `case [\"take\", *items]:`",
+    "`case {\"type\": \"click\", \"x\": x, \"y\": y}:` then `return f\"Click at {x},{y}\"`.",
+    "`case Circle(r=r):` and `case Rect(w=w, h=h):`"
+  ],
+  "solutionCode": "from dataclasses import dataclass\n\n\n@dataclass\nclass Circle:\n    r: float\n\n\n@dataclass\nclass Rect:\n    w: float\n    h: float\n\n\ndef run(command):\n    match command.split():\n        case [\"go\", direction]:\n            return f\"You go {direction}\"\n        case [\"take\", *items] if items:\n            return \"Taken: \" + \", \".join(items)\n        case [\"look\"]:\n            return \"You look around\"\n        case [\"quit\" | \"exit\"]:\n            return \"Bye\"\n        case _:\n            return \"Unknown command\"\n\n\ndef handle(event):\n    match event:\n        case {\"type\": \"click\", \"x\": x, \"y\": y}:\n            return f\"Click at {x},{y}\"\n        case {\"type\": \"key\", \"key\": k}:\n            return f\"Key {k}\"\n        case _:\n            return \"Ignored\"\n\n\ndef area(shape):\n    match shape:\n        case Circle(r=r):\n            return 3.14 * r * r\n        case Rect(w=w, h=h):\n            return w * h\n",
+  "validation": {
+    "testCode": "def test_run():\n    \"\"\"run\"\"\"\n    assert run(\"go north\") == \"You go north\"\n    assert run(\"take sword map key\") == \"Taken: sword, map, key\"\n    assert run(\"look\") == \"You look around\" and run(\"exit\") == \"Bye\" and run(\"quit\") == \"Bye\"\n    assert run(\"dance\") == \"Unknown command\" and run(\"go\") == \"Unknown command\"\n\ndef test_handle():\n    \"\"\"handle\"\"\"\n    assert handle({\"type\": \"click\", \"x\": 3, \"y\": 4, \"button\": 1}) == \"Click at 3,4\"\n    assert handle({\"type\": \"key\", \"key\": \"q\"}) == \"Key q\" and handle({\"type\": \"scroll\"}) == \"Ignored\"\n\ndef test_area():\n    \"\"\"area\"\"\"\n    assert area(Rect(3, 4)) == 12 and abs(area(Circle(2)) - 12.56) < 1e-9\n    assert \"case Circle(\" in CODE and \"case Rect(\" in CODE, \"Use class patterns.\"\n"
+  },
+  "review": [
+    {
+      "id": "structural-matching-1",
+      "prompt": "What does this print?",
+      "code": "match ['take', 'a', 'b']:\n    case ['take', *items]:\n        print(items)",
+      "options": [
+        "['a', 'b']",
+        "['take', 'a', 'b']",
+        "a b",
+        "('a', 'b')"
+      ],
+      "answer": 0,
+      "explanation": "*items captures the rest as a list.",
+      "checkOutput": true
+    },
+    {
+      "id": "structural-matching-2",
+      "prompt": "Does case {\"type\": \"click\"} match {\"type\": \"click\", \"x\": 3}?",
+      "options": [
+        "No — extra keys fail",
+        "Yes — mapping patterns ignore extra keys",
+        "Only with **rest",
+        "It's a syntax error"
+      ],
+      "answer": 1,
+      "explanation": "Mapping patterns only check the keys you list."
+    }
+  ]
+}

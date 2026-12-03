@@ -1,0 +1,55 @@
+{
+  "id": "split-join",
+  "moduleId": "strings-deep",
+  "order": 16,
+  "title": "split, join & partition",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Breaking text apart and putting it back\n\n```python\n\"a,b,c\".split(\",\")            # ['a', 'b', 'c']\n\"one  two three\".split()      # ['one', 'two', 'three']  (any whitespace)\n\"a=b=c\".split(\"=\", 1)         # ['a', 'b=c']             (max 1 split)\n\"x/y/z\".rsplit(\"/\", 1)        # ['x/y', 'z']             (from the right)\n\"line1\\nline2\".splitlines()   # ['line1', 'line2']\n\"-\".join([\"2024\", \"06\", \"01\"])  # '2024-06-01'\n\"key=value\".partition(\"=\")    # ('key', '=', 'value')\n\"a.tar.gz\".rpartition(\".\")    # ('a.tar', '.', 'gz')\n```\n\n`join` is called on the **separator**, and every item must be a string.\n",
+  "taskDescription": "1. `parse_pairs(s)` turns `\"name=Ada; age=36\"` into `{\"name\": \"Ada\", \"age\": \"36\"}` (pairs separated by `;`, spaces trimmed)\n2. `initials(name)` turns `\"ada king lovelace\"` into `\"A.K.L.\"`\n3. `extension(filename)` returns the part after the **last** dot, or `\"\"` if there's no dot\n",
+  "checklist": [
+    "parse_pairs",
+    "initials",
+    "extension"
+  ],
+  "starterCode": "def parse_pairs(s):\n    pass\n\ndef initials(name):\n    pass\n\ndef extension(filename):\n    pass\n",
+  "hints": [
+    "For each part of `s.split(\";\")`: `key, _, value = part.strip().partition(\"=\")`",
+    "`\"\".join(w[0].upper() + \".\" for w in name.split())`",
+    "`filename.rpartition(\".\")` gives an empty first part when there's no dot"
+  ],
+  "solutionCode": "def parse_pairs(s):\n    result = {}\n    for part in s.split(\";\"):\n        key, _, value = part.strip().partition(\"=\")\n        result[key.strip()] = value.strip()\n    return result\n\ndef initials(name):\n    return \"\".join(w[0].upper() + \".\" for w in name.split())\n\ndef extension(filename):\n    head, dot, tail = filename.rpartition(\".\")\n    return tail if dot else \"\"\n",
+  "validation": {
+    "testCode": "def test_pairs():\n    \"\"\"parse_pairs\"\"\"\n    assert parse_pairs(\"name=Ada; age=36\") == {\"name\": \"Ada\", \"age\": \"36\"}\n    assert parse_pairs(\"a = 1 ;b=2\") == {\"a\": \"1\", \"b\": \"2\"}\n\ndef test_initials():\n    \"\"\"initials\"\"\"\n    assert initials(\"ada king lovelace\") == \"A.K.L.\" and initials(\"Bo\") == \"B.\"\n\ndef test_extension():\n    \"\"\"extension\"\"\"\n    assert extension(\"archive.tar.gz\") == \"gz\" and extension(\"README\") == \"\" and extension(\"photo.JPG\") == \"JPG\"\n"
+  },
+  "review": [
+    {
+      "id": "split-join-1",
+      "prompt": "What does this print?",
+      "code": "print(\"a b  c\".split(\" \"))",
+      "options": [
+        "['a', 'b', 'c']",
+        "['a', 'b', '', 'c']",
+        "['a b  c']",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "With an explicit separator, empty strings appear.",
+      "checkOutput": true
+    },
+    {
+      "id": "split-join-2",
+      "prompt": "What does this print?",
+      "code": "print(\"-\".join(\"abc\"))",
+      "options": [
+        "abc",
+        "a-b-c",
+        "-a-b-c-",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "A string is a sequence of characters.",
+      "checkOutput": true
+    }
+  ]
+}

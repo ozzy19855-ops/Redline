@@ -1,0 +1,42 @@
+{
+  "id": "vowel-counter",
+  "moduleId": "text-codes",
+  "order": 55,
+  "title": "Counting Vowels",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Looking at every letter\n\nText blocks live in the green **Operators** section:\n\n- `letter (1) of [apple]` reports `a`\n- `length of [apple]` reports `5`\n- `[apple] contains [pp]?` is true (it ignores capitals)\n\nTo look at every letter, count with a variable:\n\n```\nset [i] to (1)\nrepeat (length of (answer))\n  if <[aeiou] contains (letter (i) of (answer))?> then\n    change [vowels] by (1)\n  end\n  change [i] by (1)\nend\n```\n\nThe trick `[aeiou] contains (letter)` asks \"is this letter one of the vowels?\" in one block.\n",
+  "taskDescription": "Ask `Type a word`. Count the vowels (a, e, i, o, u) in the answer using a `vowels` variable and say `<number> vowels` for 2 seconds, for example `3 vowels` for banana.\n",
+  "checklist": [
+    "Loop over every letter",
+    "Check with contains",
+    "Say the count"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Set i to 1 before the loop.",
+    "Put `letter (i) of (answer)` into the second slot of `contains`.",
+    "Join the number with the word vowels."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Type a word\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vowels\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"operator_length\", \"inputs\": {\"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_contains\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"aeiou\"}}}, \"STRING2\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vowels\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vowels\"}}}}, \"STRING2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \" vowels\"}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"vowels\", \"id\": \"var-vowels\", \"type\": \"\"}, {\"name\": \"i\", \"id\": \"var-i\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"Counts banana\", () => assert(run({ answers: [\"banana\"] }).said.includes(\"3 vowels\"), `Said: ${run({ answers: [\"banana\"] }).said.join(\", \")}`));\ntest(\"Counts capitals too\", () => assert(run({ answers: [\"AEIOU\"] }).said.includes(\"5 vowels\"), \"contains ignores capitals, so AEIOU has 5.\"));\ntest(\"Zero vowels\", () => assert(run({ answers: [\"rhythm\"] }).said.includes(\"0 vowels\"), \"rhythm has no vowels.\"));\ntest(\"Uses letter of\", () => assert(uses(\"operator_letter_of\") && uses(\"operator_contains\"), \"Use letter () of () and contains.\"));\n",
+    "stdin": [
+      "banana"
+    ]
+  },
+  "review": [
+    {
+      "id": "vowel-counter-1",
+      "prompt": "What does length of [hello] report?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "hello"
+      ],
+      "answer": 1,
+      "explanation": "It counts the characters."
+    }
+  ]
+}

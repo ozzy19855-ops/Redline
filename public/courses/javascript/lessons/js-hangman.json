@@ -1,0 +1,62 @@
+{
+  "id": "js-hangman",
+  "moduleId": "js-games",
+  "order": 78,
+  "title": "Project: Hangman",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Tracking game state\n\nHangman needs to remember the **secret word**, the letters **guessed**, and the **lives** left. A `Set` is perfect for guessed letters: adding twice does nothing and `has` is quick.\n\nShowing the word: replace each letter not yet guessed with `_`.\n",
+  "taskDescription": "1. `mask(word, guessed)` returns the word with unguessed letters as `_`, separated by spaces: `\"c _ t\"`\n2. `playHangman(word, lives)`:\n   - print the mask, then ask `Letter: `\n   - ignore input that isn't a single letter (print `One letter please`), and repeated letters (print `Already guessed`)\n   - a wrong letter costs a life and prints `No X! Lives: N`\n   - win: print `You got it: WORD` and return `true`; lose: print `Out of lives. The word was WORD` and return `false`\n\nCall `playHangman(\"code\", 3)`.\n",
+  "checklist": [
+    "mask",
+    "Wrong guesses cost lives",
+    "Repeats and bad input",
+    "Winning"
+  ],
+  "starterCode": "function mask(word, guessed) {\n\n}\n",
+  "hints": [
+    "`[...word].map((ch) => (guessed.has(ch) ? ch : \"_\")).join(\" \")`",
+    "The player wins when every letter of the word is in the guessed set: `[...word].every((ch) => guessed.has(ch))`"
+  ],
+  "solutionCode": "function mask(word, guessed) {\n  return [...word].map((ch) => (guessed.has(ch) ? ch : \"_\")).join(\" \");\n}\n\nfunction playHangman(word, lives) {\n  const guessed = new Set();\n  while (lives > 0) {\n    console.log(mask(word, guessed));\n    const line = prompt(\"Letter: \");\n    if (line === null) break;\n    const letter = line.trim().toLowerCase();\n    if (!/^[a-z]$/.test(letter)) {\n      console.log(\"One letter please\");\n      continue;\n    }\n    if (guessed.has(letter)) {\n      console.log(\"Already guessed\");\n      continue;\n    }\n    guessed.add(letter);\n    if (!word.includes(letter)) {\n      lives--;\n      console.log(`No ${letter}! Lives: ${lives}`);\n    } else if ([...word].every((ch) => guessed.has(ch))) {\n      console.log(`You got it: ${word}`);\n      return true;\n    }\n  }\n  console.log(`Out of lives. The word was ${word}`);\n  return false;\n}\n\nplayHangman(\"code\", 3);\n",
+  "validation": {
+    "testCode": "test(\"mask\", () => { eq(mask(\"cat\", new Set([\"c\", \"t\"])), \"c _ t\"); eq(mask(\"hi\", new Set()), \"_ _\"); });\ntest(\"Wrong guesses cost lives\", () => assert(output().includes(\"No z! Lives: 2\")));\ntest(\"Repeats and bad input\", () => assert(output().includes(\"Already guessed\") && output().includes(\"One letter please\")));\ntest(\"Winning\", async () => {\n  assert(output().includes(\"You got it: code\"));\n  const out = await run([\"x\", \"y\", \"z\"]);\n  assert(out.includes(\"Out of lives. The word was code\"));\n});\n",
+    "stdin": [
+      "c",
+      "z",
+      "c",
+      "ab",
+      "o",
+      "d",
+      "e"
+    ]
+  },
+  "review": [
+    {
+      "id": "js-hangman-1",
+      "prompt": "What does this print?",
+      "code": "const s = new Set();\ns.add(\"a\"); s.add(\"a\");\nconsole.log(s.size);",
+      "options": [
+        "1",
+        "2",
+        "0",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Sets ignore duplicates.",
+      "checkOutput": true
+    },
+    {
+      "id": "js-hangman-2",
+      "prompt": "Why use a Set for guessed letters?",
+      "options": [
+        "Order matters",
+        "No duplicates and fast has() checks",
+        "Sets are required for strings",
+        "To sort letters"
+      ],
+      "answer": 1,
+      "explanation": "Perfect fit."
+    }
+  ]
+}

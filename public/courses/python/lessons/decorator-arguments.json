@@ -1,0 +1,50 @@
+{
+  "id": "decorator-arguments",
+  "moduleId": "decorators-deep",
+  "order": 122,
+  "title": "Decorators with Arguments",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Decorator factories\n\nTo give a decorator settings, add one more layer: a function that **returns** a decorator:\n\n```python\nfrom functools import wraps\n\ndef repeat(times):\n    def decorator(fn):\n        @wraps(fn)\n        def wrapper(*args, **kwargs):\n            return [fn(*args, **kwargs) for _ in range(times)]\n        return wrapper\n    return decorator\n\n@repeat(3)\ndef roll():\n    return 6\n```\n\n`@repeat(3)` first calls `repeat(3)`, which gives back the real decorator.\n",
+  "taskDescription": "1. `retry(times)`: if the function raises an exception, try again, up to `times` attempts in total; re-raise the last error if all fail\n2. `limit_range(lo, hi)`: clamps the function's numeric result into `lo..hi`\n",
+  "checklist": [
+    "retry succeeds after failures",
+    "retry gives up",
+    "limit_range"
+  ],
+  "starterCode": "from functools import wraps\n",
+  "hints": [
+    "Inside the wrapper: `for attempt in range(times): try: return fn(...) except Exception as e: last = e` and `raise last` at the end.",
+    "`return max(lo, min(hi, fn(*args, **kwargs)))`"
+  ],
+  "solutionCode": "from functools import wraps\n\ndef retry(times):\n    def decorator(fn):\n        @wraps(fn)\n        def wrapper(*args, **kwargs):\n            last = None\n            for _ in range(times):\n                try:\n                    return fn(*args, **kwargs)\n                except Exception as e:\n                    last = e\n            raise last\n        return wrapper\n    return decorator\n\ndef limit_range(lo, hi):\n    def decorator(fn):\n        @wraps(fn)\n        def wrapper(*args, **kwargs):\n            return max(lo, min(hi, fn(*args, **kwargs)))\n        return wrapper\n    return decorator\n",
+  "validation": {
+    "testCode": "def test_retry_succeeds():\n    \"\"\"retry succeeds after failures\"\"\"\n    attempts = []\n    @retry(3)\n    def flaky():\n        attempts.append(1)\n        if len(attempts) < 3:\n            raise ConnectionError(\"try again\")\n        return \"ok\"\n    assert flaky() == \"ok\" and len(attempts) == 3\n\ndef test_retry_gives_up():\n    \"\"\"retry gives up\"\"\"\n    calls = []\n    @retry(2)\n    def broken():\n        calls.append(1)\n        raise ValueError(\"nope\")\n    try:\n        broken()\n    except ValueError as e:\n        assert str(e) == \"nope\" and len(calls) == 2\n    else:\n        assert False\n\ndef test_limit():\n    \"\"\"limit_range\"\"\"\n    @limit_range(0, 100)\n    def score(x):\n        return x * 10\n    assert [score(-1), score(5), score(50)] == [0, 50, 100] and score.__name__ == \"score\"\n"
+  },
+  "review": [
+    {
+      "id": "decorator-arguments-1",
+      "prompt": "How many layers of functions does a decorator with arguments have?",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 2,
+      "explanation": "Factory, decorator, wrapper."
+    },
+    {
+      "id": "decorator-arguments-2",
+      "prompt": "What does `@repeat(3)` do first?",
+      "options": [
+        "Decorates with repeat",
+        "Calls repeat(3) to get the decorator",
+        "Runs the function 3 times",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "The call happens first."
+    }
+  ]
+}

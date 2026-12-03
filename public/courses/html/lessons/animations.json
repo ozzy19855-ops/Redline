@@ -1,0 +1,52 @@
+{
+  "id": "animations",
+  "moduleId": "css-advanced",
+  "order": 49,
+  "title": "Keyframe Animations",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Animations that run by themselves\n\n```css\n@keyframes pulse {\n  0%   { transform: scale(1); }\n  50%  { transform: scale(1.1); }\n  100% { transform: scale(1); }\n}\n\n.badge {\n  animation: pulse 1.5s ease-in-out infinite;\n  /* name duration timing iteration-count */\n}\n\n@keyframes slide-in {\n  from { opacity: 0; transform: translateX(-20px); }\n  to   { opacity: 1; transform: none; }\n}\n.toast { animation: slide-in 400ms ease-out both; }\n```\n\nOther properties: `animation-delay`, `animation-direction: alternate` and `animation-fill-mode: forwards` (to keep the last frame). Pause one with `animation-play-state: paused`.\n",
+  "taskDescription": "1. Create `@keyframes spin`, rotating from `0deg` to `360deg`\n2. `.loader` uses `spin`: `1s`, `linear`, `infinite`\n3. Create `@keyframes fade-in` from `opacity: 0` to `opacity: 1`\n4. `.message` uses `fade-in` for `600ms` with `animation-fill-mode: both`\n5. `.loader.paused` pauses the animation\n",
+  "checklist": [
+    "@keyframes spin",
+    "Infinite linear loader",
+    "fade-in",
+    "Paused state"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Animations</title>\n  </head>\n  <body>\n    <div class=\"loader\" style=\"width: 40px; height: 40px; border: 4px solid crimson; border-top-color: transparent; border-radius: 50%\"></div>\n    <div class=\"loader paused\" style=\"width: 40px; height: 40px; border: 4px solid gray; border-radius: 50%\"></div>\n    <p class=\"message\">Loaded!</p>\n  </body>\n</html>\n",
+  "hints": [
+    "`@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }`",
+    "`.loader { animation: spin 1s linear infinite; }`",
+    "`.loader.paused { animation-play-state: paused; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Animations</title>\n    <style>\n      @keyframes spin {\n        from {\n          transform: rotate(0deg);\n        }\n        to {\n          transform: rotate(360deg);\n        }\n      }\n\n      @keyframes fade-in {\n        from {\n          opacity: 0;\n        }\n        to {\n          opacity: 1;\n        }\n      }\n\n      .loader {\n        animation: spin 1s linear infinite;\n      }\n\n      .loader.paused {\n        animation-play-state: paused;\n      }\n\n      .message {\n        animation: fade-in 600ms both;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"loader\" style=\"width: 40px; height: 40px; border: 4px solid crimson; border-top-color: transparent; border-radius: 50%\"></div>\n    <div class=\"loader paused\" style=\"width: 40px; height: 40px; border: 4px solid gray; border-radius: 50%\"></div>\n    <p class=\"message\">Loaded!</p>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const keyframes = (name) => { for (const sheet of document.styleSheets) for (const r of sheet.cssRules) if (r instanceof CSSKeyframesRule && r.name === name) return r; return null; };\ntest(\"spin keyframes\", () => { const k = keyframes(\"spin\"); assert(k, \"Create @keyframes spin.\"); assert(/rotate\\(360deg\\)/.test(k.cssText), \"Rotate to 360deg.\"); });\ntest(\"Loader\", () => { eq(css(\".loader\", \"animation-name\"), \"spin\"); eq(css(\".loader\", \"animation-duration\"), \"1s\"); eq(css(\".loader\", \"animation-timing-function\"), \"linear\"); eq(css(\".loader\", \"animation-iteration-count\"), \"infinite\"); });\ntest(\"fade-in\", () => { assert(keyframes(\"fade-in\"), \"Create @keyframes fade-in.\"); eq(css(\".message\", \"animation-name\"), \"fade-in\"); eq(css(\".message\", \"animation-duration\"), \"0.6s\"); eq(css(\".message\", \"animation-fill-mode\"), \"both\"); });\ntest(\"Paused\", () => { eq(css(\".loader.paused\", \"animation-play-state\"), \"paused\"); eq(css(\".loader:not(.paused)\", \"animation-play-state\"), \"running\"); });\n"
+  },
+  "review": [
+    {
+      "id": "animations-1",
+      "prompt": "What does animation-iteration-count: infinite do?",
+      "options": [
+        "Runs once",
+        "Repeats forever",
+        "Runs twice",
+        "Never runs"
+      ],
+      "answer": 1,
+      "explanation": "It loops."
+    },
+    {
+      "id": "animations-2",
+      "prompt": "How do transitions differ from keyframe animations?",
+      "options": [
+        "They're the same",
+        "Transitions react to a change; keyframes can run on their own with many steps",
+        "Keyframes are slower",
+        "Transitions need JavaScript"
+      ],
+      "answer": 1,
+      "explanation": "Keyframes don't need a state change."
+    }
+  ]
+}

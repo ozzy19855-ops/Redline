@@ -1,0 +1,56 @@
+{
+  "id": "luau-math",
+  "moduleId": "luau-foundations",
+  "order": 4,
+  "title": "Numbers & Maths",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Maths\n\n| Operator | Meaning | Example | Result |\n|---|---|---|---|\n| `+ - * /` | add, subtract, multiply, divide | `7 / 2` | `3.5` |\n| `//` | floor division | `7 // 2` | `3` |\n| `%` | remainder | `17 % 5` | `2` |\n| `^` | power | `2 ^ 10` | `1024` |\n\n```lua\nmath.floor(3.7)     --> 3\nmath.ceil(3.2)      --> 4\nmath.round(2.5)     --> 3\nmath.abs(-5)        --> 5\nmath.max(4, 9, 1)   --> 9\nmath.sqrt(81)       --> 9\nmath.clamp(15, 0, 10)  --> 10   (Luau)\nmath.pi             --> 3.141592653589793\n```\n\nLuau has one number type, which stores both whole numbers and decimals.\n",
+  "taskDescription": "`totalSeconds` is `135`.\n\n1. Work out `minutes` (whole minutes) and `seconds` (what's left over), using `//` and `%`\n2. Print `135 seconds is 2 minutes and 15 seconds`\n3. A health bar holds 0–100. Use `math.clamp` to work out `health`, which is `85 + 30` clamped. Print `Health: 100`.\n",
+  "checklist": [
+    "minutes with //",
+    "seconds with %",
+    "Print the time",
+    "math.clamp"
+  ],
+  "starterCode": "local totalSeconds = 135\n",
+  "hints": [
+    "`local minutes = totalSeconds // 60`",
+    "`local health = math.clamp(85 + 30, 0, 100)`"
+  ],
+  "solutionCode": "local totalSeconds = 135\n\nlocal minutes = totalSeconds // 60\nlocal seconds = totalSeconds % 60\nprint(totalSeconds .. \" seconds is \" .. minutes .. \" minutes and \" .. seconds .. \" seconds\")\n\nlocal health = math.clamp(85 + 30, 0, 100)\nprint(\"Health: \" .. health)\n",
+  "validation": {
+    "testCode": "test(\"minutes and seconds\", function() eq(minutes, 2, \"minutes\"); eq(seconds, 15, \"seconds\") end)\ntest(\"Uses // and %\", function() expect(string.find(SOURCE, \"//\", 1, true) and string.find(SOURCE, \"%\", 1, true), \"Use // and %.\") end)\ntest(\"Uses math.clamp\", function() expect(string.find(SOURCE, \"math.clamp\", 1, true), \"Use math.clamp.\") end)\n",
+    "expectedStdout": "135 seconds is 2 minutes and 15 seconds\nHealth: 100\n"
+  },
+  "review": [
+    {
+      "id": "luau-math-1",
+      "prompt": "What does this print?",
+      "code": "print(7 // 2, 7 % 2, 2 ^ 3)",
+      "options": [
+        "3\t1\t8",
+        "3.5\t1\t8",
+        "3\t1\t6",
+        "3\t0\t8"
+      ],
+      "answer": 0,
+      "explanation": "// floors, % is the remainder, ^ is a power.",
+      "checkOutput": true
+    },
+    {
+      "id": "luau-math-2",
+      "prompt": "What does this print?",
+      "code": "print(math.clamp(-5, 0, 10), math.max(3, 8))",
+      "options": [
+        "0\t8",
+        "-5\t8",
+        "0\t3",
+        "10\t8"
+      ],
+      "answer": 0,
+      "explanation": "clamp keeps the value between 0 and 10.",
+      "checkOutput": true
+    }
+  ]
+}

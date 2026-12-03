@@ -1,0 +1,57 @@
+{
+  "id": "if-else",
+  "moduleId": "js-logic",
+  "order": 22,
+  "title": "if / else if / else",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Making decisions\n\n```js\nconst temp = 18;\n\nif (temp > 25) {\n  console.log(\"Hot\");\n} else if (temp > 15) {\n  console.log(\"Warm\");      // this runs\n} else {\n  console.log(\"Cold\");\n}\n```\n\n- Conditions are checked **top to bottom**, and only the first true branch runs.\n- `else` catches everything left over.\n- The `{ }` braces group the statements for each branch.\n",
+  "taskDescription": "Read an age with `prompt` and print one word:\n\n| Age | Print |\n|---|---|\n| under 0 or not a number | `invalid` |\n| 0–12 | `child` |\n| 13–17 | `teen` |\n| 18–64 | `adult` |\n| 65+ | `senior` |\n",
+  "checklist": [
+    "invalid",
+    "child",
+    "teen",
+    "adult",
+    "senior"
+  ],
+  "starterCode": "const age = Number(prompt(\"Age?\"));\n",
+  "hints": [
+    "Check for invalid first: `Number.isNaN(age) || age < 0`.",
+    "Then go up in order: `age < 13`, `age < 18`, `age < 65`."
+  ],
+  "solutionCode": "const age = Number(prompt(\"Age?\"));\n\nif (Number.isNaN(age) || age < 0) {\n  console.log(\"invalid\");\n} else if (age < 13) {\n  console.log(\"child\");\n} else if (age < 18) {\n  console.log(\"teen\");\n} else if (age < 65) {\n  console.log(\"adult\");\n} else {\n  console.log(\"senior\");\n}\n",
+  "validation": {
+    "testCode": "const cases = [[\"5\", \"child\"], [\"12\", \"child\"], [\"13\", \"teen\"], [\"17\", \"teen\"], [\"18\", \"adult\"], [\"64\", \"adult\"], [\"65\", \"senior\"], [\"-1\", \"invalid\"], [\"abc\", \"invalid\"]];\nfor (const [input, want] of cases) {\n  test(`Age ${input} → ${want}`, async () => {\n    const out = (await run([input])).trim();\n    assert(same(out, want), `For ${input} you printed \"${out}\".`);\n  });\n}\n",
+    "stdin": [
+      "15"
+    ]
+  },
+  "review": [
+    {
+      "id": "if-else-1",
+      "prompt": "What does this print?",
+      "code": "const n = 15;\nif (n > 10) console.log(\"A\");\nelse if (n > 5) console.log(\"B\");\nelse console.log(\"C\");",
+      "options": [
+        "A",
+        "B",
+        "A\nB",
+        "C"
+      ],
+      "answer": 0,
+      "explanation": "Only the first true branch runs.",
+      "checkOutput": true
+    },
+    {
+      "id": "if-else-2",
+      "prompt": "When does an else branch run?",
+      "options": [
+        "Always",
+        "When every condition above it was false",
+        "When the first condition was true",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "else catches whatever the earlier conditions didn't."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "sorting-rust",
+  "moduleId": "rust-collections",
+  "order": 40,
+  "title": "Sorting & Searching",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Ordering things\n\n```rust\nv.sort();                                    // ascending (stable)\nv.sort_by(|a, b| b.cmp(a));                  // descending\npeople.sort_by_key(|p| p.age);               // by a key\npeople.sort_by(|a, b| b.score.cmp(&a.score).then(a.name.cmp(&b.name)));\nfloats.sort_by(|a, b| a.total_cmp(b));       // f64 has no total order: use total_cmp\nv.sort_unstable();                           // faster, may reorder equal items\n\nv.binary_search(&42);   // Ok(index) or Err(where it would go), on a sorted Vec\n```\n\n`Ordering::then` chains tie-breakers. `Reverse(key)` in `sort_by_key` sorts descending.\n",
+  "taskDescription": "`#[derive(Debug, Clone, PartialEq)] struct Player { name: String, score: u32, age: u32 }`\n\n1. `fn leaderboard(players: &mut Vec<Player>)`: score descending, then name ascending\n2. `fn by_age(players: &mut Vec<Player>)` with `sort_by_key` (stable: equal ages keep their order)\n3. `fn median(values: &[f64]) -> Option<f64>` (sort a copy with `total_cmp`; average the two middle values for even lengths)\n4. `fn insert_sorted(v: &mut Vec<i32>, x: i32)` keeps v sorted using `binary_search`\n",
+  "checklist": [
+    "leaderboard",
+    "by_age",
+    "median",
+    "insert_sorted"
+  ],
+  "starterCode": "#[derive(Debug, Clone, PartialEq)]\nstruct Player {\n    name: String,\n    score: u32,\n    age: u32,\n}\n\nfn leaderboard(players: &mut Vec<Player>) {\n    todo!()\n}\n\nfn by_age(players: &mut Vec<Player>) {\n    todo!()\n}\n\nfn median(values: &[f64]) -> Option<f64> {\n    todo!()\n}\n\nfn insert_sorted(v: &mut Vec<i32>, x: i32) {\n    todo!()\n}\n",
+  "hints": [
+    "insert_sorted: `let pos = v.binary_search(&x).unwrap_or_else(|p| p); v.insert(pos, x);`"
+  ],
+  "solutionCode": "#[derive(Debug, Clone, PartialEq)]\nstruct Player {\n    name: String,\n    score: u32,\n    age: u32,\n}\n\nfn leaderboard(players: &mut Vec<Player>) {\n    players.sort_by(|a, b| b.score.cmp(&a.score).then(a.name.cmp(&b.name)));\n}\n\nfn by_age(players: &mut Vec<Player>) {\n    players.sort_by_key(|p| p.age);\n}\n\nfn median(values: &[f64]) -> Option<f64> {\n    if values.is_empty() {\n        return None;\n    }\n    let mut v = values.to_vec();\n    v.sort_by(|a, b| a.total_cmp(b));\n    let mid = v.len() / 2;\n    Some(if v.len() % 2 == 0 { (v[mid - 1] + v[mid]) / 2.0 } else { v[mid] })\n}\n\nfn insert_sorted(v: &mut Vec<i32>, x: i32) {\n    let pos = v.binary_search(&x).unwrap_or_else(|p| p);\n    v.insert(pos, x);\n}\n",
+  "validation": {
+    "testCode": "fn p(name: &str, score: u32, age: u32) -> Player { Player { name: name.to_string(), score, age } }\nfn names(v: &[Player]) -> Vec<&str> { v.iter().map(|p| p.name.as_str()).collect() }\ncheck!(\"leaderboard\", { let mut v = vec![p(\"Cy\", 80, 15), p(\"Bo\", 95, 17), p(\"Ada\", 95, 16)]; leaderboard(&mut v); eq!(names(&v), vec![\"Ada\", \"Bo\", \"Cy\"]); });\ncheck!(\"by_age\", { let mut v = vec![p(\"A\", 1, 20), p(\"B\", 1, 18), p(\"C\", 1, 20), p(\"D\", 1, 18)]; by_age(&mut v); eq!(names(&v), vec![\"B\", \"D\", \"A\", \"C\"]); });\ncheck!(\"median\", { eq!(median(&[3.0, 1.0, 2.0]), Some(2.0)); eq!(median(&[4.0, 1.0, 3.0, 2.0]), Some(2.5)); eq!(median(&[]), None); });\ncheck!(\"insert_sorted\", { let mut v = vec![1, 3, 5]; insert_sorted(&mut v, 4); insert_sorted(&mut v, 0); eq!(v, vec![0, 1, 3, 4, 5]); });\n"
+  },
+  "review": [
+    {
+      "id": "sorting-rust-1",
+      "prompt": "What does this print?",
+      "code": "let mut v = vec![30, 10, 20];\nv.sort();\nprintln!(\"{:?} {:?} {:?}\", v, v.binary_search(&20), v.binary_search(&25));",
+      "options": [
+        "[10, 20, 30] Ok(1) Err(2)",
+        "[10, 20, 30] Ok(1) Ok(2)",
+        "[30, 20, 10] Ok(1) Err(2)",
+        "[10, 20, 30] Some(1) None"
+      ],
+      "answer": 0,
+      "explanation": "Err tells you where the value would be inserted.",
+      "checkOutput": true
+    },
+    {
+      "id": "sorting-rust-2",
+      "prompt": "Why can't you call sort() on a Vec<f64>?",
+      "options": [
+        "It's too slow",
+        "f64 isn't totally ordered (NaN), so use sort_by with total_cmp",
+        "Floats can't be compared",
+        "You can"
+      ],
+      "answer": 1,
+      "explanation": "NaN breaks ordering."
+    }
+  ]
+}

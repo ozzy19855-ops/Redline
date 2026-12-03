@@ -1,0 +1,53 @@
+{
+  "id": "capstone-commands",
+  "moduleId": "ts-capstone",
+  "order": 79,
+  "title": "Capstone 4: Commands",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# A command line for tasks\n\nUsers type commands. You **parse** text into a typed `Command`, then **run** it. Parsing returns a `Result` so bad input never crashes:\n\n```ts\ntype Command =\n  | { kind: \"add\"; title: string; priority: Priority }\n  | { kind: \"start\"; id: number }\n  | { kind: \"finish\"; id: number }\n  | { kind: \"list\"; status?: Status };\n\ntype Result<T> = { ok: true; value: T } | { ok: false; error: string };\n```\n\nText formats:\n\n```\nadd Buy milk !high        (priority optional, default medium)\nstart 3\nfinish 3\nlist\nlist done\n```\n",
+  "taskDescription": "Write `parseCommand(line: string): Result<Command>`:\n\n- unknown words → error `Unknown command: word`\n- `add` with no title → `Missing title`\n- `start`/`finish` without a positive whole id → `Bad id`\n- `list` with a word that isn't a status → `Bad status`\n- a trailing `!low`/`!medium`/`!high` on `add` sets the priority\n",
+  "checklist": [
+    "add",
+    "priority flag",
+    "start / finish",
+    "list",
+    "Errors"
+  ],
+  "starterCode": "type Priority = \"low\" | \"medium\" | \"high\";\ntype Status = \"todo\" | \"doing\" | \"done\";\n\ntype Command =\n  | { kind: \"add\"; title: string; priority: Priority }\n  | { kind: \"start\"; id: number }\n  | { kind: \"finish\"; id: number }\n  | { kind: \"list\"; status?: Status };\n\ntype Result<T> = { ok: true; value: T } | { ok: false; error: string };\n\nfunction parseCommand(line: string): Result<Command> {\n\n}\n",
+  "hints": [
+    "`const [word, ...rest] = line.trim().split(/\\s+/);`",
+    "Priority: check if the last word is `!low`, `!medium` or `!high`.",
+    "Type predicates help: `const isStatus = (s: string): s is Status => [\"todo\", \"doing\", \"done\"].includes(s);`"
+  ],
+  "solutionCode": "type Priority = \"low\" | \"medium\" | \"high\";\ntype Status = \"todo\" | \"doing\" | \"done\";\n\ntype Command =\n  | { kind: \"add\"; title: string; priority: Priority }\n  | { kind: \"start\"; id: number }\n  | { kind: \"finish\"; id: number }\n  | { kind: \"list\"; status?: Status };\n\ntype Result<T> = { ok: true; value: T } | { ok: false; error: string };\n\nconst isStatus = (s: string): s is Status => [\"todo\", \"doing\", \"done\"].includes(s);\nconst isPriority = (s: string): s is Priority => [\"low\", \"medium\", \"high\"].includes(s);\n\nfunction parseCommand(line: string): Result<Command> {\n  const [word, ...rest] = line.trim().split(/\\s+/);\n  switch (word) {\n    case \"add\": {\n      let priority: Priority = \"medium\";\n      const last = rest.at(-1);\n      if (last?.startsWith(\"!\") && isPriority(last.slice(1))) {\n        priority = last.slice(1) as Priority;\n        rest.pop();\n      }\n      const title = rest.join(\" \");\n      if (!title) return { ok: false, error: \"Missing title\" };\n      return { ok: true, value: { kind: \"add\", title, priority } };\n    }\n    case \"start\":\n    case \"finish\": {\n      const id = Number(rest[0]);\n      if (rest.length !== 1 || !Number.isInteger(id) || id <= 0) return { ok: false, error: \"Bad id\" };\n      return { ok: true, value: { kind: word, id } };\n    }\n    case \"list\": {\n      if (rest.length === 0) return { ok: true, value: { kind: \"list\" } };\n      if (rest.length === 1 && isStatus(rest[0])) return { ok: true, value: { kind: \"list\", status: rest[0] } };\n      return { ok: false, error: \"Bad status\" };\n    }\n    default:\n      return { ok: false, error: `Unknown command: ${word}` };\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"add\", () => { eq(parseCommand(\"add Buy milk\"), { ok: true, value: { kind: \"add\", title: \"Buy milk\", priority: \"medium\" } }); eq(parseCommand(\"  add Fix   the bug !high \"), { ok: true, value: { kind: \"add\", title: \"Fix the bug\", priority: \"high\" } }); });\ntest(\"start / finish\", () => { eq(parseCommand(\"start 3\"), { ok: true, value: { kind: \"start\", id: 3 } }); eq(parseCommand(\"finish 12\"), { ok: true, value: { kind: \"finish\", id: 12 } }); });\ntest(\"list\", () => { eq(parseCommand(\"list\"), { ok: true, value: { kind: \"list\" } }); eq(parseCommand(\"list done\"), { ok: true, value: { kind: \"list\", status: \"done\" } }); });\ntest(\"errors\", () => eq([\"jump\", \"add\", \"add !low\", \"start\", \"start x\", \"finish -1\", \"start 1.5\", \"list later\"].map((l) => { const r = parseCommand(l); return r.ok ? \"ok\" : r.error; }), [\"Unknown command: jump\", \"Missing title\", \"Missing title\", \"Bad id\", \"Bad id\", \"Bad id\", \"Bad id\", \"Bad status\"]));\n"
+  },
+  "review": [
+    {
+      "id": "capstone-commands-1",
+      "prompt": "Why parse into a `Command` union before running anything?",
+      "options": [
+        "Speed",
+        "The runner can rely on fully validated, typed data",
+        "It's required",
+        "To log commands"
+      ],
+      "answer": 1,
+      "explanation": "Parse, don't validate."
+    },
+    {
+      "id": "capstone-commands-2",
+      "prompt": "What does `case \"start\": case \"finish\":` do?",
+      "options": [
+        "Error",
+        "Both cases share the same code",
+        "Only start runs",
+        "Only finish runs"
+      ],
+      "answer": 1,
+      "explanation": "Fall-through groups cases."
+    }
+  ]
+}

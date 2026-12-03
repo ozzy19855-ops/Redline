@@ -1,0 +1,50 @@
+{
+  "id": "readonly-arrays",
+  "moduleId": "ts-arrays",
+  "order": 13,
+  "title": "Readonly Arrays",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Arrays you can't change\n\n`readonly` stops changes through that variable:\n\n```ts\nconst colours: readonly string[] = [\"red\", \"green\"];\ncolours.push(\"blue\");   // error: Property 'push' does not exist on type 'readonly string[]'\ncolours[0] = \"pink\";    // error: Index signature only permits reading\ncolours.map((c) => c.toUpperCase());   // ok: makes a new array\n```\n\n`ReadonlyArray<string>` means the same thing.\n\nUse `readonly` parameters to **promise** callers you won't modify their array:\n\n```ts\nfunction total(prices: readonly number[]): number { ... }\n```\n\nA normal array can be passed where a readonly one is expected, but not the other way round.\n",
+  "taskDescription": "1. `sortedCopy(nums: readonly number[]): number[]` returns a **new** sorted array (ascending) without changing the input\n2. `withItem(list: readonly string[], item: string): readonly string[]` returns a new list with `item` added at the end\n",
+  "checklist": [
+    "sortedCopy",
+    "withItem",
+    "Inputs untouched"
+  ],
+  "starterCode": "function sortedCopy(nums: readonly number[]): number[] {\n\n}\n\nfunction withItem(list: readonly string[], item: string): readonly string[] {\n\n}\n",
+  "hints": [
+    "`[...nums].sort((a, b) => a - b)`",
+    "`[...list, item]`"
+  ],
+  "solutionCode": "function sortedCopy(nums: readonly number[]): number[] {\n  return [...nums].sort((a, b) => a - b);\n}\n\nfunction withItem(list: readonly string[], item: string): readonly string[] {\n  return [...list, item];\n}\n",
+  "validation": {
+    "testCode": "test(\"sortedCopy\", () => { const a = [3, 1, 20]; eq(sortedCopy(a), [1, 3, 20]); eq(a, [3, 1, 20]); });\ntest(\"withItem\", () => { const a = [\"x\"]; eq(withItem(a, \"y\"), [\"x\", \"y\"]); eq(a, [\"x\"]); });\nrejects(`withItem([], \"a\").push(\"b\");`, \"The result is readonly\");\naccepts(`sortedCopy([1, 2]).push(3);`, \"sortedCopy returns a normal array\");\n"
+  },
+  "review": [
+    {
+      "id": "readonly-arrays-1",
+      "prompt": "Which works on a `readonly number[]`?",
+      "options": [
+        ".push(1)",
+        ".sort()",
+        ".map(n => n)",
+        "arr[0] = 1"
+      ],
+      "answer": 2,
+      "explanation": "map creates a new array; the others modify it."
+    },
+    {
+      "id": "readonly-arrays-2",
+      "prompt": "Can you pass `number[]` to a `readonly number[]` parameter?",
+      "options": [
+        "Yes",
+        "No",
+        "Only with as",
+        "Only if empty"
+      ],
+      "answer": 0,
+      "explanation": "Promising not to modify is always safe."
+    }
+  ]
+}

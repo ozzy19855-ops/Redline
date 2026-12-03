@@ -1,0 +1,50 @@
+{
+  "id": "const-constexpr",
+  "moduleId": "cpp-types",
+  "order": 10,
+  "title": "const & constexpr",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Values that don't change\n\n```cpp\nconst int maxLives = 3;        // can't be changed after this\n// maxLives = 4;               // compile error!\n\nconstexpr double pi = 3.14159; // a compile-time constant\nconstexpr int square(int x) { return x * x; }\nconstexpr int area = square(12);   // worked out by the compiler\n```\n\nUse `const` for anything that shouldn't change: it prevents bugs and documents intent. `constexpr` goes further: the value is calculated while compiling.\n\n`static_assert(condition, \"message\")` checks something at **compile time**.\n",
+  "taskDescription": "1. Make `constexpr int SECONDS_PER_DAY` = 86400\n2. Write `constexpr long long factorial(int n)` (use a loop or recursion)\n3. Add `static_assert(factorial(5) == 120, \"factorial is wrong\");`\n4. Write `double circleArea(double r)` using a `constexpr double PI = 3.14159265358979;`\n",
+  "checklist": [
+    "SECONDS_PER_DAY",
+    "constexpr factorial",
+    "static_assert",
+    "circleArea"
+  ],
+  "starterCode": "long long factorial(int n) {\n    return 0;\n}\n\ndouble circleArea(double r) {\n    return 0;\n}\n",
+  "hints": [
+    "`constexpr long long factorial(int n) { long long r = 1; for (int i = 2; i <= n; i++) r *= i; return r; }`"
+  ],
+  "solutionCode": "constexpr int SECONDS_PER_DAY = 86400;\nconstexpr double PI = 3.14159265358979;\n\nconstexpr long long factorial(int n) {\n    long long result = 1;\n    for (int i = 2; i <= n; i++) result *= i;\n    return result;\n}\n\nstatic_assert(factorial(5) == 120, \"factorial is wrong\");\n\ndouble circleArea(double r) {\n    return PI * r * r;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"SECONDS_PER_DAY\") { EQ(SECONDS_PER_DAY, 86400); EXPECT(HAS(\"constexpr int SECONDS_PER_DAY\"), \"Declare it as constexpr int.\"); }\nTEST(\"factorial\") { constexpr long long f = factorial(10); EQ(f, 3628800LL); EQ(factorial(0), 1LL); }\nTEST(\"static_assert\") { EXPECT(HAS(\"static_assert\"), \"Add a static_assert.\"); }\nTEST(\"circleArea\") { NEAR(circleArea(2), 12.566370614359); }\n"
+  },
+  "review": [
+    {
+      "id": "const-constexpr-1",
+      "prompt": "What happens if you assign to a const variable?",
+      "options": [
+        "It changes",
+        "A compile error",
+        "A runtime crash",
+        "It's ignored"
+      ],
+      "answer": 1,
+      "explanation": "The compiler refuses."
+    },
+    {
+      "id": "const-constexpr-2",
+      "prompt": "When is a constexpr value calculated?",
+      "options": [
+        "At runtime",
+        "At compile time (when possible)",
+        "Never",
+        "On first use"
+      ],
+      "answer": 1,
+      "explanation": "constexpr lets the compiler do the work."
+    }
+  ]
+}

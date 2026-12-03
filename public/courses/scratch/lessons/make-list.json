@@ -1,0 +1,40 @@
+{
+  "id": "make-list",
+  "moduleId": "lists",
+  "order": 43,
+  "title": "Making Lists",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Storing many values\n\nA **list** holds many items in order. Create one with **Make a List** (orange, in Variables).\n\n```\ndelete all of [fruits]\nadd [apple] to [fruits]\nadd [banana] to [fruits]\nsay (item (2) of [fruits])       ← banana\nsay (length of [fruits])         ← 2\n```\n\nLists start at item **1**. They're shown on the stage while the project runs, handy for checking.\n",
+  "taskDescription": "Make a list `fruits`. When the flag is clicked: delete all of `fruits`, add `apple`, `banana` and `cherry`, then say item 2 of `fruits` for 1 second, then say the length of `fruits` for 1 second.\n",
+  "checklist": [
+    "Delete all first",
+    "Add three items",
+    "Say item 2",
+    "Say the length"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Click **Make a List** and call it fruits.",
+    "`delete all of` stops the list growing each time you press Run.",
+    "Lists start at 1, so banana is item 2."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_deletealloflist\", \"fields\": {\"LIST\": {\"id\": \"list-fruits\"}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-fruits\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"apple\"}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-fruits\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"banana\"}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-fruits\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"cherry\"}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-fruits\"}}, \"inputs\": {\"INDEX\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-fruits\"}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"fruits\", \"id\": \"list-fruits\", \"type\": \"list\"}]}",
+  "validation": {
+    "testCode": "test(\"Has three fruits\", () => assert(JSON.stringify(result.lists.fruits) === JSON.stringify([\"apple\", \"banana\", \"cherry\"]), `fruits is ${JSON.stringify(result.lists.fruits)}`));\ntest(\"Says banana then 3\", () => assert(same(result.said.join(\",\"), \"banana,3\"), `Said: ${result.said.join(\", \")}`));\ntest(\"Starts fresh\", () => assert(uses(\"data_deletealloflist\"), \"Delete all of fruits first so it doesn't grow every run.\"));\n"
+  },
+  "review": [
+    {
+      "id": "make-list-1",
+      "prompt": "What's item 1 of a list [red, green, blue]?",
+      "options": [
+        "green",
+        "red",
+        "blue",
+        "0"
+      ],
+      "answer": 1,
+      "explanation": "Lists start counting at 1."
+    }
+  ]
+}

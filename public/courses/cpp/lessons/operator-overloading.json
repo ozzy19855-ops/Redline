@@ -1,0 +1,50 @@
+{
+  "id": "operator-overloading",
+  "moduleId": "cpp-classes",
+  "order": 39,
+  "title": "Operator Overloading",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Making your types feel built-in\n\nYou can define what operators mean for your classes:\n\n```cpp\nstruct Vec2 {\n    double x, y;\n    Vec2 operator+(const Vec2& o) const { return {x + o.x, y + o.y}; }\n    Vec2 operator*(double k) const { return {x * k, y * k}; }\n    bool operator==(const Vec2& o) const = default;   // C++20: compare all members\n};\n\nstd::ostream& operator<<(std::ostream& os, const Vec2& v) {\n    return os << \"(\" << v.x << \", \" << v.y << \")\";\n}\n\nstd::cout << Vec2{1, 2} + Vec2{3, 4};   // (4, 6)\n```\n\nC++20's **spaceship operator** `auto operator<=>(const T&) const = default;` generates `<`, `<=`, `>` and `>=` for you.\n\nOnly overload operators where the meaning is obvious.\n",
+  "taskDescription": "Write `struct Money { long long pence; };` with:\n\n- `Money operator+(const Money&) const` and `Money operator-(const Money&) const`\n- `Money operator*(int) const`\n- `auto operator<=>(const Money&) const = default;` (gives all comparisons) and `bool operator==(const Money&) const = default;`\n- `std::ostream& operator<<(std::ostream&, const Money&)` printing `£12.05` (negative as `-£3.50`)\n",
+  "checklist": [
+    "+ and -",
+    "* by an int",
+    "Comparisons",
+    "<< prints pounds"
+  ],
+  "starterCode": "#include <ostream>\n\nstruct Money {\n    long long pence;\n};\n",
+  "hints": [
+    "For <<: `long long p = m.pence < 0 ? -m.pence : m.pence; os << (m.pence < 0 ? \"-\" : \"\") << \"£\" << p / 100 << \".\" << (p % 100 < 10 ? \"0\" : \"\") << p % 100;`"
+  ],
+  "solutionCode": "#include <compare>\n#include <ostream>\n\nstruct Money {\n    long long pence;\n\n    Money operator+(const Money& o) const { return {pence + o.pence}; }\n    Money operator-(const Money& o) const { return {pence - o.pence}; }\n    Money operator*(int k) const { return {pence * k}; }\n    auto operator<=>(const Money&) const = default;\n    bool operator==(const Money&) const = default;\n};\n\nstd::ostream& operator<<(std::ostream& os, const Money& m) {\n    long long p = m.pence < 0 ? -m.pence : m.pence;\n    os << (m.pence < 0 ? \"-\" : \"\") << \"£\" << p / 100 << \".\" << (p % 100 < 10 ? \"0\" : \"\") << p % 100;\n    return os;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"+ and -\") { EQ((Money{500} + Money{205}).pence, 705LL); EQ((Money{100} - Money{450}).pence, -350LL); }\nTEST(\"*\") { EQ((Money{125} * 4).pence, 500LL); }\nTEST(\"Comparisons\") { EXPECT(Money{100} < Money{200}, \"100p < 200p\"); EXPECT(Money{5} == Money{5}, \"Equal amounts are equal.\"); EXPECT(Money{9} >= Money{3}, \">= works\"); }\nTEST(\"<<\") { std::ostringstream a, b; a << Money{1205}; b << Money{-350}; EQ(a.str(), \"£12.05\"); EQ(b.str(), \"-£3.50\"); }\n"
+  },
+  "review": [
+    {
+      "id": "operator-overloading-1",
+      "prompt": "What does `= default` on operator== do?",
+      "options": [
+        "Deletes it",
+        "Compares every member automatically",
+        "Always returns true",
+        "Makes it virtual"
+      ],
+      "answer": 1,
+      "explanation": "C++20 can generate comparisons."
+    },
+    {
+      "id": "operator-overloading-2",
+      "prompt": "Why does operator<< return std::ostream&?",
+      "options": [
+        "Speed",
+        "So calls can be chained: cout << a << b",
+        "It's required for const",
+        "To print a newline"
+      ],
+      "answer": 1,
+      "explanation": "Returning the stream enables chaining."
+    }
+  ]
+}

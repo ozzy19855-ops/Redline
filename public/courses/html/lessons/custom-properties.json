@@ -1,0 +1,51 @@
+{
+  "id": "custom-properties",
+  "moduleId": "css-advanced",
+  "order": 46,
+  "title": "CSS Variables",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Custom properties\n\nDefine **variables** once and reuse them everywhere:\n\n```css\n:root {\n  --brand: crimson;\n  --radius: 8px;\n  --space: 16px;\n}\n\n.button {\n  background: var(--brand);\n  border-radius: var(--radius);\n  padding: calc(var(--space) / 2) var(--space);\n}\n\n.card { color: var(--text, #222); }     /* fallback if --text isn't set */\n```\n\n- Names start with `--`.\n- They **inherit** and **cascade**, so you can override them on any element: `.danger { --brand: red; }`.\n- JavaScript can change them live: `el.style.setProperty(\"--brand\", \"blue\")`.\n\nVariables are the foundation of themes and design systems.\n",
+  "taskDescription": "1. On `:root`, define `--primary: #2563eb`, `--radius: 12px` and `--gap: 20px`\n2. `.btn` uses `var(--primary)` as its background, `var(--radius)` for its border-radius, and white text\n3. `.cards` is a flex row with `gap: var(--gap)`\n4. `.danger` overrides `--primary` to `crimson`, so a `.btn.danger` turns red **without** any other changes\n",
+  "checklist": [
+    "Variables on :root",
+    "Button uses variables",
+    "Gap uses a variable",
+    "Override in .danger"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Variables</title>\n  </head>\n  <body>\n    <div class=\"cards\">\n      <button class=\"btn\">Save</button>\n      <button class=\"btn danger\">Delete</button>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`:root { --primary: #2563eb; --radius: 12px; --gap: 20px; }`",
+    "`.danger { --primary: crimson; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Variables</title>\n    <style>\n      :root {\n        --primary: #2563eb;\n        --radius: 12px;\n        --gap: 20px;\n      }\n\n      .btn {\n        background: var(--primary);\n        border-radius: var(--radius);\n        color: white;\n      }\n\n      .cards {\n        display: flex;\n        gap: var(--gap);\n      }\n\n      .danger {\n        --primary: crimson;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"cards\">\n      <button class=\"btn\">Save</button>\n      <button class=\"btn danger\">Delete</button>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Variables\", () => { const root = getComputedStyle(document.documentElement); eq([root.getPropertyValue(\"--primary\").trim(), root.getPropertyValue(\"--radius\").trim(), root.getPropertyValue(\"--gap\").trim()], [\"#2563eb\", \"12px\", \"20px\"]); });\ntest(\"Button\", () => { eq(css(\".btn\", \"background-color\"), rgb(\"#2563eb\")); eq(css(\".btn\", \"border-top-left-radius\"), \"12px\"); assert(/var\\(--primary\\)/.test(source) && /var\\(--radius\\)/.test(source), \"Use var(--primary) and var(--radius).\"); });\ntest(\"Gap\", () => eq(css(\".cards\", \"column-gap\"), \"20px\"));\ntest(\"Danger override\", () => { eq(css(\".danger\", \"background-color\"), rgb(\"crimson\")); assert(!/\\.danger\\s*\\{[^}]*background/.test(source), \"Only override the variable in .danger.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "custom-properties-1",
+      "prompt": "How do you read a CSS variable called --size?",
+      "options": [
+        "$size",
+        "var(--size)",
+        "--size()",
+        "@size"
+      ],
+      "answer": 1,
+      "explanation": "var() reads custom properties."
+    },
+    {
+      "id": "custom-properties-2",
+      "prompt": "What does var(--x, 10px) do if --x isn't defined?",
+      "options": [
+        "Errors",
+        "Uses 10px",
+        "Uses 0",
+        "Ignores the declaration"
+      ],
+      "answer": 1,
+      "explanation": "The second argument is the fallback."
+    }
+  ]
+}

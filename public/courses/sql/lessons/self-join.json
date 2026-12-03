@@ -1,0 +1,50 @@
+{
+  "id": "self-join",
+  "moduleId": "sql-joins",
+  "order": 24,
+  "title": "Self Joins",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# A table joined to itself\n\nWhen rows point at other rows of the **same** table (like an employee's manager), join the table to itself with two aliases:\n\n```sql\nSELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON m.id = e.manager_id;\n```\n\nSelf joins also find **pairs**:\n\n```sql\n-- pairs of employees in the same department (each pair once)\nSELECT a.name, b.name\nFROM employees a\nJOIN employees b ON a.department_id = b.department_id AND a.id < b.id;\n```\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `departments` | id, name, budget |\n| `employees` | id, name, title, department_id, manager_id, salary, hired |\n\n`manager_id` points at another row in `employees`.\n",
+  "taskDescription": "Write **two** queries:\n\n1. `employee`, `manager` (NULL for the CEO) for everyone, by employee name\n2. `employee` and `manager` for employees who earn **more** than their manager, by employee name\n",
+  "checklist": [
+    "Managers",
+    "Out-earning the boss"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`FROM employees e LEFT JOIN employees m ON m.id = e.manager_id`",
+    "Query 2 uses an inner JOIN with `WHERE e.salary > m.salary`."
+  ],
+  "solutionCode": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nLEFT JOIN employees m ON m.id = e.manager_id\nORDER BY e.name;\nSELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.id = e.manager_id\nWHERE e.salary > m.salary\nORDER BY e.name;\n",
+  "validation": {
+    "testCode": "test(\"Managers\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"employee\",\"manager\"], \"Column names\"); eq(s.rows, [[\"Ava\",\"Noah\"],[\"Eli\",\"Ivy\"],[\"Ivy\",\"Mia\"],[\"Leo\",\"Noah\"],[\"Max\",\"Noah\"],[\"Mia\",\"Olivia\"],[\"Noah\",\"Olivia\"],[\"Olivia\",null],[\"Ruby\",\"Max\"],[\"Sam\",\"Mia\"],[\"Tia\",\"Sam\"],[\"Zoe\",\"Ava\"]]); });\ntest(\"Earning more than manager\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"employee\",\"manager\"], \"Column names\"); eq(s.rows, [[\"Eli\",\"Ivy\"],[\"Ruby\",\"Max\"]]); });\n",
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, budget INTEGER);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT, department_id INTEGER REFERENCES departments(id), manager_id INTEGER REFERENCES employees(id), salary INTEGER, hired TEXT);\nINSERT INTO departments VALUES (1,'Engineering',900000),(2,'Sales',400000),(3,'Design',250000),(4,'Support',200000),(5,'Research',NULL);\nINSERT INTO employees VALUES\n (1,'Olivia','CEO',NULL,NULL,180000,'2015-03-01'),\n (2,'Noah','CTO',1,1,160000,'2016-01-11'),\n (3,'Mia','Head of Sales',2,1,120000,'2016-07-04'),\n (4,'Leo','Engineer',1,2,95000,'2018-02-19'),\n (5,'Ava','Engineer',1,2,105000,'2017-09-30'),\n (6,'Zoe','Engineer',1,5,82000,'2021-05-17'),\n (7,'Eli','Sales Rep',2,8,66000,'2019-11-02'),\n (8,'Ivy','Sales Rep',2,3,64000,'2020-03-23'),\n (9,'Max','Designer',3,2,78000,'2019-06-10'),\n (10,'Ruby','Designer',3,9,81000,'2022-01-03'),\n (11,'Sam','Support Lead',4,3,58000,'2018-08-08'),\n (12,'Tia','Support',4,11,42000,'2023-02-14');\n"
+  },
+  "review": [
+    {
+      "id": "self-join-1",
+      "prompt": "What's needed for a self join?",
+      "options": [
+        "Two tables",
+        "Two different aliases for the same table",
+        "A view",
+        "A subquery"
+      ],
+      "answer": 1,
+      "explanation": "Aliases tell the copies apart."
+    },
+    {
+      "id": "self-join-2",
+      "prompt": "Why `a.id < b.id` when finding pairs?",
+      "options": [
+        "Speed",
+        "To avoid pairing a row with itself and listing each pair twice",
+        "Sorting",
+        "Required"
+      ],
+      "answer": 1,
+      "explanation": "Each pair appears once."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "create-table",
+  "moduleId": "sql-ddl",
+  "order": 36,
+  "title": "CREATE TABLE",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Making your own tables\n\n```sql\nCREATE TABLE pets (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  species TEXT,\n  born TEXT,\n  weight_kg REAL\n);\n```\n\nEach column has a name and a **type**. SQLite's main types: `INTEGER`, `REAL`, `TEXT`, `BLOB`.\n\nAdd rows with `INSERT` and check them with `SELECT`:\n\n```sql\nINSERT INTO pets (name, species, weight_kg) VALUES ('Rex', 'dog', 21.5);\nSELECT * FROM pets;\n```\n\n`INTEGER PRIMARY KEY` columns fill themselves in (1, 2, 3...) when you leave them out.\n",
+  "taskDescription": "The database is empty.\n\n1. Create a table `books` with columns `id` (INTEGER PRIMARY KEY), `title` (TEXT, required), `author` (TEXT, required), `year` (INTEGER) and `rating` (REAL)\n2. Insert *Dune* by Frank Herbert (1965, rating 4.3) and *Neuromancer* by William Gibson (1984, rating 3.9)\n3. Finish with `SELECT * FROM books ORDER BY id;`\n",
+  "checklist": [
+    "CREATE TABLE",
+    "Two inserts",
+    "SELECT"
+  ],
+  "starterCode": "-- CREATE TABLE books (...);\n",
+  "hints": [
+    "`title TEXT NOT NULL`",
+    "`INSERT INTO books (title, author, year, rating) VALUES ('Dune', 'Frank Herbert', 1965, 4.3);`"
+  ],
+  "solutionCode": "CREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author TEXT NOT NULL,\n  year INTEGER,\n  rating REAL\n);\nINSERT INTO books (title, author, year, rating) VALUES ('Dune', 'Frank Herbert', 1965, 4.3);\nINSERT INTO books (title, author, year, rating) VALUES ('Neuromancer', 'William Gibson', 1984, 3.9);\nSELECT * FROM books ORDER BY id;\n",
+  "validation": {
+    "testCode": "test(\"Columns\", () => eq(query(\"SELECT name, type, \\\"notnull\\\", pk FROM pragma_table_info('books') ORDER BY cid\"), [[\"id\",\"INTEGER\",0,1],[\"title\",\"TEXT\",1,0],[\"author\",\"TEXT\",1,0],[\"year\",\"INTEGER\",0,0],[\"rating\",\"REAL\",0,0]]));\ntest(\"Rows\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"id\",\"title\",\"author\",\"year\",\"rating\"], \"Column names\"); eq(s.rows, [[1,\"Dune\",\"Frank Herbert\",1965,4.3],[2,\"Neuromancer\",\"William Gibson\",1984,3.9]]); });\n",
+    "setup": "-- empty database\n"
+  },
+  "review": [
+    {
+      "id": "create-table-1",
+      "prompt": "What does `NOT NULL` do?",
+      "options": [
+        "Sets a default",
+        "Rejects rows without a value in that column",
+        "Makes it unique",
+        "Makes it a key"
+      ],
+      "answer": 1,
+      "explanation": "The column must have a value."
+    },
+    {
+      "id": "create-table-2",
+      "prompt": "What happens if you leave out an `INTEGER PRIMARY KEY` value?",
+      "options": [
+        "Error",
+        "It's NULL",
+        "SQLite assigns the next number",
+        "It's 0"
+      ],
+      "answer": 2,
+      "explanation": "It's filled in automatically."
+    }
+  ]
+}

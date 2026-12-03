@@ -1,0 +1,51 @@
+{
+  "id": "css-functions",
+  "moduleId": "css-modern",
+  "order": 51,
+  "title": "calc(), min() & max()",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Doing maths in CSS\n\n```css\n.sidebar-layout main { width: calc(100% - 250px); }     /* mix units! */\n.hero { height: calc(100vh - 64px); }                   /* minus the header */\n.box { padding: calc(var(--space) * 2); }\n\n.container { width: min(100% - 2rem, 70ch); }   /* the smaller of the two */\n.button { min-height: max(44px, 2.5rem); }      /* the larger: a minimum tap size */\n```\n\n- `calc()` needs **spaces** around `+` and `-`: `calc(100% - 20px)` works, but `calc(100%-20px)` doesn't.\n- `min()`, `max()` and `clamp()` accept calculations directly.\n",
+  "taskDescription": "In the `600px`-wide `.wrap`:\n\n1. `.main` is `calc(100% - 200px)` wide\n2. `.button` has `min-height: max(44px, 2rem)`\n3. `.content` is `min(100%, 300px)` wide\n4. `--space: 12px` is set on `.wrap`. Give `.pad` padding of `calc(var(--space) * 3)`.\n",
+  "checklist": [
+    "calc()",
+    "max()",
+    "min()",
+    "calc with a variable"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>calc</title>\n    <style>\n      .wrap {\n        --space: 12px;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"wrap\" style=\"width: 600px\">\n      <div class=\"main\">Main</div>\n      <button class=\"button\">Tap</button>\n      <div class=\"content\">Content</div>\n      <div class=\"pad\">Padded</div>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.main { width: calc(100% - 200px); }`",
+    "`.pad { padding: calc(var(--space) * 3); }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>calc</title>\n    <style>\n      .wrap {\n        --space: 12px;\n      }\n\n      .main {\n        width: calc(100% - 200px);\n      }\n\n      .button {\n        min-height: max(44px, 2rem);\n      }\n\n      .content {\n        width: min(100%, 300px);\n      }\n\n      .pad {\n        padding: calc(var(--space) * 3);\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"wrap\" style=\"width: 600px\">\n      <div class=\"main\">Main</div>\n      <button class=\"button\">Tap</button>\n      <div class=\"content\">Content</div>\n      <div class=\"pad\">Padded</div>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"calc\", () => { eq(Math.round(rect(\".main\").width), 400); assert(/calc\\(100% - 200px\\)/.test(source), \"Use calc(100% - 200px).\"); });\ntest(\"max\", () => eq(Math.round(rect(\".button\").height), 44));\ntest(\"min\", () => { eq(Math.round(rect(\".content\").width), 300); assert(/min\\(/.test(source), \"Use min().\"); });\ntest(\"Variable maths\", () => eq(css(\".pad\", \"padding-top\"), \"36px\"));\n"
+  },
+  "review": [
+    {
+      "id": "css-functions-1",
+      "prompt": "Why does calc(100%-20px) fail?",
+      "options": [
+        "% isn't allowed",
+        "+ and - need spaces around them",
+        "calc only works with px",
+        "It needs a variable"
+      ],
+      "answer": 1,
+      "explanation": "Spaces are required around + and -."
+    },
+    {
+      "id": "css-functions-2",
+      "prompt": "What does width: min(90%, 600px) give on a 400px-wide parent?",
+      "options": [
+        "600px",
+        "360px",
+        "400px",
+        "90px"
+      ],
+      "answer": 1,
+      "explanation": "90% of 400 is 360, which is smaller."
+    }
+  ]
+}

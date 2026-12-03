@@ -1,0 +1,39 @@
+{
+  "id": "broadcast",
+  "moduleId": "projects",
+  "order": 21,
+  "title": "Broadcasting Messages",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Scripts talking to scripts\n\n`broadcast [message]` sends a signal. Every `when I receive [message]` script with the same name starts running.\n\n```\nwhen ▶ clicked\nsay [Ready?] for (1) seconds\nbroadcast [start]\n\nwhen I receive [start]\nsay [Go!] for (1) seconds\n```\n\nBroadcasts let you split a big program into smaller scripts that each do one job.\n",
+  "taskDescription": "1. When the flag is clicked, say `Ready?` for 1 second, then broadcast `start`\n2. When the robot receives `start`, say `Go!` for 1 second and glide 1 second to x: 100, y: 0\n",
+  "checklist": [
+    "Broadcast start",
+    "Receive start",
+    "Say Go! and glide"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Both blocks are in **Events**.",
+    "Type `start` in both the broadcast and the receive block.",
+    "The receive script needs the say and glide blocks."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Ready?\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"event_broadcast\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"start\"}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"event_whenbroadcastreceived\", \"fields\": {\"MESSAGE\": \"start\"}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Go!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"motion_glidesecstoxy\", \"inputs\": {\"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}, \"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}}}, \"x\": 380, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Broadcasts start\", () => assert(result.broadcasts.includes(\"start\"), \"Broadcast a message called start.\"));\ntest(\"Receives start\", () => assert(uses(\"event_whenbroadcastreceived\"), \"Add a when I receive [start] script.\"));\ntest(\"Says Ready? then Go!\", () => assert(same(result.said.join(\",\"), \"Ready?,Go!\"), `The robot said: ${result.said.join(\", \")}`));\ntest(\"Glides to x: 100\", () => assert(near(result.sprite.x, 100), \"Glide to x: 100 after receiving start.\"));\n"
+  },
+  "review": [
+    {
+      "id": "broadcast-1",
+      "prompt": "Which scripts run when you broadcast [jump]?",
+      "options": [
+        "All scripts",
+        "Scripts that start with when I receive [jump]",
+        "Only green flag scripts",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "Only matching 'when I receive' scripts start."
+    }
+  ]
+}

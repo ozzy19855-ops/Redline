@@ -1,0 +1,60 @@
+{
+  "id": "recursion",
+  "moduleId": "algorithms",
+  "order": 165,
+  "title": "Recursion",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Functions that call themselves\n\nA **recursive** function solves a problem by solving a smaller version of the same problem. It needs:\n\n1. a **base case** that stops the recursion\n2. a **recursive case** that moves towards the base case\n\n```python\ndef countdown(n):\n    if n == 0:            # base case\n        return [\"go\"]\n    return [n] + countdown(n - 1)\n```\n\nRecursion shines on **nested** data, folders inside folders, lists inside lists:\n\n```python\ndef depth(item):\n    if not isinstance(item, list):\n        return 0\n    return 1 + max((depth(x) for x in item), default=0)\n```\n\nPython stops runaway recursion after about 1000 levels with a `RecursionError`.\n",
+  "taskDescription": "Write these **recursively** (no loops):\n\n1. `factorial(n)`: `n × (n−1) × … × 1`, with `factorial(0) == 1`\n2. `sum_digits(n)`: the sum of the digits of a non-negative int\n3. `flatten(items)`: a flat list from arbitrarily nested lists: `[1, [2, [3, 4]], 5]` → `[1, 2, 3, 4, 5]`\n4. `count_down(n)`: the list `[n, n-1, …, 1]` (empty for 0)\n",
+  "checklist": [
+    "factorial",
+    "sum_digits",
+    "flatten nested lists",
+    "count_down"
+  ],
+  "starterCode": "def factorial(n):\n    pass\n\n\ndef sum_digits(n):\n    pass\n\n\ndef flatten(items):\n    pass\n\n\ndef count_down(n):\n    pass\n",
+  "hints": [
+    "`factorial`: `return 1 if n == 0 else n * factorial(n - 1)`",
+    "`sum_digits`: `n % 10` is the last digit, `n // 10` drops it.",
+    "`flatten`: for each item, extend with `flatten(item)` if it's a list, else append it."
+  ],
+  "solutionCode": "def factorial(n):\n    return 1 if n == 0 else n * factorial(n - 1)\n\n\ndef sum_digits(n):\n    return n if n < 10 else n % 10 + sum_digits(n // 10)\n\n\ndef flatten(items):\n    if not items:\n        return []\n    first, rest = items[0], items[1:]\n    head = flatten(first) if isinstance(first, list) else [first]\n    return head + flatten(rest)\n\n\ndef count_down(n):\n    return [] if n <= 0 else [n] + count_down(n - 1)\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "\\b(for|while)\\b",
+        "message": "Solve these with recursion instead of loops."
+      }
+    ],
+    "testCode": "def test_factorial():\n    \"\"\"factorial\"\"\"\n    assert [factorial(i) for i in range(6)] == [1, 1, 2, 6, 24, 120]\n\ndef test_sum_digits():\n    \"\"\"sum_digits\"\"\"\n    assert sum_digits(0) == 0 and sum_digits(7) == 7 and sum_digits(2026) == 10\n\ndef test_flatten():\n    \"\"\"flatten\"\"\"\n    assert flatten([1, [2, [3, 4]], 5]) == [1, 2, 3, 4, 5]\n    assert flatten([[], [[[\"deep\"]]]]) == [\"deep\"]\n\ndef test_count_down():\n    \"\"\"count_down\"\"\"\n    assert count_down(4) == [4, 3, 2, 1] and count_down(0) == []\n"
+  },
+  "review": [
+    {
+      "id": "recursion-1",
+      "prompt": "What does this print?",
+      "code": "def f(n):\n    return 0 if n == 0 else n + f(n - 1)\nprint(f(4))",
+      "options": [
+        "10",
+        "4",
+        "24",
+        "RecursionError"
+      ],
+      "answer": 0,
+      "explanation": "4 + 3 + 2 + 1 + 0 = 10.",
+      "checkOutput": true
+    },
+    {
+      "id": "recursion-2",
+      "prompt": "What happens without a base case?",
+      "options": [
+        "It returns None",
+        "It recurses until RecursionError",
+        "Python adds one automatically",
+        "It loops once"
+      ],
+      "answer": 1,
+      "explanation": "Each call makes another call forever, until Python stops it."
+    }
+  ]
+}

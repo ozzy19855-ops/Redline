@@ -1,0 +1,42 @@
+{
+  "id": "maths",
+  "moduleId": "variables",
+  "order": 20,
+  "title": "Maths Blocks",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Calculating\n\nOperators do maths with numbers, even numbers the user typed:\n\n- `() + ()`, `() - ()`, `() * ()`, `() / ()`\n- `() mod ()`: the remainder\n- `round ()`\n\n```\nask [Pick a number] and wait\nset [doubled] to ((answer) * (2))\n```\n\nYou can **nest** blocks: put a join inside a join to build longer messages.\n",
+  "taskDescription": "1. Ask `Pick a number`\n2. Set a variable `doubled` to `answer * 2`\n3. Say `join (answer) (join [ doubled is ] (doubled))`, for 21 it says `21 doubled is 42`\n",
+  "checklist": [
+    "Ask for a number",
+    "Multiply it by 2",
+    "Build the sentence with joins"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Make a variable called `doubled`.",
+    "`(answer) * (2)` goes inside the set block.",
+    "Nest one join inside another for the three pieces."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Pick a number\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-doubled\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_multiply\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"sensing_answer\"}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"block\": {\"type\": \"sensing_answer\"}}, \"STRING2\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \" doubled is \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-doubled\"}}}}}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"doubled\", \"id\": \"var-doubled\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"Doubles 21\", () => assert(run({ answers: [\"21\"] }).said.includes(\"21 doubled is 42\"), `For 21 it said: ${run({ answers: [\"21\"] }).said.join(\", \")}`));\ntest(\"Doubles 7\", () => assert(run({ answers: [\"7\"] }).said.includes(\"7 doubled is 14\"), \"For 7 it should say 7 doubled is 14\"));\ntest(\"Stores doubled\", () => assert(Number(run({ answers: [\"5\"] }).vars.doubled) === 10, \"Set doubled to answer * 2.\"));\ntest(\"Uses multiply\", () => assert(uses(\"operator_multiply\"), \"Use the * block.\"));\n",
+    "stdin": [
+      "21"
+    ]
+  },
+  "review": [
+    {
+      "id": "maths-1",
+      "prompt": "What does (17) mod (5) report?",
+      "options": [
+        "3",
+        "2",
+        "3.4",
+        "12"
+      ],
+      "answer": 1,
+      "explanation": "17 ÷ 5 is 3 remainder 2."
+    }
+  ]
+}

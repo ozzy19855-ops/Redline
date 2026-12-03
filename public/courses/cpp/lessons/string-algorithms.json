@@ -1,0 +1,54 @@
+{
+  "id": "string-algorithms",
+  "moduleId": "cpp-types",
+  "order": 8,
+  "title": "String Algorithms",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Looping over text\n\n```cpp\nstd::string word = \"level\";\nfor (char c : word) { /* each character */ }\nfor (size_t i = 0; i < word.size(); i++) { /* with the index */ }\n\n#include <algorithm>\nstd::string r = word;\nstd::reverse(r.begin(), r.end());   // reverse in place\n```\n\n`<cctype>` helps classify characters: `std::isalpha`, `std::isdigit`, `std::isspace`, `std::tolower`, `std::toupper`.\n\nUse `size_t` (an unsigned type) for indexes compared with `.size()`.\n",
+  "taskDescription": "1. `bool isPalindrome(const std::string& s)`: ignore case and anything that isn't a letter (`\"Never odd or even\"` is a palindrome)\n2. `int countWords(const std::string& s)`: words are runs of non-space characters\n3. `std::string caesar(std::string s, int shift)`: shift letters forward by `shift` (0–25), wrapping around, keeping case; leave other characters alone\n",
+  "checklist": [
+    "isPalindrome",
+    "countWords",
+    "caesar"
+  ],
+  "starterCode": "#include <string>\n\nbool isPalindrome(const std::string& s) {\n    return false;\n}\n\nint countWords(const std::string& s) {\n    return 0;\n}\n\nstd::string caesar(std::string s, int shift) {\n    return s;\n}\n",
+  "hints": [
+    "isPalindrome: build a cleaned lower-case string, then compare with its reverse.",
+    "caesar: `char base = std::isupper(c) ? 'A' : 'a'; c = base + (c - base + shift) % 26;`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <cctype>\n#include <string>\n\nbool isPalindrome(const std::string& s) {\n    std::string clean;\n    for (char c : s) {\n        if (std::isalpha(static_cast<unsigned char>(c))) clean += std::tolower(c);\n    }\n    std::string reversed = clean;\n    std::reverse(reversed.begin(), reversed.end());\n    return clean == reversed;\n}\n\nint countWords(const std::string& s) {\n    int count = 0;\n    bool inWord = false;\n    for (char c : s) {\n        if (std::isspace(static_cast<unsigned char>(c))) {\n            inWord = false;\n        } else if (!inWord) {\n            inWord = true;\n            count++;\n        }\n    }\n    return count;\n}\n\nstd::string caesar(std::string s, int shift) {\n    for (char& c : s) {\n        if (std::isalpha(static_cast<unsigned char>(c))) {\n            char base = std::isupper(static_cast<unsigned char>(c)) ? 'A' : 'a';\n            c = base + (c - base + shift) % 26;\n        }\n    }\n    return s;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"isPalindrome\") { EQ(isPalindrome(\"Never odd or even\"), true); EQ(isPalindrome(\"Racecar!\"), true); EQ(isPalindrome(\"hello\"), false); }\nTEST(\"countWords\") { EQ(countWords(\"  the quick   brown fox \"), 4); EQ(countWords(\"\"), 0); }\nTEST(\"caesar\") { EQ(caesar(\"Hello, World!\", 3), \"Khoor, Zruog!\"); EQ(caesar(\"xyz\", 2), \"zab\"); }\n"
+  },
+  "review": [
+    {
+      "id": "string-algorithms-1",
+      "prompt": "What does this print?",
+      "code": "std::string s = \"abc\";\nstd::reverse(s.begin(), s.end());\nstd::cout << s;",
+      "options": [
+        "cba",
+        "abc",
+        "bca",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "std::reverse works in place.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-algorithms-2",
+      "prompt": "What does this print?",
+      "code": "std::cout << (char)std::toupper('q') << std::isdigit('7');",
+      "options": [
+        "Q1",
+        "q1",
+        "Q0",
+        "Q7"
+      ],
+      "answer": 0,
+      "explanation": "toupper gives 'Q'; isdigit returns non-zero (1 here) for digits.",
+      "checkOutput": true
+    }
+  ]
+}

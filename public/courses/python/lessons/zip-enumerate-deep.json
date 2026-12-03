@@ -1,0 +1,55 @@
+{
+  "id": "zip-enumerate-deep",
+  "moduleId": "iteration-tools",
+  "order": 75,
+  "title": "zip & enumerate in Depth",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Walking several lists at once\n\n```python\nfor i, name in enumerate(names, start=1):   # count from 1\n    print(i, name)\n\nfor name, score in zip(names, scores):      # pairs\n    ...\n\ndict(zip(keys, values))                     # build a dict\nlist(zip(*pairs))                           # \"unzip\" back into columns\nzip(a, b, strict=True)                      # error if lengths differ\n```\n\nPlain `zip` stops at the **shortest** list, silently dropping the rest. Use `strict=True` when that would be a bug.\n",
+  "taskDescription": "1. `numbered(items)` returns `[\"1. a\", \"2. b\", ...]` using `enumerate` with `start=1`\n2. `to_dict(keys, values)` builds a dict, raising `ValueError` if the lengths differ (use `strict=True`)\n3. `unzip(pairs)` turns `[(\"a\", 1), (\"b\", 2)]` into `([\"a\", \"b\"], [1, 2])`\n",
+  "checklist": [
+    "numbered",
+    "to_dict strict",
+    "unzip"
+  ],
+  "starterCode": "def numbered(items):\n    pass\n\ndef to_dict(keys, values):\n    pass\n\ndef unzip(pairs):\n    pass\n",
+  "hints": [
+    "`[f\"{i}. {x}\" for i, x in enumerate(items, start=1)]`",
+    "`dict(zip(keys, values, strict=True))`",
+    "`names, nums = zip(*pairs)` then convert each to a list."
+  ],
+  "solutionCode": "def numbered(items):\n    return [f\"{i}. {x}\" for i, x in enumerate(items, start=1)]\n\ndef to_dict(keys, values):\n    return dict(zip(keys, values, strict=True))\n\ndef unzip(pairs):\n    if not pairs:\n        return [], []\n    a, b = zip(*pairs)\n    return list(a), list(b)\n",
+  "validation": {
+    "testCode": "def test_numbered():\n    \"\"\"numbered\"\"\"\n    assert numbered([\"a\", \"b\"]) == [\"1. a\", \"2. b\"] and \"start=1\" in CODE.replace(\" \", \"\")\n\ndef test_to_dict():\n    \"\"\"to_dict\"\"\"\n    assert to_dict([\"x\", \"y\"], [1, 2]) == {\"x\": 1, \"y\": 2}\n    try:\n        to_dict([\"x\"], [1, 2])\n    except ValueError:\n        pass\n    else:\n        assert False, \"Different lengths should raise ValueError.\"\n\ndef test_unzip():\n    \"\"\"unzip\"\"\"\n    assert unzip([(\"a\", 1), (\"b\", 2)]) == ([\"a\", \"b\"], [1, 2]) and unzip([]) == ([], [])\n"
+  },
+  "review": [
+    {
+      "id": "zip-enumerate-deep-1",
+      "prompt": "What does this print?",
+      "code": "print(list(zip([1, 2, 3], 'ab')))",
+      "options": [
+        "[(1, 'a'), (2, 'b')]",
+        "[(1, 'a'), (2, 'b'), (3, None)]",
+        "Error",
+        "[1, 2, 3, 'a', 'b']"
+      ],
+      "answer": 0,
+      "explanation": "zip stops at the shortest.",
+      "checkOutput": true
+    },
+    {
+      "id": "zip-enumerate-deep-2",
+      "prompt": "What does this print?",
+      "code": "print(list(enumerate('xy', 5)))",
+      "options": [
+        "[(5, 'x'), (6, 'y')]",
+        "[(0, 'x'), (1, 'y')]",
+        "[(1, 'x'), (2, 'y')]",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The second argument is the start.",
+      "checkOutput": true
+    }
+  ]
+}

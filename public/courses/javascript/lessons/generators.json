@@ -1,0 +1,57 @@
+{
+  "id": "generators",
+  "moduleId": "js-collections",
+  "order": 99,
+  "title": "Generators",
+  "xpReward": 30,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Iterators made easy\n\nA **generator function** (`function*`) can pause with `yield` and pick up again later:\n\n```js\nfunction* countdown(n) {\n  while (n > 0) {\n    yield n;\n    n--;\n  }\n  return \"liftoff\";        // done: true at this point\n}\n\n[...countdown(3)];         // [3, 2, 1]\n\nconst gen = countdown(2);\ngen.next();                // { value: 2, done: false }\n```\n\nGenerators are **lazy**: they only work out values when asked, so infinite sequences are fine:\n\n```js\nfunction* naturals() {\n  let n = 1;\n  while (true) yield n++;\n}\n```\n\n`yield*` hands over to another iterable: `yield* [1, 2]`. In classes, write `*[Symbol.iterator]() { ... }` to make an object iterable with a generator.\n",
+  "taskDescription": "1. `function* fibonacci()`: an endless sequence 0, 1, 1, 2, 3, 5, …\n2. `function* filterGen(iterable, test)` and `function* mapGen(iterable, fn)`: lazy versions of filter and map\n3. `function* takeGen(iterable, n)`: yields at most `n` values, then stops\n4. `function* chunk(arr, size)`: yields arrays of `size` items (the last can be shorter)\n5. `class Tree` with `value` and `children`: make it iterable with `*[Symbol.iterator]()`. It yields its own value first, then every value from each child, using `yield*`.\n",
+  "checklist": [
+    "fibonacci",
+    "Lazy map / filter",
+    "takeGen",
+    "chunk",
+    "Tree with yield*"
+  ],
+  "starterCode": "function* fibonacci() {\n\n}\n\nfunction* filterGen(iterable, test) {\n\n}\n\nfunction* mapGen(iterable, fn) {\n\n}\n\nfunction* takeGen(iterable, n) {\n\n}\n\nfunction* chunk(arr, size) {\n\n}\n\nclass Tree {\n  constructor(value, children = []) {\n    this.value = value;\n    this.children = children;\n  }\n}\n",
+  "hints": [
+    "fibonacci: `let [a, b] = [0, 1]; while (true) { yield a; [a, b] = [b, a + b]; }`",
+    "takeGen: `if (n <= 0) return; for (const v of iterable) { yield v; if (--n <= 0) return; }`",
+    "Tree: `*[Symbol.iterator]() { yield this.value; for (const c of this.children) yield* c; }`"
+  ],
+  "solutionCode": "function* fibonacci() {\n  let [a, b] = [0, 1];\n  while (true) {\n    yield a;\n    [a, b] = [b, a + b];\n  }\n}\n\nfunction* filterGen(iterable, test) {\n  for (const v of iterable) if (test(v)) yield v;\n}\n\nfunction* mapGen(iterable, fn) {\n  for (const v of iterable) yield fn(v);\n}\n\nfunction* takeGen(iterable, n) {\n  if (n <= 0) return;\n  for (const v of iterable) {\n    yield v;\n    if (--n <= 0) return;\n  }\n}\n\nfunction* chunk(arr, size) {\n  for (let i = 0; i < arr.length; i += size) yield arr.slice(i, i + size);\n}\n\nclass Tree {\n  constructor(value, children = []) {\n    this.value = value;\n    this.children = children;\n  }\n\n  *[Symbol.iterator]() {\n    yield this.value;\n    for (const child of this.children) yield* child;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"fibonacci\", () => eq([...takeGen(fibonacci(), 8)], [0, 1, 1, 2, 3, 5, 8, 13]));\ntest(\"Lazy pipeline\", () => { const evensSquared = mapGen(filterGen(fibonacci(), (n) => n % 2 === 0), (n) => n * n); eq([...takeGen(evensSquared, 4)], [0, 4, 64, 1156]); });\ntest(\"chunk\", () => eq([...chunk([1, 2, 3, 4, 5], 2)], [[1, 2], [3, 4], [5]]));\ntest(\"Tree\", () => { const t = new Tree(\"root\", [new Tree(\"a\", [new Tree(\"a1\")]), new Tree(\"b\")]); eq([...t], [\"root\", \"a\", \"a1\", \"b\"]); assert(source.includes(\"yield*\"), \"Use yield*.\"); });\ntest(\"Generators\", () => assert((source.match(/function\\*/g) ?? []).length >= 5, \"Write the functions as generators (function*).\"));\n"
+  },
+  "review": [
+    {
+      "id": "generators-1",
+      "prompt": "What does this print?",
+      "code": "function* g() {\n  yield 1;\n  yield 2;\n  return 3;\n}\nconsole.log([...g()]);",
+      "options": [
+        "[ 1, 2 ]",
+        "[ 1, 2, 3 ]",
+        "[ 3 ]",
+        "[]"
+      ],
+      "answer": 0,
+      "explanation": "Spread ignores the returned value (done: true).",
+      "checkOutput": true
+    },
+    {
+      "id": "generators-2",
+      "prompt": "What does this print?",
+      "code": "function* g() {\n  const x = yield 1;\n  yield x * 10;\n}\nconst it = g();\nit.next();\nconsole.log(it.next(5).value);",
+      "options": [
+        "50",
+        "10",
+        "NaN",
+        "5"
+      ],
+      "answer": 0,
+      "explanation": "The value passed to next(5) becomes the result of the paused yield.",
+      "checkOutput": true
+    }
+  ]
+}

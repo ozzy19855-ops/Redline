@@ -1,0 +1,51 @@
+{
+  "id": "references-deep",
+  "moduleId": "cpp-pointers",
+  "order": 35,
+  "title": "References in Depth",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# References everywhere\n\nA reference is another name for an existing object:\n\n```cpp\nint x = 1;\nint& r = x;     // r IS x\nr = 5;          // x is 5\n```\n\nReturning a reference lets callers change something inside your object:\n\n```cpp\nint& at(std::vector<int>& v, size_t i) { return v[i]; }\nat(v, 0) = 99;\n```\n\n**Never return a reference to a local variable**: it's destroyed when the function returns, leaving a *dangling reference*.\n\nRange-for with `auto&`, `const std::string&` parameters and `std::swap` all rely on references.\n",
+  "taskDescription": "1. `int& biggest(std::vector<int>& v)` returns a reference to the largest element, so callers can change it\n2. `std::string& longestName(std::vector<std::string>& names)` the same for the longest string\n3. `void capAll(std::vector<int>& v, int cap)` lowers every value above `cap` to `cap`, using `biggest` repeatedly **or** a loop\n",
+  "checklist": [
+    "biggest returns a reference",
+    "longestName",
+    "capAll"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nint biggest(std::vector<int>& v) {\n    return v[0];\n}\n\nstd::string longestName(std::vector<std::string>& names) {\n    return names[0];\n}\n\nvoid capAll(std::vector<int>& v, int cap) {\n}\n",
+  "hints": [
+    "Keep track of the index of the biggest, then `return v[best];`."
+  ],
+  "solutionCode": "#include <string>\n#include <vector>\n\nint& biggest(std::vector<int>& v) {\n    size_t best = 0;\n    for (size_t i = 1; i < v.size(); i++) {\n        if (v[i] > v[best]) best = i;\n    }\n    return v[best];\n}\n\nstd::string& longestName(std::vector<std::string>& names) {\n    size_t best = 0;\n    for (size_t i = 1; i < names.size(); i++) {\n        if (names[i].size() > names[best].size()) best = i;\n    }\n    return names[best];\n}\n\nvoid capAll(std::vector<int>& v, int cap) {\n    for (auto& x : v) {\n        if (x > cap) x = cap;\n    }\n}\n",
+  "validation": {
+    "testCode": "TEST(\"biggest\") { std::vector<int> v = {3, 11, 7}; biggest(v) = 0; EQ(v, std::vector<int>{3, 0, 7}); }\nTEST(\"longestName\") { std::vector<std::string> n = {\"Al\", \"Grace\", \"Bo\"}; longestName(n) += \"!\"; EQ(n[1], \"Grace!\"); }\nTEST(\"capAll\") { std::vector<int> v = {5, 50, 500}; capAll(v, 40); EQ(v, std::vector<int>{5, 40, 40}); }\n"
+  },
+  "review": [
+    {
+      "id": "references-deep-1",
+      "prompt": "What does this print?",
+      "code": "int a = 1, b = 2;\nint& r = a;\nr = b;\nr = 9;\nstd::cout << a << b;",
+      "options": [
+        "92",
+        "19",
+        "29",
+        "99"
+      ],
+      "answer": 0,
+      "explanation": "r = b copies 2 into a; a reference can't be re-pointed. Then a = 9.",
+      "checkOutput": true
+    },
+    {
+      "id": "references-deep-2",
+      "prompt": "Why is returning a reference to a local variable a bug?",
+      "options": [
+        "It's slow",
+        "The local is destroyed when the function returns",
+        "References can't be returned",
+        "It copies the value"
+      ],
+      "answer": 1,
+      "explanation": "The reference would dangle."
+    }
+  ]
+}

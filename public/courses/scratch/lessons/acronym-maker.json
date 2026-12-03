@@ -1,0 +1,42 @@
+{
+  "id": "acronym-maker",
+  "moduleId": "text-codes",
+  "order": 59,
+  "title": "Acronym Maker",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# First letters\n\nAn **acronym** takes the first letter of each word: *portable network graphics* → *png*.\n\nA letter starts a word when it's the very first letter, or when the letter **before** it is a space:\n\n```\nset [acronym] to (letter (1) of (answer))\nset [i] to (2)\nrepeat ((length of (answer)) - (1))\n  if <<[ ] contains (letter ((i) - (1)) of (answer))?> and <not <[ ] contains (letter (i) of (answer))?>>> then\n    set [acronym] to (join (acronym) (letter (i) of (answer)))\n  end\n  change [i] by (1)\nend\n```\n",
+  "taskDescription": "Ask `Type a phrase`, build the `acronym` and say it for 2 seconds. Assume the phrase starts with a letter.\n\nVariables: `i`, `acronym`.\n",
+  "checklist": [
+    "Start with the first letter",
+    "Spot letters after spaces",
+    "Say the acronym"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Start i at 2.",
+    "Combine the two conditions with `and` and `not`.",
+    "`letter ((i) - (1))` is the letter before."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Type a phrase\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-acronym\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}, \"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"operator_length\", \"inputs\": {\"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_and\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"operator_contains\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \" \"}}}, \"STRING2\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}}}, \"OPERAND2\": {\"block\": {\"type\": \"operator_not\", \"inputs\": {\"OPERAND\": {\"block\": {\"type\": \"operator_contains\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \" \"}}}, \"STRING2\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}}}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-acronym\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-acronym\"}}}}, \"STRING2\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-acronym\"}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"i\", \"id\": \"var-i\", \"type\": \"\"}, {\"name\": \"acronym\", \"id\": \"var-acronym\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"png\", () => assert(run({ answers: [\"portable network graphics\"] }).said.includes(\"png\"), \"portable network graphics → png\"));\ntest(\"asap\", () => assert(run({ answers: [\"as soon as possible\"] }).said.includes(\"asap\"), \"as soon as possible → asap\"));\ntest(\"Extra spaces\", () => assert(String(run({ answers: [\"world  wide web\"] }).vars.acronym) === \"www\", \"Double spaces shouldn't add blanks.\"));\n",
+    "stdin": [
+      "portable network graphics"
+    ]
+  },
+  "review": [
+    {
+      "id": "acronym-maker-1",
+      "prompt": "When does a letter start a new word?",
+      "options": [
+        "When it's a vowel",
+        "When it's first, or the letter before it is a space",
+        "When it's a capital",
+        "Every 5 letters"
+      ],
+      "answer": 1,
+      "explanation": "Spaces separate words."
+    }
+  ]
+}

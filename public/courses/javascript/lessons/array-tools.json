@@ -1,0 +1,57 @@
+{
+  "id": "array-tools",
+  "moduleId": "js-arrays",
+  "order": 52,
+  "title": "slice, splice, indexOf & friends",
+  "xpReward": 20,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Array toolkit\n\n```js\nconst nums = [5, 8, 2, 8, 9];\nnums.includes(8);       // true\nnums.indexOf(8);        // 1   (first position; -1 if missing)\nnums.lastIndexOf(8);    // 3\nnums.slice(1, 3);       // [8, 2]  copy part. The original is unchanged\nnums.slice(-2);         // [8, 9]\nnums.join(\" | \");       // \"5 | 8 | 2 | 8 | 9\"\nnums.concat([1, 2]);    // a new, combined array\n[...nums].reverse();    // copy, then reverse (reverse changes the array it's called on)\n\nnums.splice(1, 2);          // removes 2 items from index 1 → returns [8, 2]\nnums.splice(1, 0, \"new\");   // inserts without removing\n```\n\n**`slice`** copies and is safe. **`splice`** changes the array in place.\n",
+  "taskDescription": "1. `middle(arr)` returns a **new** array without the first and last items (don't change `arr`)\n2. `insertAt(arr, index, value)` returns a **new** array with `value` inserted at `index`\n3. `removeAll(arr, value)` removes **every** copy of `value` from `arr` in place, and returns how many were removed\n4. `toSentence(words)` turns `[\"a\", \"b\", \"c\"]` into `\"a, b and c\"`, `[\"a\"]` into `\"a\"` and `[]` into `\"\"`\n",
+  "checklist": [
+    "middle doesn't change arr",
+    "insertAt returns a copy",
+    "removeAll in place",
+    "toSentence"
+  ],
+  "starterCode": "function middle(arr) {\n\n}\n\nfunction insertAt(arr, index, value) {\n\n}\n\nfunction removeAll(arr, value) {\n\n}\n\nfunction toSentence(words) {\n\n}\n",
+  "hints": [
+    "`arr.slice(1, -1)`",
+    "`[...arr.slice(0, index), value, ...arr.slice(index)]`",
+    "removeAll: `while (arr.includes(value)) { arr.splice(arr.indexOf(value), 1); count++; }`",
+    "toSentence: join everything but the last with `\", \"`, then add `\" and \"` + the last word."
+  ],
+  "solutionCode": "function middle(arr) {\n  return arr.slice(1, -1);\n}\n\nfunction insertAt(arr, index, value) {\n  return [...arr.slice(0, index), value, ...arr.slice(index)];\n}\n\nfunction removeAll(arr, value) {\n  let count = 0;\n  while (arr.includes(value)) {\n    arr.splice(arr.indexOf(value), 1);\n    count++;\n  }\n  return count;\n}\n\nfunction toSentence(words) {\n  if (words.length <= 1) return words.join(\"\");\n  return `${words.slice(0, -1).join(\", \")} and ${words.at(-1)}`;\n}\n",
+  "validation": {
+    "testCode": "test(\"middle\", () => { const a = [1, 2, 3, 4]; eq(middle(a), [2, 3]); eq(a, [1, 2, 3, 4], \"The original array\"); });\ntest(\"insertAt\", () => { const a = [\"a\", \"c\"]; eq(insertAt(a, 1, \"b\"), [\"a\", \"b\", \"c\"]); eq(a, [\"a\", \"c\"], \"The original array\"); });\ntest(\"removeAll\", () => { const a = [1, 2, 1, 3, 1]; eq(removeAll(a, 1), 3); eq(a, [2, 3]); eq(removeAll(a, 9), 0); });\ntest(\"toSentence\", () => { eq(toSentence([\"a\", \"b\", \"c\"]), \"a, b and c\"); eq(toSentence([\"x\", \"y\"]), \"x and y\"); eq(toSentence([\"a\"]), \"a\"); eq(toSentence([]), \"\"); });\n"
+  },
+  "review": [
+    {
+      "id": "array-tools-1",
+      "prompt": "What does this print?",
+      "code": "const a = [1, 2, 3, 4, 5];\nconst b = a.slice(1, 3);\nconsole.log(b, a.length);",
+      "options": [
+        "[ 2, 3 ] 5",
+        "[ 2, 3, 4 ] 5",
+        "[ 2, 3 ] 3",
+        "[ 1, 2 ] 5"
+      ],
+      "answer": 0,
+      "explanation": "slice copies from index 1 up to (not including) 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "array-tools-2",
+      "prompt": "What does this print?",
+      "code": "const a = [\"a\", \"b\", \"c\"];\na.splice(1, 1, \"X\", \"Y\");\nconsole.log(a.join(\"\"));",
+      "options": [
+        "aXYc",
+        "aXc",
+        "XYbc",
+        "abXYc"
+      ],
+      "answer": 0,
+      "explanation": "splice removes \"b\" and inserts X and Y in its place.",
+      "checkOutput": true
+    }
+  ]
+}

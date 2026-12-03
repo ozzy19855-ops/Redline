@@ -1,0 +1,57 @@
+{
+  "id": "bitwise-operators",
+  "moduleId": "bits-bytes",
+  "order": 237,
+  "title": "Bitwise Operators",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Working on individual bits\n\n| Operator | Meaning | Example |\n|---|---|---|\n| `&` | AND: 1 where both are 1 | `0b1100 & 0b1010` → `0b1000` |\n| `\\|` | OR: 1 where either is 1 | `0b1100 \\| 0b1010` → `0b1110` |\n| `^` | XOR: 1 where they differ | `0b1100 ^ 0b1010` → `0b0110` |\n| `~` | NOT: flip every bit | `~5` → `-6` |\n| `<<` | shift left (× 2 each step) | `1 << 3` → `8` |\n| `>>` | shift right (÷ 2 each step) | `20 >> 2` → `5` |\n\n`n & 1` is 1 for odd numbers. `n & (n - 1) == 0` is true for powers of two.\n",
+  "taskDescription": "Using bitwise operators only (no `%`, `**` or `bin`):\n\n1. `is_odd(n)`\n2. `is_power_of_two(n)` (for n ≥ 1)\n3. `count_bits(n)` counts the 1 bits in a non-negative number, using `&` and `>>` in a loop\n4. `swap(a, b)` returns `(b, a)` using XOR tricks (no temporary variable)\n",
+  "checklist": [
+    "is_odd",
+    "is_power_of_two",
+    "count_bits",
+    "swap",
+    "No % or **"
+  ],
+  "starterCode": "def is_odd(n):\n    pass\n",
+  "hints": [
+    "`n & 1 == 1`",
+    "`n & (n - 1) == 0`",
+    "XOR swap: `a ^= b; b ^= a; a ^= b`"
+  ],
+  "solutionCode": "def is_odd(n):\n    return n & 1 == 1\n\ndef is_power_of_two(n):\n    return n > 0 and n & (n - 1) == 0\n\ndef count_bits(n):\n    count = 0\n    while n:\n        count += n & 1\n        n >>= 1\n    return count\n\ndef swap(a, b):\n    a ^= b\n    b ^= a\n    a ^= b\n    return a, b\n",
+  "validation": {
+    "testCode": "def test_odd():\n    \"\"\"is_odd\"\"\"\n    assert [is_odd(n) for n in (0, 1, 2, 7, -3)] == [False, True, False, True, True]\n\ndef test_power():\n    \"\"\"is_power_of_two\"\"\"\n    assert [n for n in range(1, 70) if is_power_of_two(n)] == [1, 2, 4, 8, 16, 32, 64]\n\ndef test_bits():\n    \"\"\"count_bits\"\"\"\n    assert count_bits(0) == 0 and count_bits(255) == 8 and count_bits(1 << 40) == 1\n\ndef test_swap():\n    \"\"\"swap\"\"\"\n    assert swap(3, 9) == (9, 3)\n\ndef test_no_arith():\n    \"\"\"Bitwise only\"\"\"\n    assert \"%\" not in CODE and \"**\" not in CODE and \"bin(\" not in CODE\n"
+  },
+  "review": [
+    {
+      "id": "bitwise-operators-1",
+      "prompt": "What does this print?",
+      "code": "print(6 & 3, 6 | 3, 6 ^ 3)",
+      "options": [
+        "2 7 5",
+        "9 7 5",
+        "2 5 7",
+        "1 7 4"
+      ],
+      "answer": 0,
+      "explanation": "110 & 011 = 010, | = 111, ^ = 101.",
+      "checkOutput": true
+    },
+    {
+      "id": "bitwise-operators-2",
+      "prompt": "What does this print?",
+      "code": "print(1 << 4)",
+      "options": [
+        "4",
+        "5",
+        "16",
+        "8"
+      ],
+      "answer": 2,
+      "explanation": "Shifting left 4 doubles 4 times.",
+      "checkOutput": true
+    }
+  ]
+}

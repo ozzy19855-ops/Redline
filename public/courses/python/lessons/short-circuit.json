@@ -1,0 +1,55 @@
+{
+  "id": "short-circuit",
+  "moduleId": "decisions-deep",
+  "order": 25,
+  "title": "and / or Return Values",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# and and or don't just give True/False\n\n`or` returns the **first truthy** value (or the last one):\n\n```python\nname = \"\" or \"Guest\"       # 'Guest'\nport = 0 or 8080           # 8080 (careful: 0 is falsy!)\n```\n\n`and` returns the **first falsy** value (or the last one):\n\n```python\nuser and user.name         # only reads .name if user isn't None\n```\n\nThey also **short-circuit**: `or` stops at the first truthy value, `and` stops at the first falsy one, so the rest isn't even run.\n\n```python\ndef boom():\n    raise ValueError\nTrue or boom()   # fine, boom() never runs\n```\n",
+  "taskDescription": "1. `display_name(name)` returns the name, or `\"Guest\"` for `\"\"` or `None` (one line with `or`)\n2. `first_truthy(values)` returns the first truthy item in the list, or `None` if there isn't one\n3. `safe_upper(s)` returns `s.upper()`, but returns `None` unchanged without crashing (use `and`)\n",
+  "checklist": [
+    "display_name with or",
+    "first_truthy",
+    "safe_upper with and"
+  ],
+  "starterCode": "def display_name(name):\n    pass\n\ndef first_truthy(values):\n    pass\n\ndef safe_upper(s):\n    pass\n",
+  "hints": [
+    "`return name or \"Guest\"`",
+    "Loop and `return v` when `if v:`",
+    "`return s and s.upper()`"
+  ],
+  "solutionCode": "def display_name(name):\n    return name or \"Guest\"\n\ndef first_truthy(values):\n    for v in values:\n        if v:\n            return v\n    return None\n\ndef safe_upper(s):\n    return s and s.upper()\n",
+  "validation": {
+    "testCode": "def test_display():\n    \"\"\"display_name\"\"\"\n    assert [display_name(\"Ada\"), display_name(\"\"), display_name(None)] == [\"Ada\", \"Guest\", \"Guest\"]\n    assert \" or \" in CODE\n\ndef test_first_truthy():\n    \"\"\"first_truthy\"\"\"\n    assert first_truthy([0, \"\", None, \"x\", 5]) == \"x\" and first_truthy([0, []]) is None\n\ndef test_safe_upper():\n    \"\"\"safe_upper\"\"\"\n    assert safe_upper(\"hi\") == \"HI\" and safe_upper(None) is None\n    assert \" and \" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "short-circuit-1",
+      "prompt": "What does this print?",
+      "code": "print(0 or \"\" or \"x\")",
+      "options": [
+        "0",
+        "''",
+        "x",
+        "True"
+      ],
+      "answer": 2,
+      "explanation": "The first truthy value.",
+      "checkOutput": true
+    },
+    {
+      "id": "short-circuit-2",
+      "prompt": "What does this print?",
+      "code": "print(3 and 0 and 5)",
+      "options": [
+        "3",
+        "0",
+        "5",
+        "False"
+      ],
+      "answer": 1,
+      "explanation": "and returns the first falsy value.",
+      "checkOutput": true
+    }
+  ]
+}

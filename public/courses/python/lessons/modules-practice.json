@@ -1,0 +1,51 @@
+{
+  "id": "modules-practice",
+  "moduleId": "modules-packages",
+  "order": 96,
+  "title": "Practice: A Plugin Loader",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Loading modules by name\n\n`importlib.import_module(\"name\")` imports a module from a string, so a program can discover and load **plugins** at runtime:\n\n```python\nimport importlib\nmod = importlib.import_module(\"plugins.hello\")\nmod.run()\n```\n\nCombine it with `os.listdir` to load every `.py` file in a folder. `getattr(mod, \"run\", None)` safely checks whether a module has the function you expect.\n",
+  "taskDescription": "1. Create a package `plugins_pkg` with an empty `__init__.py` and three plugin files: `upper.py` (`def run(s): return s.upper()`), `reverse.py` (`def run(s): return s[::-1]`) and `broken.py` (no `run` function)\n2. `load_plugins(package)` imports every module in the package folder (skipping `__init__`), and returns a dict of `name → run function` for those that have a callable `run`, sorted by name\n3. `apply_all(text)` runs every plugin on `text` in name order, feeding each result into the next\n",
+  "checklist": [
+    "Plugin files",
+    "load_plugins",
+    "Skips modules without run",
+    "apply_all"
+  ],
+  "starterCode": "import os\nimport importlib\nimport sys\n\ndef forget(name):\n    for loaded in list(sys.modules):\n        if loaded == name or loaded.startswith(name + \".\"):\n            del sys.modules[loaded]\n\nos.makedirs(\"plugins_pkg\", exist_ok=True)\nforget(\"plugins_pkg\")\n\ndef write(path, text):\n    with open(path, \"w\") as f:\n        f.write(text)\n",
+  "hints": [
+    "`for file in sorted(os.listdir(package)): if file.endswith(\".py\") and file != \"__init__.py\"`",
+    "`mod = importlib.import_module(f\"{package}.{file[:-3]}\")` then `fn = getattr(mod, \"run\", None)`"
+  ],
+  "solutionCode": "import os\nimport importlib\nimport sys\n\ndef forget(name):\n    for loaded in list(sys.modules):\n        if loaded == name or loaded.startswith(name + \".\"):\n            del sys.modules[loaded]\n\nos.makedirs(\"plugins_pkg\", exist_ok=True)\nforget(\"plugins_pkg\")\n\ndef write(path, text):\n    with open(path, \"w\") as f:\n        f.write(text)\n\nwrite(\"plugins_pkg/__init__.py\", \"\")\nwrite(\"plugins_pkg/upper.py\", \"def run(s):\\n    return s.upper()\\n\")\nwrite(\"plugins_pkg/reverse.py\", \"def run(s):\\n    return s[::-1]\\n\")\nwrite(\"plugins_pkg/broken.py\", \"NAME = 'broken'\\n\")\nimportlib.invalidate_caches()\n\ndef load_plugins(package):\n    found = {}\n    for file in sorted(os.listdir(package)):\n        if file.endswith(\".py\") and file != \"__init__.py\":\n            mod = importlib.import_module(f\"{package}.{file[:-3]}\")\n            fn = getattr(mod, \"run\", None)\n            if callable(fn):\n                found[file[:-3]] = fn\n    return found\n\ndef apply_all(text):\n    for fn in load_plugins(\"plugins_pkg\").values():\n        text = fn(text)\n    return text\n",
+  "validation": {
+    "testCode": "import os as _os\n\ndef test_files():\n    \"\"\"Plugin files\"\"\"\n    assert all(_os.path.exists(f\"plugins_pkg/{f}.py\") for f in (\"__init__\", \"upper\", \"reverse\", \"broken\"))\n\ndef test_load():\n    \"\"\"load_plugins\"\"\"\n    plugins = load_plugins(\"plugins_pkg\")\n    assert list(plugins) == [\"reverse\", \"upper\"] and plugins[\"upper\"](\"a\") == \"A\"\n    assert \"import_module(\" in CODE\n\ndef test_skip():\n    \"\"\"Skips modules without run\"\"\"\n    assert \"broken\" not in load_plugins(\"plugins_pkg\")\n\ndef test_apply():\n    \"\"\"apply_all\"\"\"\n    assert apply_all(\"abc\") == \"CBA\"\n"
+  },
+  "review": [
+    {
+      "id": "modules-practice-1",
+      "prompt": "What does importlib.import_module take?",
+      "options": [
+        "A file object",
+        "A module name as a string",
+        "A path only",
+        "A class"
+      ],
+      "answer": 1,
+      "explanation": "Import by name at runtime."
+    },
+    {
+      "id": "modules-practice-2",
+      "prompt": "Why use getattr(mod, 'run', None)?",
+      "options": [
+        "Speed",
+        "It returns None instead of raising if the module has no run",
+        "It runs the function",
+        "It's required"
+      ],
+      "answer": 1,
+      "explanation": "Safe lookup."
+    }
+  ]
+}

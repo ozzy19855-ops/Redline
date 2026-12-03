@@ -1,0 +1,51 @@
+{
+  "id": "drop-trait",
+  "moduleId": "rust-smart-pointers",
+  "order": 65,
+  "title": "Drop & RAII",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Cleanup that always runs\n\nImplement `Drop` to run code when a value is destroyed, closing files, releasing locks, logging:\n\n```rust\nstruct Guard(&'static str);\nimpl Drop for Guard {\n    fn drop(&mut self) { println!(\"releasing {}\", self.0); }\n}\n\n{\n    let _g = Guard(\"lock\");\n    // ... use the resource\n}   // \"releasing lock\" — even on early return or panic\n```\n\nValues are dropped in **reverse** order of creation. `drop(x)` ends a value early. This pattern (RAII) is why Rust rarely needs `finally` blocks.\n",
+  "taskDescription": "Write `struct Tracker<'a> { name: String, log: &'a RefCell<Vec<String>> }` that pushes `\"open <name>\"` when created via `fn new(name: &str, log: &'a RefCell<Vec<String>>) -> Self` and `\"close <name>\"` in `Drop`.\n\nThen `fn demo(log: &RefCell<Vec<String>>)` creates A, then B inside an inner block, then C, then explicitly `drop`s A before the end. The log should be: open A, open B, close B, open C, close A, close C.\n",
+  "checklist": [
+    "new logs open",
+    "Drop logs close",
+    "demo order"
+  ],
+  "starterCode": "use std::cell::RefCell;\n\nstruct Tracker<'a> {\n    name: String,\n    log: &'a RefCell<Vec<String>>,\n}\n\nfn demo(log: &RefCell<Vec<String>>) {\n}\n",
+  "hints": [
+    "`impl Drop for Tracker<'_> { fn drop(&mut self) { self.log.borrow_mut().push(format!(\"close {}\", self.name)); } }`"
+  ],
+  "solutionCode": "use std::cell::RefCell;\n\nstruct Tracker<'a> {\n    name: String,\n    log: &'a RefCell<Vec<String>>,\n}\n\nimpl<'a> Tracker<'a> {\n    fn new(name: &str, log: &'a RefCell<Vec<String>>) -> Self {\n        log.borrow_mut().push(format!(\"open {}\", name));\n        Tracker { name: name.to_string(), log }\n    }\n}\n\nimpl Drop for Tracker<'_> {\n    fn drop(&mut self) {\n        self.log.borrow_mut().push(format!(\"close {}\", self.name));\n    }\n}\n\nfn demo(log: &RefCell<Vec<String>>) {\n    let a = Tracker::new(\"A\", log);\n    {\n        let _b = Tracker::new(\"B\", log);\n    }\n    let _c = Tracker::new(\"C\", log);\n    drop(a);\n}\n",
+  "validation": {
+    "testCode": "check!(\"open / close\", { let log = RefCell::new(vec![]); { let _t = Tracker::new(\"X\", &log); eq!(log.borrow().clone(), vec![\"open X\"]); } eq!(log.borrow().clone(), vec![\"open X\", \"close X\"]); });\ncheck!(\"demo\", { let log = RefCell::new(vec![]); demo(&log); eq!(log.borrow().clone(), vec![\"open A\", \"open B\", \"close B\", \"open C\", \"close A\", \"close C\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "drop-trait-1",
+      "prompt": "What does this print?",
+      "code": "struct D(char);\nimpl Drop for D { fn drop(&mut self) { print!(\"{}\", self.0); } }\nlet _a = D('a');\nlet _b = D('b');\nprintln!(\"!\");",
+      "options": [
+        "!\nba",
+        "!\nab",
+        "ab!",
+        "ba!"
+      ],
+      "answer": 0,
+      "explanation": "Dropped at the end of main, in reverse order, after the println.",
+      "checkOutput": true
+    },
+    {
+      "id": "drop-trait-2",
+      "prompt": "When does Drop run?",
+      "options": [
+        "Only when you call drop()",
+        "Whenever the value goes out of scope or is dropped explicitly",
+        "At program exit only",
+        "Never for structs"
+      ],
+      "answer": 1,
+      "explanation": "Guaranteed cleanup."
+    }
+  ]
+}

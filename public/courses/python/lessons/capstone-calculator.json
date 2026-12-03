@@ -1,0 +1,61 @@
+{
+  "id": "capstone-calculator",
+  "moduleId": "functions",
+  "order": 54,
+  "title": "Capstone: Command-Line Calculator",
+  "xpReward": 50,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Putting it all together\n\nReal programs combine everything you've learned: functions, loops, conditions, strings and error handling.\n\nA common shape for an interactive tool is a **read–evaluate–print loop**:\n\n```python\nwhile True:\n    line = input(\"> \").strip()\n    if line == \"quit\":\n        break\n    try:\n        result = handle(line)\n        print(result)\n    except ValueError as err:\n        print(f\"Error: {err}\")\n```\n\nYou can **raise** your own errors to signal a problem:\n\n```python\ndef check(op):\n    if op not in \"+-*/\":\n        raise ValueError(f\"unknown operator {op}\")\n```\n\n`except ValueError as err` gives you the error object, so you can print its message.\n\nKeep logic in small functions and the loop thin, that makes each piece easy to test.\n",
+  "taskDescription": "Build a calculator.\n\n**1.** `calculate(a, op, b)` returns the result of `a op b` for `+`, `-`, `*` and `/`.\n- unknown operator → `raise ValueError(f\"unknown operator {op}\")`\n- dividing by zero → `raise ValueError(\"cannot divide by zero\")`\n\n**2.** A loop that reads lines like `3 + 4` until the user types `quit`:\n- split the line into three parts and convert the numbers with `float()`\n- print `= ` followed by the result formatted with `:g` (so `7.0` shows as `7`)\n- if anything goes wrong (`ValueError`), print `Error: ` and the message\n- a line that isn't exactly three parts → print `Error: use the form 3 + 4`\n",
+  "checklist": [
+    "`calculate` handles + - * /",
+    "`calculate` raises `ValueError` for bad input",
+    "The loop stops on `quit`",
+    "Errors print `Error: ...` instead of crashing"
+  ],
+  "starterCode": "def calculate(a, op, b):\n    pass\n\n\nwhile True:\n    line = input(\"> \").strip()\n    if line == \"quit\":\n        break\n    # Split the line, call calculate and print the result\n",
+  "hints": [
+    "In `calculate`, use `if op == \"+\": return a + b` and so on, with a final `raise ValueError(...)`.",
+    "Check `if b == 0` inside the `/` branch before dividing.",
+    "In the loop: `parts = line.split()`; if `len(parts) != 3` print the form error and `continue`; otherwise `try:` converting and calling `calculate`, then `print(f\"= {result:g}\")`.",
+    "`except ValueError as err: print(f\"Error: {err}\")`: `float(\"abc\")` also raises `ValueError`."
+  ],
+  "solutionCode": "def calculate(a, op, b):\n    if op == \"+\":\n        return a + b\n    if op == \"-\":\n        return a - b\n    if op == \"*\":\n        return a * b\n    if op == \"/\":\n        if b == 0:\n            raise ValueError(\"cannot divide by zero\")\n        return a / b\n    raise ValueError(f\"unknown operator {op}\")\n\n\nwhile True:\n    line = input(\"> \").strip()\n    if line == \"quit\":\n        break\n    parts = line.split()\n    if len(parts) != 3:\n        print(\"Error: use the form 3 + 4\")\n        continue\n    try:\n        result = calculate(float(parts[0]), parts[1], float(parts[2]))\n        print(f\"= {result:g}\")\n    except ValueError as err:\n        print(f\"Error: {err}\")\n",
+  "validation": {
+    "stdin": [
+      "3 + 4",
+      "quit"
+    ],
+    "testCode": "def test_calculate_basic():\n    \"\"\"calculate handles the four operators\"\"\"\n    assert calculate(3, \"+\", 4) == 7\n    assert calculate(10, \"-\", 4) == 6\n    assert calculate(6, \"*\", 7) == 42\n    assert calculate(9, \"/\", 2) == 4.5, \"calculate(9, '/', 2) should be 4.5.\"\n\ndef test_calculate_errors():\n    \"\"\"calculate raises ValueError for bad input\"\"\"\n    for args, expected in [((1, \"^\", 2), \"unknown operator ^\"), ((1, \"/\", 0), \"cannot divide by zero\")]:\n        try:\n            calculate(*args)\n        except ValueError as err:\n            assert str(err) == expected, f\"Expected the message {expected!r}, got {str(err)!r}.\"\n        else:\n            raise AssertionError(f\"calculate{args} should raise ValueError.\")\n\ndef test_session():\n    \"\"\"The loop handles a full session\"\"\"\n    out = run_program([\"3 + 4\", \"10 / 4\", \"2 ^ 3\", \"8 / 0\", \"abc * 2\", \"hello\", \"quit\"])\n    for expected in (\"= 7\", \"= 2.5\", \"Error: unknown operator ^\", \"Error: cannot divide by zero\", \"Error: use the form 3 + 4\"):\n        assert expected in out, f\"Expected to see {expected!r} in the output.\"\n    assert out.count(\"Error:\") == 4, \"Each bad line should print exactly one Error: message.\"\n\ndef test_quit():\n    \"\"\"quit stops the loop\"\"\"\n    out = run_program([\"quit\", \"1 + 1\"])\n    assert \"= 2\" not in out, \"The loop should stop as soon as quit is typed.\"\n"
+  },
+  "review": [
+    {
+      "id": "capstone-calculator-1",
+      "prompt": "What does this print?",
+      "code": "print(f\"{7.0:g} {2.5:g}\")",
+      "options": [
+        "7 2.5",
+        "7.0 2.5",
+        "7 3",
+        "7.00 2.50"
+      ],
+      "answer": 0,
+      "explanation": ":g drops unnecessary trailing zeros.",
+      "checkOutput": true
+    },
+    {
+      "id": "capstone-calculator-2",
+      "prompt": "What does this print?",
+      "code": "try:\n    raise ValueError(\"oops\")\nexcept ValueError as err:\n    print(f\"Error: {err}\")",
+      "options": [
+        "Error: oops",
+        "Error: ValueError",
+        "oops",
+        "Error: err"
+      ],
+      "answer": 0,
+      "explanation": "as err gives you the exception, and str(err) is its message.",
+      "checkOutput": true
+    }
+  ]
+}

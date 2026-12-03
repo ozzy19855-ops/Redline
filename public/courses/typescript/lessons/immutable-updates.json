@@ -1,0 +1,52 @@
+{
+  "id": "immutable-updates",
+  "moduleId": "ts-data",
+  "order": 73,
+  "title": "Immutable Updates",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Changing data without mutating it\n\nMany apps (React, Redux) need **new** objects instead of edited ones. TypeScript helps with `readonly`:\n\n```ts\ntype Todo = Readonly<{ id: number; text: string; done: boolean }>;\ntype State = Readonly<{ todos: readonly Todo[]; filter: \"all\" | \"done\" }>;\n\nfunction toggle(state: State, id: number): State {\n  return {\n    ...state,\n    todos: state.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)),\n  };\n}\n```\n\nAny accidental `state.todos.push(...)` or `t.done = true` is now a type error.\n",
+  "taskDescription": "Using the `Todo` and `State` types above:\n\n1. `addTodo(s: State, text: string): State` (id = highest id + 1, or 1)\n2. `toggle(s: State, id: number): State`\n3. `removeDone(s: State): State`\n4. `visible(s: State): readonly Todo[]` respects the filter\n",
+  "checklist": [
+    "addTodo",
+    "toggle",
+    "removeDone",
+    "visible",
+    "No mutation"
+  ],
+  "starterCode": "type Todo = Readonly<{ id: number; text: string; done: boolean }>;\ntype State = Readonly<{ todos: readonly Todo[]; filter: \"all\" | \"done\" }>;\n",
+  "hints": [
+    "`Math.max(0, ...s.todos.map((t) => t.id)) + 1`",
+    "`{ ...s, todos: [...s.todos, newTodo] }`"
+  ],
+  "solutionCode": "type Todo = Readonly<{ id: number; text: string; done: boolean }>;\ntype State = Readonly<{ todos: readonly Todo[]; filter: \"all\" | \"done\" }>;\n\nfunction addTodo(s: State, text: string): State {\n  const id = Math.max(0, ...s.todos.map((t) => t.id)) + 1;\n  return { ...s, todos: [...s.todos, { id, text, done: false }] };\n}\n\nfunction toggle(s: State, id: number): State {\n  return { ...s, todos: s.todos.map((t) => (t.id === id ? { ...t, done: !t.done } : t)) };\n}\n\nfunction removeDone(s: State): State {\n  return { ...s, todos: s.todos.filter((t) => !t.done) };\n}\n\nfunction visible(s: State): readonly Todo[] {\n  return s.filter === \"done\" ? s.todos.filter((t) => t.done) : s.todos;\n}\n",
+  "validation": {
+    "testCode": "const deepFreeze = (o) => { Object.freeze(o); Object.values(o).forEach((v) => typeof v === \"object\" && v && deepFreeze(v)); return o; };\nconst s0 = deepFreeze({ todos: [], filter: \"all\" });\ntest(\"addTodo\", () => { const s1 = addTodo(addTodo(s0, \"a\"), \"b\"); eq(s1.todos.map((t) => [t.id, t.text, t.done]), [[1, \"a\", false], [2, \"b\", false]]); eq(s0.todos, []); });\ntest(\"toggle and removeDone\", () => { const s1 = deepFreeze(addTodo(addTodo(s0, \"a\"), \"b\")); const s2 = toggle(s1, 1); eq(s2.todos[0].done, true); eq(s1.todos[0].done, false); eq(removeDone(s2).todos.map((t) => t.text), [\"b\"]); });\ntest(\"visible\", () => { const s = toggle(addTodo(addTodo(s0, \"a\"), \"b\"), 2); eq(visible(s).length, 2); eq(visible({ ...s, filter: \"done\" }).map((t) => t.text), [\"b\"]); });\nrejects(`const __s: State = { todos: [], filter: \"all\" }; __s.todos.push({ id: 1, text: \"\", done: false });`, \"todos is a readonly array\");\n"
+  },
+  "review": [
+    {
+      "id": "immutable-updates-1",
+      "prompt": "Why build new objects instead of editing them?",
+      "options": [
+        "Speed",
+        "Change detection and predictable state (e.g. React)",
+        "TypeScript requires it",
+        "Less memory"
+      ],
+      "answer": 1,
+      "explanation": "New references signal a change."
+    },
+    {
+      "id": "immutable-updates-2",
+      "prompt": "What does `readonly Todo[]` prevent?",
+      "options": [
+        "Reading",
+        "push, splice and index assignment",
+        "map",
+        "Spreading"
+      ],
+      "answer": 1,
+      "explanation": "Mutating methods aren't available."
+    }
+  ]
+}

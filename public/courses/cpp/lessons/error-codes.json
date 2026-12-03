@@ -1,0 +1,51 @@
+{
+  "id": "error-codes",
+  "moduleId": "cpp-errors",
+  "order": 70,
+  "title": "Error Codes & Validation",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Validating real input\n\nReal programs validate everything that comes from outside. A tidy approach:\n\n1. Define what can go wrong as an `enum class`\n2. Return `std::expected<Result, Error>` from each parsing step\n3. Collect **all** problems when the user needs a full report (like a form)\n\n```cpp\nenum class FieldError { Missing, TooShort, Invalid };\n\nstruct Issue { std::string field; FieldError error; };\nstd::vector<Issue> validate(const Form& f);   // empty means valid\n```\n\nKeep validation separate from the code that uses the data, so it can be tested on its own.\n",
+  "taskDescription": "Validate sign-up forms: `struct SignUp { std::string username, email, age; };`\n\n`std::vector<std::string> validate(const SignUp& s)` returns **every** problem, in this order, as messages:\n\n- username: `\"username: missing\"` if empty, else `\"username: too short\"` if under 3 characters, else `\"username: invalid\"` unless only letters, digits and `_`\n- email: `\"email: missing\"`, else `\"email: invalid\"` unless it has exactly one `@` with text on both sides and a `.` after the `@`\n- age: `\"age: missing\"`, else `\"age: invalid\"` unless it's a whole number 13–120 (parse with `std::from_chars`)\n\nA valid form returns an empty vector.\n",
+  "checklist": [
+    "Username rules",
+    "Email rules",
+    "Age rules",
+    "Reports every problem"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nstruct SignUp {\n    std::string username, email, age;\n};\n",
+  "hints": [
+    "Write small helpers like `bool validEmail(const std::string& e)` and call them from validate.",
+    "For the email: `auto at = e.find('@'); at != npos && at > 0 && e.find('@', at + 1) == npos && e.find('.', at) != npos && e.back() != '@'`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <cctype>\n#include <charconv>\n#include <string>\n#include <vector>\n\nstruct SignUp {\n    std::string username, email, age;\n};\n\nbool validUsername(const std::string& u) {\n    return std::all_of(u.begin(), u.end(), [](char c) { return std::isalnum(static_cast<unsigned char>(c)) || c == '_'; });\n}\n\nbool validEmail(const std::string& e) {\n    auto at = e.find('@');\n    if (at == std::string::npos || at == 0 || at == e.size() - 1) return false;\n    if (e.find('@', at + 1) != std::string::npos) return false;\n    auto dot = e.find('.', at);\n    return dot != std::string::npos && dot != at + 1 && dot != e.size() - 1;\n}\n\nbool validAge(const std::string& a) {\n    int value = 0;\n    auto [ptr, ec] = std::from_chars(a.data(), a.data() + a.size(), value);\n    return ec == std::errc() && ptr == a.data() + a.size() && value >= 13 && value <= 120;\n}\n\nstd::vector<std::string> validate(const SignUp& s) {\n    std::vector<std::string> issues;\n    if (s.username.empty()) issues.push_back(\"username: missing\");\n    else if (s.username.size() < 3) issues.push_back(\"username: too short\");\n    else if (!validUsername(s.username)) issues.push_back(\"username: invalid\");\n\n    if (s.email.empty()) issues.push_back(\"email: missing\");\n    else if (!validEmail(s.email)) issues.push_back(\"email: invalid\");\n\n    if (s.age.empty()) issues.push_back(\"age: missing\");\n    else if (!validAge(s.age)) issues.push_back(\"age: invalid\");\n    return issues;\n}\n",
+  "validation": {
+    "testCode": "using V = std::vector<std::string>;\nTEST(\"Valid\") { EQ(validate({\"ada_99\", \"ada@example.com\", \"36\"}), V{}); }\nTEST(\"Username\") { EQ(validate({\"\", \"a@b.co\", \"20\"}), V{\"username: missing\"}); EQ(validate({\"ab\", \"a@b.co\", \"20\"}), V{\"username: too short\"}); EQ(validate({\"bad name\", \"a@b.co\", \"20\"}), V{\"username: invalid\"}); }\nTEST(\"Email\") { EQ(validate({\"ada\", \"\", \"20\"}), V{\"email: missing\"}); EQ(validate({\"ada\", \"a@@b.co\", \"20\"}), V{\"email: invalid\"}); EQ(validate({\"ada\", \"@b.co\", \"20\"}), V{\"email: invalid\"}); EQ(validate({\"ada\", \"a@bco\", \"20\"}), V{\"email: invalid\"}); }\nTEST(\"Age\") { EQ(validate({\"ada\", \"a@b.co\", \"12\"}), V{\"age: invalid\"}); EQ(validate({\"ada\", \"a@b.co\", \"2x\"}), V{\"age: invalid\"}); EQ(validate({\"ada\", \"a@b.co\", \"\"}), V{\"age: missing\"}); }\nTEST(\"Every problem\") { EQ(validate({\"x\", \"nope\", \"200\"}), V{\"username: too short\", \"email: invalid\", \"age: invalid\"}); }\n"
+  },
+  "review": [
+    {
+      "id": "error-codes-1",
+      "prompt": "Why return all problems instead of stopping at the first?",
+      "options": [
+        "It's faster",
+        "Users can fix everything in one go",
+        "It's required",
+        "Fewer lines of code"
+      ],
+      "answer": 1,
+      "explanation": "A full report is friendlier for forms."
+    },
+    {
+      "id": "error-codes-2",
+      "prompt": "Why use enum class instead of a plain enum?",
+      "options": [
+        "Speed",
+        "Its names are scoped and don't convert silently to int",
+        "It's shorter",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Err::Empty can't clash or mix with numbers."
+    }
+  ]
+}

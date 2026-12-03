@@ -1,0 +1,55 @@
+{
+  "id": "operator-module",
+  "moduleId": "functools-more",
+  "order": 147,
+  "title": "The operator Module",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Ready-made small functions\n\nInstead of writing tiny lambdas, `operator` has them ready:\n\n```python\nfrom operator import itemgetter, attrgetter, add, mul\n\nsorted(rows, key=itemgetter(\"age\"))        # like lambda r: r[\"age\"]\nsorted(rows, key=itemgetter(\"city\", \"age\"))  # several keys at once\nsorted(people, key=attrgetter(\"name\"))     # like lambda p: p.name\nfunctools.reduce(mul, [1, 2, 3, 4])        # 24\n```\n\nThey're a little faster than lambdas and say clearly what they do.\n",
+  "taskDescription": "Use `operator` (no lambdas):\n\n1. `sort_rows(rows)` sorts dicts by `\"team\"`, then `\"score\"`\n2. `names(people)` returns the `name` attributes of objects sorted by `name`, using `attrgetter`\n3. `product(nums)` multiplies all numbers using `reduce` and `operator.mul` (`1` for an empty list)\n",
+  "checklist": [
+    "sort_rows",
+    "names",
+    "product",
+    "No lambdas"
+  ],
+  "starterCode": "from functools import reduce\nfrom operator import itemgetter, attrgetter, mul\n",
+  "hints": [
+    "`sorted(rows, key=itemgetter(\"team\", \"score\"))`",
+    "`reduce(mul, nums, 1)`"
+  ],
+  "solutionCode": "from functools import reduce\nfrom operator import itemgetter, attrgetter, mul\n\ndef sort_rows(rows):\n    return sorted(rows, key=itemgetter(\"team\", \"score\"))\n\ndef names(people):\n    return [p.name for p in sorted(people, key=attrgetter(\"name\"))]\n\ndef product(nums):\n    return reduce(mul, nums, 1)\n",
+  "validation": {
+    "testCode": "from types import SimpleNamespace as NS\n\ndef test_sort_rows():\n    \"\"\"sort_rows\"\"\"\n    rows = [{\"team\": \"b\", \"score\": 1}, {\"team\": \"a\", \"score\": 9}, {\"team\": \"a\", \"score\": 2}]\n    assert sort_rows(rows) == [{\"team\": \"a\", \"score\": 2}, {\"team\": \"a\", \"score\": 9}, {\"team\": \"b\", \"score\": 1}]\n\ndef test_names():\n    \"\"\"names\"\"\"\n    assert names([NS(name=\"Cy\"), NS(name=\"Ada\")]) == [\"Ada\", \"Cy\"]\n\ndef test_product():\n    \"\"\"product\"\"\"\n    assert product([1, 2, 3, 4]) == 24 and product([]) == 1\n\ndef test_no_lambda():\n    \"\"\"No lambdas\"\"\"\n    assert \"lambda\" not in CODE\n"
+  },
+  "review": [
+    {
+      "id": "operator-module-1",
+      "prompt": "What does this print?",
+      "code": "from operator import itemgetter\nprint(itemgetter(1)(['a', 'b', 'c']))",
+      "options": [
+        "a",
+        "b",
+        "c",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "Gets index 1.",
+      "checkOutput": true
+    },
+    {
+      "id": "operator-module-2",
+      "prompt": "What does this print?",
+      "code": "from operator import itemgetter\nprint(itemgetter(0, 2)('xyz'))",
+      "options": [
+        "('x', 'z')",
+        "xz",
+        "['x', 'z']",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Several keys give a tuple.",
+      "checkOutput": true
+    }
+  ]
+}

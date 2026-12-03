@@ -1,0 +1,50 @@
+{
+  "id": "hello-typescript",
+  "moduleId": "ts-basics",
+  "order": 1,
+  "title": "Hello, TypeScript",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# What is TypeScript?\n\nTypeScript is **JavaScript plus types**. Everything you know from JavaScript still works. TypeScript adds a checker that reads your code *before* it runs and points out mistakes.\n\n```ts\nconst name = \"Ada\";\nconsole.log(name.toUpperCase());   // fine\nconsole.log(name.toUppercase());   // error: caught before running: did you mean 'toUpperCase'?\n```\n\nIn plain JavaScript that typo would only blow up when the line runs. In TypeScript, Redline refuses to run code with **type errors** and tells you the line.\n\nTwo things to remember:\n\n- Types are erased when the code runs. They exist only to catch mistakes.\n- `console.log`, loops, functions and objects work exactly as in JavaScript.\n",
+  "taskDescription": "The code below has two type errors. Fix them so the program prints:\n\n```\nTYPESCRIPT\nLength: 10\n```\n",
+  "checklist": [
+    "Fix toUppercase",
+    "Fix lenght"
+  ],
+  "starterCode": "const word = \"typescript\";\nconsole.log(word.toUppercase());\nconsole.log(\"Length: \" + word.lenght);\n",
+  "hints": [
+    "Methods are case-sensitive: `toUpperCase`.",
+    "It's `length`, not `lenght`."
+  ],
+  "solutionCode": "const word = \"typescript\";\nconsole.log(word.toUpperCase());\nconsole.log(\"Length: \" + word.length);\n",
+  "validation": {
+    "testCode": "test(\"Still uses word\", () => assert(/word\\.toUpperCase\\(\\)/.test(source) && /word\\.length/.test(source), \"Keep using the word variable.\"));\n",
+    "expectedStdout": "TYPESCRIPT\nLength: 10\n"
+  },
+  "review": [
+    {
+      "id": "hello-typescript-1",
+      "prompt": "When does TypeScript report a type error?",
+      "options": [
+        "Only when the broken line runs",
+        "Before the program runs",
+        "Never, it just guesses",
+        "Only in the browser"
+      ],
+      "answer": 1,
+      "explanation": "The checker reads the whole program before running it."
+    },
+    {
+      "id": "hello-typescript-2",
+      "prompt": "What happens to type annotations when the program runs?",
+      "options": [
+        "They become runtime checks",
+        "They are erased",
+        "They slow it down",
+        "They are printed"
+      ],
+      "answer": 1,
+      "explanation": "Types are removed; the result is plain JavaScript."
+    }
+  ]
+}

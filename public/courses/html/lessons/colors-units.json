@@ -1,0 +1,51 @@
+{
+  "id": "colors-units",
+  "moduleId": "css-basics",
+  "order": 19,
+  "title": "Colours & Units",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Colours\n\n```css\ncolor: crimson;                    /* one of ~140 named colours */\ncolor: #dc143c;                    /* hex: red, green, blue */\ncolor: #dc143c80;                  /* hex with alpha (transparency) */\ncolor: rgb(220 20 60);             /* red green blue, 0–255 */\ncolor: rgb(220 20 60 / 50%);       /* with alpha */\ncolor: hsl(348 83% 47%);           /* hue°, saturation, lightness */\n```\n\n`hsl` is the easiest to adjust by hand: change the lightness for a darker or lighter shade.\n\n# Units\n\n| Unit | Relative to |\n|---|---|\n| `px` | a fixed CSS pixel |\n| `%` | the parent's size |\n| `em` | the element's own font size |\n| `rem` | the **root** (`html`) font size, usually 16px |\n| `vw` / `vh` | 1% of the viewport width / height |\n| `ch` | the width of the \"0\" character |\n\nUse `rem` for font sizes and spacing, so everything scales when the user changes their browser's text size.\n",
+  "taskDescription": "With `html { font-size: 16px; }` already set:\n\n1. `.box` is `50%` wide and has a background of `hsl(210 80% 50%)`\n2. `.title` has a font size of `2rem` (that's 32px)\n3. `.small` has a font size of `0.75em`, so inside `.title` it comes out at 24px\n4. `.measure` has `max-width: 60ch`\n5. `.glass` has a background of `rgb(255 255 255 / 50%)`\n",
+  "checklist": [
+    "Percentage width",
+    "hsl colour",
+    "rem size",
+    "em size",
+    "ch and alpha"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Units</title>\n    <style>\n      html {\n        font-size: 16px;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"box\">Box</div>\n    <h1 class=\"title\">Big <span class=\"small\">smaller</span></h1>\n    <p class=\"measure\">A comfortable line length is about sixty characters.</p>\n    <div class=\"glass\">Frosted</div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.small { font-size: 0.75em; }` multiplies the parent's 32px by 0.75."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Units</title>\n    <style>\n      html {\n        font-size: 16px;\n      }\n\n      .box {\n        width: 50%;\n        background-color: hsl(210 80% 50%);\n      }\n\n      .title {\n        font-size: 2rem;\n      }\n\n      .small {\n        font-size: 0.75em;\n      }\n\n      .measure {\n        max-width: 60ch;\n      }\n\n      .glass {\n        background-color: rgb(255 255 255 / 50%);\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"box\">Box</div>\n    <h1 class=\"title\">Big <span class=\"small\">smaller</span></h1>\n    <p class=\"measure\">A comfortable line length is about sixty characters.</p>\n    <div class=\"glass\">Frosted</div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"box\", () => { eq(Math.round(rect(\".box\").width), Math.round(rect(\"body\").width / 2), \".box width\"); eq(css(\".box\", \"background-color\"), rgb(\"hsl(210 80% 50%)\")); });\ntest(\"rem\", () => eq(css(\".title\", \"font-size\"), \"32px\"));\ntest(\"em\", () => eq(css(\".small\", \"font-size\"), \"24px\"));\ntest(\"ch\", () => assert(/60ch/.test(source) && px(\".measure\", \"max-width\") > 300, \"Set max-width: 60ch on .measure.\"));\ntest(\"alpha\", () => eq(css(\".glass\", \"background-color\"), \"rgba(255, 255, 255, 0.5)\"));\n"
+  },
+  "review": [
+    {
+      "id": "colors-units-1",
+      "prompt": "With html at 16px, what is 1.5rem?",
+      "options": [
+        "15px",
+        "24px",
+        "16px",
+        "1.5px"
+      ],
+      "answer": 1,
+      "explanation": "1.5 × 16 = 24."
+    },
+    {
+      "id": "colors-units-2",
+      "prompt": "What is em relative to?",
+      "options": [
+        "The root font size",
+        "The element's own font size (inherited from its parent)",
+        "The viewport",
+        "The screen DPI"
+      ],
+      "answer": 1,
+      "explanation": "em scales with the current font size."
+    }
+  ]
+}

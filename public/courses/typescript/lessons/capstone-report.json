@@ -1,0 +1,53 @@
+{
+  "id": "capstone-report",
+  "moduleId": "ts-capstone",
+  "order": 80,
+  "title": "Capstone 5: The Report",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Putting it all together\n\nThe final piece is a **summary report**. It shows that well-typed data makes reporting straightforward:\n\n```\nTasks: 4 (1 done, 25%)\ntodo: 2 | doing: 1 | done: 1\nHigh priority open: Fix bug\nOverdue: Buy milk\nTags: home(2) urgent(1) work(2)\n```\n\nUse what you've learnt: `Record<Status, number>` for the counts, a `Map` for tags, and `filter` with types flowing through.\n",
+  "taskDescription": "Write `report(tasks: Task[], today: string): string[]` returning the five lines:\n\n1. `Tasks: N (D done, P%)` with P rounded (0% when there are no tasks)\n2. counts for each status in the order todo, doing, done\n3. `High priority open: ` + titles of high tasks not done (comma-separated) or `none`\n4. `Overdue: ` + titles of tasks not done with `due < today` or `none`\n5. `Tags: ` + `tag(count)` sorted alphabetically, space-separated, or `none`\n",
+  "checklist": [
+    "Totals line",
+    "Status counts",
+    "High priority",
+    "Overdue",
+    "Tags"
+  ],
+  "starterCode": "type Priority = \"low\" | \"medium\" | \"high\";\ntype Status = \"todo\" | \"doing\" | \"done\";\n\ninterface Task {\n  readonly id: number;\n  title: string;\n  priority: Priority;\n  status: Status;\n  tags: string[];\n  due?: string;\n}\n\nfunction report(tasks: Task[], today: string): string[] {\n\n}\n",
+  "hints": [
+    "`const counts: Record<Status, number> = { todo: 0, doing: 0, done: 0 };`",
+    "Dates in YYYY-MM-DD compare correctly as strings: `t.due < today`.",
+    "A helper `const list = (xs: string[]) => xs.length ? xs.join(\", \") : \"none\";`"
+  ],
+  "solutionCode": "type Priority = \"low\" | \"medium\" | \"high\";\ntype Status = \"todo\" | \"doing\" | \"done\";\n\ninterface Task {\n  readonly id: number;\n  title: string;\n  priority: Priority;\n  status: Status;\n  tags: string[];\n  due?: string;\n}\n\nfunction report(tasks: Task[], today: string): string[] {\n  const counts: Record<Status, number> = { todo: 0, doing: 0, done: 0 };\n  const tags = new Map<string, number>();\n  for (const t of tasks) {\n    counts[t.status]++;\n    for (const tag of t.tags) tags.set(tag, (tags.get(tag) ?? 0) + 1);\n  }\n  const open = tasks.filter((t) => t.status !== \"done\");\n  const list = (xs: string[]) => (xs.length ? xs.join(\", \") : \"none\");\n  const pct = tasks.length ? Math.round((counts.done / tasks.length) * 100) : 0;\n  const tagText = [...tags].sort((a, b) => a[0].localeCompare(b[0])).map(([k, v]) => `${k}(${v})`).join(\" \");\n  return [\n    `Tasks: ${tasks.length} (${counts.done} done, ${pct}%)`,\n    `todo: ${counts.todo} | doing: ${counts.doing} | done: ${counts.done}`,\n    `High priority open: ${list(open.filter((t) => t.priority === \"high\").map((t) => t.title))}`,\n    `Overdue: ${list(open.filter((t) => t.due !== undefined && t.due < today).map((t) => t.title))}`,\n    `Tags: ${tagText || \"none\"}`,\n  ];\n}\n",
+  "validation": {
+    "testCode": "const T = (id, title, priority, status, tags, due) => ({ id, title, priority, status, tags, ...(due ? { due } : {}) });\nconst tasks = [T(1, \"Write docs\", \"low\", \"todo\", [\"work\"]), T(2, \"Fix bug\", \"high\", \"doing\", [\"work\", \"urgent\"], \"2025-02-01\"), T(3, \"Buy milk\", \"medium\", \"todo\", [\"home\"], \"2025-01-15\"), T(4, \"Plan trip\", \"high\", \"done\", [\"home\"], \"2025-01-01\")];\ntest(\"full report\", () => eq(report(tasks, \"2025-01-20\"), [\"Tasks: 4 (1 done, 25%)\", \"todo: 2 | doing: 1 | done: 1\", \"High priority open: Fix bug\", \"Overdue: Buy milk\", \"Tags: home(2) urgent(1) work(2)\"]));\ntest(\"empty\", () => eq(report([], \"2025-01-01\"), [\"Tasks: 0 (0 done, 0%)\", \"todo: 0 | doing: 0 | done: 0\", \"High priority open: none\", \"Overdue: none\", \"Tags: none\"]));\ntest(\"rounding\", () => eq(report([T(1, \"a\", \"low\", \"done\", []), T(2, \"b\", \"low\", \"todo\", []), T(3, \"c\", \"low\", \"todo\", [])], \"2025-01-01\")[0], \"Tasks: 3 (1 done, 33%)\"));\n"
+  },
+  "review": [
+    {
+      "id": "capstone-report-1",
+      "prompt": "Why can `\"2025-01-15\" < \"2025-02-01\"` compare dates?",
+      "options": [
+        "Magic",
+        "YYYY-MM-DD strings sort in date order",
+        "TS converts them",
+        "It can't"
+      ],
+      "answer": 1,
+      "explanation": "Fixed-width, biggest unit first."
+    },
+    {
+      "id": "capstone-report-2",
+      "prompt": "What does `Record<Status, number>` guarantee in the counts object?",
+      "options": [
+        "Nothing",
+        "There is a number for every status",
+        "Only done is counted",
+        "It's readonly"
+      ],
+      "answer": 1,
+      "explanation": "Every key must be present."
+    }
+  ]
+}

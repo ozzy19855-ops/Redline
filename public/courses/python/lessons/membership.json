@@ -1,0 +1,55 @@
+{
+  "id": "membership",
+  "moduleId": "decisions-deep",
+  "order": 26,
+  "title": "in and not in",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Is it in there?\n\n`in` works on every collection:\n\n```python\n\"a\" in \"cat\"             # True   (substring)\n3 in [1, 2, 3]           # True\n\"ada\" in {\"ada\": 1}      # True   (checks dict KEYS)\n1 in {\"ada\": 1}          # False\n\"x\" not in \"abc\"         # True\n```\n\nFor big collections, `in` is **much** faster on a `set` or `dict` than on a list, because sets jump straight to the item instead of checking every one.\n",
+  "taskDescription": "1. `is_vowel(ch)` returns `True` for a, e, i, o, u in either case\n2. `has_banned(words, banned)` returns `True` if any word is in the `banned` set\n3. `price_of(prices, item)` returns the price from the dict, or `\"not sold here\"` if the item isn't a key\n",
+  "checklist": [
+    "is_vowel",
+    "has_banned",
+    "price_of"
+  ],
+  "starterCode": "def is_vowel(ch):\n    pass\n\ndef has_banned(words, banned):\n    pass\n\ndef price_of(prices, item):\n    pass\n",
+  "hints": [
+    "`ch.lower() in \"aeiou\"`",
+    "`any(w in banned for w in words)`",
+    "`prices[item] if item in prices else \"not sold here\"`"
+  ],
+  "solutionCode": "def is_vowel(ch):\n    return ch.lower() in \"aeiou\"\n\ndef has_banned(words, banned):\n    return any(w in banned for w in words)\n\ndef price_of(prices, item):\n    return prices[item] if item in prices else \"not sold here\"\n",
+  "validation": {
+    "testCode": "def test_vowel():\n    \"\"\"is_vowel\"\"\"\n    assert [is_vowel(c) for c in \"aEbZu\"] == [True, True, False, False, True]\n\ndef test_banned():\n    \"\"\"has_banned\"\"\"\n    assert has_banned([\"hello\", \"darn\"], {\"darn\", \"heck\"}) and not has_banned([\"hi\"], {\"darn\"})\n\ndef test_price():\n    \"\"\"price_of\"\"\"\n    p = {\"tea\": 1.5}\n    assert price_of(p, \"tea\") == 1.5 and price_of(p, \"coffee\") == \"not sold here\"\n"
+  },
+  "review": [
+    {
+      "id": "membership-1",
+      "prompt": "What does this print?",
+      "code": "print(\"b\" in {\"a\": \"b\"})",
+      "options": [
+        "True",
+        "False",
+        "b",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "in checks dict keys, not values.",
+      "checkOutput": true
+    },
+    {
+      "id": "membership-2",
+      "prompt": "What does this print?",
+      "code": "print(\"cat\" in \"concatenate\")",
+      "options": [
+        "True",
+        "False",
+        "1",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "It's a substring.",
+      "checkOutput": true
+    }
+  ]
+}

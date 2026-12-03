@@ -1,0 +1,56 @@
+{
+  "id": "regex-lookaround-js",
+  "moduleId": "js-regex-deep",
+  "order": 117,
+  "title": "Lookarounds & Lazy Matching",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Matching around things\n\nLookarounds check what's next to a match without including it:\n\n```js\n\"10px 20em 30px\".match(/\\d+(?=px)/g);   // [\"10\", \"30\"]   followed by px\n\"£5 $7 £12\".match(/(?<=£)\\d+/g);        // [\"5\", \"12\"]    preceded by £\n\"a1 b2\".match(/\\b\\w(?!1)\\d/g);          // [\"b2\"]         not followed by 1 (negative)\n```\n\nQuantifiers are **greedy** by default; add `?` to make them lazy:\n\n```js\n\"<b>x</b><i>y</i>\".match(/<.+>/)[0];    // the whole string\n\"<b>x</b><i>y</i>\".match(/<.+?>/g);     // [\"<b>\", \"</b>\", \"<i>\", \"</i>\"]\n```\n",
+  "taskDescription": "1. `pixels(css)` returns the numbers (as numbers) followed by `px`\n2. `strongPassword(pw)` uses lookaheads in one regex: at least 8 characters with a lowercase letter, an uppercase letter and a digit\n3. `stripTags(html)` removes every HTML tag using a lazy pattern\n4. `addCommas(n)` formats a whole number with commas using a lookahead: `1234567` gives `\"1,234,567\"` (no Intl or toLocaleString)\n",
+  "checklist": [
+    "pixels",
+    "strongPassword",
+    "stripTags",
+    "addCommas"
+  ],
+  "starterCode": "function pixels(css) {\n\n}\n",
+  "hints": [
+    "`(css.match(/\\d+(?=px)/g) ?? []).map(Number)`",
+    "`/^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$/`",
+    "addCommas: `String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\")`"
+  ],
+  "solutionCode": "function pixels(css) {\n  return (css.match(/\\d+(?=px)/g) ?? []).map(Number);\n}\n\nfunction strongPassword(pw) {\n  return /^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$/.test(pw);\n}\n\nfunction stripTags(html) {\n  return html.replace(/<.+?>/g, \"\");\n}\n\nfunction addCommas(n) {\n  return String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\");\n}\n",
+  "validation": {
+    "testCode": "test(\"pixels\", () => { eq(pixels(\"margin: 10px 2em; width: 300px\"), [10, 300]); eq(pixels(\"none\"), []); });\ntest(\"strongPassword\", () => eq([\"Abcdefg1\", \"abcdefg1\", \"ABCDEFG1\", \"Abcdefgh\", \"Ab1\"].map(strongPassword), [true, false, false, false, false]));\ntest(\"stripTags\", () => eq(stripTags(\"<p>Hi <b>there</b></p>\"), \"Hi there\"));\ntest(\"addCommas\", () => { eq(addCommas(1234567), \"1,234,567\"); eq(addCommas(999), \"999\"); eq(addCommas(1000), \"1,000\"); assert(!/toLocaleString|Intl/.test(source)); });\n"
+  },
+  "review": [
+    {
+      "id": "regex-lookaround-js-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"a1b2\".match(/[a-z](?=2)/)[0]);",
+      "options": [
+        "b",
+        "a",
+        "b2",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "The letter followed by 2.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-lookaround-js-2",
+      "prompt": "What does this print?",
+      "code": "console.log(\"aaa\".match(/a+?/)[0]);",
+      "options": [
+        "a",
+        "aaa",
+        "aa",
+        "null"
+      ],
+      "answer": 0,
+      "explanation": "Lazy takes as little as possible.",
+      "checkOutput": true
+    }
+  ]
+}

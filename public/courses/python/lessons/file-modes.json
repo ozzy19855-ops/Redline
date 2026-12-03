@@ -1,0 +1,50 @@
+{
+  "id": "file-modes",
+  "moduleId": "files-deep",
+  "order": 97,
+  "title": "File Modes & Lines",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Reading and writing in different ways\n\n```python\nwith open(\"log.txt\", \"w\") as f:    # write (replaces the file)\n    f.write(\"first\\n\")\nwith open(\"log.txt\", \"a\") as f:    # append to the end\n    f.write(\"second\\n\")\nwith open(\"log.txt\") as f:         # read (\"r\" is the default)\n    for line in f:                 # one line at a time, saves memory\n        print(line.rstrip(\"\\n\"))\n```\n\n- `f.read()` reads everything into one string\n- `f.readlines()` gives a list of lines (with their `\\n`)\n- `f.write()` doesn't add a new line for you\n\nAlways use `with`: it closes the file even if something goes wrong.\n",
+  "taskDescription": "1. `log(path, message)` **appends** the message as a new line\n2. `last_lines(path, n)` returns the last `n` lines without their `\\n`\n3. `count_matching(path, word)` counts lines containing `word` (case-insensitive)\n",
+  "checklist": [
+    "log appends",
+    "last_lines",
+    "count_matching"
+  ],
+  "starterCode": "def log(path, message):\n    pass\n\ndef last_lines(path, n):\n    pass\n\ndef count_matching(path, word):\n    pass\n",
+  "hints": [
+    "`with open(path, \"a\") as f: f.write(message + \"\\n\")`",
+    "`lines = f.read().splitlines()` then `lines[-n:]`"
+  ],
+  "solutionCode": "def log(path, message):\n    with open(path, \"a\") as f:\n        f.write(message + \"\\n\")\n\ndef last_lines(path, n):\n    with open(path) as f:\n        lines = f.read().splitlines()\n    return lines[-n:] if n else []\n\ndef count_matching(path, word):\n    with open(path) as f:\n        return sum(1 for line in f if word.lower() in line.lower())\n",
+  "validation": {
+    "testCode": "import os\n\ndef test_log():\n    \"\"\"log appends\"\"\"\n    if os.path.exists(\"t.log\"):\n        os.remove(\"t.log\")\n    log(\"t.log\", \"one\")\n    log(\"t.log\", \"two\")\n    with open(\"t.log\") as f:\n        assert f.read() == \"one\\ntwo\\n\"\n\ndef test_last_lines():\n    \"\"\"last_lines\"\"\"\n    with open(\"t2.txt\", \"w\") as f:\n        f.write(\"a\\nb\\nc\\nd\\n\")\n    assert last_lines(\"t2.txt\", 2) == [\"c\", \"d\"] and last_lines(\"t2.txt\", 10) == [\"a\", \"b\", \"c\", \"d\"]\n\ndef test_count():\n    \"\"\"count_matching\"\"\"\n    with open(\"t3.txt\", \"w\") as f:\n        f.write(\"Error: x\\nok\\nerror again\\n\")\n    assert count_matching(\"t3.txt\", \"ERROR\") == 2\n"
+  },
+  "review": [
+    {
+      "id": "file-modes-1",
+      "prompt": "Which mode adds to the end of a file?",
+      "options": [
+        "\"w\"",
+        "\"r\"",
+        "\"a\"",
+        "\"x\""
+      ],
+      "answer": 2,
+      "explanation": "a for append."
+    },
+    {
+      "id": "file-modes-2",
+      "prompt": "Why use `with open(...)`?",
+      "options": [
+        "It's faster",
+        "It closes the file automatically",
+        "It's required for reading",
+        "It creates backups"
+      ],
+      "answer": 1,
+      "explanation": "Even on errors."
+    }
+  ]
+}

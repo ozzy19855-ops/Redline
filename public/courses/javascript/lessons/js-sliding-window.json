@@ -1,0 +1,50 @@
+{
+  "id": "js-sliding-window",
+  "moduleId": "js-interview",
+  "order": 153,
+  "title": "Sliding Windows",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# A window moving along\n\nFor \"longest substring without repeats\" or \"best k days in a row\", keep a window with a left and right edge. Grow it on the right; shrink it from the left when it breaks the rule:\n\n```js\nlet best = 0, left = 0;\nconst last = new Map();\nfor (let right = 0; right < s.length; right++) {\n  if (last.has(s[right]) && last.get(s[right]) >= left) left = last.get(s[right]) + 1;\n  last.set(s[right], right);\n  best = Math.max(best, right - left + 1);\n}\n```\n\nEach item enters and leaves once, so it's O(n).\n",
+  "taskDescription": "1. `longestUnique(s)` returns the length of the longest substring without repeated characters\n2. `bestRun(nums, k)` returns the largest sum of `k` consecutive numbers, updating the sum as the window slides\n3. `shortestOver(nums, target)` returns the length of the shortest run of consecutive positive numbers with sum at least `target`, or 0\n",
+  "checklist": [
+    "longestUnique",
+    "bestRun",
+    "shortestOver"
+  ],
+  "starterCode": "function longestUnique(s) {\n\n}\n",
+  "hints": [
+    "bestRun: start with the first k, then `sum += nums[i] - nums[i - k]`",
+    "shortestOver: add on the right; while the sum is big enough, record the length and remove from the left"
+  ],
+  "solutionCode": "function longestUnique(s) {\n  let best = 0, left = 0;\n  const last = new Map();\n  for (let right = 0; right < s.length; right++) {\n    if (last.has(s[right]) && last.get(s[right]) >= left) left = last.get(s[right]) + 1;\n    last.set(s[right], right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n\nfunction bestRun(nums, k) {\n  let sum = 0;\n  for (let i = 0; i < k; i++) sum += nums[i];\n  let best = sum;\n  for (let i = k; i < nums.length; i++) {\n    sum += nums[i] - nums[i - k];\n    best = Math.max(best, sum);\n  }\n  return best;\n}\n\nfunction shortestOver(nums, target) {\n  let best = 0, left = 0, sum = 0;\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    while (sum >= target) {\n      const len = right - left + 1;\n      best = best === 0 ? len : Math.min(best, len);\n      sum -= nums[left++];\n    }\n  }\n  return best;\n}\n",
+  "validation": {
+    "testCode": "test(\"longestUnique\", () => eq([\"abcabcbb\", \"bbbbb\", \"pwwkew\", \"\", \"abba\"].map(longestUnique), [3, 1, 3, 0, 2]));\ntest(\"bestRun\", () => { eq(bestRun([1, 4, 2, 10, 2, 3, 1, 0, 20], 4), 24); eq(bestRun([5, -1, -2], 1), 5); });\ntest(\"shortestOver\", () => { eq(shortestOver([2, 3, 1, 2, 4, 3], 7), 2); eq(shortestOver([1, 1, 1], 5), 0); eq(shortestOver([1, 4, 4], 4), 1); });\n"
+  },
+  "review": [
+    {
+      "id": "js-sliding-window-1",
+      "prompt": "Why is a sliding window O(n)?",
+      "options": [
+        "It sorts first",
+        "Each item enters and leaves the window at most once",
+        "It uses a Map",
+        "It skips items"
+      ],
+      "answer": 1,
+      "explanation": "Both edges only move forward."
+    },
+    {
+      "id": "js-sliding-window-2",
+      "prompt": "In 'abba', what's the longest run without repeats?",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 2,
+      "explanation": "'ab' or 'ba'."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "cascade-specificity",
+  "moduleId": "css-basics",
+  "order": 18,
+  "title": "The Cascade & Specificity",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# When rules disagree\n\nWhen several rules set the same property on an element, CSS decides with:\n\n1. **Importance**: `!important` wins (avoid it).\n2. **Specificity**: the more specific selector wins.\n3. **Order**: if they're equally specific, the **later** rule wins.\n\nSpecificity is counted as (ids, classes/attributes/pseudo-classes, elements):\n\n| Selector | Specificity |\n|---|---|\n| `p` | 0,0,1 |\n| `.intro` | 0,1,0 |\n| `p.intro` | 0,1,1 |\n| `#main .intro` | 1,1,0 |\n| `style=\"...\"` | beats them all |\n\n**Inheritance**: some properties, like `color` and `font-family`, pass down to children automatically. Others, like `border` and `margin`, don't. (Form controls such as buttons don't inherit fonts unless you tell them to with `font: inherit`.)\n\n```css\nbody { color: #222; }      /* every element inherits this colour */\np { color: blue; }\n.intro { color: green; }   /* wins over p because it's more specific */\n```\n",
+  "taskDescription": "The starter has competing rules, and the button text is the wrong colour. Make it so:\n\n1. The `#buy` button is `white` on `crimson`. **Don't** use `!important`, and don't change or delete the existing rule: add a more specific rule instead.\n2. Everything in `.card` uses `font-family: Georgia, serif`, set by **one** rule on `.card`. The heading must inherit it.\n3. `.card p` is `#555`, but `.card p.lead` is `#000`.\n",
+  "checklist": [
+    "#buy colours without !important",
+    "Inherited font",
+    "Specificity for .lead"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Cascade</title>\n    <style>\n      .card .btn.btn {\n        color: black;\n        background-color: lightgray;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"card\">\n      <h2>Pro plan</h2>\n      <p class=\"lead\">Everything you need.</p>\n      <p>Cancel any time.</p>\n      <button id=\"buy\" class=\"btn\">Buy now</button>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.card .btn.btn` has specificity 0,3,0. An id beats any number of classes: `#buy { ... }`.",
+    "`.card p.lead` (0,2,1) beats `.card p` (0,1,1)."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Cascade</title>\n    <style>\n      .card .btn.btn {\n        color: black;\n        background-color: lightgray;\n      }\n\n      #buy {\n        color: white;\n        background-color: crimson;\n      }\n\n      .card {\n        font-family: Georgia, serif;\n      }\n\n      .card p {\n        color: #555;\n      }\n\n      .card p.lead {\n        color: #000;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"card\">\n      <h2>Pro plan</h2>\n      <p class=\"lead\">Everything you need.</p>\n      <p>Cancel any time.</p>\n      <button id=\"buy\" class=\"btn\">Buy now</button>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Buy button\", () => { eq(css(\"#buy\", \"color\"), rgb(\"white\")); eq(css(\"#buy\", \"background-color\"), rgb(\"crimson\")); });\ntest(\"No !important\", () => assert(!source.includes(\"!important\"), \"Win with specificity, not !important.\"));\ntest(\"Original rule kept\", () => assert(/\\.card \\.btn\\.btn/.test(source), \"Keep the existing rule.\"));\ntest(\"Inherited font\", () => { assert(css(\".card h2\", \"font-family\").includes(\"Georgia\"), \"Set font-family on .card.\"); assert(!/h2\\s*\\{[^}]*font-family/.test(source), \"Let the heading inherit the font.\"); });\ntest(\"Paragraph colours\", () => { eq(css(\".card p.lead\", \"color\"), rgb(\"#000\")); eq(css(\".card p:not(.lead)\", \"color\"), rgb(\"#555\")); });\n"
+  },
+  "review": [
+    {
+      "id": "cascade-specificity-1",
+      "prompt": "Which wins: .menu a or nav a?",
+      "options": [
+        "nav a (it comes first)",
+        ".menu a (a class beats an element)",
+        "Whichever is later",
+        "They merge"
+      ],
+      "answer": 1,
+      "explanation": "Classes are more specific than elements."
+    },
+    {
+      "id": "cascade-specificity-2",
+      "prompt": "Which property is inherited by default?",
+      "options": [
+        "margin",
+        "border",
+        "color",
+        "width"
+      ],
+      "answer": 2,
+      "explanation": "Text properties like color inherit."
+    }
+  ]
+}

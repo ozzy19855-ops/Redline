@@ -1,0 +1,52 @@
+{
+  "id": "like-patterns",
+  "moduleId": "sql-filtering",
+  "order": 9,
+  "title": "LIKE Patterns",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Searching text\n\n`LIKE` matches patterns:\n\n- `%` means \"any number of characters (even none)\"\n- `_` means \"exactly one character\"\n\n```sql\nSELECT name FROM products WHERE name LIKE '%key%';    -- contains \"key\"\nSELECT name FROM customers WHERE name LIKE 'A%';      -- starts with A\nSELECT name FROM products WHERE name LIKE '____';     -- exactly 4 characters\n```\n\nIn SQLite, `LIKE` ignores the case of English letters, so `'%KEY%'` matches `Keyboard`.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `artists` | id, name, country, formed |\n| `albums` | id, artist_id, title, released |\n| `tracks` | id, album_id, title, seconds, genre |\n| `plays` | track_id, listener, played_at |\n",
+  "taskDescription": "Write **three** queries over `tracks`, each returning `title`, ordered by title:\n\n1. Titles that start with `'S'`\n2. Titles that contain `'light'` anywhere\n3. Titles with exactly 4 characters\n",
+  "checklist": [
+    "Starts with S",
+    "Contains light",
+    "Four characters"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n\n-- Query 3\n",
+  "hints": [
+    "`LIKE 'S%'`",
+    "`LIKE '%light%'`",
+    "`LIKE '____'` (four underscores)"
+  ],
+  "solutionCode": "SELECT title FROM tracks WHERE title LIKE 'S%' ORDER BY title;\nSELECT title FROM tracks WHERE title LIKE '%light%' ORDER BY title;\nSELECT title FROM tracks WHERE title LIKE '____' ORDER BY title;\n",
+  "validation": {
+    "testCode": "test(\"Starts with S\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"title\"], \"Column names\"); eq(s.rows, [[\"Signal\"],[\"Streets\"]]); });\ntest(\"Contains light\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"title\"], \"Column names\"); eq(s.rows, [[\"First Light\"]]); });\ntest(\"Four letters\", () => { const s = results()[2]; assert(s, \"Write query 3.\"); eq(s.columns, [\"title\"], \"Column names\"); eq(s.rows, [[\"Dust\"],[\"Glow\"],[\"Gold\"],[\"Neon\"]]); });\n",
+    "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+  },
+  "review": [
+    {
+      "id": "like-patterns-1",
+      "prompt": "Which pattern matches 'cat' and 'scatter'?",
+      "options": [
+        "'cat%'",
+        "'%cat%'",
+        "'_cat'",
+        "'cat'"
+      ],
+      "answer": 1,
+      "explanation": "% on both sides means 'contains'."
+    },
+    {
+      "id": "like-patterns-2",
+      "prompt": "What does `_` match?",
+      "options": [
+        "Nothing",
+        "Exactly one character",
+        "Any number of characters",
+        "An underscore only"
+      ],
+      "answer": 1,
+      "explanation": "One character."
+    }
+  ]
+}

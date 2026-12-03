@@ -1,0 +1,55 @@
+{
+  "id": "while-loops-cpp",
+  "moduleId": "cpp-loops",
+  "order": 16,
+  "title": "while Loops",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Repeating while something is true\n\n```cpp\nint countdown = 3;\nwhile (countdown > 0) {\n    std::cout << countdown << \"\\n\";\n    countdown--;\n}\nstd::cout << \"Lift off!\\n\";\n```\n\nA `while` loop checks its condition **before** each pass. If the condition never becomes false, the loop never ends, make sure something inside changes it.\n\nReading until the input runs out is a classic `while` loop:\n\n```cpp\nint n, total = 0;\nwhile (std::cin >> n) total += n;   // stops at end of input or a non-number\n```\n",
+  "taskDescription": "1. `int digitSum(int n)`: add up the digits of a non-negative number (`4096` → 19) using `% 10` and `/ 10`\n2. `int collatzSteps(int n)`: count steps to reach 1 (even → halve, odd → 3n + 1). `collatzSteps(6)` is 8.\n3. In `main`, read numbers until the input ends and print `Total: <sum>`. The checks type `4 8 15 16 23 42`.\n",
+  "checklist": [
+    "digitSum",
+    "collatzSteps",
+    "Read until the end of input"
+  ],
+  "starterCode": "#include <iostream>\n\nint digitSum(int n) {\n    return 0;\n}\n\nint collatzSteps(int n) {\n    return 0;\n}\n\nint main() {\n\n    return 0;\n}\n",
+  "hints": [
+    "`while (n > 0) { sum += n % 10; n /= 10; }`",
+    "In main: `while (std::cin >> x) total += x;`"
+  ],
+  "solutionCode": "#include <iostream>\n\nint digitSum(int n) {\n    int sum = 0;\n    while (n > 0) {\n        sum += n % 10;\n        n /= 10;\n    }\n    return sum;\n}\n\nint collatzSteps(int n) {\n    int steps = 0;\n    while (n != 1) {\n        n = (n % 2 == 0) ? n / 2 : 3 * n + 1;\n        steps++;\n    }\n    return steps;\n}\n\nint main() {\n    int x, total = 0;\n    while (std::cin >> x) total += x;\n    std::cout << \"Total: \" << total << \"\\n\";\n    return 0;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"digitSum\") { EQ(digitSum(4096), 19); EQ(digitSum(0), 0); }\nTEST(\"collatzSteps\") { EQ(collatzSteps(6), 8); EQ(collatzSteps(1), 0); EQ(collatzSteps(27), 111); }\nTEST(\"Total\") { EXPECT(PRINTED(\"Total: 108\"), \"Print Total: 108 for the sample input.\"); EXPECT(redline::count(RUN(\"1 2 3\\n\"), \"Total: 6\") == 1, \"Add up whatever numbers are typed.\"); }\n",
+    "stdin": [
+      "4 8 15 16 23 42"
+    ]
+  },
+  "review": [
+    {
+      "id": "while-loops-cpp-1",
+      "prompt": "What does this print?",
+      "code": "int n = 1;\nwhile (n < 50) n *= 3;\nstd::cout << n;",
+      "options": [
+        "81",
+        "27",
+        "50",
+        "243"
+      ],
+      "answer": 0,
+      "explanation": "1, 3, 9, 27, 81: stops once n >= 50.",
+      "checkOutput": true
+    },
+    {
+      "id": "while-loops-cpp-2",
+      "prompt": "When does `while (std::cin >> x)` stop?",
+      "options": [
+        "Never",
+        "When input ends or isn't a number",
+        "After one value",
+        "When x is 0"
+      ],
+      "answer": 1,
+      "explanation": "A failed read makes the condition false."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "arrays-cpp",
+  "moduleId": "cpp-vectors",
+  "order": 26,
+  "title": "Arrays & std::array",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Fixed-size collections\n\n```cpp\nint scores[5] = {90, 85, 70, 60, 100};   // C-style array\nstd::array<int, 5> s = {90, 85, 70, 60, 100};   // modern: knows its size\n\ns[0];          // 90 (indexes start at 0)\ns.size();      // 5\ns.at(10);      // checked: stops the program instead of reading garbage\ns.front(); s.back();\n```\n\nReading `s[10]` on a 5-element array is **undefined behaviour**: C++ won't stop you, and you'll read whatever memory is there. Use `.at()` while learning, and always keep indexes in range.\n",
+  "taskDescription": "1. `int sumArray(const std::array<int, 5>& a)`\n2. `double average(const std::array<int, 5>& a)`\n3. `std::array<int, 5> reversed(std::array<int, 5> a)` returns the reversed array (swap from both ends)\n4. `int countAbove(const std::array<int, 5>& a, int limit)`\n",
+  "checklist": [
+    "sumArray",
+    "average",
+    "reversed",
+    "countAbove"
+  ],
+  "starterCode": "#include <array>\n\nint sumArray(const std::array<int, 5>& a) {\n    return 0;\n}\n\ndouble average(const std::array<int, 5>& a) {\n    return 0;\n}\n\nstd::array<int, 5> reversed(std::array<int, 5> a) {\n    return a;\n}\n\nint countAbove(const std::array<int, 5>& a, int limit) {\n    return 0;\n}\n",
+  "hints": [
+    "reversed: `for (size_t i = 0; i < a.size() / 2; i++) std::swap(a[i], a[a.size() - 1 - i]);`"
+  ],
+  "solutionCode": "#include <array>\n#include <utility>\n\nint sumArray(const std::array<int, 5>& a) {\n    int total = 0;\n    for (int x : a) total += x;\n    return total;\n}\n\ndouble average(const std::array<int, 5>& a) {\n    return static_cast<double>(sumArray(a)) / a.size();\n}\n\nstd::array<int, 5> reversed(std::array<int, 5> a) {\n    for (size_t i = 0; i < a.size() / 2; i++) std::swap(a[i], a[a.size() - 1 - i]);\n    return a;\n}\n\nint countAbove(const std::array<int, 5>& a, int limit) {\n    int count = 0;\n    for (int x : a) if (x > limit) count++;\n    return count;\n}\n",
+  "validation": {
+    "testCode": "std::array<int, 5> sample = {90, 85, 70, 60, 100};\nTEST(\"sumArray\") { EQ(sumArray(sample), 405); }\nTEST(\"average\") { NEAR(average(sample), 81.0); }\nTEST(\"reversed\") { EQ(reversed(sample), std::array<int, 5>{100, 60, 70, 85, 90}); }\nTEST(\"countAbove\") { EQ(countAbove(sample, 80), 3); }\n"
+  },
+  "review": [
+    {
+      "id": "arrays-cpp-1",
+      "prompt": "What does this print?",
+      "code": "std::array<int, 4> a = {5, 6, 7, 8};\nstd::cout << a[1] + a.back() << a.size();",
+      "options": [
+        "144",
+        "134",
+        "148",
+        "114"
+      ],
+      "answer": 0,
+      "explanation": "6 + 8 = 14, then size 4.",
+      "checkOutput": true
+    },
+    {
+      "id": "arrays-cpp-2",
+      "prompt": "What does reading past the end of an array with [] do?",
+      "options": [
+        "Throws an error",
+        "Undefined behaviour: anything can happen",
+        "Returns 0",
+        "Resizes the array"
+      ],
+      "answer": 1,
+      "explanation": ".at() is checked; [] is not."
+    }
+  ]
+}

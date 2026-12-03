@@ -1,0 +1,52 @@
+{
+  "id": "module-tables",
+  "moduleId": "luau-patterns",
+  "order": 51,
+  "title": "Module Tables",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# ModuleScripts\n\nIn Roblox, a **ModuleScript** returns a table, and other scripts load it with `require`:\n\n```lua\n-- ReplicatedStorage/MathUtils (ModuleScript)\nlocal MathUtils = {}\n\nfunction MathUtils.round(n, places)\n  local m = 10 ^ (places or 0)\n  return math.round(n * m) / m\nend\n\nlocal function helper() end       -- local = private to the module\n\nreturn MathUtils\n\n-- Another script\nlocal MathUtils = require(game.ReplicatedStorage.MathUtils)\nprint(MathUtils.round(3.14159, 2))\n```\n\nA module runs **once**. Every `require` gets the **same** table back, so it's a good place for shared state and config.\n\nIn Redline everything lives in one file, so we build the module table in place.\n",
+  "taskDescription": "Build a `StringUtils` module table with:\n\n- `StringUtils.trim(s)`: removes the surrounding whitespace (use `string.match(s, \"^%s*(.-)%s*$\")`)\n- `StringUtils.titleCase(s)`: capitalises each word\n- `StringUtils.truncate(s, max)`: if longer than `max`, cut it and end with `\"...\"`, so the total length is `max`\n- a **private** `local function` helper that isn't on the module table\n\nFinally, `table.freeze` the module so nothing can change it.\n",
+  "checklist": [
+    "trim",
+    "titleCase",
+    "truncate",
+    "Private helper",
+    "Frozen module"
+  ],
+  "starterCode": "local StringUtils = {}\n",
+  "hints": [
+    "titleCase: `(s:gsub(\"(%a)([%w']*)\", function(first, rest) return first:upper() .. rest:lower() end))`",
+    "truncate: `if #s <= max then return s end return s:sub(1, max - 3) .. \"...\"`"
+  ],
+  "solutionCode": "local StringUtils = {}\n\nlocal function capitalise(first, rest)\n  return first:upper() .. rest:lower()\nend\n\nfunction StringUtils.trim(s)\n  return string.match(s, \"^%s*(.-)%s*$\")\nend\n\nfunction StringUtils.titleCase(s)\n  return (s:gsub(\"(%a)([%w']*)\", capitalise))\nend\n\nfunction StringUtils.truncate(s, max)\n  if #s <= max then return s end\n  return s:sub(1, max - 3) .. \"...\"\nend\n\ntable.freeze(StringUtils)\n",
+  "validation": {
+    "testCode": "test(\"trim\", function() eq(StringUtils.trim(\"  hi there \\n\"), \"hi there\") end)\ntest(\"titleCase\", function() eq(StringUtils.titleCase(\"the LORD of the rings\"), \"The Lord Of The Rings\") end)\ntest(\"truncate\", function() eq(StringUtils.truncate(\"Hello, world!\", 8), \"Hello...\"); eq(StringUtils.truncate(\"Hi\", 8), \"Hi\") end)\ntest(\"Private and frozen\", function() local keys = {}; for k in StringUtils do table.insert(keys, k) end; table.sort(keys); eq(keys, {\"titleCase\", \"trim\", \"truncate\"}); expect(table.isfrozen(StringUtils), \"Freeze the module.\") end)\n"
+  },
+  "review": [
+    {
+      "id": "module-tables-1",
+      "prompt": "What happens when two scripts require the same ModuleScript?",
+      "options": [
+        "It runs twice",
+        "It runs once and both get the same table",
+        "The second fails",
+        "They get copies"
+      ],
+      "answer": 1,
+      "explanation": "Modules are cached after the first require."
+    },
+    {
+      "id": "module-tables-2",
+      "prompt": "How do you keep a function private to a module?",
+      "options": [
+        "Name it with _",
+        "Declare it local instead of putting it on the module table",
+        "Use private",
+        "You can't"
+      ],
+      "answer": 1,
+      "explanation": "Locals aren't visible outside."
+    }
+  ]
+}

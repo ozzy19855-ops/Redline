@@ -1,0 +1,51 @@
+{
+  "id": "satisfies-operator",
+  "moduleId": "ts-type-ops",
+  "order": 49,
+  "title": "satisfies",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Check without widening\n\nAnnotating a variable *widens* it to the annotation:\n\n```ts\ntype Colour = string | [number, number, number];\nconst palette: Record<string, Colour> = { red: [255, 0, 0], green: \"#0f0\" };\npalette.red.map((n) => n);   // error: might be a string\n```\n\n`satisfies` checks the value against the type **but keeps the precise inferred type**:\n\n```ts\nconst palette = {\n  red: [255, 0, 0],\n  green: \"#0f0\",\n} satisfies Record<string, Colour>;\n\npalette.red.map((n) => n);       // ok: TypeScript knows red is a tuple\npalette.green.toUpperCase();     // ok: and green is a string\npalette.blue;                    // error: no such key\n```\n",
+  "taskDescription": "```ts\ntype Route = { path: string; auth: boolean };\n```\n\n1. `const ROUTES = { home: {...}, admin: {...}, login: {...} } satisfies Record<string, Route>;`\n   - home: `\"/\"`, no auth. admin: `\"/admin\"`, auth. login: `\"/login\"`, no auth\n2. `type RouteName = keyof typeof ROUTES;`\n3. `link(name: RouteName): string` returns the path\n4. `protectedRoutes(): RouteName[]` lists names needing auth\n",
+  "checklist": [
+    "ROUTES with satisfies",
+    "RouteName",
+    "link",
+    "protectedRoutes"
+  ],
+  "starterCode": "type Route = { path: string; auth: boolean };\n",
+  "hints": [
+    "Because of `satisfies`, `keyof typeof ROUTES` is exactly `\"home\" | \"admin\" | \"login\"`.",
+    "`(Object.keys(ROUTES) as RouteName[]).filter(...)`"
+  ],
+  "solutionCode": "type Route = { path: string; auth: boolean };\n\nconst ROUTES = {\n  home: { path: \"/\", auth: false },\n  admin: { path: \"/admin\", auth: true },\n  login: { path: \"/login\", auth: false },\n} satisfies Record<string, Route>;\n\ntype RouteName = keyof typeof ROUTES;\n\nfunction link(name: RouteName): string {\n  return ROUTES[name].path;\n}\n\nfunction protectedRoutes(): RouteName[] {\n  return (Object.keys(ROUTES) as RouteName[]).filter((n) => ROUTES[n].auth);\n}\n",
+  "validation": {
+    "testCode": "test(\"link\", () => eq([link(\"home\"), link(\"admin\")], [\"/\", \"/admin\"]));\ntest(\"protectedRoutes\", () => eq(protectedRoutes(), [\"admin\"]));\ntest(\"satisfies\", () => assert(/satisfies\\s+Record<string,\\s*Route>/.test(source), \"Use satisfies Record<string, Route>.\"));\nrejects(`link(\"settings\");`, \"Only real route names are allowed\");\n"
+  },
+  "review": [
+    {
+      "id": "satisfies-operator-1",
+      "prompt": "What does `satisfies` do that `: Type` doesn't?",
+      "options": [
+        "Converts the value",
+        "Checks the value but keeps its precise inferred type",
+        "Runs at runtime",
+        "Makes it readonly"
+      ],
+      "answer": 1,
+      "explanation": "No widening."
+    },
+    {
+      "id": "satisfies-operator-2",
+      "prompt": "With `const x: Record<string, number> = { a: 1 }`, is `x.zzz` an error?",
+      "options": [
+        "Yes",
+        "No, any string key is allowed",
+        "Only at runtime",
+        "Only with satisfies"
+      ],
+      "answer": 1,
+      "explanation": "The annotation widened the keys to string."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "union-types",
+  "moduleId": "ts-unions",
+  "order": 26,
+  "title": "Union Types",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# This OR that\n\nA union `A | B` accepts either:\n\n```ts\nfunction show(id: string | number) {\n  console.log(`ID: ${id}`);\n}\nshow(42);\nshow(\"abc\");\nshow(true);   // error\n```\n\nYou can only use what **all** members share:\n\n```ts\nfunction len(x: string | string[]) {\n  return x.length;           // ok: both have length\n}\nfunction up(x: string | number) {\n  return x.toUpperCase();    // error: numbers don't have toUpperCase\n}\n```\n\nTo use type-specific features you first **narrow** (next lessons).\n",
+  "taskDescription": "1. `pad(value: string | number, width: number): string` turns the value into a string and pads the start with spaces to `width`\n2. `count(x: string | unknown[]): number` returns its length\n3. `ids(list: (string | number)[]): string` joins the values with `,`\n",
+  "checklist": [
+    "pad",
+    "count",
+    "ids"
+  ],
+  "starterCode": "function pad(value: string | number, width: number): string {\n\n}\n\nfunction count(x: string | unknown[]): number {\n\n}\n\nfunction ids(list: (string | number)[]): string {\n\n}\n",
+  "hints": [
+    "`String(value).padStart(width)`",
+    "Both strings and arrays have `.length`."
+  ],
+  "solutionCode": "function pad(value: string | number, width: number): string {\n  return String(value).padStart(width);\n}\n\nfunction count(x: string | unknown[]): number {\n  return x.length;\n}\n\nfunction ids(list: (string | number)[]): string {\n  return list.join(\",\");\n}\n",
+  "validation": {
+    "testCode": "test(\"pad\", () => eq([pad(7, 3), pad(\"ab\", 4), pad(\"long\", 2)], [\"  7\", \"  ab\", \"long\"]));\ntest(\"count\", () => eq([count(\"hey\"), count([1, 2])], [3, 2]));\ntest(\"ids\", () => eq(ids([1, \"b\", 3]), \"1,b,3\"));\nrejects(`pad(true, 2);`, \"pad doesn't take booleans\");\n"
+  },
+  "review": [
+    {
+      "id": "union-types-1",
+      "prompt": "With `x: string | number`, which is allowed without narrowing?",
+      "options": [
+        "x.toFixed()",
+        "x.toUpperCase()",
+        "x.toString()",
+        "x.length"
+      ],
+      "answer": 2,
+      "explanation": "Both strings and numbers have toString."
+    },
+    {
+      "id": "union-types-2",
+      "prompt": "What is `(string | number)[]`?",
+      "options": [
+        "A string or a number array",
+        "An array whose items are strings or numbers",
+        "A tuple",
+        "An error"
+      ],
+      "answer": 1,
+      "explanation": "The brackets make it an array of the union."
+    }
+  ]
+}

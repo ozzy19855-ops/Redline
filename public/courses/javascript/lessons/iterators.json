@@ -1,0 +1,54 @@
+{
+  "id": "iterators",
+  "moduleId": "js-collections",
+  "order": 98,
+  "title": "The Iteration Protocol",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Making things work with for...of\n\n`for...of`, spread (`...`) and destructuring work on any **iterable**: an object with a `[Symbol.iterator]()` method that returns an **iterator**.\n\nAn iterator has a `next()` method that returns `{ value, done }`:\n\n```js\nconst it = [10, 20][Symbol.iterator]();\nit.next();   // { value: 10, done: false }\nit.next();   // { value: 20, done: false }\nit.next();   // { value: undefined, done: true }\n```\n\nMake your own:\n\n```js\nclass Countdown {\n  constructor(from) { this.from = from; }\n  [Symbol.iterator]() {\n    let n = this.from;\n    return {\n      next: () => (n > 0 ? { value: n--, done: false } : { value: undefined, done: true }),\n    };\n  }\n}\n[...new Countdown(3)];   // [3, 2, 1]\n```\n",
+  "taskDescription": "1. `class Range` with `constructor(start, end, step = 1)`. It is **iterable**, and yields `start`, `start + step`, … up to but **not including** `end`. Negative steps count down.\n2. `take(iterable, n)` returns an array of the first `n` values from **any** iterable. It must stop early, so it works on endless iterables.\n3. `class Cycle`: an **endless** iterable that loops over an array forever.\n",
+  "checklist": [
+    "Range iterates",
+    "Negative steps",
+    "take stops early",
+    "Endless Cycle"
+  ],
+  "starterCode": "class Range {\n  constructor(start, end, step = 1) {\n    this.start = start;\n    this.end = end;\n    this.step = step;\n  }\n}\n\nfunction take(iterable, n) {\n\n}\n\nclass Cycle {\n  constructor(items) {\n    this.items = items;\n  }\n}\n",
+  "hints": [
+    "Range: `[Symbol.iterator]() { let n = this.start; const { end, step } = this; return { next: () => (step > 0 ? n < end : n > end) ? { value: (n += step) - step, done: false } : { value: undefined, done: true } }; }`",
+    "take: loop with `for (const v of iterable)`, push, and `break` once you have n.",
+    "Cycle: keep an index and use `i % items.length`, and never return done."
+  ],
+  "solutionCode": "class Range {\n  constructor(start, end, step = 1) {\n    this.start = start;\n    this.end = end;\n    this.step = step;\n  }\n\n  [Symbol.iterator]() {\n    let n = this.start;\n    const { end, step } = this;\n    return {\n      next: () => {\n        if (step > 0 ? n < end : n > end) {\n          const value = n;\n          n += step;\n          return { value, done: false };\n        }\n        return { value: undefined, done: true };\n      },\n    };\n  }\n}\n\nfunction take(iterable, n) {\n  const out = [];\n  if (n <= 0) return out;\n  for (const v of iterable) {\n    out.push(v);\n    if (out.length >= n) break;\n  }\n  return out;\n}\n\nclass Cycle {\n  constructor(items) {\n    this.items = items;\n  }\n\n  [Symbol.iterator]() {\n    let i = 0;\n    return { next: () => ({ value: this.items[i++ % this.items.length], done: false }) };\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"Range\", () => { eq([...new Range(0, 5)], [0, 1, 2, 3, 4]); eq([...new Range(0, 10, 3)], [0, 3, 6, 9]); eq([...new Range(5, 0, -2)], [5, 3, 1]); eq([...new Range(3, 3)], []); });\ntest(\"Range works with for...of twice\", () => { const r = new Range(1, 3); eq([...r], [1, 2]); eq([...r], [1, 2]); });\ntest(\"take\", () => { eq(take([1, 2, 3], 2), [1, 2]); eq(take(new Range(0, 100), 3), [0, 1, 2]); eq(take(\"abc\", 10), [\"a\", \"b\", \"c\"]); });\ntest(\"Cycle\", () => eq(take(new Cycle([\"r\", \"g\", \"b\"]), 7), [\"r\", \"g\", \"b\", \"r\", \"g\", \"b\", \"r\"]));\n"
+  },
+  "review": [
+    {
+      "id": "iterators-1",
+      "prompt": "What does this print?",
+      "code": "const it = \"hi\"[Symbol.iterator]();\nit.next();\nconsole.log(it.next(), it.next().done);",
+      "options": [
+        "{ value: 'i', done: false } true",
+        "{ value: 'h', done: false } false",
+        "{ value: 'i', done: true } true",
+        "i true"
+      ],
+      "answer": 0,
+      "explanation": "The second next() gives \"i\"; after that it's done.",
+      "checkOutput": true
+    },
+    {
+      "id": "iterators-2",
+      "prompt": "What must [Symbol.iterator]() return?",
+      "options": [
+        "An array",
+        "An object with a next() method",
+        "A generator function",
+        "A Set"
+      ],
+      "answer": 1,
+      "explanation": "It returns an iterator: an object whose next() gives { value, done }."
+    }
+  ]
+}

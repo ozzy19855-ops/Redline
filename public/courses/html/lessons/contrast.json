@@ -1,0 +1,50 @@
+{
+  "id": "contrast",
+  "moduleId": "accessibility",
+  "order": 70,
+  "title": "Colour Contrast",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Text people can read\n\nThe **contrast ratio** between text and its background runs from 1 : 1 (invisible) to 21 : 1 (black on white). WCAG requires:\n\n| Text | Minimum ratio |\n|---|---|\n| normal text | **4.5 : 1** |\n| large text (24px, or 19px bold) | 3 : 1 |\n| UI parts and icons | 3 : 1 |\n\nThe formula uses each colour's **relative luminance** L:\n\n```js\nconst channel = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; };\nconst luminance = ([r, g, b]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);\nconst ratio = (a, b) => { const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x); return (hi + 0.05) / (lo + 0.05); };\n```\n\nAlso: never use colour **alone** to carry meaning. Add an icon or text too (\"Error: …\").\n",
+  "taskDescription": "1. Write `contrastRatio(rgbA, rgbB)` in a script (taking arrays like `[255, 255, 255]`) and expose it as `window.contrastRatio`\n2. Fix the CSS so that **every** text colour passes 4.5 : 1 against white: change `.muted` from `#aaaaaa` to `#595959` and `.link` from `#7aa7ff` to `#1d4ed8`\n3. The `.error` message must not rely on colour alone: start its text with `Error:`\n",
+  "checklist": [
+    "contrastRatio function",
+    "Muted text passes",
+    "Link passes",
+    "Not colour alone"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Contrast</title>\n    <style>\n      body {\n        background: #ffffff;\n      }\n\n      .muted {\n        color: #aaaaaa;\n      }\n\n      .link {\n        color: #7aa7ff;\n      }\n\n      .error {\n        color: #b91c1c;\n      }\n    </style>\n  </head>\n  <body>\n    <p class=\"muted\">Posted 3 days ago</p>\n    <p><a class=\"link\" href=\"#\">Read more</a></p>\n    <p class=\"error\">Password too short</p>\n    <script>\n      // window.contrastRatio = ...\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "Copy the three helper functions from the lesson, then `window.contrastRatio = ratio;`."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Contrast</title>\n    <style>\n      body {\n        background: #ffffff;\n      }\n\n      .muted {\n        color: #595959;\n      }\n\n      .link {\n        color: #1d4ed8;\n      }\n\n      .error {\n        color: #b91c1c;\n      }\n    </style>\n  </head>\n  <body>\n    <p class=\"muted\">Posted 3 days ago</p>\n    <p><a class=\"link\" href=\"#\">Read more</a></p>\n    <p class=\"error\">Error: Password too short</p>\n    <script>\n      const channel = (c) => {\n        c /= 255;\n        return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;\n      };\n      const luminance = ([r, g, b]) => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);\n      window.contrastRatio = (a, b) => {\n        const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);\n        return (hi + 0.05) / (lo + 0.05);\n      };\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const parse = (c) => c.match(/\\d+/g).slice(0, 3).map(Number);\ntest(\"contrastRatio\", () => { assert(typeof window.contrastRatio === \"function\", \"Expose window.contrastRatio.\"); eq(Math.round(contrastRatio([0, 0, 0], [255, 255, 255])), 21); eq(Math.round(contrastRatio([255, 255, 255], [255, 255, 255]) * 10) / 10, 1); });\ntest(\"All text passes 4.5:1\", () => { for (const sel of [\".muted\", \".link\", \".error\"]) { const r = contrastRatio(parse(css(sel, \"color\")), [255, 255, 255]); assert(r >= 4.5, `${sel} only has a ${r.toFixed(2)}:1 contrast ratio.`); } });\ntest(\"Not colour alone\", () => assert(text(\".error\").startsWith(\"Error:\"), \"Start the message with Error:.\"));\n"
+  },
+  "review": [
+    {
+      "id": "contrast-1",
+      "prompt": "What's the minimum contrast ratio for normal body text (WCAG AA)?",
+      "options": [
+        "2 : 1",
+        "3 : 1",
+        "4.5 : 1",
+        "10 : 1"
+      ],
+      "answer": 2,
+      "explanation": "4.5 : 1 for normal text."
+    },
+    {
+      "id": "contrast-2",
+      "prompt": "Why shouldn't an error be shown with red text alone?",
+      "options": [
+        "Red is unreadable",
+        "Colour-blind users may not notice it, so add text or an icon",
+        "It's too loud",
+        "Browsers block it"
+      ],
+      "answer": 1,
+      "explanation": "Don't use colour as the only signal."
+    }
+  ]
+}

@@ -1,0 +1,307 @@
+{
+  "title": "SQL Final Exam",
+  "timeLimitSeconds": 720,
+  "questionsPerAttempt": 5,
+  "passPercent": 80,
+  "pool": [
+    {
+      "id": "cheap-hardware",
+      "topic": "filtering",
+      "type": "practical",
+      "title": "Cheap Hardware",
+      "prompt": "List `name` and `price` of **Hardware** products under 50 that are in stock (stock > 0), cheapest first.\n\nTables: `customers(id, name, email, city, joined)`, `products(id, name, category, price, stock)`, `orders(id, customer_id, ordered, status)`, `order_items(order_id, product_id, qty, unit_price)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT name, price FROM products WHERE category = 'Hardware' AND price < 50 AND stock > 0 ORDER BY price;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"price\"], \"Column names\"); eq(s.rows, [[\"Wireless Mouse\",24.5]]); });\n",
+        "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+      }
+    },
+    {
+      "id": "london-or-nyc",
+      "topic": "filtering",
+      "type": "practical",
+      "title": "Contactable Customers",
+      "prompt": "`name` and `city` of customers in London or New York who **have** an email address, ordered by city then name.\n\nTables: `customers(id, name, email, city, joined)`, `products(id, name, category, price, stock)`, `orders(id, customer_id, ordered, status)`, `order_items(order_id, product_id, qty, unit_price)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT name, city FROM customers WHERE city IN ('London', 'New York') AND email IS NOT NULL ORDER BY city, name;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"city\"], \"Column names\"); eq(s.rows, [[\"Ada Lovelace\",\"London\"],[\"Tim Berners-Lee\",\"London\"],[\"Grace Hopper\",\"New York\"]]); });\n",
+        "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+      }
+    },
+    {
+      "id": "fix-null",
+      "topic": "filtering",
+      "type": "debug",
+      "title": "Fix: Missing Emails",
+      "prompt": "This query should list customers **without** an email, by name, but returns nothing. Fix it.\n\nTables: `customers(id, name, email, city, joined)`, `products(id, name, category, price, stock)`, `orders(id, customer_id, ordered, status)`, `order_items(order_id, product_id, qty, unit_price)`.\n",
+      "starterCode": "SELECT name FROM customers WHERE email = NULL ORDER BY name;\n",
+      "solutionCode": "SELECT name FROM customers WHERE email IS NULL ORDER BY name;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\"], \"Column names\"); eq(s.rows, [[\"Alan Turing\"],[\"Dennis Ritchie\"]]); });\n",
+        "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+      }
+    },
+    {
+      "id": "track-lengths",
+      "topic": "expressions",
+      "type": "practical",
+      "title": "Track Times",
+      "prompt": "For every track, return `title` and `length` formatted as `m:ss` (e.g. `3:05`), ordered by `seconds` descending. Hint: `printf('%d:%02d', ...)`.\n\nTables: `artists(id, name, country, formed)`, `albums(id, artist_id, title, released)`, `tracks(id, album_id, title, seconds, genre)`, `plays(track_id, listener, played_at)`.\n",
+      "starterCode": "SELECT title FROM tracks;\n",
+      "solutionCode": "SELECT title, printf('%d:%02d', seconds / 60, seconds % 60) AS length FROM tracks ORDER BY seconds DESC;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"title\",\"length\"], \"Column names\"); eq(s.rows, [[\"Prairie\",\"5:05\"],[\"Aurora Borealis\",\"4:50\"],[\"Gold\",\"4:22\"],[\"First Light\",\"4:08\"],[\"Moonlit\",\"4:05\"],[\"Streets\",\"3:51\"],[\"Noise Floor\",\"3:42\"],[\"Run\",\"3:34\"],[\"Glow\",\"3:24\"],[\"Signal\",\"3:21\"],[\"Neon\",\"3:19\"],[\"Owl Song\",\"3:07\"],[\"Polar\",\"3:03\"],[\"Dust\",\"2:56\"],[\"Feedback\",\"2:38\"],[\"Hum\",\"2:14\"]]); });\n",
+        "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+      }
+    },
+    {
+      "id": "category-stats",
+      "topic": "aggregates",
+      "type": "practical",
+      "title": "Category Stats",
+      "prompt": "Per product category: `category`, `products` (count), `avg_price` (rounded to 2 places) and `total_stock` (sum, treating NULL as 0). Only categories with at least 2 products, highest average price first.\n\nTables: `customers(id, name, email, city, joined)`, `products(id, name, category, price, stock)`, `orders(id, customer_id, ordered, status)`, `order_items(order_id, product_id, qty, unit_price)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT category, COUNT(*) AS products, ROUND(AVG(price), 2) AS avg_price, SUM(COALESCE(stock, 0)) AS total_stock FROM products GROUP BY category HAVING COUNT(*) >= 2 ORDER BY avg_price DESC;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"category\",\"products\",\"avg_price\",\"total_stock\"], \"Column names\"); eq(s.rows, [[\"Hardware\",5,109.5,63],[\"Software\",2,47,0],[\"Merch\",2,23.25,268],[\"Office\",3,14.66,184]]); });\n",
+        "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+      }
+    },
+    {
+      "id": "fix-having",
+      "topic": "aggregates",
+      "type": "debug",
+      "title": "Fix: Busy Courses",
+      "prompt": "This should list `course_id` and `students` for courses with more than 2 students, by course_id. It errors. Fix it.\n\nTables: `students(id, name, year, house)`, `teachers(id, name, subject)`, `courses(id, title, teacher_id, credits)`, `enrollments(student_id, course_id, grade)`.\n",
+      "starterCode": "SELECT course_id, COUNT(*) AS students FROM enrollments WHERE COUNT(*) > 2 GROUP BY course_id ORDER BY course_id;\n",
+      "solutionCode": "SELECT course_id, COUNT(*) AS students FROM enrollments GROUP BY course_id HAVING COUNT(*) > 2 ORDER BY course_id;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"course_id\",\"students\"], \"Column names\"); eq(s.rows, [[1,4],[2,3],[3,4],[4,4],[5,3]]); });\n",
+        "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+      }
+    },
+    {
+      "id": "teacher-load",
+      "topic": "joins",
+      "type": "practical",
+      "title": "Teacher Load",
+      "prompt": "Every teacher with `name`, `courses` (how many courses they teach) and `students` (total enrolments across their courses), including teachers with none (0). Order by students descending, then name.\n\nTables: `students(id, name, year, house)`, `teachers(id, name, subject)`, `courses(id, title, teacher_id, credits)`, `enrollments(student_id, course_id, grade)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT t.name, COUNT(DISTINCT c.id) AS courses, COUNT(e.student_id) AS students\nFROM teachers t\nLEFT JOIN courses c ON c.teacher_id = t.id\nLEFT JOIN enrollments e ON e.course_id = c.id\nGROUP BY t.id\nORDER BY students DESC, t.name;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"courses\",\"students\"], \"Column names\"); eq(s.rows, [[\"Mr Okafor\",2,8],[\"Ms Patel\",2,7],[\"Dr Novak\",1,3],[\"Mrs Silva\",1,2]]); });\n",
+        "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+      }
+    },
+    {
+      "id": "never-played",
+      "topic": "joins",
+      "type": "practical",
+      "title": "Unplayed Tracks",
+      "prompt": "`title` of tracks nobody has ever played, with their `album` title, ordered by title.\n\nTables: `artists(id, name, country, formed)`, `albums(id, artist_id, title, released)`, `tracks(id, album_id, title, seconds, genre)`, `plays(track_id, listener, played_at)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT t.title, a.title AS album\nFROM tracks t\nJOIN albums a ON a.id = t.album_id\nLEFT JOIN plays p ON p.track_id = t.id\nWHERE p.track_id IS NULL\nORDER BY t.title;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"title\",\"album\"], \"Column names\"); eq(s.rows, [[\"Hum\",\"Noise Floor\"],[\"Moonlit\",\"Midnight Run\"],[\"Streets\",\"Neon Streets\"]]); });\n",
+        "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+      }
+    },
+    {
+      "id": "big-spenders",
+      "topic": "subqueries",
+      "type": "practical",
+      "title": "Above-Average Orders",
+      "prompt": "`order_id` and `total` (rounded to 2 places) of orders whose total value is above the **average order total**, biggest first.\n\nTables: `customers(id, name, email, city, joined)`, `products(id, name, category, price, stock)`, `orders(id, customer_id, ordered, status)`, `order_items(order_id, product_id, qty, unit_price)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "WITH totals AS (\n  SELECT order_id, SUM(qty * unit_price) AS total FROM order_items GROUP BY order_id\n)\nSELECT order_id, ROUND(total, 2) AS total FROM totals WHERE total > (SELECT AVG(total) FROM totals) ORDER BY total DESC;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"order_id\",\"total\"], \"Column names\"); eq(s.rows, [[2,353.5],[9,329]]); });\n",
+        "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+      }
+    },
+    {
+      "id": "dept-top-earner",
+      "topic": "subqueries",
+      "type": "practical",
+      "title": "Department Top Earners",
+      "prompt": "For each department: `department` (name) and `employee` (name of the highest-paid person in it). Departments with no staff are left out. Order by department.\n\nTables: `departments(id, name, budget)`, `employees(id, name, title, department_id, manager_id, salary, hired)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT d.name AS department, e.name AS employee\nFROM employees e\nJOIN departments d ON d.id = e.department_id\nWHERE e.salary = (SELECT MAX(salary) FROM employees x WHERE x.department_id = e.department_id)\nORDER BY d.name;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"department\",\"employee\"], \"Column names\"); eq(s.rows, [[\"Design\",\"Ruby\"],[\"Engineering\",\"Noah\"],[\"Sales\",\"Mia\"],[\"Support\",\"Sam\"]]); });\n",
+        "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, budget INTEGER);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT, department_id INTEGER REFERENCES departments(id), manager_id INTEGER REFERENCES employees(id), salary INTEGER, hired TEXT);\nINSERT INTO departments VALUES (1,'Engineering',900000),(2,'Sales',400000),(3,'Design',250000),(4,'Support',200000),(5,'Research',NULL);\nINSERT INTO employees VALUES\n (1,'Olivia','CEO',NULL,NULL,180000,'2015-03-01'),\n (2,'Noah','CTO',1,1,160000,'2016-01-11'),\n (3,'Mia','Head of Sales',2,1,120000,'2016-07-04'),\n (4,'Leo','Engineer',1,2,95000,'2018-02-19'),\n (5,'Ava','Engineer',1,2,105000,'2017-09-30'),\n (6,'Zoe','Engineer',1,5,82000,'2021-05-17'),\n (7,'Eli','Sales Rep',2,8,66000,'2019-11-02'),\n (8,'Ivy','Sales Rep',2,3,64000,'2020-03-23'),\n (9,'Max','Designer',3,2,78000,'2019-06-10'),\n (10,'Ruby','Designer',3,9,81000,'2022-01-03'),\n (11,'Sam','Support Lead',4,3,58000,'2018-08-08'),\n (12,'Tia','Support',4,11,42000,'2023-02-14');\n"
+      }
+    },
+    {
+      "id": "listener-genres",
+      "topic": "sets",
+      "type": "practical",
+      "title": "Genre Explorers",
+      "prompt": "Listeners who have played **both** a `'Synth'` track and an `'Ambient'` track, as `listener`, ordered alphabetically.\n\nTables: `artists(id, name, country, formed)`, `albums(id, artist_id, title, released)`, `tracks(id, album_id, title, seconds, genre)`, `plays(track_id, listener, played_at)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT p.listener FROM plays p JOIN tracks t ON t.id = p.track_id WHERE t.genre = 'Synth'\nINTERSECT\nSELECT p.listener FROM plays p JOIN tracks t ON t.id = p.track_id WHERE t.genre = 'Ambient'\nORDER BY listener;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"listener\"], \"Column names\"); eq(s.rows, [[\"lee\"],[\"sam\"]]); });\n",
+        "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+      }
+    },
+    {
+      "id": "monthly-joiners",
+      "topic": "dates",
+      "type": "practical",
+      "title": "Sign-ups per Month",
+      "prompt": "`month` (`YYYY-MM`) and `customers` who joined that month, for every month from `2023-01` to `2023-12` **including months with nobody (0)**, by month.\n\nTables: `customers(id, name, email, city, joined)`, `products(id, name, category, price, stock)`, `orders(id, customer_id, ordered, status)`, `order_items(order_id, product_id, qty, unit_price)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "WITH RECURSIVE months(m) AS (\n  SELECT '2023-01-01'\n  UNION ALL\n  SELECT date(m, '+1 month') FROM months WHERE m < '2023-12-01'\n)\nSELECT strftime('%Y-%m', m) AS month, COUNT(c.id) AS customers\nFROM months\nLEFT JOIN customers c ON strftime('%Y-%m', c.joined) = strftime('%Y-%m', m)\nGROUP BY month\nORDER BY month;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"month\",\"customers\"], \"Column names\"); eq(s.rows, [[\"2023-01\",1],[\"2023-02\",1],[\"2023-03\",1],[\"2023-04\",0],[\"2023-05\",1],[\"2023-06\",1],[\"2023-07\",0],[\"2023-08\",0],[\"2023-09\",1],[\"2023-10\",0],[\"2023-11\",0],[\"2023-12\",0]]); });\n",
+        "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+      }
+    },
+    {
+      "id": "create-inventory",
+      "topic": "ddl",
+      "type": "practical",
+      "title": "Inventory Table",
+      "prompt": "Create a table `inventory` with:\n\n- `sku` TEXT primary key\n- `name` TEXT required\n- `qty` INTEGER required, default 0, never negative\n- `location` TEXT required, one of `'A'`, `'B'` or `'C'`\n\nInsert `('K-1', 'Keyboard', 5, 'A')` and `('M-2', 'Mouse')` in location `'B'` using the qty default. Finish with `SELECT * FROM inventory ORDER BY sku;`\n",
+      "starterCode": "-- Your statements\n",
+      "solutionCode": "CREATE TABLE inventory (\n  sku TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  qty INTEGER NOT NULL DEFAULT 0 CHECK (qty >= 0),\n  location TEXT NOT NULL CHECK (location IN ('A', 'B', 'C'))\n);\nINSERT INTO inventory (sku, name, qty, location) VALUES ('K-1', 'Keyboard', 5, 'A');\nINSERT INTO inventory (sku, name, location) VALUES ('M-2', 'Mouse', 'B');\nSELECT * FROM inventory ORDER BY sku;\n",
+      "validation": {
+        "testCode": "test(\"Rows\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"sku\",\"name\",\"qty\",\"location\"], \"Column names\"); eq(s.rows, [[\"K-1\",\"Keyboard\",5,\"A\"],[\"M-2\",\"Mouse\",0,\"B\"]]); });\nconst rejects = (sql) => { try { query(sql); return false; } catch { return true; } };\ntest(\"Constraints\", () => {\n  assert(rejects(\"INSERT INTO inventory (sku, name, location) VALUES ('K-1', 'Dup', 'A')\"), \"sku must be unique.\");\n  assert(rejects(\"INSERT INTO inventory (sku, name, qty, location) VALUES ('X', 'x', -1, 'A')\"), \"qty can't be negative.\");\n  assert(rejects(\"INSERT INTO inventory (sku, name, location) VALUES ('Y', 'y', 'D')\"), \"location must be A, B or C.\");\n  assert(rejects(\"INSERT INTO inventory (sku, location) VALUES ('Z', 'A')\"), \"name is required.\");\n});\n",
+        "setup": "-- empty database\n"
+      }
+    },
+    {
+      "id": "restock-update",
+      "topic": "dml",
+      "type": "practical",
+      "title": "Restock",
+      "prompt": "Add 20 to the stock of every product that is out of stock **or** has fewer than 10 in stock (ignore NULL stock), and lower their price by 10% (rounded to 2 places). Finish with `SELECT name, stock, price FROM products WHERE stock IS NOT NULL ORDER BY id;`\n\nTables: `customers(id, name, email, city, joined)`, `products(id, name, category, price, stock)`, `orders(id, customer_id, ordered, status)`, `order_items(order_id, product_id, qty, unit_price)`.\n",
+      "starterCode": "-- Your statements\n",
+      "solutionCode": "UPDATE products SET stock = stock + 20, price = ROUND(price * 0.9, 2) WHERE stock < 10;\nSELECT name, stock, price FROM products WHERE stock IS NOT NULL ORDER BY id;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"stock\",\"price\"], \"Column names\"); eq(s.rows, [[\"Mechanical Keyboard\",14,89.99],[\"Wireless Mouse\",40,24.5],[\"4K Monitor\",26,296.1],[\"USB-C Hub\",20,35.99],[\"Sticker Pack\",250,4.5],[\"Hoodie\",18,42],[\"Desk Lamp\",29,24.53],[\"Notebook\",120,6.75],[\"Webcam\",23,57.6],[\"Mouse Mat\",55,9.99]]); });\n",
+        "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+      }
+    },
+    {
+      "id": "upsert-scores",
+      "topic": "dml",
+      "type": "practical",
+      "title": "High Scores",
+      "prompt": "`highscores(handle TEXT PRIMARY KEY, best INTEGER)` exists and has `('nova', 1400)`. Using upserts, record `('nova', 1350)`, `('zen', 1600)` and `('nova', 1500)`, keeping the **higher** best each time. Finish with `SELECT * FROM highscores ORDER BY handle;`\n",
+      "starterCode": "-- Your statements\n",
+      "solutionCode": "INSERT INTO highscores (handle, best) VALUES ('nova', 1350) ON CONFLICT (handle) DO UPDATE SET best = MAX(best, excluded.best);\nINSERT INTO highscores (handle, best) VALUES ('zen', 1600) ON CONFLICT (handle) DO UPDATE SET best = MAX(best, excluded.best);\nINSERT INTO highscores (handle, best) VALUES ('nova', 1500) ON CONFLICT (handle) DO UPDATE SET best = MAX(best, excluded.best);\nSELECT * FROM highscores ORDER BY handle;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"handle\",\"best\"], \"Column names\"); eq(s.rows, [[\"nova\",1500],[\"zen\",1600]]); });\ntest(\"Upsert\", () => assert(/ON\\s+CONFLICT/i.test(source), \"Use ON CONFLICT.\"));\n",
+        "setup": "CREATE TABLE highscores (handle TEXT PRIMARY KEY, best INTEGER);\nINSERT INTO highscores VALUES ('nova', 1400);\n"
+      }
+    },
+    {
+      "id": "transfer-tx",
+      "topic": "integrity",
+      "type": "practical",
+      "title": "Safe Transfer",
+      "prompt": "`wallets(id, owner, coins)` has a `CHECK (coins >= 0)`. In one transaction, move 40 coins from Ada (id 1) to Bo (id 2) and commit. Then finish with `SELECT owner, coins FROM wallets ORDER BY id;`\n",
+      "starterCode": "-- Your statements\n",
+      "solutionCode": "BEGIN;\nUPDATE wallets SET coins = coins - 40 WHERE id = 1;\nUPDATE wallets SET coins = coins + 40 WHERE id = 2;\nCOMMIT;\nSELECT owner, coins FROM wallets ORDER BY id;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"owner\",\"coins\"], \"Column names\"); eq(s.rows, [[\"Ada\",60],[\"Bo\",45]]); });\ntest(\"Transaction\", () => assert(/\\bBEGIN\\b/i.test(source), \"Use a transaction.\"));\ntest(\"COMMIT\", () => assert(/\\bCOMMIT\\b/i.test(source), \"Commit it.\"));\n",
+        "setup": "CREATE TABLE wallets (id INTEGER PRIMARY KEY, owner TEXT, coins INTEGER CHECK (coins >= 0));\nINSERT INTO wallets VALUES (1, 'Ada', 100), (2, 'Bo', 5);\n"
+      }
+    },
+    {
+      "id": "org-depth",
+      "topic": "ctes",
+      "type": "practical",
+      "title": "Management Layers",
+      "prompt": "Using a recursive CTE, return each employee's `name` and `level` (the CEO is level 1, their reports level 2, ...), ordered by level then name.\n\nTables: `departments(id, name, budget)`, `employees(id, name, title, department_id, manager_id, salary, hired)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "WITH RECURSIVE tree(id, name, level) AS (\n  SELECT id, name, 1 FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, t.level + 1 FROM employees e JOIN tree t ON e.manager_id = t.id\n)\nSELECT name, level FROM tree ORDER BY level, name;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"level\"], \"Column names\"); eq(s.rows, [[\"Olivia\",1],[\"Mia\",2],[\"Noah\",2],[\"Ava\",3],[\"Ivy\",3],[\"Leo\",3],[\"Max\",3],[\"Sam\",3],[\"Eli\",4],[\"Ruby\",4],[\"Tia\",4],[\"Zoe\",4]]); });\ntest(\"Recursive\", () => assert(/WITH\\s+RECURSIVE/i.test(source), \"Use a recursive CTE.\"));\n",
+        "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, budget INTEGER);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT, department_id INTEGER REFERENCES departments(id), manager_id INTEGER REFERENCES employees(id), salary INTEGER, hired TEXT);\nINSERT INTO departments VALUES (1,'Engineering',900000),(2,'Sales',400000),(3,'Design',250000),(4,'Support',200000),(5,'Research',NULL);\nINSERT INTO employees VALUES\n (1,'Olivia','CEO',NULL,NULL,180000,'2015-03-01'),\n (2,'Noah','CTO',1,1,160000,'2016-01-11'),\n (3,'Mia','Head of Sales',2,1,120000,'2016-07-04'),\n (4,'Leo','Engineer',1,2,95000,'2018-02-19'),\n (5,'Ava','Engineer',1,2,105000,'2017-09-30'),\n (6,'Zoe','Engineer',1,5,82000,'2021-05-17'),\n (7,'Eli','Sales Rep',2,8,66000,'2019-11-02'),\n (8,'Ivy','Sales Rep',2,3,64000,'2020-03-23'),\n (9,'Max','Designer',3,2,78000,'2019-06-10'),\n (10,'Ruby','Designer',3,9,81000,'2022-01-03'),\n (11,'Sam','Support Lead',4,3,58000,'2018-08-08'),\n (12,'Tia','Support',4,11,42000,'2023-02-14');\n"
+      }
+    },
+    {
+      "id": "fibonacci",
+      "topic": "ctes",
+      "type": "practical",
+      "title": "Fibonacci",
+      "prompt": "Using a recursive CTE, return the first 15 Fibonacci numbers as `n` (1 to 15) and `fib` (1, 1, 2, 3, 5, ...), ordered by n.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "WITH RECURSIVE f(n, fib, next) AS (\n  SELECT 1, 1, 1\n  UNION ALL\n  SELECT n + 1, next, fib + next FROM f WHERE n < 15\n)\nSELECT n, fib FROM f ORDER BY n;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"n\",\"fib\"], \"Column names\"); eq(s.rows, [[1,1],[2,1],[3,2],[4,3],[5,5],[6,8],[7,13],[8,21],[9,34],[10,55],[11,89],[12,144],[13,233],[14,377],[15,610]]); });\ntest(\"Recursive\", () => assert(/WITH\\s+RECURSIVE/i.test(source), \"Use a recursive CTE.\"));\n",
+        "setup": "-- empty database\n"
+      }
+    },
+    {
+      "id": "region-leaders",
+      "topic": "windows",
+      "type": "practical",
+      "title": "Region Leaders",
+      "prompt": "For each player: `handle`, `region`, `points` (their total) and `region_rank` (`RANK` within their region, highest points first). Order by region, region_rank, handle.\n\nTables: `players(id, handle, region, joined)`, `matches(id, played_on, mode)`, `scores(match_id, player_id, points, kills, won)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "WITH totals AS (\n  SELECT p.handle, p.region, SUM(s.points) AS points FROM players p JOIN scores s ON s.player_id = p.id GROUP BY p.id\n)\nSELECT handle, region, points, RANK() OVER (PARTITION BY region ORDER BY points DESC) AS region_rank\nFROM totals\nORDER BY region, region_rank, handle;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"handle\",\"region\",\"points\",\"region_rank\"], \"Column names\"); eq(s.rows, [[\"echo\",\"AS\",4000,1],[\"pixel\",\"EU\",6200,1],[\"byte\",\"EU\",4750,2],[\"drift\",\"EU\",2200,3],[\"nova\",\"NA\",4400,1],[\"zen\",\"NA\",4200,2]]); });\ntest(\"Window\", () => assert(/OVER\\s*\\(\\s*PARTITION\\s+BY/i.test(source), \"Use a window with PARTITION BY.\"));\n",
+        "setup": "CREATE TABLE players (id INTEGER PRIMARY KEY, handle TEXT NOT NULL UNIQUE, region TEXT, joined TEXT);\nCREATE TABLE matches (id INTEGER PRIMARY KEY, played_on TEXT, mode TEXT);\nCREATE TABLE scores (match_id INTEGER REFERENCES matches(id), player_id INTEGER REFERENCES players(id), points INTEGER, kills INTEGER, won INTEGER);\nINSERT INTO players VALUES (1,'pixel','EU','2024-01-02'),(2,'nova','NA','2024-01-05'),(3,'byte','EU','2024-01-20'),(4,'echo','AS','2024-02-11'),(5,'zen','NA','2024-03-01'),(6,'drift','EU','2024-03-15');\nINSERT INTO matches VALUES (1,'2024-04-01','duel'),(2,'2024-04-01','squad'),(3,'2024-04-02','duel'),(4,'2024-04-03','squad'),(5,'2024-04-05','duel'),(6,'2024-04-06','squad'),(7,'2024-04-08','duel'),(8,'2024-04-09','squad');\nINSERT INTO scores VALUES\n (1,1,1200,8,1),(1,2,900,5,0),\n (2,1,800,4,1),(2,3,1500,11,1),(2,4,700,3,0),(2,5,650,2,0),\n (3,2,1300,9,1),(3,6,1100,7,0),\n (4,1,950,6,0),(4,2,1400,10,1),(4,5,1250,8,1),(4,6,600,2,0),\n (5,3,1000,6,1),(5,4,1000,6,0),\n (6,1,1700,12,1),(6,3,900,5,1),(6,4,1100,7,0),(6,6,500,1,0),\n (7,5,1600,11,1),(7,1,1550,10,0),\n (8,2,800,4,0),(8,3,1350,9,1),(8,4,1200,8,1),(8,5,700,3,0);\n"
+      }
+    },
+    {
+      "id": "improvement",
+      "topic": "windows",
+      "type": "practical",
+      "title": "Match-to-Match Change",
+      "prompt": "For player `'nova'` (id 2): `match_id`, `points` and `change` (points minus their previous match's points, NULL for the first), by match_id.\n\nTables: `players(id, handle, region, joined)`, `matches(id, played_on, mode)`, `scores(match_id, player_id, points, kills, won)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT match_id, points, points - LAG(points) OVER (ORDER BY match_id) AS change FROM scores WHERE player_id = 2 ORDER BY match_id;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"match_id\",\"points\",\"change\"], \"Column names\"); eq(s.rows, [[1,900,null],[3,1300,400],[4,1400,100],[8,800,-600]]); });\ntest(\"LAG\", () => assert(/\\bLAG\\s*\\(/i.test(source), \"Use LAG.\"));\n",
+        "setup": "CREATE TABLE players (id INTEGER PRIMARY KEY, handle TEXT NOT NULL UNIQUE, region TEXT, joined TEXT);\nCREATE TABLE matches (id INTEGER PRIMARY KEY, played_on TEXT, mode TEXT);\nCREATE TABLE scores (match_id INTEGER REFERENCES matches(id), player_id INTEGER REFERENCES players(id), points INTEGER, kills INTEGER, won INTEGER);\nINSERT INTO players VALUES (1,'pixel','EU','2024-01-02'),(2,'nova','NA','2024-01-05'),(3,'byte','EU','2024-01-20'),(4,'echo','AS','2024-02-11'),(5,'zen','NA','2024-03-01'),(6,'drift','EU','2024-03-15');\nINSERT INTO matches VALUES (1,'2024-04-01','duel'),(2,'2024-04-01','squad'),(3,'2024-04-02','duel'),(4,'2024-04-03','squad'),(5,'2024-04-05','duel'),(6,'2024-04-06','squad'),(7,'2024-04-08','duel'),(8,'2024-04-09','squad');\nINSERT INTO scores VALUES\n (1,1,1200,8,1),(1,2,900,5,0),\n (2,1,800,4,1),(2,3,1500,11,1),(2,4,700,3,0),(2,5,650,2,0),\n (3,2,1300,9,1),(3,6,1100,7,0),\n (4,1,950,6,0),(4,2,1400,10,1),(4,5,1250,8,1),(4,6,600,2,0),\n (5,3,1000,6,1),(5,4,1000,6,0),\n (6,1,1700,12,1),(6,3,900,5,1),(6,4,1100,7,0),(6,6,500,1,0),\n (7,5,1600,11,1),(7,1,1550,10,0),\n (8,2,800,4,0),(8,3,1350,9,1),(8,4,1200,8,1),(8,5,700,3,0);\n"
+      }
+    },
+    {
+      "id": "salary-bands",
+      "topic": "windows",
+      "type": "practical",
+      "title": "Salary Running Total",
+      "prompt": "Order employees by `hired`. Return `name`, `hired`, `salary` and `payroll`: the running total of salaries of everyone hired up to and including them.\n\nTables: `departments(id, name, budget)`, `employees(id, name, title, department_id, manager_id, salary, hired)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT name, hired, salary, SUM(salary) OVER (ORDER BY hired) AS payroll FROM employees ORDER BY hired;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"hired\",\"salary\",\"payroll\"], \"Column names\"); eq(s.rows, [[\"Olivia\",\"2015-03-01\",180000,180000],[\"Noah\",\"2016-01-11\",160000,340000],[\"Mia\",\"2016-07-04\",120000,460000],[\"Ava\",\"2017-09-30\",105000,565000],[\"Leo\",\"2018-02-19\",95000,660000],[\"Sam\",\"2018-08-08\",58000,718000],[\"Max\",\"2019-06-10\",78000,796000],[\"Eli\",\"2019-11-02\",66000,862000],[\"Ivy\",\"2020-03-23\",64000,926000],[\"Zoe\",\"2021-05-17\",82000,1008000],[\"Ruby\",\"2022-01-03\",81000,1089000],[\"Tia\",\"2023-02-14\",42000,1131000]]); });\n",
+        "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, budget INTEGER);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT, department_id INTEGER REFERENCES departments(id), manager_id INTEGER REFERENCES employees(id), salary INTEGER, hired TEXT);\nINSERT INTO departments VALUES (1,'Engineering',900000),(2,'Sales',400000),(3,'Design',250000),(4,'Support',200000),(5,'Research',NULL);\nINSERT INTO employees VALUES\n (1,'Olivia','CEO',NULL,NULL,180000,'2015-03-01'),\n (2,'Noah','CTO',1,1,160000,'2016-01-11'),\n (3,'Mia','Head of Sales',2,1,120000,'2016-07-04'),\n (4,'Leo','Engineer',1,2,95000,'2018-02-19'),\n (5,'Ava','Engineer',1,2,105000,'2017-09-30'),\n (6,'Zoe','Engineer',1,5,82000,'2021-05-17'),\n (7,'Eli','Sales Rep',2,8,66000,'2019-11-02'),\n (8,'Ivy','Sales Rep',2,3,64000,'2020-03-23'),\n (9,'Max','Designer',3,2,78000,'2019-06-10'),\n (10,'Ruby','Designer',3,9,81000,'2022-01-03'),\n (11,'Sam','Support Lead',4,3,58000,'2018-08-08'),\n (12,'Tia','Support',4,11,42000,'2023-02-14');\n"
+      }
+    },
+    {
+      "id": "overdue-report",
+      "topic": "analytics",
+      "type": "practical",
+      "title": "Overdue Books",
+      "prompt": "Treat `2024-04-20` as today. List loans that are **not returned** and past their due date: `member`, `title` and `days_late`, most days late first, then member.\n\nTables: `authors(id, name, born)`, `books(id, title, author_id, published, copies)`, `members(id, name, joined)`, `loans(id, book_id, member_id, borrowed, due, returned)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT m.name AS member, b.title, CAST(julianday('2024-04-20') - julianday(l.due) AS INTEGER) AS days_late\nFROM loans l\nJOIN members m ON m.id = l.member_id\nJOIN books b ON b.id = l.book_id\nWHERE l.returned IS NULL AND l.due < '2024-04-20'\nORDER BY days_late DESC, member;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"member\",\"title\",\"days_late\"], \"Column names\"); eq(s.rows, [[\"Bo\",\"Kindred\",30],[\"Ada\",\"The Fifth Season\",17],[\"Bo\",\"Guards! Guards!\",15],[\"Dee\",\"A Wizard of Earthsea\",5],[\"Dee\",\"Guards! Guards!\",3]]); });\n",
+        "setup": "CREATE TABLE authors (id INTEGER PRIMARY KEY, name TEXT NOT NULL, born INTEGER);\nINSERT INTO authors VALUES (1,'Ursula K. Le Guin',1929),(2,'Terry Pratchett',1948),(3,'Octavia E. Butler',1947),(4,'Iain M. Banks',1954),(5,'N. K. Jemisin',1972);\n\nCREATE TABLE books (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  author_id INTEGER NOT NULL REFERENCES authors(id),\n  published INTEGER,\n  copies INTEGER NOT NULL DEFAULT 1 CHECK (copies >= 0)\n);\nCREATE TABLE members (\n  id INTEGER PRIMARY KEY,\n  name TEXT NOT NULL,\n  joined TEXT NOT NULL\n);\nCREATE TABLE loans (\n  id INTEGER PRIMARY KEY,\n  book_id INTEGER NOT NULL REFERENCES books(id),\n  member_id INTEGER NOT NULL REFERENCES members(id),\n  borrowed TEXT NOT NULL,\n  due TEXT NOT NULL,\n  returned TEXT,\n  CHECK (due > borrowed),\n  CHECK (returned IS NULL OR returned >= borrowed)\n);\n\nINSERT INTO books (id, title, author_id, published, copies) VALUES\n (1,'A Wizard of Earthsea',1,1968,2),(2,'The Left Hand of Darkness',1,1969,1),(3,'Guards! Guards!',2,1989,3),\n (4,'Small Gods',2,1992,1),(5,'Kindred',3,1979,2),(6,'Parable of the Sower',3,1993,1),\n (7,'The Player of Games',4,1988,1),(8,'The Fifth Season',5,2015,2);\nINSERT INTO members (id, name, joined) VALUES (1,'Ada','2023-09-01'),(2,'Bo','2023-11-15'),(3,'Cy','2024-01-10'),(4,'Dee','2024-02-20');\nINSERT INTO loans (id, book_id, member_id, borrowed, due, returned) VALUES\n (1,1,1,'2024-03-01','2024-03-15','2024-03-10'),\n (2,3,1,'2024-03-05','2024-03-19','2024-03-25'),\n (3,5,2,'2024-03-07','2024-03-21',NULL),\n (4,3,3,'2024-03-10','2024-03-24','2024-03-20'),\n (5,8,1,'2024-03-20','2024-04-03',NULL),\n (6,3,2,'2024-03-22','2024-04-05',NULL),\n (7,7,3,'2024-03-25','2024-04-08','2024-04-01'),\n (8,1,4,'2024-04-01','2024-04-15',NULL),\n (9,4,1,'2024-04-02','2024-04-16','2024-04-12'),\n (10,3,4,'2024-04-03','2024-04-17',NULL);\n"
+      }
+    },
+    {
+      "id": "house-pivot",
+      "topic": "analytics",
+      "type": "practical",
+      "title": "House Pivot",
+      "prompt": "One row per `year`, with columns `red`, `blue`, `green` counting students in each house (0 if none) and `total`. Order by year.\n\nTables: `students(id, name, year, house)`, `teachers(id, name, subject)`, `courses(id, title, teacher_id, credits)`, `enrollments(student_id, course_id, grade)`.\n",
+      "starterCode": "-- Your query\n",
+      "solutionCode": "SELECT year,\n       SUM(CASE WHEN house = 'Red' THEN 1 ELSE 0 END) AS red,\n       SUM(CASE WHEN house = 'Blue' THEN 1 ELSE 0 END) AS blue,\n       SUM(CASE WHEN house = 'Green' THEN 1 ELSE 0 END) AS green,\n       COUNT(*) AS total\nFROM students\nGROUP BY year\nORDER BY year;\n",
+      "validation": {
+        "testCode": "test(\"Result\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"year\",\"red\",\"blue\",\"green\",\"total\"], \"Column names\"); eq(s.rows, [[10,1,1,1,3],[11,1,0,1,2],[12,0,1,1,2],[13,1,0,0,2]]); });\n",
+        "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+      }
+    }
+  ]
+}

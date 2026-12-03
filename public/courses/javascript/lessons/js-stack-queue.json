@@ -1,0 +1,53 @@
+{
+  "id": "js-stack-queue",
+  "moduleId": "js-ds",
+  "order": 147,
+  "title": "Stacks & Queues",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# LIFO and FIFO\n\n- **Stack** (last in, first out): `push` and `pop` on an array. Undo history, bracket matching, the call stack.\n- **Queue** (first in, first out): add at the back, take from the front. `array.shift()` is slow for big arrays because every item moves, so a real queue keeps a **head index** instead:\n\n```js\nclass Queue {\n  #items = [];\n  #head = 0;\n  enqueue(x) { this.#items.push(x); }\n  dequeue() { return this.#items[this.#head++]; }\n}\n```\n",
+  "taskDescription": "1. `balanced(text)` uses a stack to check `()`, `[]` and `{}` nest properly\n2. `class Queue` with `enqueue`, `dequeue` (returns `undefined` when empty), `peek`, a `size` getter, and **no** `shift()`\n3. `class UndoStack` with `do(state)`, `undo()` and `redo()`, each returning the current state (`undefined` before anything); doing something new clears the redo history\n",
+  "checklist": [
+    "balanced",
+    "Queue",
+    "Queue doesn't use shift",
+    "UndoStack"
+  ],
+  "starterCode": "function balanced(text) {\n\n}\n",
+  "hints": [
+    "balanced: push openers; for a closer, pop and compare with the matching opener",
+    "UndoStack: keep `#past` and `#future` arrays; `undo` moves the current state from past to future"
+  ],
+  "solutionCode": "function balanced(text) {\n  const pairs = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" };\n  const stack = [];\n  for (const ch of text) {\n    if (\"([{\".includes(ch)) stack.push(ch);\n    else if (ch in pairs && stack.pop() !== pairs[ch]) return false;\n  }\n  return stack.length === 0;\n}\n\nclass Queue {\n  #items = [];\n  #head = 0;\n  enqueue(x) {\n    this.#items.push(x);\n  }\n  dequeue() {\n    if (this.#head >= this.#items.length) return undefined;\n    return this.#items[this.#head++];\n  }\n  peek() {\n    return this.#items[this.#head];\n  }\n  get size() {\n    return this.#items.length - this.#head;\n  }\n}\n\nclass UndoStack {\n  #past = [];\n  #future = [];\n  get current() {\n    return this.#past.at(-1);\n  }\n  do(state) {\n    this.#past.push(state);\n    this.#future = [];\n    return this.current;\n  }\n  undo() {\n    if (this.#past.length) this.#future.push(this.#past.pop());\n    return this.current;\n  }\n  redo() {\n    if (this.#future.length) this.#past.push(this.#future.pop());\n    return this.current;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"balanced\", () => eq([\"(a[b]{c})\", \"([)]\", \"((\", \"\", \"}{\"].map(balanced), [true, false, false, true, false]));\ntest(\"Queue\", () => {\n  const q = new Queue();\n  q.enqueue(1); q.enqueue(2); q.enqueue(3);\n  eq([q.dequeue(), q.peek(), q.size], [1, 2, 2]);\n  q.dequeue(); q.dequeue();\n  eq([q.dequeue(), q.size], [undefined, 0]);\n});\ntest(\"Queue doesn't use shift\", () => assert(!source.includes(\".shift(\")));\ntest(\"UndoStack\", () => {\n  const u = new UndoStack();\n  eq(u.undo(), undefined);\n  u.do(\"a\"); u.do(\"b\"); u.do(\"c\");\n  eq([u.undo(), u.undo(), u.redo()], [\"b\", \"a\", \"b\"]);\n  u.do(\"x\");\n  eq(u.redo(), \"x\", \"New actions clear redo\");\n});\n"
+  },
+  "review": [
+    {
+      "id": "js-stack-queue-1",
+      "prompt": "Why avoid shift() for a big queue?",
+      "options": [
+        "It's deprecated",
+        "Every remaining item moves down one place",
+        "It returns the wrong item",
+        "It can't be used on arrays"
+      ],
+      "answer": 1,
+      "explanation": "O(n) each time."
+    },
+    {
+      "id": "js-stack-queue-2",
+      "prompt": "What does this print?",
+      "code": "const s = [1, 2, 3];\ns.pop();\nconsole.log(s.at(-1));",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Last in, first out.",
+      "checkOutput": true
+    }
+  ]
+}

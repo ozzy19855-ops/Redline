@@ -1,0 +1,52 @@
+{
+  "id": "nested-loops",
+  "moduleId": "loops-deep",
+  "order": 33,
+  "title": "Nested Loops",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Loops inside loops\n\nThe inner loop runs completely for **each** turn of the outer loop:\n\n```python\nfor row in range(3):\n    for col in range(4):\n        print(\"*\", end=\"\")\n    print()   # new line after each row\n```\n\n`print(..., end=\"\")` stops print adding a new line, so you can build a row bit by bit.\n\nNested loops are how you work with grids, tables and every **pair** of items. Watch out: 1,000 × 1,000 is a million steps.\n",
+  "taskDescription": "1. `times_table(n)` returns a list of strings, one per row from 1 to n, e.g. for n = 3 the last line is `\"3 6 9\"`\n2. `print_triangle(n)` prints a right triangle of `*`, one star on the first line up to `n` on the last\n3. `pairs_summing_to(nums, target)` returns every pair `(a, b)` of items at positions i < j that adds up to `target`, in order\n",
+  "checklist": [
+    "times_table",
+    "print_triangle",
+    "pairs_summing_to"
+  ],
+  "starterCode": "def times_table(n):\n    pass\n\ndef print_triangle(n):\n    pass\n\ndef pairs_summing_to(nums, target):\n    pass\n",
+  "hints": [
+    "`\" \".join(str(r * c) for c in range(1, n + 1))` for each row r",
+    "`for i in range(len(nums)): for j in range(i + 1, len(nums)):`"
+  ],
+  "solutionCode": "def times_table(n):\n    return [\" \".join(str(r * c) for c in range(1, n + 1)) for r in range(1, n + 1)]\n\ndef print_triangle(n):\n    for i in range(1, n + 1):\n        print(\"*\" * i)\n\ndef pairs_summing_to(nums, target):\n    pairs = []\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                pairs.append((nums[i], nums[j]))\n    return pairs\n",
+  "validation": {
+    "testCode": "def test_table():\n    \"\"\"times_table\"\"\"\n    assert times_table(3) == [\"1 2 3\", \"2 4 6\", \"3 6 9\"]\n\ndef test_triangle():\n    \"\"\"print_triangle\"\"\"\n    _, printed = capture(print_triangle, 3)\n    assert printed == \"*\\n**\\n***\\n\", \"Three lines: *, **, ***\"\n\ndef test_pairs():\n    \"\"\"pairs_summing_to\"\"\"\n    assert pairs_summing_to([1, 4, 3, 2, 5], 5) == [(1, 4), (3, 2)]\n    assert pairs_summing_to([2, 2], 4) == [(2, 2)] and pairs_summing_to([], 1) == []\n"
+  },
+  "review": [
+    {
+      "id": "nested-loops-1",
+      "prompt": "How many times does the inner body run in `for a in range(3): for b in range(4):`?",
+      "options": [
+        "3",
+        "4",
+        "7",
+        "12"
+      ],
+      "answer": 3,
+      "explanation": "3 times 4."
+    },
+    {
+      "id": "nested-loops-2",
+      "prompt": "What does this print?",
+      "code": "for i in range(2):\n    print(\"x\", end=\"\")\nprint(\"!\")",
+      "options": [
+        "x\nx\n!",
+        "xx!",
+        "x x !",
+        "xx\n!"
+      ],
+      "answer": 1,
+      "explanation": "end='' keeps it on one line.",
+      "checkOutput": true
+    }
+  ]
+}

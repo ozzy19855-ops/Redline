@@ -1,0 +1,51 @@
+{
+  "id": "unittest-basics",
+  "moduleId": "testing",
+  "order": 202,
+  "title": "Writing Tests with unittest",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Tests that check your code for you\n\nProfessional code comes with **automated tests**. Python's built-in `unittest` module:\n\n```python\nimport unittest\n\ndef add(a, b):\n    return a + b\n\nclass AddTests(unittest.TestCase):\n    def test_small_numbers(self):\n        self.assertEqual(add(2, 3), 5)\n\n    def test_negative(self):\n        self.assertEqual(add(-1, 1), 0)\n\n    def test_bad_type(self):\n        with self.assertRaises(TypeError):\n            add(1, \"x\")\n```\n\nUseful assertions: `assertEqual`, `assertTrue`, `assertIn`, `assertAlmostEqual`, `assertRaises`. `setUp(self)` runs before **each** test, so every test starts fresh.\n\nRun them with `unittest.main()`, or programmatically with a test loader and runner.\n",
+  "taskDescription": "`slugify(title)` is provided: it lower-cases, replaces runs of non-alphanumeric characters with `-` and strips `-` from the ends.\n\nWrite `class SlugTests(unittest.TestCase)` with **at least four** test methods covering:\n\n1. a simple title (`\"Hello World\"` → `\"hello-world\"`)\n2. punctuation and repeated spaces\n3. leading/trailing junk\n4. empty input gives `\"\"` (use `assertEqual`)\n\nThen write `run_tests()` that loads `SlugTests`, runs it quietly, and returns `(tests_run, failures_plus_errors)`.\n",
+  "checklist": [
+    "SlugTests is a TestCase",
+    "At least four tests",
+    "All tests pass on the real slugify",
+    "run_tests returns the counts"
+  ],
+  "starterCode": "import re\nimport unittest\n\n\ndef slugify(title):\n    return re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"-\")\n\n\nclass SlugTests(unittest.TestCase):\n    pass\n\n\ndef run_tests():\n    pass\n",
+  "hints": [
+    "`suite = unittest.defaultTestLoader.loadTestsFromTestCase(SlugTests)`",
+    "`result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)` then `return result.testsRun, len(result.failures) + len(result.errors)`"
+  ],
+  "solutionCode": "import io\nimport re\nimport unittest\n\n\ndef slugify(title):\n    return re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"-\")\n\n\nclass SlugTests(unittest.TestCase):\n    def test_simple(self):\n        self.assertEqual(slugify(\"Hello World\"), \"hello-world\")\n\n    def test_punctuation(self):\n        self.assertEqual(slugify(\"Rock & Roll!!  Forever\"), \"rock-roll-forever\")\n\n    def test_edges(self):\n        self.assertEqual(slugify(\"  --Python 3.14--  \"), \"python-3-14\")\n\n    def test_empty(self):\n        self.assertEqual(slugify(\"\"), \"\")\n\n\ndef run_tests():\n    suite = unittest.defaultTestLoader.loadTestsFromTestCase(SlugTests)\n    result = unittest.TextTestRunner(stream=io.StringIO(), verbosity=0).run(suite)\n    return result.testsRun, len(result.failures) + len(result.errors)\n",
+  "validation": {
+    "testCode": "import unittest as _ut\n\ndef test_is_testcase():\n    \"\"\"SlugTests is a TestCase\"\"\"\n    assert issubclass(SlugTests, _ut.TestCase)\n\ndef test_count():\n    \"\"\"At least four tests\"\"\"\n    names = [n for n in dir(SlugTests) if n.startswith(\"test\")]\n    assert len(names) >= 4, f\"Found {len(names)} test methods.\"\n\ndef test_pass():\n    \"\"\"All tests pass on the real slugify\"\"\"\n    ran, bad = run_tests()\n    assert ran >= 4 and bad == 0, f\"ran={ran}, failures={bad}\"\n\ndef test_catches_bugs():\n    \"\"\"Your tests catch a broken slugify\"\"\"\n    global slugify\n    real = slugify\n    slugify = lambda t: t.lower().replace(\" \", \"-\")\n    try:\n        ran, bad = run_tests()\n    finally:\n        slugify = real\n    assert bad >= 1, \"Your tests should fail when slugify is broken (try punctuation and edges).\"\n"
+  },
+  "review": [
+    {
+      "id": "unittest-basics-1",
+      "prompt": "When does setUp run?",
+      "options": [
+        "Once for the whole class",
+        "Before each test method",
+        "After each test",
+        "Only when a test fails"
+      ],
+      "answer": 1,
+      "explanation": "Every test starts from a fresh state."
+    },
+    {
+      "id": "unittest-basics-2",
+      "prompt": "Which method checks that code raises an exception?",
+      "options": [
+        "assertEqual",
+        "assertRaises",
+        "assertTrue",
+        "assertIn"
+      ],
+      "answer": 1,
+      "explanation": "Use it as a context manager: with self.assertRaises(ValueError):"
+    }
+  ]
+}

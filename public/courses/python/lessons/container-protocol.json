@@ -1,0 +1,54 @@
+{
+  "id": "container-protocol",
+  "moduleId": "internals",
+  "order": 227,
+  "title": "Making Your Own Containers",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Special methods for collections\n\nImplement a few **dunder methods** and your class works with Python's built-in syntax:\n\n| Method | Enables |\n|---|---|\n| `__len__` | `len(x)` |\n| `__getitem__` | `x[i]`, slicing, and iteration as a fallback |\n| `__setitem__`, `__delitem__` | `x[i] = v`, `del x[i]` |\n| `__contains__` | `item in x` |\n| `__iter__` | `for item in x` |\n| `__repr__` | how it shows up when printed in a list or the shell |\n\n```python\nclass Playlist:\n    def __init__(self, songs): self._songs = list(songs)\n    def __len__(self): return len(self._songs)\n    def __getitem__(self, i): return self._songs[i]\n```\n\nNow `len(p)`, `p[0]`, `p[-1]`, `for s in p` and even `\"x\" in p` all work.\n",
+  "taskDescription": "Write `class Inventory` that stores item counts:\n\n- `Inventory(**items)` e.g. `Inventory(apple=3, gem=1)`\n- `inv[\"apple\"]` returns the count (0 for missing items, no error)\n- `inv[\"apple\"] = 5` sets it; setting 0 or less removes the item\n- `del inv[\"apple\"]` removes it\n- `len(inv)` is the number of **different** items; `\"gem\" in inv` works\n- iterating yields item names in **alphabetical** order\n- `repr(inv)` → `\"Inventory(apple=3, gem=1)\"` (alphabetical)\n",
+  "checklist": [
+    "__getitem__ with default 0",
+    "__setitem__ / __delitem__",
+    "__len__ / __contains__",
+    "__iter__ sorted",
+    "__repr__"
+  ],
+  "starterCode": "class Inventory:\n    def __init__(self, **items):\n        self._items = dict(items)\n",
+  "hints": [
+    "`def __getitem__(self, name): return self._items.get(name, 0)`",
+    "`def __iter__(self): return iter(sorted(self._items))`"
+  ],
+  "solutionCode": "class Inventory:\n    def __init__(self, **items):\n        self._items = {k: v for k, v in items.items() if v > 0}\n\n    def __getitem__(self, name):\n        return self._items.get(name, 0)\n\n    def __setitem__(self, name, count):\n        if count <= 0:\n            self._items.pop(name, None)\n        else:\n            self._items[name] = count\n\n    def __delitem__(self, name):\n        del self._items[name]\n\n    def __len__(self):\n        return len(self._items)\n\n    def __contains__(self, name):\n        return name in self._items\n\n    def __iter__(self):\n        return iter(sorted(self._items))\n\n    def __repr__(self):\n        inner = \", \".join(f\"{k}={self._items[k]}\" for k in sorted(self._items))\n        return f\"Inventory({inner})\"\n",
+  "validation": {
+    "testCode": "def test_get():\n    \"\"\"__getitem__ with default 0\"\"\"\n    inv = Inventory(apple=3)\n    assert inv[\"apple\"] == 3 and inv[\"pear\"] == 0\n\ndef test_set_del():\n    \"\"\"__setitem__ / __delitem__\"\"\"\n    inv = Inventory(apple=3)\n    inv[\"gem\"] = 2\n    inv[\"apple\"] = 0\n    assert \"apple\" not in inv and inv[\"gem\"] == 2\n    del inv[\"gem\"]\n    assert len(inv) == 0\n\ndef test_len_contains():\n    \"\"\"__len__ / __contains__\"\"\"\n    inv = Inventory(apple=3, gem=1)\n    assert len(inv) == 2 and \"gem\" in inv and \"rock\" not in inv\n\ndef test_iter():\n    \"\"\"__iter__ sorted\"\"\"\n    assert list(Inventory(sword=1, apple=2, gem=3)) == [\"apple\", \"gem\", \"sword\"]\n\ndef test_repr():\n    \"\"\"__repr__\"\"\"\n    assert repr(Inventory(gem=1, apple=3)) == \"Inventory(apple=3, gem=1)\"\n"
+  },
+  "review": [
+    {
+      "id": "container-protocol-1",
+      "prompt": "Which method makes len(obj) work?",
+      "options": [
+        "__size__",
+        "__len__",
+        "__count__",
+        "__length__"
+      ],
+      "answer": 1,
+      "explanation": "len() calls __len__."
+    },
+    {
+      "id": "container-protocol-2",
+      "prompt": "What does this print?",
+      "code": "class Bag:\n    def __getitem__(self, i):\n        if i > 2:\n            raise IndexError\n        return i * 10\nprint(list(Bag()))",
+      "options": [
+        "[0, 10, 20]",
+        "[]",
+        "[10, 20, 30]",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Without __iter__, Python iterates with __getitem__ from 0 until IndexError.",
+      "checkOutput": true
+    }
+  ]
+}

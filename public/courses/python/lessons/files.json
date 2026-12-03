@@ -1,0 +1,54 @@
+{
+  "id": "files",
+  "moduleId": "files-modules",
+  "order": 88,
+  "title": "Reading & Writing Files",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Saving data between runs\n\n`open()` gives you a file object. The **mode** says what you want to do:\n\n| Mode | Meaning |\n|---|---|\n| `\"r\"` | read (the default) |\n| `\"w\"` | write, creates the file, or **wipes** it if it exists |\n| `\"a\"` | append to the end |\n\nAlways use a `with` block. It closes the file for you, even if an error happens:\n\n```python\nwith open(\"notes.txt\", \"w\") as f:\n    f.write(\"first line\\n\")\n    f.write(\"second line\\n\")\n\nwith open(\"notes.txt\") as f:\n    for line in f:\n        print(line.strip())\n```\n\nOther ways to read:\n\n```python\ntext = f.read()          # the whole file as one string\nlines = f.readlines()    # a list of lines (each ends with \"\\n\")\n```\n\n`write()` doesn't add newlines, include `\"\\n\"` yourself. In Redline every run starts with an empty folder, so your program should create the files it needs.\n",
+  "taskDescription": "1. Write the three items in `shopping` to a file called `list.txt`, one per line.\n2. Append one more line, `bread`, using mode `\"a\"`.\n3. Read the file back and set `items` to a list of the lines with the newlines stripped.\n4. Set `item_count` to the number of lines.\n\nUse `with open(...)` every time.\n",
+  "checklist": [
+    "Write with mode `w`",
+    "Append with mode `a`",
+    "Read the lines back into `items`",
+    "Use `with` blocks"
+  ],
+  "starterCode": "shopping = [\"milk\", \"eggs\", \"apples\"]\n\n# Write list.txt, append bread, then read it back\n",
+  "hints": [
+    "`with open(\"list.txt\", \"w\") as f:` then loop: `f.write(item + \"\\n\")`.",
+    "Open again with `\"a\"` and `f.write(\"bread\\n\")`.",
+    "`with open(\"list.txt\") as f: items = [line.strip() for line in f]` then `item_count = len(items)`."
+  ],
+  "solutionCode": "shopping = [\"milk\", \"eggs\", \"apples\"]\n\nwith open(\"list.txt\", \"w\") as f:\n    for item in shopping:\n        f.write(item + \"\\n\")\n\nwith open(\"list.txt\", \"a\") as f:\n    f.write(\"bread\\n\")\n\nwith open(\"list.txt\") as f:\n    items = [line.strip() for line in f]\n\nitem_count = len(items)\n",
+  "validation": {
+    "testCode": "def test_file_contents():\n    \"\"\"list.txt has four lines\"\"\"\n    with open(\"list.txt\") as f:\n        content = f.read()\n    assert content == \"milk\\neggs\\napples\\nbread\\n\", f\"list.txt contains {content!r}.\"\n\ndef test_items():\n    \"\"\"items read back from the file\"\"\"\n    assert items == [\"milk\", \"eggs\", \"apples\", \"bread\"], f\"Got {items!r}.\"\n    assert item_count == 4, f\"item_count should be 4, got {item_count!r}.\"\n\ndef test_modes():\n    \"\"\"Uses w, a and with\"\"\"\n    assert '\"a\"' in CODE or \"'a'\" in CODE, \"Append bread with mode \\\"a\\\".\"\n    assert CODE.count(\"with open\") >= 3, \"Use a with open(...) block for each step.\"\n"
+  },
+  "review": [
+    {
+      "id": "files-1",
+      "prompt": "What does this print?",
+      "code": "with open(\"t.txt\", \"w\") as f:\n    f.write(\"a\\n\")\nwith open(\"t.txt\", \"w\") as f:\n    f.write(\"b\\n\")\nprint(open(\"t.txt\").read().strip())",
+      "options": [
+        "b",
+        "a\nb",
+        "a",
+        "ab"
+      ],
+      "answer": 0,
+      "explanation": "Mode \"w\" wipes the file each time it's opened.",
+      "checkOutput": true
+    },
+    {
+      "id": "files-2",
+      "prompt": "Why use with open(...) as f:?",
+      "options": [
+        "It reads faster",
+        "It closes the file automatically",
+        "It's the only way to write",
+        "It creates a backup"
+      ],
+      "answer": 1,
+      "explanation": "The with block closes the file even if an error happens."
+    }
+  ]
+}

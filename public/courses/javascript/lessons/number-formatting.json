@@ -1,0 +1,54 @@
+{
+  "id": "number-formatting",
+  "moduleId": "js-numbers-deep",
+  "order": 13,
+  "title": "Formatting Numbers",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Numbers for people\n\n```js\n(1234.5).toFixed(2);               // \"1234.50\"\n(0.256).toFixed(1);                // \"0.3\"\n(1234567.891).toLocaleString(\"en-GB\");   // \"1,234,567.891\"\nnew Intl.NumberFormat(\"en-GB\", { style: \"currency\", currency: \"GBP\" }).format(9.5);  // \"£9.50\"\nnew Intl.NumberFormat(\"en-GB\", { style: \"percent\" }).format(0.25);   // \"25%\"\n```\n\n`toFixed` returns a **string**. Do all your maths with numbers first, then format at the very end.\n",
+  "taskDescription": "1. `money(n)` returns pounds with commas and 2 decimals: `1234.5` gives `\"£1,234.50\"` (use `Intl.NumberFormat`)\n2. `percent(part, whole)` returns e.g. `\"33.3%\"` (one decimal place, using toFixed)\n3. `compact(n)` shortens big numbers: below 1,000 unchanged as a string, then `\"1.2K\"`, `\"3.4M\"`, `\"5.6B\"` (one decimal, drop a trailing `.0` so 2000 is `\"2K\"`)\n",
+  "checklist": [
+    "money",
+    "percent",
+    "compact"
+  ],
+  "starterCode": "function money(n) {\n\n}\n",
+  "hints": [
+    "`new Intl.NumberFormat(\"en-GB\", { style: \"currency\", currency: \"GBP\" }).format(n)`",
+    "compact: loop over `[[1e9, \"B\"], [1e6, \"M\"], [1e3, \"K\"]]` and use `(n / size).toFixed(1).replace(/\\.0$/, \"\")`"
+  ],
+  "solutionCode": "function money(n) {\n  return new Intl.NumberFormat(\"en-GB\", { style: \"currency\", currency: \"GBP\" }).format(n);\n}\n\nfunction percent(part, whole) {\n  return `${((part / whole) * 100).toFixed(1)}%`;\n}\n\nfunction compact(n) {\n  for (const [size, unit] of [[1e9, \"B\"], [1e6, \"M\"], [1e3, \"K\"]]) {\n    if (Math.abs(n) >= size) return (n / size).toFixed(1).replace(/\\.0$/, \"\") + unit;\n  }\n  return String(n);\n}\n",
+  "validation": {
+    "testCode": "test(\"money\", () => { eq(money(1234.5), \"£1,234.50\"); eq(money(0.5), \"£0.50\"); });\ntest(\"percent\", () => { eq(percent(1, 3), \"33.3%\"); eq(percent(1, 2), \"50.0%\"); });\ntest(\"compact\", () => { eq(compact(999), \"999\"); eq(compact(1234), \"1.2K\"); eq(compact(2000), \"2K\"); eq(compact(3400000), \"3.4M\"); eq(compact(5.6e9), \"5.6B\"); });\n"
+  },
+  "review": [
+    {
+      "id": "number-formatting-1",
+      "prompt": "What does this print?",
+      "code": "console.log(typeof (5).toFixed(1));",
+      "options": [
+        "string",
+        "number",
+        "float",
+        "object"
+      ],
+      "answer": 0,
+      "explanation": "toFixed returns a string.",
+      "checkOutput": true
+    },
+    {
+      "id": "number-formatting-2",
+      "prompt": "What does this print?",
+      "code": "console.log((2.5).toFixed(0));",
+      "options": [
+        "3",
+        "2",
+        "2.5",
+        "3.0"
+      ],
+      "answer": 0,
+      "explanation": "Rounds to a whole number string.",
+      "checkOutput": true
+    }
+  ]
+}

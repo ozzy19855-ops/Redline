@@ -1,0 +1,65 @@
+{
+  "id": "bank-cli",
+  "moduleId": "project-bank",
+  "order": 225,
+  "title": "Project: Bank Command Line",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# A text interface\n\nThe final piece reads commands and calls the right methods. Keep the command handling **thin**: it parses text and prints results, while the classes do the real work. Catch the expected errors and print friendly messages instead of crashing.\n\n```python\nwhile (line := input(\"> \")) != \"quit\":\n    parts = line.split()\n```\n",
+  "taskDescription": "Write `main()` reading commands until `quit`:\n\n- `open NAME [savings]` prints `Opened 1001`\n- `deposit NUM AMOUNT` / `withdraw NUM AMOUNT` print `OK`\n- `transfer FROM TO AMOUNT` prints `OK`\n- `balance NUM` prints e.g. `70.00`\n- `statement NUM` prints the statement lines\n- errors print `Error: ` plus the message (`KeyError` messages without quotes: use `e.args[0]`), and unknown commands print `Unknown command`\n\nUse `input(\"> \")` and call `main()` at the end.\n",
+  "checklist": [
+    "open",
+    "Money commands",
+    "balance and statement",
+    "Errors handled"
+  ],
+  "starterCode": "class InsufficientFunds(Exception):\n    pass\n\nclass Account:\n    def __init__(self, number, owner, balance=0):\n        self.number = number\n        self.owner = owner\n        self._balance = balance\n        self.history = []\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance += amount\n        self.history.append((\"deposit\", amount))\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        if amount > self._balance:\n            raise InsufficientFunds(f\"balance is {self._balance}\")\n        self._balance -= amount\n        self.history.append((\"withdraw\", amount))\n\nclass SavingsAccount(Account):\n    def __init__(self, number, owner, balance=0, rate=0.02, max_withdrawals=3):\n        super().__init__(number, owner, balance)\n        self.rate = rate\n        self.max_withdrawals = max_withdrawals\n        self.withdrawals = 0\n\n    def withdraw(self, amount):\n        if self.withdrawals >= self.max_withdrawals:\n            raise InsufficientFunds(\"withdrawal limit reached\")\n        super().withdraw(amount)\n        self.withdrawals += 1\n\n    def add_interest(self):\n        interest = round(self._balance * self.rate, 2)\n        if interest > 0:\n            self.deposit(interest)\n        return interest\n\n    def new_month(self):\n        self.withdrawals = 0\n\nclass Bank:\n    def __init__(self):\n        self.accounts = {}\n        self._next = 1000\n\n    def open(self, owner, kind=\"current\", balance=0):\n        self._next += 1\n        number = str(self._next)\n        cls = SavingsAccount if kind == \"savings\" else Account\n        self.accounts[number] = cls(number, owner, balance)\n        return number\n\n    def get(self, number):\n        if number not in self.accounts:\n            raise KeyError(f\"no account {number}\")\n        return self.accounts[number]\n\n    def transfer(self, src, dst, amount):\n        a, b = self.get(src), self.get(dst)\n        a.withdraw(amount)\n        b.deposit(amount)\n\ndef statement(account):\n    lines = [f\"Account {account.number} ({account.owner})\"]\n    running = account.balance - sum(a if k == \"deposit\" else -a for k, a in account.history)\n    for kind, amount in account.history:\n        running += amount if kind == \"deposit\" else -amount\n        sign = \"+\" if kind == \"deposit\" else \"-\"\n        lines.append(f\"{kind:<10}{sign}{amount:>9.2f}{running:>11.2f}\")\n    lines.append(f\"Balance: {account.balance:.2f}\")\n    return lines\n",
+  "hints": [
+    "`bank = Bank()` before the loop; `cmd, *args = line.split()`",
+    "Wrap each command in `try:` and catch `(ValueError, KeyError, InsufficientFunds)`, printing `f\"Error: {e.args[0]}\"`."
+  ],
+  "solutionCode": "class InsufficientFunds(Exception):\n    pass\n\nclass Account:\n    def __init__(self, number, owner, balance=0):\n        self.number = number\n        self.owner = owner\n        self._balance = balance\n        self.history = []\n\n    @property\n    def balance(self):\n        return self._balance\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        self._balance += amount\n        self.history.append((\"deposit\", amount))\n\n    def withdraw(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        if amount > self._balance:\n            raise InsufficientFunds(f\"balance is {self._balance}\")\n        self._balance -= amount\n        self.history.append((\"withdraw\", amount))\n\nclass SavingsAccount(Account):\n    def __init__(self, number, owner, balance=0, rate=0.02, max_withdrawals=3):\n        super().__init__(number, owner, balance)\n        self.rate = rate\n        self.max_withdrawals = max_withdrawals\n        self.withdrawals = 0\n\n    def withdraw(self, amount):\n        if self.withdrawals >= self.max_withdrawals:\n            raise InsufficientFunds(\"withdrawal limit reached\")\n        super().withdraw(amount)\n        self.withdrawals += 1\n\n    def add_interest(self):\n        interest = round(self._balance * self.rate, 2)\n        if interest > 0:\n            self.deposit(interest)\n        return interest\n\n    def new_month(self):\n        self.withdrawals = 0\n\nclass Bank:\n    def __init__(self):\n        self.accounts = {}\n        self._next = 1000\n\n    def open(self, owner, kind=\"current\", balance=0):\n        self._next += 1\n        number = str(self._next)\n        cls = SavingsAccount if kind == \"savings\" else Account\n        self.accounts[number] = cls(number, owner, balance)\n        return number\n\n    def get(self, number):\n        if number not in self.accounts:\n            raise KeyError(f\"no account {number}\")\n        return self.accounts[number]\n\n    def transfer(self, src, dst, amount):\n        a, b = self.get(src), self.get(dst)\n        a.withdraw(amount)\n        b.deposit(amount)\n\ndef statement(account):\n    lines = [f\"Account {account.number} ({account.owner})\"]\n    running = account.balance - sum(a if k == \"deposit\" else -a for k, a in account.history)\n    for kind, amount in account.history:\n        running += amount if kind == \"deposit\" else -amount\n        sign = \"+\" if kind == \"deposit\" else \"-\"\n        lines.append(f\"{kind:<10}{sign}{amount:>9.2f}{running:>11.2f}\")\n    lines.append(f\"Balance: {account.balance:.2f}\")\n    return lines\n\ndef main():\n    bank = Bank()\n    while (line := input(\"> \")) != \"quit\":\n        cmd, *args = line.split() or [\"\"]\n        try:\n            if cmd == \"open\":\n                kind = args[1] if len(args) > 1 else \"current\"\n                print(f\"Opened {bank.open(args[0], kind)}\")\n            elif cmd == \"deposit\":\n                bank.get(args[0]).deposit(float(args[1]))\n                print(\"OK\")\n            elif cmd == \"withdraw\":\n                bank.get(args[0]).withdraw(float(args[1]))\n                print(\"OK\")\n            elif cmd == \"transfer\":\n                bank.transfer(args[0], args[1], float(args[2]))\n                print(\"OK\")\n            elif cmd == \"balance\":\n                print(f\"{bank.get(args[0]).balance:.2f}\")\n            elif cmd == \"statement\":\n                for line_out in statement(bank.get(args[0])):\n                    print(line_out)\n            else:\n                print(\"Unknown command\")\n        except (ValueError, KeyError, InsufficientFunds) as e:\n            print(f\"Error: {e.args[0]}\")\n\nmain()\n",
+  "validation": {
+    "testCode": "def _lines():\n    return [l.split(\"> \")[-1] for l in OUTPUT.splitlines() if l.split(\"> \")[-1]]\n\ndef test_open():\n    \"\"\"open\"\"\"\n    assert _lines()[:2] == [\"Opened 1001\", \"Opened 1002\"]\n\ndef test_money():\n    \"\"\"Money commands\"\"\"\n    assert _lines()[2:5] == [\"OK\", \"OK\", \"OK\"]\n\ndef test_balance():\n    \"\"\"balance and statement\"\"\"\n    out = _lines()\n    assert \"70.00\" in out and \"Account 1001 (Ada)\" in out and \"Balance: 70.00\" in out\n\ndef test_errors():\n    \"\"\"Errors handled\"\"\"\n    out = _lines()\n    assert \"Error: balance is 20.0\" in out and \"Error: no account 9999\" in out and \"Unknown command\" in out and \"Error: amount must be positive\" in out\n",
+    "stdin": [
+      "open Ada",
+      "open Bo savings",
+      "deposit 1001 100",
+      "withdraw 1001 10",
+      "transfer 1001 1002 20",
+      "transfer 1001 1002 -5",
+      "withdraw 1002 21",
+      "dance",
+      "balance 1001",
+      "statement 1001",
+      "withdraw 9999 5",
+      "quit"
+    ]
+  },
+  "review": [
+    {
+      "id": "bank-cli-1",
+      "prompt": "Why keep the command loop thin?",
+      "options": [
+        "Speed",
+        "The classes hold the logic, so they can be tested and reused without the text interface",
+        "input() is slow",
+        "Style only"
+      ],
+      "answer": 1,
+      "explanation": "Separate interface from logic."
+    },
+    {
+      "id": "bank-cli-2",
+      "prompt": "Why use e.args[0] for KeyError messages?",
+      "options": [
+        "It's shorter",
+        "str() of a KeyError adds quotes around the message",
+        "args is faster",
+        "KeyError has no message"
+      ],
+      "answer": 1,
+      "explanation": "KeyError's str() quotes it."
+    }
+  ]
+}

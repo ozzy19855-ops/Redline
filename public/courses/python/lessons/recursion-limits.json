@@ -1,0 +1,51 @@
+{
+  "id": "recursion-limits",
+  "moduleId": "recursion-deep",
+  "order": 171,
+  "title": "Recursion Limits & Loops",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# When recursion goes too deep\n\nEach recursive call uses some memory. Python stops at about 1,000 levels with `RecursionError`:\n\n```python\ndef count(n):\n    return 0 if n == 0 else 1 + count(n - 1)\ncount(5000)   # RecursionError\n```\n\nAny recursion can be rewritten as a **loop**, often with your own stack (a list):\n\n```python\ndef deep_sum(data):\n    total, stack = 0, [data]\n    while stack:\n        item = stack.pop()\n        if isinstance(item, list):\n            stack.extend(item)\n        else:\n            total += item\n    return total\n```\n\nUse recursion when it's clearer and the depth is small; use a loop when data can be very deep.\n",
+  "taskDescription": "Rewrite these **without recursion** (no function may call itself):\n\n1. `factorial(n)`\n2. `flatten(data)` returns every non-list value from nested lists, **in order**, using a stack (hint: push items in reverse)\n3. `count_files(tree)` where a folder is a dict of name → folder dict or file (any non-dict value); count the files using a stack\n",
+  "checklist": [
+    "factorial",
+    "flatten in order",
+    "count_files",
+    "No recursion"
+  ],
+  "starterCode": "def factorial(n):\n    return 1 if n <= 1 else n * factorial(n - 1)\n\ndef flatten(data):\n    pass\n\ndef count_files(tree):\n    pass\n",
+  "hints": [
+    "factorial: a `for` loop multiplying",
+    "flatten: `stack = [data]`; when you pop a list, `stack.extend(reversed(item))`"
+  ],
+  "solutionCode": "def factorial(n):\n    result = 1\n    for i in range(2, n + 1):\n        result *= i\n    return result\n\ndef flatten(data):\n    result, stack = [], [data]\n    while stack:\n        item = stack.pop()\n        if isinstance(item, list):\n            stack.extend(reversed(item))\n        else:\n            result.append(item)\n    return result\n\ndef count_files(tree):\n    count, stack = 0, [tree]\n    while stack:\n        folder = stack.pop()\n        for value in folder.values():\n            if isinstance(value, dict):\n                stack.append(value)\n            else:\n                count += 1\n    return count\n",
+  "validation": {
+    "testCode": "def test_factorial():\n    \"\"\"factorial\"\"\"\n    assert factorial(5) == 120 and factorial(0) == 1 and factorial(3000) % 10**100 == 0\n\ndef test_flatten():\n    \"\"\"flatten in order\"\"\"\n    assert flatten([1, [2, [3, 4]], 5]) == [1, 2, 3, 4, 5]\n    deep = 0\n    for i in range(3000):\n        deep = [deep]\n    assert flatten(deep) == [0]\n\ndef test_files():\n    \"\"\"count_files\"\"\"\n    tree = {\"a.txt\": 1, \"docs\": {\"b.txt\": 2, \"old\": {\"c.txt\": 3, \"d.txt\": 4}}, \"empty\": {}}\n    assert count_files(tree) == 4\n\ndef test_no_recursion():\n    \"\"\"No recursion\"\"\"\n    import ast\n    for node in ast.walk(ast.parse(CODE)):\n        if isinstance(node, ast.FunctionDef):\n            for inner in ast.walk(node):\n                if isinstance(inner, ast.Call) and getattr(inner.func, \"id\", None) == node.name:\n                    assert False, f\"{node.name} shouldn't call itself.\"\n"
+  },
+  "review": [
+    {
+      "id": "recursion-limits-1",
+      "prompt": "What error do you get from very deep recursion?",
+      "options": [
+        "MemoryError",
+        "RecursionError",
+        "StackError",
+        "OverflowError"
+      ],
+      "answer": 1,
+      "explanation": "Python limits the depth."
+    },
+    {
+      "id": "recursion-limits-2",
+      "prompt": "What replaces the call stack when you turn recursion into a loop?",
+      "options": [
+        "A dict",
+        "Your own list used as a stack",
+        "A set",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Push and pop work items."
+    }
+  ]
+}

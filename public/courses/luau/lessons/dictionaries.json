@@ -1,0 +1,55 @@
+{
+  "id": "dictionaries",
+  "moduleId": "luau-dictionaries",
+  "order": 31,
+  "title": "Dictionaries",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Key–value tables\n\n```lua\nlocal player = {\n  name = \"Ada\",\n  level = 5,\n  [\"favourite colour\"] = \"red\",      -- keys with spaces need brackets\n}\n\nprint(player.name)                    --> Ada\nprint(player[\"level\"])                --> 5\nplayer.coins = 100                    -- add a new key\nplayer.level = nil                    -- setting nil removes the key\n\nfor key, value in player do           -- order is NOT guaranteed\n  print(key, value)\nend\n```\n\n`#` doesn't work on dictionaries. Count the keys with a loop.\n",
+  "taskDescription": "1. `countKeys(t)` returns how many keys a table has\n2. `getOr(t, key, default)` returns `t[key]`, or `default` when it's `nil`\n3. `invert(t)` swaps keys and values: `{a = \"x\"}` → `{x = \"a\"}`\n4. `merge(a, b)` returns a **new** table with all of `a`, then all of `b` (b wins on clashes)\n",
+  "checklist": [
+    "countKeys",
+    "getOr",
+    "invert",
+    "merge"
+  ],
+  "starterCode": "local function countKeys(t)\n\nend\n\nlocal function getOr(t, key, default)\n\nend\n\nlocal function invert(t)\n\nend\n\nlocal function merge(a, b)\n\nend\n",
+  "hints": [
+    "`for _ in t do n += 1 end`",
+    "getOr: `local v = t[key] if v == nil then return default end return v`. (Using `or` would break for `false` values!)"
+  ],
+  "solutionCode": "local function countKeys(t)\n  local n = 0\n  for _ in t do n += 1 end\n  return n\nend\n\nlocal function getOr(t, key, default)\n  local v = t[key]\n  if v == nil then return default end\n  return v\nend\n\nlocal function invert(t)\n  local out = {}\n  for k, v in t do out[v] = k end\n  return out\nend\n\nlocal function merge(a, b)\n  local out = {}\n  for k, v in a do out[k] = v end\n  for k, v in b do out[k] = v end\n  return out\nend\n",
+  "validation": {
+    "testCode": "test(\"countKeys\", function() eq(countKeys({a = 1, b = 2, c = 3}), 3); eq(countKeys({}), 0) end)\ntest(\"getOr\", function() eq(getOr({a = 1}, \"a\", 9), 1); eq(getOr({}, \"a\", 9), 9); eq(getOr({on = false}, \"on\", true), false) end)\ntest(\"invert\", function() eq(invert({a = \"x\", b = \"y\"}), {x = \"a\", y = \"b\"}) end)\ntest(\"merge\", function() local a = {x = 1, y = 2}; eq(merge(a, {y = 9, z = 3}), {x = 1, y = 9, z = 3}); eq(a, {x = 1, y = 2}) end)\n"
+  },
+  "review": [
+    {
+      "id": "dictionaries-1",
+      "prompt": "What does this print?",
+      "code": "local t = {a = 1}\nt.a = nil\nt.b = 2\nlocal n = 0\nfor _ in t do n += 1 end\nprint(n, t.a)",
+      "options": [
+        "1\tnil",
+        "2\tnil",
+        "1\t1",
+        "2\t1"
+      ],
+      "answer": 0,
+      "explanation": "Setting a key to nil removes it.",
+      "checkOutput": true
+    },
+    {
+      "id": "dictionaries-2",
+      "prompt": "What does this print?",
+      "code": "local t = {[\"my key\"] = 5}\nprint(t[\"my key\"], t.my)",
+      "options": [
+        "5\tnil",
+        "5\t5",
+        "nil\tnil",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Keys with spaces need the bracket form.",
+      "checkOutput": true
+    }
+  ]
+}

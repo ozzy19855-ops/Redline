@@ -1,0 +1,53 @@
+{
+  "id": "getters-setters",
+  "moduleId": "js-classes",
+  "order": 87,
+  "title": "Getters & Setters",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Computed and protected properties\n\nA **getter** looks like a property but runs code. A **setter** runs when you assign to it:\n\n```js\nclass Temperature {\n  constructor(celsius) {\n    this.celsius = celsius;\n  }\n  get fahrenheit() {\n    return this.celsius * 9 / 5 + 32;\n  }\n  set fahrenheit(f) {\n    this.celsius = (f - 32) * 5 / 9;\n  }\n}\n\nconst t = new Temperature(100);\nt.fahrenheit;        // 212   (no brackets!)\nt.fahrenheit = 32;   // runs the setter\nt.celsius;           // 0\n```\n\nSetters are a good place to **validate** values before storing them.\n",
+  "taskDescription": "Create `class Rectangle` with `width` and `height`:\n\n- getter `area`\n- getter `perimeter`\n- getter/setter `size`: it reads as `\"3x4\"`, and setting `\"5x6\"` updates the width and height\n- setters for `width` and `height` that throw `RangeError(\"Must be positive\")` for values of 0 or less. Store the real values in `_width` and `_height`.\n- getter `isSquare`\n",
+  "checklist": [
+    "area and perimeter",
+    "size getter / setter",
+    "Validated width / height",
+    "isSquare"
+  ],
+  "starterCode": "class Rectangle {\n  constructor(width, height) {\n    this.width = width;\n    this.height = height;\n  }\n}\n",
+  "hints": [
+    "`set width(v) { if (v <= 0) throw new RangeError(\"Must be positive\"); this._width = v; }` and `get width() { return this._width; }`",
+    "`set size(text) { const [w, h] = text.split(\"x\").map(Number); this.width = w; this.height = h; }`"
+  ],
+  "solutionCode": "class Rectangle {\n  constructor(width, height) {\n    this.width = width;\n    this.height = height;\n  }\n\n  get width() {\n    return this._width;\n  }\n  set width(v) {\n    if (v <= 0) throw new RangeError(\"Must be positive\");\n    this._width = v;\n  }\n\n  get height() {\n    return this._height;\n  }\n  set height(v) {\n    if (v <= 0) throw new RangeError(\"Must be positive\");\n    this._height = v;\n  }\n\n  get area() {\n    return this.width * this.height;\n  }\n\n  get perimeter() {\n    return 2 * (this.width + this.height);\n  }\n\n  get size() {\n    return `${this.width}x${this.height}`;\n  }\n  set size(text) {\n    const [w, h] = text.split(\"x\").map(Number);\n    this.width = w;\n    this.height = h;\n  }\n\n  get isSquare() {\n    return this.width === this.height;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"area and perimeter\", () => { const r = new Rectangle(3, 4); eq(r.area, 12); eq(r.perimeter, 14); });\ntest(\"size\", () => { const r = new Rectangle(3, 4); eq(r.size, \"3x4\"); r.size = \"5x5\"; eq([r.width, r.height, r.isSquare], [5, 5, true]); });\ntest(\"Validation\", () => {\n  let err = null; try { new Rectangle(0, 2); } catch (e) { err = e; }\n  assert(err instanceof RangeError && err.message === \"Must be positive\", \"new Rectangle(0, 2) should throw RangeError(\\\"Must be positive\\\").\");\n  const r = new Rectangle(2, 2); err = null; try { r.height = -3; } catch (e) { err = e; }\n  assert(err instanceof RangeError, \"Setting a negative height should throw.\"); eq(r.height, 2);\n});\ntest(\"Uses get and set\", () => assert(/get\\s+area/.test(source) && /set\\s+width/.test(source), \"Use getters and setters.\"));\n"
+  },
+  "review": [
+    {
+      "id": "getters-setters-1",
+      "prompt": "What does this print?",
+      "code": "const o = {\n  first: \"Ada\",\n  last: \"Byron\",\n  get full() {\n    return this.first + \" \" + this.last;\n  },\n};\no.first = \"Lady\";\nconsole.log(o.full);",
+      "options": [
+        "Lady Byron",
+        "Ada Byron",
+        "undefined",
+        "full"
+      ],
+      "answer": 0,
+      "explanation": "Getters are recalculated every time they're read.",
+      "checkOutput": true
+    },
+    {
+      "id": "getters-setters-2",
+      "prompt": "How do you read a getter called area?",
+      "options": [
+        "obj.area()",
+        "obj.area",
+        "obj.get(\"area\")",
+        "obj.getArea()"
+      ],
+      "answer": 1,
+      "explanation": "Getters are read like normal properties, without brackets."
+    }
+  ]
+}

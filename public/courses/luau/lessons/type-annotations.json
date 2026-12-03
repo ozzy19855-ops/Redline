@@ -1,0 +1,51 @@
+{
+  "id": "type-annotations",
+  "moduleId": "luau-types",
+  "order": 10,
+  "title": "Type Annotations",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Typed Luau\n\nLuau lets you **annotate** types. Roblox Studio's type checker then catches mistakes before you even run the game:\n\n```lua\nlocal health: number = 100\nlocal name: string = \"Ada\"\nlocal alive: boolean = true\nlocal target: Player? = nil        -- ? means \"or nil\" (optional)\n\nlocal function damage(amount: number, reason: string?): number\n  health -= amount\n  return health\nend\n\ntype Item = { name: string, price: number, tags: {string} }   -- a type alias\nlocal sword: Item = { name = \"Sword\", price = 150, tags = {\"weapon\"} }\n\ntype Direction = \"north\" | \"south\"   -- a union of literal types\n```\n\nPut `--!strict` at the top of a script for the strictest checking.\n\nAnnotations don't change what the code does when it runs. They're there for the type checker and for humans.\n",
+  "taskDescription": "Add type annotations to everything:\n\n1. a type alias `Player` with `name: string`, `level: number` and `guild: string?`\n2. `local function levelUp(p: Player, by: number?): Player`, which adds `by` (default 1) to the level and returns the player\n3. `local function describe(p: Player): string`, which returns `\"Ada (level 5)\"`, or `\"Ada (level 5) of Builders\"` when the player has a guild\n",
+  "checklist": [
+    "type Player",
+    "levelUp with annotations",
+    "describe",
+    "Optional guild"
+  ],
+  "starterCode": "local function levelUp(p, by)\n\nend\n\nlocal function describe(p)\n\nend\n",
+  "hints": [
+    "`type Player = { name: string, level: number, guild: string? }`",
+    "`p.level += by or 1`"
+  ],
+  "solutionCode": "type Player = { name: string, level: number, guild: string? }\n\nlocal function levelUp(p: Player, by: number?): Player\n  p.level += by or 1\n  return p\nend\n\nlocal function describe(p: Player): string\n  local text = `{p.name} (level {p.level})`\n  if p.guild then\n    text ..= ` of {p.guild}`\n  end\n  return text\nend\n",
+  "validation": {
+    "testCode": "test(\"Type alias\", function() expect(string.find(SOURCE, \"type%s+Player%s*=\") and string.find(SOURCE, \"guild:%s*string%?\"), \"Declare type Player with an optional guild.\") end)\ntest(\"Annotations\", function() expect(string.find(SOURCE, \"p:%s*Player\") and string.find(SOURCE, \"by:%s*number%?\") and string.find(SOURCE, \"%):%s*string\"), \"Annotate the parameters and return types.\") end)\ntest(\"levelUp\", function() local p = {name = \"Ada\", level = 4}; eq(levelUp(p).level, 5); eq(levelUp(p, 3).level, 8) end)\ntest(\"describe\", function() eq(describe({name = \"Ada\", level = 5}), \"Ada (level 5)\"); eq(describe({name = \"Bo\", level = 2, guild = \"Builders\"}), \"Bo (level 2) of Builders\") end)\n"
+  },
+  "review": [
+    {
+      "id": "type-annotations-1",
+      "prompt": "What does string? mean in a type annotation?",
+      "options": [
+        "A string that might be invalid",
+        "A string or nil",
+        "Any type",
+        "A list of strings"
+      ],
+      "answer": 1,
+      "explanation": "? makes a type optional."
+    },
+    {
+      "id": "type-annotations-2",
+      "prompt": "Do type annotations change how the code runs?",
+      "options": [
+        "Yes, they convert values",
+        "No, they're checked by the type checker only",
+        "Only in --!strict",
+        "They make code slower"
+      ],
+      "answer": 1,
+      "explanation": "They're for checking and documentation."
+    }
+  ]
+}

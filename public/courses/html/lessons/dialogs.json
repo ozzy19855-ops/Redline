@@ -1,0 +1,51 @@
+{
+  "id": "dialogs",
+  "moduleId": "web-components",
+  "order": 72,
+  "title": "Modal Dialogs",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# The <dialog> element\n\nHTML has a built-in, accessible modal:\n\n```html\n<dialog id=\"confirm\">\n  <form method=\"dialog\">\n    <p>Delete this file?</p>\n    <button value=\"cancel\">Cancel</button>\n    <button value=\"delete\">Delete</button>\n  </form>\n</dialog>\n```\n\n```js\nconst dialog = document.querySelector(\"#confirm\");\nopenButton.addEventListener(\"click\", () => dialog.showModal());   // modal: traps focus, Esc closes it\ndialog.addEventListener(\"close\", () => {\n  console.log(dialog.returnValue);    // the clicked button's value\n});\n```\n\n```css\ndialog::backdrop { background: rgb(0 0 0 / 50%); }\n```\n\n- `showModal()` makes the rest of the page inert, moves focus into the dialog, and lets **Escape** close it.\n- `<form method=\"dialog\">` closes the dialog when submitted, and sets `returnValue`.\n",
+  "taskDescription": "1. Clicking `#delete-btn` opens `#confirm` as a **modal**\n2. The dialog contains a `<form method=\"dialog\">` with two buttons: values `cancel` and `delete`\n3. On close, if `returnValue` is `\"delete\"`, remove `#file` and set `#log` to `Deleted`. Otherwise set `#log` to `Cancelled`.\n4. Style the backdrop with `rgb(0 0 0 / 50%)`\n",
+  "checklist": [
+    "Opens as a modal",
+    "form method=dialog",
+    "Handles returnValue",
+    "Backdrop style"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Dialog</title>\n  </head>\n  <body>\n    <p id=\"file\">report.pdf</p>\n    <button id=\"delete-btn\">Delete file</button>\n    <p id=\"log\"></p>\n    <dialog id=\"confirm\">\n      <p>Delete report.pdf?</p>\n    </dialog>\n    <script>\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "`<form method=\"dialog\"><button value=\"cancel\">Cancel</button><button value=\"delete\">Delete</button></form>`",
+    "`dialog.addEventListener(\"close\", () => { ... dialog.returnValue ... });`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Dialog</title>\n    <style>\n      dialog::backdrop {\n        background: rgb(0 0 0 / 50%);\n      }\n    </style>\n  </head>\n  <body>\n    <p id=\"file\">report.pdf</p>\n    <button id=\"delete-btn\">Delete file</button>\n    <p id=\"log\"></p>\n    <dialog id=\"confirm\">\n      <p>Delete report.pdf?</p>\n      <form method=\"dialog\">\n        <button value=\"cancel\">Cancel</button>\n        <button value=\"delete\">Delete</button>\n      </form>\n    </dialog>\n    <script>\n      const dialog = document.querySelector(\"#confirm\");\n      document.querySelector(\"#delete-btn\").addEventListener(\"click\", () => dialog.showModal());\n      dialog.addEventListener(\"close\", () => {\n        if (dialog.returnValue === \"delete\") {\n          document.querySelector(\"#file\")?.remove();\n          document.querySelector(\"#log\").textContent = \"Deleted\";\n        } else {\n          document.querySelector(\"#log\").textContent = \"Cancelled\";\n        }\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Opens as a modal\", () => { click(\"#delete-btn\"); assert($(\"#confirm\").open && $(\"#confirm\").matches(\":modal\"), \"Use showModal().\"); });\ntest(\"Cancel\", async () => { click(\"#confirm button[value=cancel]\"); await wait(20); eq($(\"#confirm\").open, false); eq(text(\"#log\"), \"Cancelled\"); assert(has(\"#file\"), \"Cancelling keeps the file.\"); });\ntest(\"Delete\", async () => { click(\"#delete-btn\"); click(\"#confirm button[value=delete]\"); await wait(20); eq(text(\"#log\"), \"Deleted\"); eq(has(\"#file\"), false); });\ntest(\"Backdrop\", () => eq(css(\"#confirm\", \"background-color\", \"::backdrop\"), \"rgba(0, 0, 0, 0.5)\"));\n"
+  },
+  "review": [
+    {
+      "id": "dialogs-1",
+      "prompt": "What does dialog.showModal() give you for free?",
+      "options": [
+        "Nothing",
+        "Focus moved into the dialog, an inert page behind and Escape to close",
+        "An animation",
+        "A backdrop image"
+      ],
+      "answer": 1,
+      "explanation": "Modal dialogs are accessible out of the box."
+    },
+    {
+      "id": "dialogs-2",
+      "prompt": "What does <form method=\"dialog\"> do when submitted?",
+      "options": [
+        "Sends data to a server",
+        "Closes the dialog and sets returnValue",
+        "Reloads the page",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "It's made for dialogs."
+    }
+  ]
+}

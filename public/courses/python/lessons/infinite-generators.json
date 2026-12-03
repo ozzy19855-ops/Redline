@@ -1,0 +1,53 @@
+{
+  "id": "infinite-generators",
+  "moduleId": "generators-deep",
+  "order": 120,
+  "title": "Infinite Generators",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Generators that never end\n\nA generator can loop forever, because it only produces values when asked:\n\n```python\ndef naturals():\n    n = 1\n    while True:\n        yield n\n        n += 1\n\nfrom itertools import islice, takewhile\nlist(islice(naturals(), 5))                    # [1, 2, 3, 4, 5]\nlist(takewhile(lambda x: x < 4, naturals()))   # [1, 2, 3]\n```\n\nNever call `list()` on an infinite generator without limiting it first.\n",
+  "taskDescription": "1. `fibonacci()` yields 0, 1, 1, 2, 3, 5, ... forever\n2. `primes()` yields 2, 3, 5, 7, ... forever\n3. `first_n(gen, n)` returns the first `n` values as a list using `islice`\n4. `fib_below(limit)` returns the Fibonacci numbers below `limit` using `takewhile`\n",
+  "checklist": [
+    "fibonacci",
+    "primes",
+    "first_n",
+    "fib_below"
+  ],
+  "starterCode": "from itertools import islice, takewhile\n\ndef fibonacci():\n    pass\n",
+  "hints": [
+    "`a, b = 0, 1` then `while True: yield a; a, b = b, a + b`",
+    "primes: test each n against the primes found so far"
+  ],
+  "solutionCode": "from itertools import islice, takewhile\n\ndef fibonacci():\n    a, b = 0, 1\n    while True:\n        yield a\n        a, b = b, a + b\n\ndef primes():\n    found = []\n    n = 2\n    while True:\n        if all(n % p for p in found if p * p <= n):\n            found.append(n)\n            yield n\n        n += 1\n\ndef first_n(gen, n):\n    return list(islice(gen, n))\n\ndef fib_below(limit):\n    return list(takewhile(lambda x: x < limit, fibonacci()))\n",
+  "validation": {
+    "testCode": "def test_fib():\n    \"\"\"fibonacci\"\"\"\n    assert first_n(fibonacci(), 8) == [0, 1, 1, 2, 3, 5, 8, 13]\n\ndef test_primes():\n    \"\"\"primes\"\"\"\n    assert first_n(primes(), 10) == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]\n\ndef test_below():\n    \"\"\"fib_below\"\"\"\n    assert fib_below(20) == [0, 1, 1, 2, 3, 5, 8, 13] and \"takewhile\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "infinite-generators-1",
+      "prompt": "Why can a generator loop forever safely?",
+      "options": [
+        "It can't",
+        "It only makes values when asked for them",
+        "Python limits it",
+        "It runs in the background"
+      ],
+      "answer": 1,
+      "explanation": "Lazy evaluation."
+    },
+    {
+      "id": "infinite-generators-2",
+      "prompt": "What does this print?",
+      "code": "from itertools import islice, count\nprint(list(islice(count(5), 3)))",
+      "options": [
+        "[5, 6, 7]",
+        "[0, 1, 2]",
+        "[5, 5, 5]",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "count(5) starts at 5.",
+      "checkOutput": true
+    }
+  ]
+}

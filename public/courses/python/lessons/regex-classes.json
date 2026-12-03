@@ -1,0 +1,41 @@
+{
+  "id": "regex-classes",
+  "moduleId": "regex",
+  "order": 151,
+  "title": "Character Classes & Anchors",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Being precise\n\n**Character classes** list allowed characters in square brackets:\n\n```python\nr\"[aeiou]\"       # one vowel\nr\"[A-Z]\"         # one capital letter\nr\"[^0-9]\"        # anything that is NOT a digit\n```\n\n**Quantifiers** with ranges: `{2,5}` means 2 to 5 times; `{3,}` means 3 or more.\n\n**Anchors** pin the pattern to positions:\n\n- `^` start of the string, `$` end\n- `\\b` a word boundary\n\n```python\nre.search(r\"^Hello\", \"Hello there\")     # match at the start\nre.search(r\"\\bcat\\b\", \"concat\")         # None — 'cat' isn't a whole word\n```\n\n`re.fullmatch(p, s)` is the same as `re.search(r\"^p$\", s)`.\n",
+  "taskDescription": "1. `valid_username(name)`: 3 to 12 characters, starts with a letter, then letters, digits or underscores only\n2. `valid_postcode(code)`: the simplified format: 1–2 capital letters, 1–2 digits, a space, 1 digit, 2 capital letters (e.g. `LS1 4AP`, `SW11 2AB`)\n3. `starts_with_vowel(word)`: `True` if the word starts with a vowel, any case\n",
+  "checklist": [
+    "Username pattern",
+    "Postcode pattern",
+    "Vowel at the start"
+  ],
+  "starterCode": "import re\n\n\ndef valid_username(name):\n    pass\n\n\ndef valid_postcode(code):\n    pass\n\n\ndef starts_with_vowel(word):\n    pass\n",
+  "hints": [
+    "`r\"[A-Za-z]\\w{2,11}\"` with fullmatch, `\\w` is letters, digits and `_`.",
+    "`r\"[A-Z]{1,2}\\d{1,2} \\d[A-Z]{2}\"`",
+    "`re.match(r\"[aeiou]\", word, re.IGNORECASE)` checks only the start."
+  ],
+  "solutionCode": "import re\n\n\ndef valid_username(name):\n    return bool(re.fullmatch(r\"[A-Za-z]\\w{2,11}\", name))\n\n\ndef valid_postcode(code):\n    return bool(re.fullmatch(r\"[A-Z]{1,2}\\d{1,2} \\d[A-Z]{2}\", code))\n\n\ndef starts_with_vowel(word):\n    return bool(re.match(r\"[aeiou]\", word, re.IGNORECASE))\n",
+  "validation": {
+    "testCode": "def test_username():\n    \"\"\"valid_username\"\"\"\n    for ok in (\"ada\", \"Grace_99\", \"x12345678901\"):\n        assert valid_username(ok), f\"{ok!r} should be valid.\"\n    for bad in (\"ab\", \"9lives\", \"has space\", \"way_too_long_name\", \"dash-name\"):\n        assert not valid_username(bad), f\"{bad!r} should be invalid.\"\n\ndef test_postcode():\n    \"\"\"valid_postcode\"\"\"\n    for ok in (\"LS1 4AP\", \"SW11 2AB\", \"M1 1AE\"):\n        assert valid_postcode(ok), f\"{ok!r} should be valid.\"\n    for bad in (\"ls1 4ap\", \"LS14AP\", \"LS1 44P\", \"ABC1 2DE\"):\n        assert not valid_postcode(bad), f\"{bad!r} should be invalid.\"\n\ndef test_vowel():\n    \"\"\"starts_with_vowel\"\"\"\n    assert starts_with_vowel(\"Apple\") and starts_with_vowel(\"egg\") and not starts_with_vowel(\"banana\")\n"
+  },
+  "review": [
+    {
+      "id": "regex-classes-1",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(re.findall(r\"[^aeiou ]\", \"a bee\"))",
+      "options": [
+        "['b']",
+        "['a', 'e', 'e']",
+        "['b', ' ']",
+        "['a', 'b']"
+      ],
+      "answer": 0,
+      "explanation": "[^...] matches anything not listed; spaces are listed too.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "regex-replace-fn",
+  "moduleId": "js-regex-deep",
+  "order": 119,
+  "title": "Replacing with Functions",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Smart replacements\n\n`replace` can take a **function** instead of a string. It's called for each match with the match and its groups, and returns the replacement:\n\n```js\n\"3 apples and 5 pears\".replace(/\\d+/g, (n) => n * 2);\n// \"6 apples and 10 pears\"\n\n\"hello world\".replace(/\\b\\w/g, (ch) => ch.toUpperCase());\n// \"Hello World\"\n\n\"Hi {name}, you owe {amount}\".replace(/\\{(\\w+)\\}/g, (_, key) => data[key]);\n```\n",
+  "taskDescription": "1. `fillTemplate(text, data)` replaces `{key}` with `data[key]`, leaving unknown keys as they are\n2. `camelToSnake(name)` turns `\"userFirstName\"` into `\"user_first_name\"`\n3. `snakeToCamel(name)` does the reverse\n4. `applyDiscount(text, percent)` finds prices like `£12.50` and replaces them with the discounted price to 2 places\n",
+  "checklist": [
+    "fillTemplate",
+    "camelToSnake",
+    "snakeToCamel",
+    "applyDiscount"
+  ],
+  "starterCode": "function fillTemplate(text, data) {\n\n}\n",
+  "hints": [
+    "`text.replace(/\\{(\\w+)\\}/g, (whole, key) => (key in data ? data[key] : whole))`",
+    "`name.replace(/[A-Z]/g, (c) => \"_\" + c.toLowerCase())`",
+    "`name.replace(/_([a-z])/g, (_, c) => c.toUpperCase())`"
+  ],
+  "solutionCode": "function fillTemplate(text, data) {\n  return text.replace(/\\{(\\w+)\\}/g, (whole, key) => (key in data ? data[key] : whole));\n}\n\nfunction camelToSnake(name) {\n  return name.replace(/[A-Z]/g, (c) => \"_\" + c.toLowerCase());\n}\n\nfunction snakeToCamel(name) {\n  return name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());\n}\n\nfunction applyDiscount(text, percent) {\n  return text.replace(/£(\\d+(?:\\.\\d+)?)/g, (_, amount) => `£${(amount * (1 - percent / 100)).toFixed(2)}`);\n}\n",
+  "validation": {
+    "testCode": "test(\"fillTemplate\", () => eq(fillTemplate(\"Hi {name}, {x} left: {n}\", { name: \"Ada\", n: 0 }), \"Hi Ada, {x} left: 0\"));\ntest(\"camelToSnake\", () => eq(camelToSnake(\"userFirstName\"), \"user_first_name\"));\ntest(\"snakeToCamel\", () => eq(snakeToCamel(\"user_first_name\"), \"userFirstName\"));\ntest(\"applyDiscount\", () => eq(applyDiscount(\"Tea £2, cake £12.50\", 10), \"Tea £1.80, cake £11.25\"));\n"
+  },
+  "review": [
+    {
+      "id": "regex-replace-fn-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"a1b2\".replace(/\\d/g, (d) => d * 3));",
+      "options": [
+        "a3b6",
+        "a1b2",
+        "a111b222",
+        "a3b2"
+      ],
+      "answer": 0,
+      "explanation": "Each digit is tripled.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-replace-fn-2",
+      "prompt": "What does a replace callback receive after the match?",
+      "options": [
+        "Nothing",
+        "Each capture group, then the index",
+        "Only the index",
+        "The whole string only"
+      ],
+      "answer": 1,
+      "explanation": "Groups first."
+    }
+  ]
+}

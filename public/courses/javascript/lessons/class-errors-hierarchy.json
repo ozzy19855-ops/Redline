@@ -1,0 +1,51 @@
+{
+  "id": "class-errors-hierarchy",
+  "moduleId": "js-classes-deep",
+  "order": 104,
+  "title": "Abstract Classes & Overriding",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Base classes that must be filled in\n\nJavaScript has no `abstract` keyword, but you can fake it: throw if the base class is created directly or a required method isn't overridden.\n\n```js\nclass Shape {\n  constructor() {\n    if (new.target === Shape) throw new TypeError(\"Shape is abstract\");\n  }\n  area() { throw new Error(\"area() not implemented\"); }\n  describe() { return `${this.constructor.name} with area ${this.area().toFixed(2)}`; }\n}\n```\n\n`new.target` is the class actually being created. `this.constructor.name` gives the subclass's name, so shared methods in the base class can still mention the right type.\n",
+  "taskDescription": "1. `class Shape` is abstract (throws `TypeError(\"Shape is abstract\")`), has `area()` that throws `Error(\"area() not implemented\")`, and `describe()` as in the theory\n2. `Circle(r)` and `Rect(w, h)` extend it with real `area()`\n3. `Square(side)` extends `Rect` and overrides `describe()` to return `\"Square \" + super.describe()`\n4. `totalArea(shapes)` adds up areas, rounded to 2 places\n",
+  "checklist": [
+    "Shape is abstract",
+    "Subclasses work",
+    "Square uses super",
+    "totalArea"
+  ],
+  "starterCode": "class Shape {\n\n}\n",
+  "hints": [
+    "`if (new.target === Shape) throw new TypeError(\"Shape is abstract\");`",
+    "Square: `constructor(side) { super(side, side); }` and `describe() { return \"Square \" + super.describe(); }`"
+  ],
+  "solutionCode": "class Shape {\n  constructor() {\n    if (new.target === Shape) throw new TypeError(\"Shape is abstract\");\n  }\n  area() {\n    throw new Error(\"area() not implemented\");\n  }\n  describe() {\n    return `${this.constructor.name} with area ${this.area().toFixed(2)}`;\n  }\n}\n\nclass Circle extends Shape {\n  constructor(r) {\n    super();\n    this.r = r;\n  }\n  area() {\n    return Math.PI * this.r ** 2;\n  }\n}\n\nclass Rect extends Shape {\n  constructor(w, h) {\n    super();\n    this.w = w;\n    this.h = h;\n  }\n  area() {\n    return this.w * this.h;\n  }\n}\n\nclass Square extends Rect {\n  constructor(side) {\n    super(side, side);\n  }\n  describe() {\n    return \"Square \" + super.describe();\n  }\n}\n\nfunction totalArea(shapes) {\n  return Math.round(shapes.reduce((t, s) => t + s.area(), 0) * 100) / 100;\n}\n",
+  "validation": {
+    "testCode": "test(\"Shape is abstract\", async () => {\n  const e = await throwsError(() => new Shape());\n  assert(e instanceof TypeError && e.message === \"Shape is abstract\");\n  class Blob extends Shape {}\n  const e2 = await throwsError(() => new Blob().area());\n  eq(e2?.message, \"area() not implemented\");\n});\ntest(\"Subclasses work\", () => { eq(new Circle(1).describe(), \"Circle with area 3.14\"); eq(new Rect(2, 3).area(), 6); });\ntest(\"Square uses super\", () => { eq(new Square(2).describe(), \"Square Square with area 4.00\"); assert(new Square(1) instanceof Rect); });\ntest(\"totalArea\", () => eq(totalArea([new Circle(1), new Rect(2, 3)]), 9.14));\n"
+  },
+  "review": [
+    {
+      "id": "class-errors-hierarchy-1",
+      "prompt": "What is new.target?",
+      "options": [
+        "The parent class",
+        "The class actually being constructed with new",
+        "The prototype",
+        "undefined always"
+      ],
+      "answer": 1,
+      "explanation": "Lets a base class detect direct use."
+    },
+    {
+      "id": "class-errors-hierarchy-2",
+      "prompt": "What does super.describe() call?",
+      "options": [
+        "The subclass's describe",
+        "The parent class's describe",
+        "describe on super, a global",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Reuse the parent's version."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "constructors-cpp",
+  "moduleId": "cpp-classes",
+  "order": 38,
+  "title": "Constructors",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Setting up objects\n\nA **constructor** runs when an object is created. It has the class's name and no return type:\n\n```cpp\nclass Rectangle {\npublic:\n    Rectangle(double w, double h) : width(w), height(h) {}   // member initialiser list\n    Rectangle() : Rectangle(1, 1) {}                          // delegating constructor\n    double area() const { return width * height; }\nprivate:\n    double width, height;\n};\n\nRectangle a(3, 4);\nRectangle b;        // 1 x 1\n```\n\nThe **initialiser list** (`: width(w), height(h)`) initialises members directly, prefer it over assigning in the body.\n\nMark single-argument constructors `explicit` to stop surprising automatic conversions.\n",
+  "taskDescription": "Write `class Fraction`:\n\n- `Fraction(int num, int den = 1)` stores the fraction **simplified** (divide by `std::gcd`) with a positive denominator (`Fraction(2, -4)` becomes -1/2)\n- `int num() const`, `int den() const`\n- `std::string str() const` → `\"3/4\"`, or just `\"5\"` when the denominator is 1\n- `double value() const`\n",
+  "checklist": [
+    "Constructor simplifies",
+    "Negative denominators",
+    "Default denominator",
+    "str and value"
+  ],
+  "starterCode": "#include <numeric>\n#include <string>\n\nclass Fraction {\npublic:\n\nprivate:\n    int n, d;\n};\n",
+  "hints": [
+    "In the constructor: `int g = std::gcd(num, den); n = num / g; d = den / g; if (d < 0) { n = -n; d = -d; }`"
+  ],
+  "solutionCode": "#include <numeric>\n#include <string>\n\nclass Fraction {\npublic:\n    Fraction(int num, int den = 1) {\n        int g = std::gcd(num, den);\n        if (g == 0) g = 1;\n        n = num / g;\n        d = den / g;\n        if (d < 0) {\n            n = -n;\n            d = -d;\n        }\n    }\n\n    int num() const { return n; }\n    int den() const { return d; }\n    double value() const { return static_cast<double>(n) / d; }\n\n    std::string str() const {\n        if (d == 1) return std::to_string(n);\n        return std::to_string(n) + \"/\" + std::to_string(d);\n    }\n\nprivate:\n    int n, d;\n};\n",
+  "validation": {
+    "testCode": "TEST(\"Simplifies\") { Fraction f(6, 8); EQ(f.num(), 3); EQ(f.den(), 4); }\nTEST(\"Negative\") { Fraction f(2, -4); EQ(f.str(), \"-1/2\"); }\nTEST(\"Default den\") { Fraction f(5); EQ(f.str(), \"5\"); EQ(Fraction(10, 5).str(), \"2\"); }\nTEST(\"value\") { NEAR(Fraction(1, 8).value(), 0.125); }\n"
+  },
+  "review": [
+    {
+      "id": "constructors-cpp-1",
+      "prompt": "What's special about a constructor?",
+      "options": [
+        "It returns the object",
+        "Same name as the class, no return type, runs on creation",
+        "It must be private",
+        "It runs when the object is destroyed"
+      ],
+      "answer": 1,
+      "explanation": "Constructors set up new objects."
+    },
+    {
+      "id": "constructors-cpp-2",
+      "prompt": "What does this print?",
+      "code": "struct C { int v; C(int x) : v(x * 2) {} };\nC c(21);\nstd::cout << c.v;",
+      "options": [
+        "42",
+        "21",
+        "0",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "The initialiser list sets v to 42.",
+      "checkOutput": true
+    }
+  ]
+}

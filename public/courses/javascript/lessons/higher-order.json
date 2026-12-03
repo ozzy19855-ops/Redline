@@ -1,0 +1,55 @@
+{
+  "id": "higher-order",
+  "moduleId": "js-functional",
+  "order": 131,
+  "title": "Functions that Make Functions",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Higher-order functions\n\nA **higher-order function** takes functions as arguments, returns a function, or both. You've used plenty already (`map`, `filter`). Now write your own:\n\n```js\nconst not = (fn) => (...args) => !fn(...args);\nconst isEven = (n) => n % 2 === 0;\n[1, 2, 3].filter(not(isEven));        // [1, 3]\n\nfunction once(fn) {\n  let done = false, result;\n  return (...args) => {\n    if (!done) { done = true; result = fn(...args); }\n    return result;\n  };\n}\n```\n\nThese are **closures** (from the Functions module) put to work: the returned function remembers `fn`, `done` and `result`.\n",
+  "taskDescription": "1. `once(fn)`: runs `fn` only the first time. Later calls return the first result.\n2. `after(n, fn)`: returns a function that does nothing (returns `undefined`) for the first `n - 1` calls, then calls `fn` every time\n3. `counted(fn)`: returns a wrapper that calls `fn`, and has a `.calls` property counting how many times it has been called\n4. `sortBy(key)`: returns a compare function for `sort`, ascending by `obj[key]`. A `-` prefix like `\"-age\"` sorts descending.\n",
+  "checklist": [
+    "once",
+    "after",
+    "counted with a .calls property",
+    "sortBy with descending"
+  ],
+  "starterCode": "function once(fn) {\n\n}\n\nfunction after(n, fn) {\n\n}\n\nfunction counted(fn) {\n\n}\n\nfunction sortBy(key) {\n\n}\n",
+  "hints": [
+    "counted: `const wrapper = (...args) => { wrapper.calls++; return fn(...args); }; wrapper.calls = 0; return wrapper;`",
+    "sortBy: `const desc = key.startsWith(\"-\"); const k = desc ? key.slice(1) : key;` then compare `a[k]` with `b[k]`."
+  ],
+  "solutionCode": "function once(fn) {\n  let done = false;\n  let result;\n  return (...args) => {\n    if (!done) {\n      done = true;\n      result = fn(...args);\n    }\n    return result;\n  };\n}\n\nfunction after(n, fn) {\n  let count = 0;\n  return (...args) => {\n    count++;\n    if (count >= n) return fn(...args);\n  };\n}\n\nfunction counted(fn) {\n  const wrapper = (...args) => {\n    wrapper.calls++;\n    return fn(...args);\n  };\n  wrapper.calls = 0;\n  return wrapper;\n}\n\nfunction sortBy(key) {\n  const desc = key.startsWith(\"-\");\n  const k = desc ? key.slice(1) : key;\n  return (a, b) => {\n    const order = a[k] < b[k] ? -1 : a[k] > b[k] ? 1 : 0;\n    return desc ? -order : order;\n  };\n}\n",
+  "validation": {
+    "testCode": "test(\"once\", () => { let n = 0; const init = once((x) => (n++, x * 2)); eq(init(5), 10); eq(init(99), 10); eq(n, 1); });\ntest(\"after\", () => { const f = after(3, () => \"go\"); eq([f(), f(), f(), f()], [undefined, undefined, \"go\", \"go\"]); });\ntest(\"counted\", () => { const add = counted((a, b) => a + b); eq(add(2, 3), 5); add(1, 1); eq(add.calls, 2); });\ntest(\"sortBy\", () => { const people = [{ n: \"b\", age: 30 }, { n: \"a\", age: 25 }, { n: \"c\", age: 41 }]; eq(people.toSorted(sortBy(\"age\")).map((p) => p.n), [\"a\", \"b\", \"c\"]); eq(people.toSorted(sortBy(\"-age\")).map((p) => p.n), [\"c\", \"b\", \"a\"]); eq(people.toSorted(sortBy(\"n\")).map((p) => p.n), [\"a\", \"b\", \"c\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "higher-order-1",
+      "prompt": "What does this print?",
+      "code": "const add = (a) => (b) => a + b;\nconst add5 = add(5);\nconsole.log(add5(2), add(1)(1));",
+      "options": [
+        "7 2",
+        "5 2",
+        "7 1",
+        "NaN 2"
+      ],
+      "answer": 0,
+      "explanation": "add(5) returns a function that remembers a = 5.",
+      "checkOutput": true
+    },
+    {
+      "id": "higher-order-2",
+      "prompt": "What does this print?",
+      "code": "const not = (f) => (x) => !f(x);\nconsole.log([1, 2, 3, 4].filter(not((n) => n > 2)));",
+      "options": [
+        "[ 1, 2 ]",
+        "[ 3, 4 ]",
+        "[ true, true ]",
+        "[]"
+      ],
+      "answer": 0,
+      "explanation": "not flips the test: keep n that are not > 2.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "forever-bounce",
+  "moduleId": "loops-pen",
+  "order": 12,
+  "title": "Forever Loops",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Loops that never end\n\n`forever` repeats its blocks until you press **Stop**. It's perfect for things that should keep happening, like a bouncing ball.\n\n`if on edge, bounce` turns the sprite around when it touches the edge of the stage.\n\n```\nforever\n  move (10) steps\n  if on edge, bounce\nend\n```\n\nNothing can go **below** a forever block, it never finishes.\n",
+  "taskDescription": "Make the robot bounce back and forth across the stage forever:\n\n1. Point in direction 90\n2. Forever: move 10 steps, then if on edge, bounce\n",
+  "checklist": [
+    "Point right",
+    "Use forever",
+    "Move and bounce inside"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`forever` is in **Control**.",
+    "Put move and bounce *inside* forever.",
+    "Press Stop to end it."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}, \"next\": {\"block\": {\"type\": \"control_forever\", \"inputs\": {\"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 10}}}}, \"next\": {\"block\": {\"type\": \"motion_ifonedgebounce\"}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "const short = run({ seconds: 3 });\ntest(\"Uses forever\", () => assert(uses(\"control_forever\"), \"Use a forever loop.\"));\ntest(\"Bounces\", () => assert(uses(\"motion_ifonedgebounce\"), \"Add if on edge, bounce inside the loop.\"));\ntest(\"Stays on stage\", () => assert(Math.abs(short.sprite.x) <= 240, \"The robot should stay on the stage.\"));\ntest(\"Keeps moving\", () => assert(short.timedOut, \"The robot should still be moving after 3 seconds.\"));\n"
+  },
+  "review": [
+    {
+      "id": "forever-bounce-1",
+      "prompt": "Why can't you attach a block under forever?",
+      "options": [
+        "It's too long",
+        "Forever never finishes",
+        "It's a hat block",
+        "You can"
+      ],
+      "answer": 1,
+      "explanation": "A forever loop never ends, so nothing below would run."
+    }
+  ]
+}

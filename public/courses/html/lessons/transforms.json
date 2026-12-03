@@ -1,0 +1,51 @@
+{
+  "id": "transforms",
+  "moduleId": "css-advanced",
+  "order": 50,
+  "title": "Transforms",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Moving, scaling, rotating\n\n`transform` changes how an element is **drawn** without affecting the layout around it:\n\n```css\n.a { transform: translate(20px, -10px); }    /* move */\n.b { transform: scale(1.2); }                 /* grow by 20% */\n.c { transform: rotate(45deg); }\n.d { transform: skewX(10deg); }\n.e { transform: translateX(-50%) rotate(10deg) scale(0.9); }   /* combined, applied right to left */\n.f { transform-origin: top left; transform: rotate(5deg); }\n\n/* 3D */\n.scene { perspective: 600px; }\n.card3d { transform: rotateY(180deg); backface-visibility: hidden; }\n```\n\nThere are also individual properties, `translate`, `rotate` and `scale`, which are easier to combine and animate separately: `.g { rotate: 10deg; scale: 1.1; }`.\n",
+  "taskDescription": "1. `.tilt` is rotated `-5deg`\n2. `.grow` is scaled up `1.5` times\n3. `.move` is moved `40px` right and `20px` down\n4. `.corner` rotates `45deg` around its **top-left** corner (`transform-origin`)\n\nTransforms don't change the layout: the box next to `.move` stays put.\n",
+  "checklist": [
+    "rotate",
+    "scale",
+    "translate",
+    "transform-origin"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Transforms</title>\n    <style>\n      .box {\n        width: 100px;\n        height: 50px;\n        background: #fecaca;\n        margin: 30px;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"box tilt\">Tilt</div>\n    <div class=\"box grow\">Grow</div>\n    <div style=\"display: flex\"><div class=\"box move\">Move</div><div class=\"box neighbour\">Neighbour</div></div>\n    <div class=\"box corner\">Corner</div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.move { transform: translate(40px, 20px); }`",
+    "`.corner { transform-origin: top left; transform: rotate(45deg); }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Transforms</title>\n    <style>\n      .box {\n        width: 100px;\n        height: 50px;\n        background: #fecaca;\n        margin: 30px;\n      }\n\n      .tilt {\n        transform: rotate(-5deg);\n      }\n\n      .grow {\n        transform: scale(1.5);\n      }\n\n      .move {\n        transform: translate(40px, 20px);\n      }\n\n      .corner {\n        transform-origin: top left;\n        transform: rotate(45deg);\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"box tilt\">Tilt</div>\n    <div class=\"box grow\">Grow</div>\n    <div style=\"display: flex\"><div class=\"box move\">Move</div><div class=\"box neighbour\">Neighbour</div></div>\n    <div class=\"box corner\">Corner</div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const m = (sel) => new DOMMatrix(css(sel, \"transform\"));\ntest(\"tilt\", () => { const r = Math.round(Math.atan2(m(\".tilt\").b, m(\".tilt\").a) * 180 / Math.PI); eq(r, -5, \"Rotation\"); });\ntest(\"grow\", () => { eq(m(\".grow\").a, 1.5); eq(Math.round(rect(\".grow\").width), 150); });\ntest(\"move\", () => { eq([m(\".move\").e, m(\".move\").f], [40, 20]); eq(Math.round(rect(\".neighbour\").left - rect(\".move\").left), 120, \"The neighbour shouldn't move\"); });\ntest(\"corner\", () => { eq(css(\".corner\", \"transform-origin\"), \"0px 0px\"); eq(Math.round(Math.atan2(m(\".corner\").b, m(\".corner\").a) * 180 / Math.PI), 45); });\n"
+  },
+  "review": [
+    {
+      "id": "transforms-1",
+      "prompt": "Does transform: translateX(100px) push neighbouring elements away?",
+      "options": [
+        "Yes",
+        "No: transforms don't affect layout",
+        "Only in flexbox",
+        "Only to the right"
+      ],
+      "answer": 1,
+      "explanation": "The element is just drawn somewhere else."
+    },
+    {
+      "id": "transforms-2",
+      "prompt": "What does transform-origin change?",
+      "options": [
+        "The colour",
+        "The point the transform pivots around",
+        "The duration",
+        "The z-index"
+      ],
+      "answer": 1,
+      "explanation": "Rotation and scaling happen around the origin."
+    }
+  ]
+}

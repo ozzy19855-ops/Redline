@@ -1,0 +1,62 @@
+{
+  "id": "truthiness",
+  "moduleId": "logic",
+  "order": 22,
+  "title": "Truthiness",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Everything can be True or False\n\n`if` doesn't need a comparison, any value can be tested directly. These are **falsy** (treated as `False`):\n\n- `False`, `None`\n- `0`, `0.0`\n- empty collections: `\"\"`, `[]`, `{}`, `()`\n\nAlmost everything else is **truthy**.\n\n```python\nname = \"\"\nif name:\n    print(\"Hi\", name)\nelse:\n    print(\"No name given\")\n```\n\nThis makes checks for \"is there anything here?\" short and readable:\n\n```python\nif not items:\n    print(\"Your basket is empty\")\n```\n\nTip: `.strip()` first, so input that is only spaces counts as empty.\n",
+  "taskDescription": "Ask `Username: ` with `input()`. Strip the spaces from the answer.\n\n- If the result is empty, print `Welcome, guest!`\n- Otherwise print `Welcome, NAME!` using what they typed\n\nUse truthiness, don't compare to `\"\"` or use `len()`.\n",
+  "checklist": [
+    "Strip the input",
+    "Test the string directly with `if`",
+    "Print the right welcome"
+  ],
+  "starterCode": "username = input(\"Username: \")\n\n# Welcome the user or the guest\n",
+  "hints": [
+    "`username = input(\"Username: \").strip()`",
+    "`if username:` is `True` whenever the string has any characters.",
+    "`print(f\"Welcome, {username}!\")` in the truthy branch."
+  ],
+  "solutionCode": "username = input(\"Username: \").strip()\n\nif username:\n    print(f\"Welcome, {username}!\")\nelse:\n    print(\"Welcome, guest!\")\n",
+  "validation": {
+    "stdin": [
+      "  Sam  "
+    ],
+    "forbiddenPatterns": [
+      {
+        "pattern": "==\\s*[\\\"'][\\\"']|!=\\s*[\\\"'][\\\"']|len\\s*\\(",
+        "message": "Use truthiness (if username:) instead of comparing to \"\" or using len()."
+      }
+    ],
+    "testCode": "def test_named():\n    \"\"\"A name gets a personal welcome\"\"\"\n    assert \"Welcome, Sam!\" in OUTPUT, \"Input '  Sam  ' should print Welcome, Sam!\"\n\ndef test_empty():\n    \"\"\"Empty input welcomes a guest\"\"\"\n    assert \"Welcome, guest!\" in run_program([\"\"]), \"Empty input should print Welcome, guest!\"\n\ndef test_spaces_only():\n    \"\"\"Spaces only count as empty\"\"\"\n    assert \"Welcome, guest!\" in run_program([\"    \"]), \"Strip the input so spaces count as empty.\"\n"
+  },
+  "review": [
+    {
+      "id": "truthiness-1",
+      "prompt": "What does this print?",
+      "code": "for v in [0, \"\", \"0\", []]:\n    print(bool(v))",
+      "options": [
+        "False\nFalse\nFalse\nFalse",
+        "False\nFalse\nTrue\nFalse",
+        "True\nFalse\nTrue\nFalse",
+        "False\nTrue\nTrue\nFalse"
+      ],
+      "answer": 1,
+      "explanation": "\"0\" is a non-empty string, so it's truthy.",
+      "checkOutput": true
+    },
+    {
+      "id": "truthiness-2",
+      "prompt": "Which value is truthy?",
+      "options": [
+        "0",
+        "None",
+        "\" \"",
+        "[]"
+      ],
+      "answer": 2,
+      "explanation": "A string containing a space is not empty, so it's truthy."
+    }
+  ]
+}

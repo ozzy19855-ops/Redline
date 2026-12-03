@@ -1,0 +1,51 @@
+{
+  "id": "conflict-clauses",
+  "moduleId": "sql-integrity",
+  "order": 52,
+  "title": "Handling Failures",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# When a statement fails\n\nIf a statement breaks a constraint, it fails and changes nothing. Inside a transaction, you then decide: `ROLLBACK` the whole thing, or carry on.\n\nSQLite also lets an individual statement choose what to do on conflict:\n\n```sql\nINSERT OR IGNORE INTO tags (name) VALUES ('sql');        -- skip if it would break a constraint\nINSERT OR REPLACE INTO prefs (key, value) VALUES ('theme', 'dark');\nUPDATE OR IGNORE items SET code = 'X1' WHERE id = 5;\n```\n\n**Savepoints** are named points inside a transaction you can roll back to without losing everything:\n\n```sql\nBEGIN;\nINSERT INTO log VALUES ('step 1');\nSAVEPOINT before_risky;\nUPDATE ...;                    -- something we may undo\nROLLBACK TO before_risky;      -- undo just that part\nCOMMIT;                        -- step 1 is kept\n```\n",
+  "taskDescription": "A `usernames(name TEXT PRIMARY KEY)` table already has `'ada'` and `'bo'`.\n\n1. Import `'cy'`, `'ada'`, `'dee'` with a single `INSERT OR IGNORE`, so the duplicate is skipped\n2. In a transaction: insert `'eve'`, set a savepoint `trial`, insert `'fay'` and `'gus'`, roll back to `trial`, then commit\n3. Finish with `SELECT name FROM usernames ORDER BY name;`\n",
+  "checklist": [
+    "INSERT OR IGNORE",
+    "Savepoint",
+    "Final select"
+  ],
+  "starterCode": "-- Your statements here\n",
+  "hints": [
+    "`INSERT OR IGNORE INTO usernames (name) VALUES ('cy'), ('ada'), ('dee');`",
+    "`BEGIN; INSERT ...; SAVEPOINT trial; INSERT ...; ROLLBACK TO trial; COMMIT;`"
+  ],
+  "solutionCode": "INSERT OR IGNORE INTO usernames (name) VALUES ('cy'), ('ada'), ('dee');\nBEGIN;\nINSERT INTO usernames (name) VALUES ('eve');\nSAVEPOINT trial;\nINSERT INTO usernames (name) VALUES ('fay'), ('gus');\nROLLBACK TO trial;\nCOMMIT;\nSELECT name FROM usernames ORDER BY name;\n",
+  "validation": {
+    "testCode": "test(\"Usernames\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\"], \"Column names\"); eq(s.rows, [[\"ada\"],[\"bo\"],[\"cy\"],[\"dee\"],[\"eve\"]]); });\ntest(\"OR IGNORE\", () => assert(/INSERT\\s+OR\\s+IGNORE/i.test(source), \"Use INSERT OR IGNORE.\"));\ntest(\"SAVEPOINT\", () => assert(/SAVEPOINT\\s+trial/i.test(source), \"Use SAVEPOINT trial.\"));\n",
+    "setup": "CREATE TABLE usernames (name TEXT PRIMARY KEY);\nINSERT INTO usernames VALUES ('ada'), ('bo');\n"
+  },
+  "review": [
+    {
+      "id": "conflict-clauses-1",
+      "prompt": "What does `INSERT OR IGNORE` do with a row that breaks a UNIQUE constraint?",
+      "options": [
+        "Errors",
+        "Skips that row",
+        "Replaces the old row",
+        "Stops the whole statement"
+      ],
+      "answer": 1,
+      "explanation": "Conflicting rows are skipped."
+    },
+    {
+      "id": "conflict-clauses-2",
+      "prompt": "After `ROLLBACK TO sp`, is the transaction still open?",
+      "options": [
+        "No",
+        "Yes, only work after the savepoint is undone",
+        "It's committed",
+        "It's restarted"
+      ],
+      "answer": 1,
+      "explanation": "You still need COMMIT or ROLLBACK."
+    }
+  ]
+}

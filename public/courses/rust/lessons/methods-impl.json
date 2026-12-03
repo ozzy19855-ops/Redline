@@ -1,0 +1,51 @@
+{
+  "id": "methods-impl",
+  "moduleId": "rust-structs",
+  "order": 27,
+  "title": "Methods with impl",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Behaviour belongs with data\n\nMethods go in an `impl` block. The first parameter says how the method uses the value:\n\n```rust\nimpl Rectangle {\n    fn area(&self) -> f64 { self.width * self.height }   // read\n    fn scale(&mut self, k: f64) { self.width *= k; self.height *= k; }   // change\n    fn into_square(self) -> Rectangle { ... }            // consume\n}\n\nlet mut r = Rectangle { width: 2.0, height: 3.0 };\nr.area();\nr.scale(2.0);\n```\n\n`&self` is by far the most common. Rust automatically borrows when you call `r.area()`.\n",
+  "taskDescription": "`struct Counter { count: u32, step: u32 }` with methods:\n\n- `fn value(&self) -> u32`\n- `fn tick(&mut self)` adds `step`\n- `fn tick_n(&mut self, n: u32)` ticks n times (call `tick`)\n- `fn reset(&mut self)`\n- `fn finish(self) -> String` consumes the counter and returns `\"Counted to 15\"`\n",
+  "checklist": [
+    "value / tick",
+    "tick_n",
+    "reset",
+    "finish consumes"
+  ],
+  "starterCode": "struct Counter {\n    count: u32,\n    step: u32,\n}\n\nimpl Counter {\n\n}\n",
+  "hints": [
+    "`fn tick(&mut self) { self.count += self.step; }`",
+    "`fn finish(self) -> String { format!(\"Counted to {}\", self.count) }`"
+  ],
+  "solutionCode": "struct Counter {\n    count: u32,\n    step: u32,\n}\n\nimpl Counter {\n    fn value(&self) -> u32 {\n        self.count\n    }\n\n    fn tick(&mut self) {\n        self.count += self.step;\n    }\n\n    fn tick_n(&mut self, n: u32) {\n        for _ in 0..n {\n            self.tick();\n        }\n    }\n\n    fn reset(&mut self) {\n        self.count = 0;\n    }\n\n    fn finish(self) -> String {\n        format!(\"Counted to {}\", self.count)\n    }\n}\n",
+  "validation": {
+    "testCode": "check!(\"tick\", { let mut c = Counter { count: 0, step: 5 }; c.tick(); eq!(c.value(), 5); });\ncheck!(\"tick_n\", { let mut c = Counter { count: 0, step: 3 }; c.tick_n(4); eq!(c.value(), 12); });\ncheck!(\"reset\", { let mut c = Counter { count: 9, step: 1 }; c.reset(); eq!(c.value(), 0); });\ncheck!(\"finish\", { let mut c = Counter { count: 0, step: 5 }; c.tick_n(3); eq!(c.finish(), \"Counted to 15\"); });\n"
+  },
+  "review": [
+    {
+      "id": "methods-impl-1",
+      "prompt": "Which receiver lets a method change the struct?",
+      "options": [
+        "&self",
+        "&mut self",
+        "self: Box<Self>",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "&mut self borrows mutably."
+    },
+    {
+      "id": "methods-impl-2",
+      "prompt": "What happens to a value after calling a method that takes `self`?",
+      "options": [
+        "Nothing",
+        "It's moved into the method and can't be used afterwards",
+        "It's copied",
+        "It's reset"
+      ],
+      "answer": 1,
+      "explanation": "self takes ownership."
+    }
+  ]
+}

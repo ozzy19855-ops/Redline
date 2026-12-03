@@ -1,0 +1,52 @@
+{
+  "id": "update-rows",
+  "moduleId": "sql-dml",
+  "order": 43,
+  "title": "UPDATE",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Changing existing rows\n\n```sql\nUPDATE products SET price = 22.99 WHERE id = 2;\nUPDATE products SET price = price * 0.9, stock = stock + 5 WHERE category = 'Merch';\n```\n\n**Always** write the `WHERE`. `UPDATE products SET price = 0;` changes **every** row.\n\nA good habit: run the `WHERE` as a `SELECT` first to see which rows you'll change.\n\nUpdates can use subqueries:\n\n```sql\nUPDATE products SET stock = 0\nWHERE id NOT IN (SELECT product_id FROM order_items);\n```\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `customers` | id, name, email, city, joined |\n| `products` | id, name, category, price, stock |\n| `orders` | id, customer_id, ordered, status |\n| `order_items` | order_id, product_id, qty, unit_price |\n",
+  "taskDescription": "1. Raise every **Hardware** price by 5%, rounded to 2 decimal places\n2. Set `status` to `'delivered'` for all `'shipped'` orders placed before `'2024-04-01'`\n3. Set the stock of products that are out of stock (`stock = 0`) to 25\n4. Finish with `SELECT name, price, stock FROM products WHERE category = 'Hardware' ORDER BY id;`\n",
+  "checklist": [
+    "Hardware prices",
+    "Shipped → delivered",
+    "Restock",
+    "Final select"
+  ],
+  "starterCode": "-- Your statements here\n",
+  "hints": [
+    "`UPDATE products SET price = ROUND(price * 1.05, 2) WHERE category = 'Hardware';`",
+    "`UPDATE orders SET status = 'delivered' WHERE status = 'shipped' AND ordered < '2024-04-01';`"
+  ],
+  "solutionCode": "UPDATE products SET price = ROUND(price * 1.05, 2) WHERE category = 'Hardware';\nUPDATE orders SET status = 'delivered' WHERE status = 'shipped' AND ordered < '2024-04-01';\nUPDATE products SET stock = 25 WHERE stock = 0;\nSELECT name, price, stock FROM products WHERE category = 'Hardware' ORDER BY id;\n",
+  "validation": {
+    "testCode": "test(\"Hardware\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"price\",\"stock\"], \"Column names\"); eq(s.rows, [[\"Mechanical Keyboard\",94.49,14],[\"Wireless Mouse\",25.73,40],[\"4K Monitor\",345.45,6],[\"USB-C Hub\",41.99,25],[\"Webcam\",67.2,3]]); });\ntest(\"Orders\", () => eq(query(\"SELECT id, status FROM orders WHERE id IN (7, 8) ORDER BY id\"), [[7, \"delivered\"], [8, \"shipped\"]]));\ntest(\"Other categories untouched\", () => eq(query(\"SELECT price FROM products WHERE name = 'Hoodie'\"), [[42]]));\n",
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+  },
+  "review": [
+    {
+      "id": "update-rows-1",
+      "prompt": "What does `UPDATE t SET x = 1;` change?",
+      "options": [
+        "Nothing",
+        "The first row",
+        "Every row",
+        "An error"
+      ],
+      "answer": 2,
+      "explanation": "No WHERE means every row."
+    },
+    {
+      "id": "update-rows-2",
+      "prompt": "In `SET price = price * 2`, which price is used on the right?",
+      "options": [
+        "The new one",
+        "The current (old) value",
+        "NULL",
+        "0"
+      ],
+      "answer": 1,
+      "explanation": "The row's value before the update."
+    }
+  ]
+}

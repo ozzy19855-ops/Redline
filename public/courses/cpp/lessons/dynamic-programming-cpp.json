@@ -1,0 +1,51 @@
+{
+  "id": "dynamic-programming-cpp",
+  "moduleId": "cpp-dsa",
+  "order": 75,
+  "title": "Dynamic Programming",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Remember subproblem answers\n\n**Dynamic programming** solves a problem by combining answers to overlapping subproblems, storing each answer in a table so it's computed once.\n\n**Longest common subsequence** of `\"ABCBDAB\"` and `\"BDCABA\"` is 4 (e.g. `\"BCBA\"`):\n\n```cpp\n// dp[i][j] = LCS of the first i chars of a and the first j chars of b\nfor (i = 1..n) for (j = 1..m)\n    dp[i][j] = a[i-1] == b[j-1] ? dp[i-1][j-1] + 1\n                                : std::max(dp[i-1][j], dp[i][j-1]);\n```\n\nThe same table technique solves edit distance (spell checkers), knapsack (inventory limits) and route counting.\n",
+  "taskDescription": "1. `int lcs(const std::string& a, const std::string& b)`\n2. `int editDistance(const std::string& a, const std::string& b)`: the fewest single-character inserts, deletes or substitutions to turn a into b\n3. `long long countPaths(const std::vector<std::string>& grid)`: paths from top-left to bottom-right moving only right or down, avoiding `'#'` cells\n",
+  "checklist": [
+    "lcs",
+    "editDistance",
+    "countPaths with walls"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nint lcs(const std::string& a, const std::string& b) {\n    return 0;\n}\n\nint editDistance(const std::string& a, const std::string& b) {\n    return 0;\n}\n\nlong long countPaths(const std::vector<std::string>& grid) {\n    return 0;\n}\n",
+  "hints": [
+    "editDistance: `dp[i][0] = i`, `dp[0][j] = j`, and otherwise `dp[i][j] = min(dp[i-1][j] + 1, dp[i][j-1] + 1, dp[i-1][j-1] + (a[i-1] != b[j-1]))`."
+  ],
+  "solutionCode": "#include <algorithm>\n#include <string>\n#include <vector>\n\nint lcs(const std::string& a, const std::string& b) {\n    std::vector<std::vector<int>> dp(a.size() + 1, std::vector<int>(b.size() + 1, 0));\n    for (size_t i = 1; i <= a.size(); i++)\n        for (size_t j = 1; j <= b.size(); j++)\n            dp[i][j] = a[i - 1] == b[j - 1] ? dp[i - 1][j - 1] + 1 : std::max(dp[i - 1][j], dp[i][j - 1]);\n    return dp[a.size()][b.size()];\n}\n\nint editDistance(const std::string& a, const std::string& b) {\n    std::vector<std::vector<int>> dp(a.size() + 1, std::vector<int>(b.size() + 1, 0));\n    for (size_t i = 0; i <= a.size(); i++) dp[i][0] = static_cast<int>(i);\n    for (size_t j = 0; j <= b.size(); j++) dp[0][j] = static_cast<int>(j);\n    for (size_t i = 1; i <= a.size(); i++)\n        for (size_t j = 1; j <= b.size(); j++)\n            dp[i][j] = std::min({dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] != b[j - 1] ? 1 : 0)});\n    return dp[a.size()][b.size()];\n}\n\nlong long countPaths(const std::vector<std::string>& grid) {\n    if (grid.empty()) return 0;\n    size_t rows = grid.size(), cols = grid[0].size();\n    std::vector<std::vector<long long>> dp(rows, std::vector<long long>(cols, 0));\n    for (size_t r = 0; r < rows; r++) {\n        for (size_t c = 0; c < cols; c++) {\n            if (grid[r][c] == '#') continue;\n            if (r == 0 && c == 0) dp[r][c] = 1;\n            else dp[r][c] = (r > 0 ? dp[r - 1][c] : 0) + (c > 0 ? dp[r][c - 1] : 0);\n        }\n    }\n    return dp[rows - 1][cols - 1];\n}\n",
+  "validation": {
+    "testCode": "TEST(\"lcs\") { EQ(lcs(\"ABCBDAB\", \"BDCABA\"), 4); EQ(lcs(\"abc\", \"\"), 0); }\nTEST(\"editDistance\") { EQ(editDistance(\"kitten\", \"sitting\"), 3); EQ(editDistance(\"\", \"abc\"), 3); EQ(editDistance(\"same\", \"same\"), 0); }\nTEST(\"countPaths\") { EQ(countPaths({\"...\", \".#.\", \"...\"}), 2LL); EQ(countPaths({std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.'), std::string(17, '.')}), 601080390LL); EQ(countPaths({\".#\", \"#.\"}), 0LL); }\n"
+  },
+  "review": [
+    {
+      "id": "dynamic-programming-cpp-1",
+      "prompt": "What makes a problem suitable for dynamic programming?",
+      "options": [
+        "It's small",
+        "Overlapping subproblems whose answers can be reused",
+        "It uses graphs",
+        "It needs sorting"
+      ],
+      "answer": 1,
+      "explanation": "Store answers instead of recomputing."
+    },
+    {
+      "id": "dynamic-programming-cpp-2",
+      "prompt": "What does this print?",
+      "code": "std::vector<long long> f(10);\nf[0] = 0; f[1] = 1;\nfor (int i = 2; i < 10; i++) f[i] = f[i - 1] + f[i - 2];\nstd::cout << f[9];",
+      "options": [
+        "34",
+        "21",
+        "55",
+        "89"
+      ],
+      "answer": 0,
+      "explanation": "A bottom-up Fibonacci table: f(9) = 34.",
+      "checkOutput": true
+    }
+  ]
+}

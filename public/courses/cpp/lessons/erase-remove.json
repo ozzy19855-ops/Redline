@@ -1,0 +1,53 @@
+{
+  "id": "erase-remove",
+  "moduleId": "cpp-algorithms",
+  "order": 49,
+  "title": "Removing Elements Safely",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# The erase-remove idiom, and C++20's shortcut\n\n`std::remove_if` doesn't actually shrink a container: it moves the kept elements to the front and returns where the \"junk\" starts. You then erase the junk:\n\n```cpp\nv.erase(std::remove_if(v.begin(), v.end(), [](int x) { return x < 0; }), v.end());\n```\n\nC++20 makes this one call:\n\n```cpp\nstd::erase_if(v, [](int x) { return x < 0; });\nstd::erase(v, 0);    // remove every 0\n```\n\n`std::erase_if` works on maps and sets too.\n\n`std::unique` is similar: it collapses **adjacent** duplicates, then you erase the tail (sort first to remove all duplicates).\n",
+  "taskDescription": "1. `void removeShort(std::vector<std::string>& words, size_t minLen)` with the classic erase + `remove_if`\n2. `void stripVowels(std::string& s)` with `std::erase_if` (any case)\n3. `void dropExpired(std::map<std::string, int>& items)` removes entries whose value is ≤ 0, using `std::erase_if`\n4. `void sortUnique(std::vector<int>& v)`: sort, then `std::unique` + erase\n",
+  "checklist": [
+    "removeShort with remove_if",
+    "stripVowels with erase_if",
+    "dropExpired on a map",
+    "sortUnique"
+  ],
+  "starterCode": "#include <map>\n#include <string>\n#include <vector>\n\nvoid removeShort(std::vector<std::string>& words, size_t minLen) {\n}\n\nvoid stripVowels(std::string& s) {\n}\n\nvoid dropExpired(std::map<std::string, int>& items) {\n}\n\nvoid sortUnique(std::vector<int>& v) {\n}\n",
+  "hints": [
+    "dropExpired: `std::erase_if(items, [](const auto& entry) { return entry.second <= 0; });`",
+    "sortUnique: `v.erase(std::unique(v.begin(), v.end()), v.end());`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <cctype>\n#include <map>\n#include <string>\n#include <vector>\n\nvoid removeShort(std::vector<std::string>& words, size_t minLen) {\n    words.erase(std::remove_if(words.begin(), words.end(), [minLen](const std::string& w) { return w.size() < minLen; }), words.end());\n}\n\nvoid stripVowels(std::string& s) {\n    std::erase_if(s, [](char c) {\n        char l = std::tolower(c);\n        return l == 'a' || l == 'e' || l == 'i' || l == 'o' || l == 'u';\n    });\n}\n\nvoid dropExpired(std::map<std::string, int>& items) {\n    std::erase_if(items, [](const auto& entry) { return entry.second <= 0; });\n}\n\nvoid sortUnique(std::vector<int>& v) {\n    std::sort(v.begin(), v.end());\n    v.erase(std::unique(v.begin(), v.end()), v.end());\n}\n",
+  "validation": {
+    "testCode": "TEST(\"removeShort\") { std::vector<std::string> w = {\"a\", \"tree\", \"is\", \"green\"}; removeShort(w, 3); EQ(w, std::vector<std::string>{\"tree\", \"green\"}); EXPECT(HAS(\"remove_if\"), \"Use std::remove_if.\"); }\nTEST(\"stripVowels\") { std::string s = \"Programming In C++\"; stripVowels(s); EQ(s, \"Prgrmmng n C++\"); }\nTEST(\"dropExpired\") { std::map<std::string, int> m = {{\"milk\", 0}, {\"eggs\", 3}, {\"jam\", -1}}; dropExpired(m); EQ(m.size(), 1u); EQ(m.count(\"eggs\"), 1u); }\nTEST(\"sortUnique\") { std::vector<int> v = {3, 1, 3, 2, 1}; sortUnique(v); EQ(v, std::vector<int>{1, 2, 3}); }\n"
+  },
+  "review": [
+    {
+      "id": "erase-remove-1",
+      "prompt": "What does this print?",
+      "code": "std::vector<int> v = {1, 0, 2, 0};\nauto it = std::remove(v.begin(), v.end(), 0);\nstd::cout << v.size() << (it - v.begin());",
+      "options": [
+        "42",
+        "22",
+        "44",
+        "24"
+      ],
+      "answer": 0,
+      "explanation": "remove doesn't shrink: size stays 4, the kept part is 2 long.",
+      "checkOutput": true
+    },
+    {
+      "id": "erase-remove-2",
+      "prompt": "What does std::unique remove?",
+      "options": [
+        "All duplicates",
+        "Adjacent duplicates only",
+        "The first element",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Sort first to group duplicates together."
+    }
+  ]
+}

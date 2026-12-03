@@ -1,0 +1,51 @@
+{
+  "id": "pivot-tables",
+  "moduleId": "sql-analytics",
+  "order": 71,
+  "title": "Pivoting",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Rows into columns\n\nReports often need one row per thing and **one column per category**. Use conditional aggregation:\n\n```sql\nSELECT c.name,\n       SUM(CASE WHEN p.category = 'Hardware' THEN i.qty ELSE 0 END) AS hardware,\n       SUM(CASE WHEN p.category = 'Software' THEN i.qty ELSE 0 END) AS software\nFROM ...\nGROUP BY c.id;\n```\n\nSQLite also lets you write `SUM(p.category = 'Hardware')` since a true comparison is 1, but the `CASE` form works everywhere.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `students` | id, name, year, house |\n| `teachers` | id, name, subject |\n| `courses` | id, title, teacher_id, credits |\n| `enrollments` | student_id, course_id, grade |\n",
+  "taskDescription": "A grade grid: one row per student who has any enrolment, with columns `name`, `algebra`, `programming`, `databases`, `statistics` holding their grade in that course (NULL if not taken), and `courses` (how many courses they're enrolled in). Order by name.\n",
+  "checklist": [
+    "One row per student",
+    "Course columns",
+    "courses count"
+  ],
+  "starterCode": "SELECT s.name\nFROM students s\nJOIN enrollments e ON e.student_id = s.id\nGROUP BY s.id\nORDER BY s.name;\n",
+  "hints": [
+    "`MAX(CASE WHEN c.title = 'Algebra' THEN e.grade END) AS algebra` (no ELSE, so NULL when not taken)",
+    "Join enrollments to courses to get titles."
+  ],
+  "solutionCode": "SELECT s.name,\n       MAX(CASE WHEN c.title = 'Algebra' THEN e.grade END) AS algebra,\n       MAX(CASE WHEN c.title = 'Programming' THEN e.grade END) AS programming,\n       MAX(CASE WHEN c.title = 'Databases' THEN e.grade END) AS databases,\n       MAX(CASE WHEN c.title = 'Statistics' THEN e.grade END) AS statistics,\n       COUNT(*) AS courses\nFROM students s\nJOIN enrollments e ON e.student_id = s.id\nJOIN courses c ON c.id = e.course_id\nGROUP BY s.id\nORDER BY s.name;\n",
+  "validation": {
+    "testCode": "test(\"Grade grid\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"algebra\",\"programming\",\"databases\",\"statistics\",\"courses\"], \"Column names\"); eq(s.rows, [[\"Amira\",72,88,null,null,3],[\"Ben\",55,91,79,null,3],[\"Chloe\",null,null,93,84,3],[\"Dev\",47,null,null,null,2],[\"Ella\",null,99,87,76,3],[\"Finn\",80,null,null,null,2],[\"Gita\",null,null,null,null,1],[\"Hugo\",null,null,68,90,3]]); });\n",
+    "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+  },
+  "review": [
+    {
+      "id": "pivot-tables-1",
+      "prompt": "Why `MAX(CASE ... END)` without ELSE for grades?",
+      "options": [
+        "MAX is faster",
+        "Courses not taken stay NULL instead of 0",
+        "CASE needs MAX",
+        "To sort"
+      ],
+      "answer": 1,
+      "explanation": "0 would look like a real grade."
+    },
+    {
+      "id": "pivot-tables-2",
+      "prompt": "What does pivoting do?",
+      "options": [
+        "Sorts columns",
+        "Turns category values into separate columns",
+        "Removes rows",
+        "Joins tables"
+      ],
+      "answer": 1,
+      "explanation": "Rows become columns."
+    }
+  ]
+}

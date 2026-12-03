@@ -1,0 +1,51 @@
+{
+  "id": "dom-select",
+  "moduleId": "dom-basics",
+  "order": 56,
+  "title": "JavaScript Meets HTML",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# The DOM\n\nWhen a browser loads HTML, it builds the **DOM** (Document Object Model): a tree of objects that JavaScript can read and change.\n\n```html\n<h1 id=\"title\">Hello</h1>\n<p class=\"note\">One</p>\n<p class=\"note\">Two</p>\n\n<script>\n  const title = document.querySelector(\"#title\");        // first match (CSS selector)\n  const notes = document.querySelectorAll(\".note\");      // all matches (a NodeList)\n  title.textContent = \"Hello, DOM!\";\n  notes.forEach((p, i) => (p.textContent = `Note ${i + 1}`));\n  console.log(notes.length);\n</script>\n```\n\n- Put scripts at the **end** of `<body>`, or use `<script defer src=\"...\">`, so the elements exist before the code runs.\n- `textContent` sets plain text, which is safe. `innerHTML` parses HTML, so be careful with it (more on this later).\n- `console.log` output appears in the Console tab.\n",
+  "taskDescription": "Write a `<script>` at the end of the body that:\n\n1. changes the `h1` text to `Welcome back, Ada!`\n2. numbers every `.item`: `1. Apples`, `2. Pears`, `3. Plums`\n3. sets `#count`'s text to the number of items\n4. logs `Ready` to the console\n",
+  "checklist": [
+    "Change the heading",
+    "Number the items",
+    "Show the count",
+    "Log Ready"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>DOM</title>\n  </head>\n  <body>\n    <h1>Welcome</h1>\n    <ul>\n      <li class=\"item\">Apples</li>\n      <li class=\"item\">Pears</li>\n      <li class=\"item\">Plums</li>\n    </ul>\n    <p>Items: <span id=\"count\">?</span></p>\n  </body>\n</html>\n",
+  "hints": [
+    "`document.querySelectorAll(\".item\").forEach((li, i) => { li.textContent = `${i + 1}. ${li.textContent}`; });`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>DOM</title>\n  </head>\n  <body>\n    <h1>Welcome</h1>\n    <ul>\n      <li class=\"item\">Apples</li>\n      <li class=\"item\">Pears</li>\n      <li class=\"item\">Plums</li>\n    </ul>\n    <p>Items: <span id=\"count\">?</span></p>\n    <script>\n      document.querySelector(\"h1\").textContent = \"Welcome back, Ada!\";\n      const items = document.querySelectorAll(\".item\");\n      items.forEach((li, i) => {\n        li.textContent = `${i + 1}. ${li.textContent}`;\n      });\n      document.querySelector(\"#count\").textContent = items.length;\n      console.log(\"Ready\");\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Heading\", () => eq(text(\"h1\"), \"Welcome back, Ada!\"));\ntest(\"Numbered\", () => eq($$(\".item\").map((li) => li.textContent.trim()), [\"1. Apples\", \"2. Pears\", \"3. Plums\"]));\ntest(\"Count\", () => eq(text(\"#count\"), \"3\"));\n",
+    "expectedStdout": "Ready\n"
+  },
+  "review": [
+    {
+      "id": "dom-select-1",
+      "prompt": "What does document.querySelector return?",
+      "options": [
+        "Every match",
+        "The first matching element, or null",
+        "A CSS rule",
+        "A string"
+      ],
+      "answer": 1,
+      "explanation": "querySelectorAll returns them all."
+    },
+    {
+      "id": "dom-select-2",
+      "prompt": "Why put <script> at the end of the body?",
+      "options": [
+        "It loads faster",
+        "So the elements it uses already exist",
+        "It's required",
+        "To hide the code"
+      ],
+      "answer": 1,
+      "explanation": "Code at the top runs before the HTML below it exists."
+    }
+  ]
+}

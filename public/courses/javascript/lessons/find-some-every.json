@@ -1,0 +1,56 @@
+{
+  "id": "find-some-every",
+  "moduleId": "js-array-methods",
+  "order": 74,
+  "title": "find, some, every & friends",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Searching with callbacks\n\n```js\nconst users = [{ id: 1, name: \"Ada\", admin: true }, { id: 2, name: \"Bo\", admin: false }];\n\nusers.find((u) => u.id === 2);          // { id: 2, ... }  first match, or undefined\nusers.findIndex((u) => u.id === 2);     // 1   or -1\nusers.findLast((u) => !u.admin);        // search from the end\nusers.some((u) => u.admin);             // true  is at least one true?\nusers.every((u) => u.name.length > 1);  // true  are they all true?\n```\n\nAnd two that **reshape** arrays:\n\n```js\n[[1, 2], [3]].flat();                    // [1, 2, 3]\n[\"a b\", \"c\"].flatMap((s) => s.split(\" \"));   // [\"a\", \"b\", \"c\"]\n```\n",
+  "taskDescription": "`tasks` is an array of `{ id, title, done, tags: [...] }`.\n\n1. `getTask(tasks, id)` returns the task, or `null` if there isn't one\n2. `allDone(tasks)`: is every task done? An empty list counts as `true`.\n3. `anyTagged(tasks, tag)`: does any task have this tag?\n4. `allTags(tasks)` returns every tag from every task, without duplicates, in order of first appearance. Use `flatMap`.\n",
+  "checklist": [
+    "getTask with find",
+    "allDone with every",
+    "anyTagged with some",
+    "allTags with flatMap"
+  ],
+  "starterCode": "function getTask(tasks, id) {\n\n}\n\nfunction allDone(tasks) {\n\n}\n\nfunction anyTagged(tasks, tag) {\n\n}\n\nfunction allTags(tasks) {\n\n}\n",
+  "hints": [
+    "`tasks.find((t) => t.id === id) ?? null`",
+    "`tasks.some((t) => t.tags.includes(tag))`",
+    "`tasks.flatMap((t) => t.tags)`, then remove duplicates with filter and indexOf."
+  ],
+  "solutionCode": "function getTask(tasks, id) {\n  return tasks.find((t) => t.id === id) ?? null;\n}\n\nfunction allDone(tasks) {\n  return tasks.every((t) => t.done);\n}\n\nfunction anyTagged(tasks, tag) {\n  return tasks.some((t) => t.tags.includes(tag));\n}\n\nfunction allTags(tasks) {\n  const tags = tasks.flatMap((t) => t.tags);\n  return tags.filter((tag, i) => tags.indexOf(tag) === i);\n}\n",
+  "validation": {
+    "testCode": "const tasks = [\n  { id: 1, title: \"Write\", done: true, tags: [\"work\", \"urgent\"] },\n  { id: 2, title: \"Shop\", done: false, tags: [\"home\"] },\n  { id: 3, title: \"Call\", done: true, tags: [\"work\"] },\n];\ntest(\"getTask\", () => { eq(getTask(tasks, 2).title, \"Shop\"); eq(getTask(tasks, 99), null); });\ntest(\"allDone\", () => { eq(allDone(tasks), false); eq(allDone([tasks[0], tasks[2]]), true); eq(allDone([]), true); });\ntest(\"anyTagged\", () => { eq(anyTagged(tasks, \"home\"), true); eq(anyTagged(tasks, \"fun\"), false); });\ntest(\"allTags\", () => { eq(allTags(tasks), [\"work\", \"urgent\", \"home\"]); assert(source.includes(\"flatMap\"), \"Use flatMap.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "find-some-every-1",
+      "prompt": "What does this print?",
+      "code": "console.log([3, 8, 12].find((n) => n > 5), [3, 8].find((n) => n > 50));",
+      "options": [
+        "8 undefined",
+        "[ 8, 12 ] undefined",
+        "8 -1",
+        "true false"
+      ],
+      "answer": 0,
+      "explanation": "find returns the first match, or undefined.",
+      "checkOutput": true
+    },
+    {
+      "id": "find-some-every-2",
+      "prompt": "What does this print?",
+      "code": "console.log([].every((x) => x > 0), [].some((x) => x > 0));",
+      "options": [
+        "true false",
+        "false false",
+        "true true",
+        "false true"
+      ],
+      "answer": 0,
+      "explanation": "every on an empty array is true; some is false.",
+      "checkOutput": true
+    }
+  ]
+}

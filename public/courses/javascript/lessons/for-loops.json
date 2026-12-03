@@ -1,0 +1,57 @@
+{
+  "id": "for-loops",
+  "moduleId": "js-loops",
+  "order": 32,
+  "title": "for Loops",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Counting loops\n\n```js\nfor (let i = 1; i <= 5; i++) {\n  console.log(i);\n}\n```\n\nThe three parts are: **start** (`let i = 1`); **keep going while** (`i <= 5`); **after each step** (`i++`).\n\n```js\nfor (let i = 10; i > 0; i -= 2) { ... }   // 10, 8, 6, 4, 2\n```\n\nTo go through every item of an array or string, use **`for...of`**:\n\n```js\nfor (const letter of \"hey\") console.log(letter);   // h, e, y\n```\n",
+  "taskDescription": "Read `n` with `prompt` and print its times table from 1 to 10:\n\n```\n7 x 1 = 7\n7 x 2 = 14\n...\n7 x 10 = 70\n```\n\nThen print `Sum: 385`, the total of all ten answers for 7.\n",
+  "checklist": [
+    "for loop from 1 to 10",
+    "Print each line",
+    "Sum the answers"
+  ],
+  "starterCode": "const n = Number(prompt(\"Which table?\"));\n",
+  "hints": [
+    "`for (let i = 1; i <= 10; i++)`",
+    "Keep a `let sum = 0;` before the loop and add `n * i` each time."
+  ],
+  "solutionCode": "const n = Number(prompt(\"Which table?\"));\n\nlet sum = 0;\nfor (let i = 1; i <= 10; i++) {\n  console.log(`${n} x ${i} = ${n * i}`);\n  sum += n * i;\n}\nconsole.log(`Sum: ${sum}`);\n",
+  "validation": {
+    "testCode": "test(\"Uses a for loop\", () => assert(/for\\s*\\(\\s*let/.test(source), \"Use a for (let i = ...) loop.\"));\ntest(\"Works for 3\", async () => { const out = await run([\"3\"]); assert(out.includes(\"3 x 10 = 30\") && out.includes(\"Sum: 165\"), \"Check the 3 times table.\"); });\n",
+    "stdin": [
+      "7"
+    ]
+  },
+  "review": [
+    {
+      "id": "for-loops-1",
+      "prompt": "What does this print?",
+      "code": "for (let i = 0; i < 6; i += 2) console.log(i);",
+      "options": [
+        "0\n2\n4",
+        "0\n2\n4\n6",
+        "2\n4\n6",
+        "0\n1\n2"
+      ],
+      "answer": 0,
+      "explanation": "i goes 0, 2, 4 and stops at 6.",
+      "checkOutput": true
+    },
+    {
+      "id": "for-loops-2",
+      "prompt": "What does this print?",
+      "code": "let s = \"\";\nfor (const ch of \"abc\") s = ch + s;\nconsole.log(s);",
+      "options": [
+        "cba",
+        "abc",
+        "a",
+        "c"
+      ],
+      "answer": 0,
+      "explanation": "Each letter is added to the front, reversing the string.",
+      "checkOutput": true
+    }
+  ]
+}

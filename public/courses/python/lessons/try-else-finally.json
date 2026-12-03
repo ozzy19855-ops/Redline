@@ -1,0 +1,54 @@
+{
+  "id": "try-else-finally",
+  "moduleId": "exceptions-deep",
+  "order": 102,
+  "title": "try, except, else & finally",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# The full try statement\n\n```python\ntry:\n    value = int(text)\nexcept ValueError:\n    print(\"not a number\")\nelse:\n    print(\"converted fine\")   # runs only if there was NO exception\nfinally:\n    print(\"always runs\")      # runs no matter what, even after return\n```\n\n- Keep the `try` block small: only the line that can fail\n- `else` holds the code that should run only on success\n- `finally` is for clean-up (closing things, releasing locks)\n",
+  "taskDescription": "Write `parse_all(texts)` that converts each string to an int and returns a dict:\n\n- `\"ok\"`: list of converted numbers\n- `\"bad\"`: list of strings that failed\n- `\"attempts\"`: how many were tried\n\nUse `try`/`except ValueError`/`else` inside the loop, and count attempts in a `finally` block.\n",
+  "checklist": [
+    "Converts good values",
+    "Collects bad values",
+    "Counts attempts in finally",
+    "Uses else"
+  ],
+  "starterCode": "def parse_all(texts):\n    result = {\"ok\": [], \"bad\": [], \"attempts\": 0}\n    for text in texts:\n        pass\n    return result\n",
+  "hints": [
+    "`try: n = int(text)` / `except ValueError: result[\"bad\"].append(text)` / `else: result[\"ok\"].append(n)` / `finally: result[\"attempts\"] += 1`"
+  ],
+  "solutionCode": "def parse_all(texts):\n    result = {\"ok\": [], \"bad\": [], \"attempts\": 0}\n    for text in texts:\n        try:\n            n = int(text)\n        except ValueError:\n            result[\"bad\"].append(text)\n        else:\n            result[\"ok\"].append(n)\n        finally:\n            result[\"attempts\"] += 1\n    return result\n",
+  "validation": {
+    "testCode": "def test_parse_all():\n    \"\"\"parse_all\"\"\"\n    assert parse_all([\"1\", \"x\", \" 7 \", \"2.5\"]) == {\"ok\": [1, 7], \"bad\": [\"x\", \"2.5\"], \"attempts\": 4}\n\ndef test_structure():\n    \"\"\"Uses else and finally\"\"\"\n    import re\n    assert re.search(r\"^\\s*else\\s*:\", CODE, re.M) and re.search(r\"^\\s*finally\\s*:\", CODE, re.M)\n"
+  },
+  "review": [
+    {
+      "id": "try-else-finally-1",
+      "prompt": "What does this print?",
+      "code": "try:\n    x = 1\nexcept Exception:\n    print('a')\nelse:\n    print('b')\nfinally:\n    print('c')",
+      "options": [
+        "a\nc",
+        "b\nc",
+        "c",
+        "a\nb\nc"
+      ],
+      "answer": 1,
+      "explanation": "No exception: else, then finally.",
+      "checkOutput": true
+    },
+    {
+      "id": "try-else-finally-2",
+      "prompt": "What does this print?",
+      "code": "def f():\n    try:\n        return 1\n    finally:\n        print('done')\nprint(f())",
+      "options": [
+        "1",
+        "done\n1",
+        "1\ndone",
+        "done"
+      ],
+      "answer": 1,
+      "explanation": "finally runs before the function actually returns.",
+      "checkOutput": true
+    }
+  ]
+}

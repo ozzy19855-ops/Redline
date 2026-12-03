@@ -1,0 +1,50 @@
+{
+  "id": "functools-wraps",
+  "moduleId": "decorators-deep",
+  "order": 121,
+  "title": "Decorators Done Properly",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Keeping the function's identity\n\nA plain decorator hides the original function's name and docstring:\n\n```python\ndef shout(fn):\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs).upper()\n    return wrapper\n```\n\n`greet.__name__` would now be `\"wrapper\"`. Fix it with `functools.wraps`:\n\n```python\nfrom functools import wraps\n\ndef shout(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs).upper()\n    return wrapper\n```\n\nAlways use `*args, **kwargs` in the wrapper so it works for any function.\n",
+  "taskDescription": "1. Write a decorator `trim` that strips spaces from whatever string the function returns, using `@wraps`\n2. Write a decorator `logged` that appends `\"<name> called\"` to a global list `CALLS` each time the function runs, using `@wraps`\n3. Apply both to `def greet(name): \"\"\"Say hello.\"\"\" return f\"  Hello, {name}  \"`\n",
+  "checklist": [
+    "trim works",
+    "logged records calls",
+    "Name and docstring kept"
+  ],
+  "starterCode": "from functools import wraps\n\nCALLS = []\n\ndef greet(name):\n    \"\"\"Say hello.\"\"\"\n    return f\"  Hello, {name}  \"\n",
+  "hints": [
+    "`@wraps(fn)` goes on the inner `wrapper` function.",
+    "Stack them: `@logged` then `@trim` above `def greet`."
+  ],
+  "solutionCode": "from functools import wraps\n\nCALLS = []\n\ndef trim(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        return fn(*args, **kwargs).strip()\n    return wrapper\n\ndef logged(fn):\n    @wraps(fn)\n    def wrapper(*args, **kwargs):\n        CALLS.append(f\"{fn.__name__} called\")\n        return fn(*args, **kwargs)\n    return wrapper\n\n@logged\n@trim\ndef greet(name):\n    \"\"\"Say hello.\"\"\"\n    return f\"  Hello, {name}  \"\n",
+  "validation": {
+    "testCode": "def test_trim():\n    \"\"\"trim works\"\"\"\n    assert greet(\"Ada\") == \"Hello, Ada\"\n\ndef test_logged():\n    \"\"\"logged records calls\"\"\"\n    CALLS.clear()\n    greet(\"x\"); greet(\"y\")\n    assert CALLS == [\"greet called\", \"greet called\"]\n\ndef test_identity():\n    \"\"\"Name and docstring kept\"\"\"\n    assert greet.__name__ == \"greet\" and greet.__doc__ == \"Say hello.\"\n"
+  },
+  "review": [
+    {
+      "id": "functools-wraps-1",
+      "prompt": "What does @wraps(fn) do?",
+      "options": [
+        "Speeds up fn",
+        "Copies fn's name and docstring onto the wrapper",
+        "Caches results",
+        "Logs calls"
+      ],
+      "answer": 1,
+      "explanation": "It keeps the function's identity."
+    },
+    {
+      "id": "functools-wraps-2",
+      "prompt": "Why use *args, **kwargs in a wrapper?",
+      "options": [
+        "Style",
+        "So it works with any function's arguments",
+        "Required by Python",
+        "To print them"
+      ],
+      "answer": 1,
+      "explanation": "Pass everything through."
+    }
+  ]
+}

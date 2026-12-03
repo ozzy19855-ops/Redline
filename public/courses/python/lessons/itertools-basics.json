@@ -1,0 +1,56 @@
+{
+  "id": "itertools-basics",
+  "moduleId": "functional",
+  "order": 142,
+  "title": "itertools: Infinite & Chained Iterators",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Building blocks for loops\n\n`itertools` has fast tools for producing and combining sequences:\n\n```python\nfrom itertools import count, cycle, repeat, islice, chain, accumulate\n\nlist(islice(count(10, 5), 3))        # [10, 15, 20]\nlist(islice(cycle(\"AB\"), 5))         # ['A', 'B', 'A', 'B', 'A']\nlist(repeat(\"x\", 3))                 # ['x', 'x', 'x']\nlist(chain([1, 2], (3,), \"ab\"))      # [1, 2, 3, 'a', 'b']\nlist(accumulate([1, 2, 3, 4]))       # [1, 3, 6, 10] — running totals\n```\n\n`count` and `cycle` never stop on their own, always pair them with `islice`, `zip` or a `break`.\n",
+  "taskDescription": "1. `odd_numbers`: the first 6 odd numbers, using `count` and `islice`\n2. `rota`: pair each of the 7 `days` with a person, cycling through `staff` (use `zip` and `cycle`); a list of tuples\n3. `all_items`: `shelf_a`, `shelf_b` and `shelf_c` chained into one list\n4. `balance`: running totals of `transactions` using `accumulate`\n",
+  "checklist": [
+    "count + islice",
+    "zip + cycle",
+    "chain",
+    "accumulate"
+  ],
+  "starterCode": "from itertools import accumulate, chain, count, cycle, islice\n\ndays = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]\nstaff = [\"Ana\", \"Ben\", \"Cy\"]\nshelf_a, shelf_b, shelf_c = [\"pen\"], [\"ink\", \"pad\"], [\"tape\"]\ntransactions = [100, -20, -35, 50, -10]\n\n# Build odd_numbers, rota, all_items and balance\n",
+  "hints": [
+    "`list(islice(count(1, 2), 6))`",
+    "`list(zip(days, cycle(staff)))`: zip stops when days runs out.",
+    "`list(accumulate(transactions))`"
+  ],
+  "solutionCode": "from itertools import accumulate, chain, count, cycle, islice\n\ndays = [\"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\", \"Sun\"]\nstaff = [\"Ana\", \"Ben\", \"Cy\"]\nshelf_a, shelf_b, shelf_c = [\"pen\"], [\"ink\", \"pad\"], [\"tape\"]\ntransactions = [100, -20, -35, 50, -10]\n\nodd_numbers = list(islice(count(1, 2), 6))\nrota = list(zip(days, cycle(staff)))\nall_items = list(chain(shelf_a, shelf_b, shelf_c))\nbalance = list(accumulate(transactions))\n",
+  "validation": {
+    "testCode": "def test_odds():\n    \"\"\"odd_numbers\"\"\"\n    assert odd_numbers == [1, 3, 5, 7, 9, 11] and \"count(\" in CODE, \"Use count and islice.\"\n\ndef test_rota():\n    \"\"\"rota cycles staff\"\"\"\n    assert rota[0] == (\"Mon\", \"Ana\") and rota[3] == (\"Thu\", \"Ana\") and rota[6] == (\"Sun\", \"Ana\") and len(rota) == 7, f\"Got {rota!r}.\"\n    assert \"cycle(\" in CODE\n\ndef test_chain_accumulate():\n    \"\"\"all_items and balance\"\"\"\n    assert all_items == [\"pen\", \"ink\", \"pad\", \"tape\"] and \"chain(\" in CODE\n    assert balance == [100, 80, 45, 95, 85] and \"accumulate(\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "itertools-basics-1",
+      "prompt": "What does this print?",
+      "code": "from itertools import accumulate\nprint(list(accumulate([3, 1, 2])))",
+      "options": [
+        "[3, 4, 6]",
+        "[3, 1, 2]",
+        "[6]",
+        "[1, 3, 6]"
+      ],
+      "answer": 0,
+      "explanation": "accumulate gives running totals.",
+      "checkOutput": true
+    },
+    {
+      "id": "itertools-basics-2",
+      "prompt": "What does this print?",
+      "code": "from itertools import islice, cycle\nprint(''.join(islice(cycle('ab'), 5)))",
+      "options": [
+        "ababa",
+        "ab",
+        "aabbb",
+        "abababab"
+      ],
+      "answer": 0,
+      "explanation": "cycle repeats forever; islice takes 5.",
+      "checkOutput": true
+    }
+  ]
+}

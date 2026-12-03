@@ -1,0 +1,54 @@
+{
+  "id": "nested-loops-cpp",
+  "moduleId": "cpp-loops",
+  "order": 20,
+  "title": "Nested Loops & Patterns",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Loops inside loops\n\nThe inner loop runs completely for **each** pass of the outer loop:\n\n```cpp\nfor (int row = 1; row <= 3; row++) {\n    for (int col = 1; col <= row; col++) std::cout << \"*\";\n    std::cout << \"\\n\";\n}\n// *\n// **\n// ***\n```\n\n`std::string(5, '*')` makes `\"*****\"`: a handy shortcut for repeated characters.\n",
+  "taskDescription": "1. `std::string triangle(int n)`: right-angled triangle of `*`, rows separated by `\"\\n\"`, no trailing newline\n2. `std::string pyramid(int n)`: centred pyramid. Row `i` (1-based) has `n - i` spaces then `2i - 1` stars. `pyramid(3)` is `\"  *\\n ***\\n*****\"`.\n3. `std::vector<int> primesUpTo(int n)`: all primes ≤ n, using a nested loop to test divisors up to √n\n",
+  "checklist": [
+    "triangle",
+    "pyramid",
+    "primesUpTo"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nstd::string triangle(int n) {\n    return \"\";\n}\n\nstd::string pyramid(int n) {\n    return \"\";\n}\n\nstd::vector<int> primesUpTo(int n) {\n    return {};\n}\n",
+  "hints": [
+    "pyramid: `std::string(n - i, ' ') + std::string(2 * i - 1, '*')`",
+    "primes: `for (int d = 2; d * d <= x; d++) if (x % d == 0) { prime = false; break; }`"
+  ],
+  "solutionCode": "#include <string>\n#include <vector>\n\nstd::string triangle(int n) {\n    std::string out;\n    for (int row = 1; row <= n; row++) {\n        if (row > 1) out += \"\\n\";\n        for (int col = 1; col <= row; col++) out += \"*\";\n    }\n    return out;\n}\n\nstd::string pyramid(int n) {\n    std::string out;\n    for (int i = 1; i <= n; i++) {\n        if (i > 1) out += \"\\n\";\n        out += std::string(n - i, ' ') + std::string(2 * i - 1, '*');\n    }\n    return out;\n}\n\nstd::vector<int> primesUpTo(int n) {\n    std::vector<int> primes;\n    for (int x = 2; x <= n; x++) {\n        bool prime = true;\n        for (int d = 2; d * d <= x; d++) {\n            if (x % d == 0) {\n                prime = false;\n                break;\n            }\n        }\n        if (prime) primes.push_back(x);\n    }\n    return primes;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"triangle\") { EQ(triangle(3), \"*\\n**\\n***\"); }\nTEST(\"pyramid\") { EQ(pyramid(3), \"  *\\n ***\\n*****\"); EQ(pyramid(1), \"*\"); }\nTEST(\"primesUpTo\") { EQ(primesUpTo(20), std::vector<int>{2, 3, 5, 7, 11, 13, 17, 19}); EQ(primesUpTo(1), std::vector<int>{}); }\n"
+  },
+  "review": [
+    {
+      "id": "nested-loops-cpp-1",
+      "prompt": "What does this print?",
+      "code": "for (int i = 0; i < 2; i++)\n    for (int j = 0; j < 3; j++)\n        std::cout << i << j << \" \";",
+      "options": [
+        "00 01 02 10 11 12 ",
+        "00 11 22 ",
+        "01 02 03 ",
+        "00 10 01 11 02 12 "
+      ],
+      "answer": 0,
+      "explanation": "The inner loop finishes for each outer pass.",
+      "checkOutput": true
+    },
+    {
+      "id": "nested-loops-cpp-2",
+      "prompt": "What does this print?",
+      "code": "std::cout << std::string(3, '#') << std::string(2, '.');",
+      "options": [
+        "###..",
+        "3#2.",
+        "#.#.#",
+        "###"
+      ],
+      "answer": 0,
+      "explanation": "string(count, char) repeats a character.",
+      "checkOutput": true
+    }
+  ]
+}

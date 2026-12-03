@@ -1,0 +1,56 @@
+{
+  "id": "promises",
+  "moduleId": "js-async",
+  "order": 122,
+  "title": "Promises",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# A value that arrives later\n\nA **Promise** stands for a result that isn't ready yet. It is *pending* at first, then becomes *fulfilled* (with a value) or *rejected* (with an error).\n\n```js\nconst wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));\n\nfunction loadUser(id) {\n  return new Promise((resolve, reject) => {\n    setTimeout(() => {\n      if (id <= 0) reject(new Error(\"Bad id\"));\n      else resolve({ id, name: \"Ada\" });\n    }, 500);\n  });\n}\n\nloadUser(1)\n  .then((user) => user.name)             // then returns a new promise\n  .then((name) => console.log(name))\n  .catch((err) => console.log(\"Failed:\", err.message))\n  .finally(() => console.log(\"done\"));\n```\n\nWhatever a `.then` callback returns becomes the value for the next step in the chain. If it returns a promise, the chain waits for it.\n\n`Promise.resolve(x)` and `Promise.reject(err)` make promises that have already settled.\n",
+  "taskDescription": "1. `wait(ms)`: a promise that resolves after `ms` milliseconds\n2. `fetchScore(player)`: after 300 ms, resolve with the player's score from `SCORES`. If the player isn't there, reject with `Error(\"Unknown player: <name>\")`.\n3. `scoreMessage(player)` uses `.then` / `.catch` (not async/await) to resolve with `\"<player>: <score>\"`, or `\"Error: Unknown player: <name>\"`\n",
+  "checklist": [
+    "wait",
+    "fetchScore resolves",
+    "fetchScore rejects",
+    "scoreMessage chains then / catch"
+  ],
+  "starterCode": "const SCORES = { ada: 120, bo: 85 };\n\nfunction wait(ms) {\n\n}\n\nfunction fetchScore(player) {\n\n}\n\nfunction scoreMessage(player) {\n\n}\n",
+  "hints": [
+    "`return new Promise((resolve) => setTimeout(resolve, ms));`",
+    "fetchScore: `return wait(300).then(() => { if (!(player in SCORES)) throw new Error(...); return SCORES[player]; });`",
+    "scoreMessage: `return fetchScore(player).then((s) => `${player}: ${s}`).catch((e) => `Error: ${e.message}`);`"
+  ],
+  "solutionCode": "const SCORES = { ada: 120, bo: 85 };\n\nfunction wait(ms) {\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}\n\nfunction fetchScore(player) {\n  return new Promise((resolve, reject) => {\n    setTimeout(() => {\n      if (player in SCORES) resolve(SCORES[player]);\n      else reject(new Error(`Unknown player: ${player}`));\n    }, 300);\n  });\n}\n\nfunction scoreMessage(player) {\n  return fetchScore(player)\n    .then((score) => `${player}: ${score}`)\n    .catch((err) => `Error: ${err.message}`);\n}\n",
+  "validation": {
+    "testCode": "test(\"wait\", async () => { const start = clock(); await wait(750); eq(clock() - start, 750); });\ntest(\"fetchScore\", async () => { const start = clock(); eq(await fetchScore(\"ada\"), 120); eq(clock() - start, 300, \"Time taken\"); });\ntest(\"fetchScore rejects\", async () => { const err = await throwsError(() => fetchScore(\"zed\")); eq(err?.message, \"Unknown player: zed\"); });\ntest(\"scoreMessage\", async () => { eq(await scoreMessage(\"bo\"), \"bo: 85\"); eq(await scoreMessage(\"zed\"), \"Error: Unknown player: zed\"); });\ntest(\"Uses then and catch\", () => assert(source.includes(\".then(\") && source.includes(\".catch(\"), \"Use .then and .catch in scoreMessage.\"));\n"
+  },
+  "review": [
+    {
+      "id": "promises-1",
+      "prompt": "What does this print?",
+      "code": "Promise.resolve(2)\n  .then((n) => n * 10)\n  .then((n) => console.log(n));\nconsole.log(\"first\");",
+      "options": [
+        "first\n20",
+        "20\nfirst",
+        "first\n2",
+        "20"
+      ],
+      "answer": 0,
+      "explanation": "then callbacks always run after the current code.",
+      "checkOutput": true
+    },
+    {
+      "id": "promises-2",
+      "prompt": "What does this print?",
+      "code": "Promise.reject(new Error(\"x\"))\n  .then(() => console.log(\"then\"))\n  .catch((e) => console.log(\"caught\", e.message));",
+      "options": [
+        "caught x",
+        "then",
+        "then\ncaught x",
+        "x"
+      ],
+      "answer": 0,
+      "explanation": "A rejection skips the then and goes to catch.",
+      "checkOutput": true
+    }
+  ]
+}

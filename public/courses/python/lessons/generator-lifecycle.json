@@ -1,0 +1,50 @@
+{
+  "id": "generator-lifecycle",
+  "moduleId": "generators-deep",
+  "order": 118,
+  "title": "Generator Return Values & Cleanup",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# How generators finish\n\n- A `return value` in a generator ends it and raises `StopIteration` carrying that value. `yield from` gives you the value back\n- `gen.close()` stops a generator early; a `try`/`finally` inside lets it clean up\n\n```python\ndef reader():\n    print(\"open\")\n    try:\n        yield 1\n        yield 2\n    finally:\n        print(\"closed\")    # runs even if the loop stops early\n\nfor x in reader():\n    break   # prints open, then closed\n```\n",
+  "taskDescription": "1. `numbered(items)` yields each item and then **returns** how many there were\n2. `collect(items)` uses `yield from numbered(items)` to pass the items on, then yields a final string `\"total: N\"` using the returned count\n3. `tracked(log)` is a generator that appends `\"start\"` to the list `log`, yields 1, 2, 3, and appends `\"end\"` in a `finally` block\n",
+  "checklist": [
+    "numbered returns a count",
+    "collect uses the return value",
+    "tracked cleans up"
+  ],
+  "starterCode": "def numbered(items):\n    pass\n",
+  "hints": [
+    "`count = 0` then for each item `yield item; count += 1`, finally `return count`",
+    "`n = yield from numbered(items)`"
+  ],
+  "solutionCode": "def numbered(items):\n    count = 0\n    for item in items:\n        yield item\n        count += 1\n    return count\n\ndef collect(items):\n    n = yield from numbered(items)\n    yield f\"total: {n}\"\n\ndef tracked(log):\n    log.append(\"start\")\n    try:\n        yield 1\n        yield 2\n        yield 3\n    finally:\n        log.append(\"end\")\n",
+  "validation": {
+    "testCode": "def test_collect():\n    \"\"\"collect\"\"\"\n    assert list(collect(\"ab\")) == [\"a\", \"b\", \"total: 2\"] and list(collect([])) == [\"total: 0\"]\n\ndef test_return():\n    \"\"\"numbered returns a count\"\"\"\n    g = numbered([1])\n    next(g)\n    try:\n        next(g)\n    except StopIteration as e:\n        assert e.value == 1\n    else:\n        assert False\n\ndef test_tracked():\n    \"\"\"tracked cleans up\"\"\"\n    log = []\n    for x in tracked(log):\n        if x == 2:\n            break\n    import gc\n    gc.collect()\n    assert log == [\"start\", \"end\"]\n"
+  },
+  "review": [
+    {
+      "id": "generator-lifecycle-1",
+      "prompt": "How do you get a generator's return value easily?",
+      "options": [
+        "It's printed",
+        "x = yield from gen",
+        "gen.value",
+        "return gen"
+      ],
+      "answer": 1,
+      "explanation": "yield from gives the return value."
+    },
+    {
+      "id": "generator-lifecycle-2",
+      "prompt": "When does a generator's finally block run if you break out of the loop early?",
+      "options": [
+        "Never",
+        "When the generator is closed or garbage collected",
+        "Immediately when break is written",
+        "Only on errors"
+      ],
+      "answer": 1,
+      "explanation": "close() triggers the clean-up."
+    }
+  ]
+}

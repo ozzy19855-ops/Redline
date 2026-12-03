@@ -1,0 +1,51 @@
+{
+  "id": "shop-cart",
+  "moduleId": "js-project-shop",
+  "order": 107,
+  "title": "Project: The Cart",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# A cart that checks stock\n\nThe cart stores **quantities by SKU**, not copies of products, so prices always come from the catalogue. Line totals and the subtotal are **getters** worked out when asked, so they can never get out of date.\n",
+  "taskDescription": "Your Catalogue is included. Add `class Cart(catalogue)`:\n\n1. `add(sku, qty = 1)` adds to the quantity; throw `Error(\"Unknown product: SKU\")`, or `Error(\"Only N NAME left\")` if the total in the cart would exceed stock\n2. `remove(sku, qty = Infinity)` reduces or removes a line\n3. a `lines` getter returning `{ sku, name, qty, price, total }` for each line (total rounded to 2 places), in the order added\n4. a `subtotal` getter and `clear()`\n",
+  "checklist": [
+    "add and lines",
+    "Stock checks",
+    "remove",
+    "subtotal and clear"
+  ],
+  "starterCode": "const CATALOGUE = [\n  { sku: \"TEA\", name: \"Green Tea\", price: 3.5, stock: 10 },\n  { sku: \"MUG\", name: \"Mug\", price: 8, stock: 3 },\n  { sku: \"PEN\", name: \"Pen\", price: 1.25, stock: 0 },\n];\n\nclass Catalogue {\n  #items = new Map();\n\n  constructor(items) {\n    for (const item of items) this.#items.set(item.sku, { ...item });\n  }\n\n  find(sku) {\n    return this.#items.get(sku) ?? null;\n  }\n\n  inStock() {\n    return [...this.#items.values()].filter((i) => i.stock > 0).map((i) => i.sku);\n  }\n\n  search(text) {\n    const t = text.toLowerCase();\n    return [...this.#items.values()].filter((i) => i.name.toLowerCase().includes(t)).map((i) => i.sku);\n  }\n\n  take(sku, qty) {\n    const item = this.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    if (item.stock < qty) throw new Error(`Only ${item.stock} ${item.name} left`);\n    item.stock -= qty;\n  }\n}\n",
+  "hints": [
+    "Keep `#lines = new Map()` of sku → qty",
+    "remove: `const left = (this.#lines.get(sku) ?? 0) - qty;` then delete if 0 or less"
+  ],
+  "solutionCode": "const CATALOGUE = [\n  { sku: \"TEA\", name: \"Green Tea\", price: 3.5, stock: 10 },\n  { sku: \"MUG\", name: \"Mug\", price: 8, stock: 3 },\n  { sku: \"PEN\", name: \"Pen\", price: 1.25, stock: 0 },\n];\n\nclass Catalogue {\n  #items = new Map();\n\n  constructor(items) {\n    for (const item of items) this.#items.set(item.sku, { ...item });\n  }\n\n  find(sku) {\n    return this.#items.get(sku) ?? null;\n  }\n\n  inStock() {\n    return [...this.#items.values()].filter((i) => i.stock > 0).map((i) => i.sku);\n  }\n\n  search(text) {\n    const t = text.toLowerCase();\n    return [...this.#items.values()].filter((i) => i.name.toLowerCase().includes(t)).map((i) => i.sku);\n  }\n\n  take(sku, qty) {\n    const item = this.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    if (item.stock < qty) throw new Error(`Only ${item.stock} ${item.name} left`);\n    item.stock -= qty;\n  }\n}\n\nclass Cart {\n  #lines = new Map();\n\n  constructor(catalogue) {\n    this.catalogue = catalogue;\n  }\n\n  add(sku, qty = 1) {\n    const item = this.catalogue.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    const next = (this.#lines.get(sku) ?? 0) + qty;\n    if (next > item.stock) throw new Error(`Only ${item.stock} ${item.name} left`);\n    this.#lines.set(sku, next);\n  }\n\n  remove(sku, qty = Infinity) {\n    const left = (this.#lines.get(sku) ?? 0) - qty;\n    if (left > 0) this.#lines.set(sku, left);\n    else this.#lines.delete(sku);\n  }\n\n  get lines() {\n    return [...this.#lines].map(([sku, qty]) => {\n      const item = this.catalogue.find(sku);\n      return { sku, name: item.name, qty, price: item.price, total: Math.round(item.price * qty * 100) / 100 };\n    });\n  }\n\n  get subtotal() {\n    return Math.round(this.lines.reduce((t, l) => t + l.total, 0) * 100) / 100;\n  }\n\n  clear() {\n    this.#lines.clear();\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"add and lines\", () => {\n  const cart = new Cart(new Catalogue(CATALOGUE));\n  cart.add(\"TEA\", 2); cart.add(\"MUG\"); cart.add(\"TEA\");\n  eq(cart.lines, [{ sku: \"TEA\", name: \"Green Tea\", qty: 3, price: 3.5, total: 10.5 }, { sku: \"MUG\", name: \"Mug\", qty: 1, price: 8, total: 8 }]);\n});\ntest(\"Stock checks\", async () => {\n  const cart = new Cart(new Catalogue(CATALOGUE));\n  cart.add(\"MUG\", 2);\n  eq((await throwsError(() => cart.add(\"MUG\", 2)))?.message, \"Only 3 Mug left\");\n  eq((await throwsError(() => cart.add(\"PEN\")))?.message, \"Only 0 Pen left\");\n  eq((await throwsError(() => cart.add(\"ZZZ\")))?.message, \"Unknown product: ZZZ\");\n});\ntest(\"remove\", () => {\n  const cart = new Cart(new Catalogue(CATALOGUE));\n  cart.add(\"TEA\", 3); cart.add(\"MUG\");\n  cart.remove(\"TEA\", 1); cart.remove(\"MUG\");\n  eq(cart.lines.map((l) => [l.sku, l.qty]), [[\"TEA\", 2]]);\n});\ntest(\"subtotal and clear\", () => { const cart = new Cart(new Catalogue(CATALOGUE)); cart.add(\"TEA\", 3); cart.add(\"MUG\", 2); eq(cart.subtotal, 26.5); cart.clear(); eq(cart.lines, []); });\n"
+  },
+  "review": [
+    {
+      "id": "shop-cart-1",
+      "prompt": "Why store only quantities in the cart?",
+      "options": [
+        "Less typing",
+        "Prices and names always come from the catalogue, so they can't go stale",
+        "Maps can't hold objects",
+        "Speed"
+      ],
+      "answer": 1,
+      "explanation": "One source of truth."
+    },
+    {
+      "id": "shop-cart-2",
+      "prompt": "Why are lines and subtotal getters?",
+      "options": [
+        "Style",
+        "They're worked out fresh each time, so never out of date",
+        "Getters are faster",
+        "Required by classes"
+      ],
+      "answer": 1,
+      "explanation": "Derived data."
+    }
+  ]
+}

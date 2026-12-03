@@ -1,0 +1,50 @@
+{
+  "id": "total-ordering-singledispatch",
+  "moduleId": "functools-more",
+  "order": 146,
+  "title": "total_ordering & singledispatch",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Less boilerplate\n\n`@total_ordering` fills in the other comparisons from `__eq__` and **one** of `__lt__`/`__gt__`/...:\n\n```python\nfrom functools import total_ordering\n\n@total_ordering\nclass Card:\n    def __init__(self, rank): self.rank = rank\n    def __eq__(self, other): return self.rank == other.rank\n    def __lt__(self, other): return self.rank < other.rank\n# now <=, >, >= work too\n```\n\n`@singledispatch` picks an implementation based on the **type** of the first argument:\n\n```python\nfrom functools import singledispatch\n\n@singledispatch\ndef describe(x):\n    return \"something\"\n\n@describe.register\ndef _(x: int):\n    return \"a number\"\n\n@describe.register\ndef _(x: list):\n    return f\"a list of {len(x)}\"\n```\n",
+  "taskDescription": "1. `@total_ordering class Grade` with a `letter` (`\"A\"` best ... `\"F\"` worst, in the order A, B, C, D, E, F). Write only `__eq__` and `__lt__`, where a *better* grade is *greater*\n2. `@singledispatch def size(x)` returns `0` by default; register versions so strings give their length, lists give their length, dicts give their number of keys, and ints give the number of digits (ignoring the sign)\n",
+  "checklist": [
+    "Grade compares",
+    "Grade uses total_ordering",
+    "size dispatches by type"
+  ],
+  "starterCode": "from functools import total_ordering, singledispatch\n",
+  "hints": [
+    "Rank letters with `\"FEDCBA\".index(letter)` so F is lowest.",
+    "`@size.register` then `def _(x: str): return len(x)`"
+  ],
+  "solutionCode": "from functools import total_ordering, singledispatch\n\n@total_ordering\nclass Grade:\n    ORDER = \"FEDCBA\"\n\n    def __init__(self, letter):\n        self.letter = letter\n\n    def __eq__(self, other):\n        return self.letter == other.letter\n\n    def __lt__(self, other):\n        return self.ORDER.index(self.letter) < self.ORDER.index(other.letter)\n\n@singledispatch\ndef size(x):\n    return 0\n\n@size.register\ndef _(x: str):\n    return len(x)\n\n@size.register\ndef _(x: list):\n    return len(x)\n\n@size.register\ndef _(x: dict):\n    return len(x)\n\n@size.register\ndef _(x: int):\n    return len(str(abs(x)))\n",
+  "validation": {
+    "testCode": "def test_grade():\n    \"\"\"Grade compares\"\"\"\n    assert Grade(\"A\") > Grade(\"B\") and Grade(\"C\") <= Grade(\"C\") and Grade(\"F\") < Grade(\"E\") and Grade(\"B\") >= Grade(\"D\")\n    assert max(Grade(\"C\"), Grade(\"A\"), Grade(\"B\")).letter == \"A\"\n    assert \"__gt__\" not in CODE and \"__le__\" not in CODE, \"Let total_ordering write the rest.\"\n\ndef test_size():\n    \"\"\"size\"\"\"\n    assert [size(\"abc\"), size([1, 2]), size({\"a\": 1}), size(-1234), size(3.5)] == [3, 2, 1, 4, 0]\n"
+  },
+  "review": [
+    {
+      "id": "total-ordering-singledispatch-1",
+      "prompt": "What does @total_ordering need you to write?",
+      "options": [
+        "All six comparisons",
+        "__eq__ and one ordering method",
+        "Only __lt__",
+        "__hash__"
+      ],
+      "answer": 1,
+      "explanation": "It fills in the rest."
+    },
+    {
+      "id": "total-ordering-singledispatch-2",
+      "prompt": "How does singledispatch choose a function?",
+      "options": [
+        "By the number of arguments",
+        "By the type of the first argument",
+        "Randomly",
+        "By the return type"
+      ],
+      "answer": 1,
+      "explanation": "Type-based dispatch."
+    }
+  ]
+}

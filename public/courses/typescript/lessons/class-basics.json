@@ -1,0 +1,51 @@
+{
+  "id": "class-basics",
+  "moduleId": "ts-classes",
+  "order": 36,
+  "title": "Typed Classes",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Classes with types\n\nFields are declared with their types:\n\n```ts\nclass Counter {\n  count: number;\n  label: string = \"clicks\";   // with a default\n\n  constructor(start: number) {\n    this.count = start;\n  }\n\n  increment(by = 1): number {\n    this.count += by;\n    return this.count;\n  }\n}\n\nconst c = new Counter(5);\nc.increment();    // 6\nc.cout;           // error: Property 'cout' does not exist\n```\n\nStrict mode checks that every field is set in the constructor (or has a default).\n",
+  "taskDescription": "Write `class Stopwatch`:\n\n- `laps: number[]` starting empty\n- `lap(seconds: number): void` adds a lap\n- `get total(): number` returns the sum of laps\n- `fastest(): number | null` returns the smallest lap, or `null` with no laps\n",
+  "checklist": [
+    "laps field",
+    "lap",
+    "total getter",
+    "fastest"
+  ],
+  "starterCode": "class Stopwatch {\n\n}\n",
+  "hints": [
+    "`laps: number[] = [];`",
+    "`get total() { return this.laps.reduce((a, b) => a + b, 0); }`"
+  ],
+  "solutionCode": "class Stopwatch {\n  laps: number[] = [];\n\n  lap(seconds: number): void {\n    this.laps.push(seconds);\n  }\n\n  get total(): number {\n    return this.laps.reduce((a, b) => a + b, 0);\n  }\n\n  fastest(): number | null {\n    return this.laps.length ? Math.min(...this.laps) : null;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"laps\", () => { const s = new Stopwatch(); eq(s.laps, []); s.lap(30); s.lap(25.5); eq(s.laps, [30, 25.5]); });\ntest(\"total\", () => { const s = new Stopwatch(); eq(s.total, 0); s.lap(1); s.lap(2); eq(s.total, 3); });\ntest(\"fastest\", () => { const s = new Stopwatch(); eq(s.fastest(), null); s.lap(9); s.lap(4); eq(s.fastest(), 4); });\nrejects(`new Stopwatch().lap(\"10\");`, \"lap takes a number\");\n"
+  },
+  "review": [
+    {
+      "id": "class-basics-1",
+      "prompt": "In strict mode, what happens with a field that's never set?",
+      "options": [
+        "It's undefined",
+        "Error: not definitely assigned",
+        "It becomes 0",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "strictPropertyInitialization catches it."
+    },
+    {
+      "id": "class-basics-2",
+      "prompt": "How do you read a getter `total`?",
+      "options": [
+        "s.total()",
+        "s.total",
+        "s.getTotal()",
+        "get s.total"
+      ],
+      "answer": 1,
+      "explanation": "Getters are read like properties."
+    }
+  ]
+}

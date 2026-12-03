@@ -1,0 +1,272 @@
+{
+  "title": "C++ Final Exam",
+  "timeLimitSeconds": 600,
+  "questionsPerAttempt": 5,
+  "passPercent": 80,
+  "pool": [
+    {
+      "id": "fizzbuzz-cpp",
+      "topic": "basics",
+      "type": "practical",
+      "title": "FizzBuzz",
+      "prompt": "Write `std::vector<std::string> fizzbuzz(int n)` returning the values from 1 to n: `\"Fizz\"` for multiples of 3, `\"Buzz\"` for multiples of 5, `\"FizzBuzz\"` for both, otherwise the number.\n",
+      "starterCode": "#include <string>\n#include <vector>\n\nstd::vector<std::string> fizzbuzz(int n) {\n    return {};\n}\n",
+      "solutionCode": "#include <string>\n#include <vector>\n\nstd::vector<std::string> fizzbuzz(int n) {\n    std::vector<std::string> out;\n    for (int i = 1; i <= n; i++) {\n        if (i % 15 == 0) out.push_back(\"FizzBuzz\");\n        else if (i % 3 == 0) out.push_back(\"Fizz\");\n        else if (i % 5 == 0) out.push_back(\"Buzz\");\n        else out.push_back(std::to_string(i));\n    }\n    return out;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"fizzbuzz(15)\") { EQ(fizzbuzz(15), std::vector<std::string>{\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\", \"Fizz\", \"7\", \"8\", \"Fizz\", \"Buzz\", \"11\", \"Fizz\", \"13\", \"14\", \"FizzBuzz\"}); }\nTEST(\"fizzbuzz(0)\") { EQ(fizzbuzz(0), std::vector<std::string>{}); }\n"
+      }
+    },
+    {
+      "id": "debug-int-division",
+      "topic": "basics",
+      "type": "debug",
+      "title": "Fix: Wrong Average",
+      "prompt": "`average` should return the exact mean (e.g. 2.5 for {2, 3}) and `percent` should return `part` as a percentage of `whole`. Both lose the decimal part. Fix them.\n",
+      "starterCode": "#include <vector>\n\ndouble average(const std::vector<int>& v) {\n    int total = 0;\n    for (int x : v) total += x;\n    return total / v.size();\n}\n\ndouble percent(int part, int whole) {\n    return part / whole * 100;\n}\n",
+      "solutionCode": "#include <vector>\n\ndouble average(const std::vector<int>& v) {\n    int total = 0;\n    for (int x : v) total += x;\n    return static_cast<double>(total) / v.size();\n}\n\ndouble percent(int part, int whole) {\n    return static_cast<double>(part) / whole * 100;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"average\") { NEAR(average({2, 3}), 2.5); NEAR(average({1, 2, 2}), 1.6666666667); }\nTEST(\"percent\") { NEAR(percent(1, 4), 25); NEAR(percent(2, 3), 66.6666666667); }\n"
+      }
+    },
+    {
+      "id": "string-compress",
+      "topic": "strings",
+      "type": "practical",
+      "title": "Run-Length Encoding",
+      "prompt": "Write `std::string compress(const std::string& s)`: `\"aaabccdddd\"` → `\"a3b1c2d4\"`. An empty string gives `\"\"`.\n",
+      "starterCode": "#include <string>\n\nstd::string compress(const std::string& s) {\n    return s;\n}\n",
+      "solutionCode": "#include <string>\n\nstd::string compress(const std::string& s) {\n    std::string out;\n    for (size_t i = 0; i < s.size();) {\n        size_t j = i;\n        while (j < s.size() && s[j] == s[i]) j++;\n        out += s[i] + std::to_string(j - i);\n        i = j;\n    }\n    return out;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"compress\") { EQ(compress(\"aaabccdddd\"), \"a3b1c2d4\"); EQ(compress(\"z\"), \"z1\"); EQ(compress(\"\"), \"\"); }\n"
+      }
+    },
+    {
+      "id": "anagrams",
+      "topic": "strings",
+      "type": "practical",
+      "title": "Anagram Check",
+      "prompt": "Write `bool isAnagram(const std::string& a, const std::string& b)`, ignoring case and spaces: `\"Dormitory\"` and `\"Dirty room\"` are anagrams.\n",
+      "starterCode": "#include <string>\n\nbool isAnagram(const std::string& a, const std::string& b) {\n    return false;\n}\n",
+      "solutionCode": "#include <algorithm>\n#include <cctype>\n#include <string>\n\nstd::string key(const std::string& s) {\n    std::string out;\n    for (char c : s) {\n        if (c != ' ') out += std::tolower(static_cast<unsigned char>(c));\n    }\n    std::sort(out.begin(), out.end());\n    return out;\n}\n\nbool isAnagram(const std::string& a, const std::string& b) {\n    return key(a) == key(b);\n}\n",
+      "validation": {
+        "testCode": "TEST(\"Anagrams\") { EQ(isAnagram(\"Dormitory\", \"Dirty room\"), true); EQ(isAnagram(\"listen\", \"Silent\"), true); }\nTEST(\"Not anagrams\") { EQ(isAnagram(\"hello\", \"world\"), false); EQ(isAnagram(\"aab\", \"abb\"), false); }\n"
+      }
+    },
+    {
+      "id": "debug-loop-bounds",
+      "topic": "loops",
+      "type": "debug",
+      "title": "Fix: Out of Bounds",
+      "prompt": "`reversed` should return the vector reversed, and `pairsSum` should return a vector of each element added to the next one (`{1, 2, 3}` → `{3, 5}`). Both read outside the vector. Fix them.\n",
+      "starterCode": "#include <vector>\n\nstd::vector<int> reversed(const std::vector<int>& v) {\n    std::vector<int> out;\n    for (size_t i = v.size(); i > 0; i--) out.push_back(v[i]);\n    return out;\n}\n\nstd::vector<int> pairsSum(const std::vector<int>& v) {\n    std::vector<int> out;\n    for (size_t i = 0; i < v.size(); i++) out.push_back(v[i] + v[i + 1]);\n    return out;\n}\n",
+      "solutionCode": "#include <vector>\n\nstd::vector<int> reversed(const std::vector<int>& v) {\n    std::vector<int> out;\n    for (size_t i = v.size(); i > 0; i--) out.push_back(v[i - 1]);\n    return out;\n}\n\nstd::vector<int> pairsSum(const std::vector<int>& v) {\n    std::vector<int> out;\n    for (size_t i = 0; i + 1 < v.size(); i++) out.push_back(v[i] + v[i + 1]);\n    return out;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"reversed\") { EQ(reversed({1, 2, 3}), std::vector<int>{3, 2, 1}); EQ(reversed({}), std::vector<int>{}); }\nTEST(\"pairsSum\") { EQ(pairsSum({1, 2, 3}), std::vector<int>{3, 5}); EQ(pairsSum({7}), std::vector<int>{}); }\n"
+      }
+    },
+    {
+      "id": "swap-references",
+      "topic": "functions",
+      "type": "practical",
+      "title": "Sort Three by Reference",
+      "prompt": "Write `void sortThree(int& a, int& b, int& c)` so that afterwards `a <= b <= c`.\n",
+      "starterCode": "void sortThree(int a, int b, int c) {\n}\n",
+      "solutionCode": "#include <utility>\n\nvoid sortThree(int& a, int& b, int& c) {\n    if (a > b) std::swap(a, b);\n    if (b > c) std::swap(b, c);\n    if (a > b) std::swap(a, b);\n}\n",
+      "validation": {
+        "testCode": "TEST(\"sortThree\") { int a = 3, b = 1, c = 2; sortThree(a, b, c); EQ(a, 1); EQ(b, 2); EQ(c, 3); int x = 9, y = 9, z = -1; sortThree(x, y, z); EQ(x, -1); EQ(z, 9); }\n"
+      }
+    },
+    {
+      "id": "recursive-sum",
+      "topic": "functions",
+      "type": "practical",
+      "title": "Nested Sum (Recursion)",
+      "prompt": "Write `int sumDigitsUntilSingle(int n)`: keep summing the digits until one digit remains (`9875` → 29 → 11 → 2). Use recursion.\n",
+      "starterCode": "int sumDigitsUntilSingle(int n) {\n    return n;\n}\n",
+      "solutionCode": "int digitSum(int n) {\n    return n < 10 ? n : n % 10 + digitSum(n / 10);\n}\n\nint sumDigitsUntilSingle(int n) {\n    return n < 10 ? n : sumDigitsUntilSingle(digitSum(n));\n}\n",
+      "validation": {
+        "testCode": "TEST(\"sumDigitsUntilSingle\") { EQ(sumDigitsUntilSingle(9875), 2); EQ(sumDigitsUntilSingle(7), 7); EQ(sumDigitsUntilSingle(99999), 9); }\n"
+      }
+    },
+    {
+      "id": "vector-rotate",
+      "topic": "vectors",
+      "type": "practical",
+      "title": "Rotate a Vector",
+      "prompt": "Write `std::vector<int> rotateRight(std::vector<int> v, int k)`: move every element k places to the right, wrapping around (`{1,2,3,4,5}`, 2 → `{4,5,1,2,3}`). k can be larger than the size.\n",
+      "starterCode": "#include <vector>\n\nstd::vector<int> rotateRight(std::vector<int> v, int k) {\n    return v;\n}\n",
+      "solutionCode": "#include <vector>\n\nstd::vector<int> rotateRight(std::vector<int> v, int k) {\n    if (v.empty()) return v;\n    std::vector<int> out(v.size());\n    for (size_t i = 0; i < v.size(); i++) out[(i + k) % v.size()] = v[i];\n    return out;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"rotateRight\") { EQ(rotateRight({1, 2, 3, 4, 5}, 2), std::vector<int>{4, 5, 1, 2, 3}); EQ(rotateRight({1, 2, 3}, 7), std::vector<int>{3, 1, 2}); EQ(rotateRight({}, 3), std::vector<int>{}); }\n"
+      }
+    },
+    {
+      "id": "matrix-spiral",
+      "topic": "vectors",
+      "type": "practical",
+      "title": "Spiral Order",
+      "prompt": "Write `std::vector<int> spiral(const std::vector<std::vector<int>>& m)` returning the elements in clockwise spiral order, starting top-left.\n",
+      "starterCode": "#include <vector>\n\nstd::vector<int> spiral(const std::vector<std::vector<int>>& m) {\n    return {};\n}\n",
+      "solutionCode": "#include <vector>\n\nstd::vector<int> spiral(const std::vector<std::vector<int>>& m) {\n    std::vector<int> out;\n    if (m.empty()) return out;\n    int top = 0, bottom = static_cast<int>(m.size()) - 1, left = 0, right = static_cast<int>(m[0].size()) - 1;\n    while (top <= bottom && left <= right) {\n        for (int c = left; c <= right; c++) out.push_back(m[top][c]);\n        top++;\n        for (int r = top; r <= bottom; r++) out.push_back(m[r][right]);\n        right--;\n        if (top <= bottom) {\n            for (int c = right; c >= left; c--) out.push_back(m[bottom][c]);\n            bottom--;\n        }\n        if (left <= right) {\n            for (int r = bottom; r >= top; r--) out.push_back(m[r][left]);\n            left++;\n        }\n    }\n    return out;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"3x3\") { EQ(spiral({{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}), std::vector<int>{1, 2, 3, 6, 9, 8, 7, 4, 5}); }\nTEST(\"3x4\") { EQ(spiral({{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}}), std::vector<int>{1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7}); }\n"
+      }
+    },
+    {
+      "id": "pointer-find",
+      "topic": "pointers",
+      "type": "practical",
+      "title": "Find with Pointers",
+      "prompt": "Write `int* findFirstEven(int* begin, int* end)` returning a pointer to the first even value in the range, or `end` if there isn't one. The checks change values through the returned pointer.\n",
+      "starterCode": "int* findFirstEven(int* begin, int* end) {\n    return end;\n}\n",
+      "solutionCode": "int* findFirstEven(int* begin, int* end) {\n    for (int* p = begin; p != end; ++p) {\n        if (*p % 2 == 0) return p;\n    }\n    return end;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"findFirstEven\") { int a[] = {3, 7, 8, 10}; int* p = findFirstEven(a, a + 4); EXPECT(p == a + 2, \"8 is the first even value.\"); *p = 0; EQ(a[2], 0); int b[] = {1, 3}; EXPECT(findFirstEven(b, b + 2) == b + 2, \"No even value gives end.\"); }\n"
+      }
+    },
+    {
+      "id": "class-stack",
+      "topic": "classes",
+      "type": "practical",
+      "title": "MinStack Class",
+      "prompt": "Write `class MinStack` with `push(int)`, `pop()`, `int top() const`, `int getMin() const` and `bool empty() const`. `getMin` must be O(1) (keep a second stack of minimums).\n",
+      "starterCode": "#include <vector>\n\nclass MinStack {\npublic:\n};\n",
+      "solutionCode": "#include <algorithm>\n#include <vector>\n\nclass MinStack {\npublic:\n    void push(int x) {\n        values.push_back(x);\n        mins.push_back(mins.empty() ? x : std::min(x, mins.back()));\n    }\n    void pop() {\n        values.pop_back();\n        mins.pop_back();\n    }\n    int top() const { return values.back(); }\n    int getMin() const { return mins.back(); }\n    bool empty() const { return values.empty(); }\n\nprivate:\n    std::vector<int> values, mins;\n};\n",
+      "validation": {
+        "testCode": "TEST(\"MinStack\") { MinStack s; s.push(5); s.push(2); s.push(7); EQ(s.getMin(), 2); EQ(s.top(), 7); s.pop(); s.pop(); EQ(s.getMin(), 5); EQ(s.empty(), false); s.pop(); EQ(s.empty(), true); }\n"
+      }
+    },
+    {
+      "id": "operator-vector",
+      "topic": "classes",
+      "type": "practical",
+      "title": "Vec2 Operators",
+      "prompt": "Write `struct Vec2 { double x, y; };` with `+`, `-`, `*` (by a double), `==` (defaulted) and a `double length() const`.\n",
+      "starterCode": "struct Vec2 {\n    double x, y;\n};\n",
+      "solutionCode": "#include <cmath>\n\nstruct Vec2 {\n    double x, y;\n    Vec2 operator+(const Vec2& o) const { return {x + o.x, y + o.y}; }\n    Vec2 operator-(const Vec2& o) const { return {x - o.x, y - o.y}; }\n    Vec2 operator*(double k) const { return {x * k, y * k}; }\n    bool operator==(const Vec2&) const = default;\n    double length() const { return std::hypot(x, y); }\n};\n",
+      "validation": {
+        "testCode": "TEST(\"Operators\") { EXPECT((Vec2{1, 2} + Vec2{3, 4} == Vec2{4, 6}), \"+\"); EXPECT((Vec2{5, 5} - Vec2{1, 2} == Vec2{4, 3}), \"-\"); EXPECT((Vec2{1, -2} * 3 == Vec2{3, -6}), \"*\"); }\nTEST(\"length\") { NEAR((Vec2{3, 4}).length(), 5); }\n"
+      }
+    },
+    {
+      "id": "debug-missing-virtual",
+      "topic": "inheritance",
+      "type": "debug",
+      "title": "Fix: Wrong Override",
+      "prompt": "Every animal should speak with its own sound, but the zoo always prints the generic sound. Fix the classes so `chorus` gives `\"Woof Meow ...\"`.\n",
+      "starterCode": "#include <memory>\n#include <string>\n#include <vector>\n\nclass Animal {\npublic:\n    std::string sound() const { return \"...\"; }\n};\n\nclass Dog : public Animal {\npublic:\n    std::string sound() const { return \"Woof\"; }\n};\n\nclass Cat : public Animal {\npublic:\n    std::string sound() const { return \"Meow\"; }\n};\n\nstd::string chorus(const std::vector<std::unique_ptr<Animal>>& zoo) {\n    std::string out;\n    for (const auto& a : zoo) out += (out.empty() ? \"\" : \" \") + a->sound();\n    return out;\n}\n",
+      "solutionCode": "#include <memory>\n#include <string>\n#include <vector>\n\nclass Animal {\npublic:\n    virtual ~Animal() = default;\n    virtual std::string sound() const { return \"...\"; }\n};\n\nclass Dog : public Animal {\npublic:\n    std::string sound() const override { return \"Woof\"; }\n};\n\nclass Cat : public Animal {\npublic:\n    std::string sound() const override { return \"Meow\"; }\n};\n\nstd::string chorus(const std::vector<std::unique_ptr<Animal>>& zoo) {\n    std::string out;\n    for (const auto& a : zoo) out += (out.empty() ? \"\" : \" \") + a->sound();\n    return out;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"chorus\") { std::vector<std::unique_ptr<Animal>> zoo; zoo.push_back(std::make_unique<Dog>()); zoo.push_back(std::make_unique<Cat>()); zoo.push_back(std::make_unique<Animal>()); EQ(chorus(zoo), \"Woof Meow ...\"); }\nTEST(\"Virtual destructor\") { EXPECT(std::has_virtual_destructor_v<Animal>, \"Give Animal a virtual destructor.\"); }\n"
+      }
+    },
+    {
+      "id": "map-inventory",
+      "topic": "stl",
+      "type": "practical",
+      "title": "Inventory Merge",
+      "prompt": "Write `std::map<std::string, int> mergeInventories(const std::map<std::string, int>& a, const std::map<std::string, int>& b)` that adds quantities together and drops items whose total is 0 or less.\n",
+      "starterCode": "#include <map>\n#include <string>\n\nstd::map<std::string, int> mergeInventories(const std::map<std::string, int>& a, const std::map<std::string, int>& b) {\n    return a;\n}\n",
+      "solutionCode": "#include <map>\n#include <string>\n\nstd::map<std::string, int> mergeInventories(const std::map<std::string, int>& a, const std::map<std::string, int>& b) {\n    std::map<std::string, int> out = a;\n    for (const auto& [item, qty] : b) out[item] += qty;\n    std::erase_if(out, [](const auto& e) { return e.second <= 0; });\n    return out;\n}\n",
+      "validation": {
+        "testCode": "using M = std::map<std::string, int>;\nTEST(\"merge\") { EQ(mergeInventories({{\"apple\", 2}, {\"gem\", 1}}, {{\"apple\", 3}, {\"gem\", -1}, {\"key\", 1}}), (M{{\"apple\", 5}, {\"key\", 1}})); }\n"
+      }
+    },
+    {
+      "id": "group-anagrams",
+      "topic": "stl",
+      "type": "practical",
+      "title": "Group Anagrams",
+      "prompt": "Write `std::vector<std::vector<std::string>> groupAnagrams(const std::vector<std::string>& words)`. Each group keeps the words in input order, and groups are ordered by their first word's position in the input.\n",
+      "starterCode": "#include <string>\n#include <vector>\n\nstd::vector<std::vector<std::string>> groupAnagrams(const std::vector<std::string>& words) {\n    return {};\n}\n",
+      "solutionCode": "#include <algorithm>\n#include <map>\n#include <string>\n#include <vector>\n\nstd::vector<std::vector<std::string>> groupAnagrams(const std::vector<std::string>& words) {\n    std::map<std::string, size_t> groupOf;\n    std::vector<std::vector<std::string>> groups;\n    for (const auto& w : words) {\n        std::string key = w;\n        std::sort(key.begin(), key.end());\n        auto it = groupOf.find(key);\n        if (it == groupOf.end()) {\n            groupOf[key] = groups.size();\n            groups.push_back({w});\n        } else {\n            groups[it->second].push_back(w);\n        }\n    }\n    return groups;\n}\n",
+      "validation": {
+        "testCode": "using G = std::vector<std::vector<std::string>>;\nTEST(\"groupAnagrams\") { EQ(groupAnagrams({\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"}), (G{{\"eat\", \"tea\", \"ate\"}, {\"tan\", \"nat\"}, {\"bat\"}})); EQ(groupAnagrams({}), G{}); }\n"
+      }
+    },
+    {
+      "id": "lambda-pipeline",
+      "topic": "algorithms",
+      "type": "practical",
+      "title": "Score Pipeline",
+      "prompt": "Write `std::vector<std::string> honourRoll(const std::vector<std::pair<std::string, int>>& scores, int minimum)`: names with a score ≥ minimum, sorted by score descending (ties by name), using `<algorithm>` with lambdas.\n",
+      "starterCode": "#include <string>\n#include <utility>\n#include <vector>\n\nstd::vector<std::string> honourRoll(const std::vector<std::pair<std::string, int>>& scores, int minimum) {\n    return {};\n}\n",
+      "solutionCode": "#include <algorithm>\n#include <string>\n#include <utility>\n#include <vector>\n\nstd::vector<std::string> honourRoll(const std::vector<std::pair<std::string, int>>& scores, int minimum) {\n    std::vector<std::pair<std::string, int>> kept;\n    std::copy_if(scores.begin(), scores.end(), std::back_inserter(kept), [minimum](const auto& s) { return s.second >= minimum; });\n    std::sort(kept.begin(), kept.end(), [](const auto& a, const auto& b) {\n        if (a.second != b.second) return a.second > b.second;\n        return a.first < b.first;\n    });\n    std::vector<std::string> names;\n    std::transform(kept.begin(), kept.end(), std::back_inserter(names), [](const auto& s) { return s.first; });\n    return names;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"honourRoll\") { EQ(honourRoll({{\"Cy\", 70}, {\"Ada\", 95}, {\"Bo\", 95}, {\"Di\", 40}}, 60), std::vector<std::string>{\"Ada\", \"Bo\", \"Cy\"}); EQ(honourRoll({{\"x\", 1}}, 50), std::vector<std::string>{}); }\n"
+      }
+    },
+    {
+      "id": "unique-ptr-tree",
+      "topic": "memory",
+      "type": "practical",
+      "title": "Binary Search Tree",
+      "prompt": "Write a binary search tree of ints with `struct Node { int value; std::unique_ptr<Node> left, right; };` and:\n\n- `void insert(std::unique_ptr<Node>& root, int value)` (ignore duplicates)\n- `bool contains(const Node* root, int value)`\n- `void inOrder(const Node* root, std::vector<int>& out)`\n",
+      "starterCode": "#include <memory>\n#include <vector>\n\nstruct Node {\n    int value;\n    std::unique_ptr<Node> left, right;\n};\n",
+      "solutionCode": "#include <memory>\n#include <vector>\n\nstruct Node {\n    int value;\n    std::unique_ptr<Node> left, right;\n};\n\nvoid insert(std::unique_ptr<Node>& root, int value) {\n    if (!root) {\n        root = std::make_unique<Node>();\n        root->value = value;\n    } else if (value < root->value) {\n        insert(root->left, value);\n    } else if (value > root->value) {\n        insert(root->right, value);\n    }\n}\n\nbool contains(const Node* root, int value) {\n    while (root) {\n        if (value == root->value) return true;\n        root = value < root->value ? root->left.get() : root->right.get();\n    }\n    return false;\n}\n\nvoid inOrder(const Node* root, std::vector<int>& out) {\n    if (!root) return;\n    inOrder(root->left.get(), out);\n    out.push_back(root->value);\n    inOrder(root->right.get(), out);\n}\n",
+      "validation": {
+        "testCode": "TEST(\"BST\") { std::unique_ptr<Node> root; for (int x : {50, 30, 70, 20, 40, 60, 80, 30}) insert(root, x); std::vector<int> out; inOrder(root.get(), out); EQ(out, std::vector<int>{20, 30, 40, 50, 60, 70, 80}); EQ(contains(root.get(), 60), true); EQ(contains(root.get(), 65), false); }\n"
+      }
+    },
+    {
+      "id": "debug-dangling",
+      "topic": "memory",
+      "type": "debug",
+      "title": "Fix: Dangling Reference",
+      "prompt": "`longestWord` returns a reference to a local string, and `makeCounter` captures a local by reference, both use memory that no longer exists. Fix them so the checks pass reliably (return by value; capture by value with `mutable`).\n",
+      "starterCode": "#include <functional>\n#include <string>\n#include <vector>\n\nconst std::string& longestWord(const std::vector<std::string>& words) {\n    std::string best;\n    for (const auto& w : words) if (w.size() > best.size()) best = w;\n    return best;\n}\n\nstd::function<int()> makeCounter() {\n    int count = 0;\n    return [&count]() { return ++count; };\n}\n",
+      "solutionCode": "#include <functional>\n#include <string>\n#include <vector>\n\nstd::string longestWord(const std::vector<std::string>& words) {\n    std::string best;\n    for (const auto& w : words) if (w.size() > best.size()) best = w;\n    return best;\n}\n\nstd::function<int()> makeCounter() {\n    int count = 0;\n    return [count]() mutable { return ++count; };\n}\n",
+      "validation": {
+        "testCode": "TEST(\"longestWord\") { std::string w = longestWord({\"a\", \"a much longer word than the small string buffer\", \"bb\"}); EQ(w, \"a much longer word than the small string buffer\"); EXPECT(!HAS(\"const std::string& longestWord\"), \"Return by value.\"); }\nTEST(\"makeCounter\") { auto c = makeCounter(); c(); EQ(c(), 2); EXPECT(!HAS(\"[&count]\"), \"Capture count by value.\"); }\n"
+      }
+    },
+    {
+      "id": "template-pair-max",
+      "topic": "templates",
+      "type": "practical",
+      "title": "Generic maxBy",
+      "prompt": "Write `template <typename T, typename F> const T& maxBy(const std::vector<T>& v, F key)` returning the element with the largest `key(element)` (the first one on ties). The vector isn't empty.\n",
+      "starterCode": "#include <vector>\n",
+      "solutionCode": "#include <vector>\n\ntemplate <typename T, typename F>\nconst T& maxBy(const std::vector<T>& v, F key) {\n    const T* best = &v[0];\n    for (const T& x : v) {\n        if (key(x) > key(*best)) best = &x;\n    }\n    return *best;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"strings by length\") { std::vector<std::string> w = {\"hi\", \"hello\", \"howdy\"}; EQ(maxBy(w, [](const std::string& s) { return s.size(); }), \"hello\"); }\nTEST(\"ints by distance from 10\") { std::vector<int> v = {7, 14, 3, 12}; EQ(maxBy(v, [](int x) { return x > 10 ? x - 10 : 10 - x; }), 3); }\n"
+      }
+    },
+    {
+      "id": "optional-parse",
+      "topic": "errors",
+      "type": "practical",
+      "title": "Parse a Time",
+      "prompt": "Write `std::optional<int> toMinutes(const std::string& s)` for times like `\"09:45\"` → 585. It must be exactly `HH:MM` with hours 0–23 and minutes 0–59; anything else gives `std::nullopt`. Don't use `std::stoi`.\n",
+      "starterCode": "#include <optional>\n#include <string>\n\nstd::optional<int> toMinutes(const std::string& s) {\n    return std::nullopt;\n}\n",
+      "solutionCode": "#include <cctype>\n#include <optional>\n#include <string>\n\nstd::optional<int> toMinutes(const std::string& s) {\n    if (s.size() != 5 || s[2] != ':') return std::nullopt;\n    for (int i : {0, 1, 3, 4}) {\n        if (!std::isdigit(static_cast<unsigned char>(s[i]))) return std::nullopt;\n    }\n    int h = (s[0] - '0') * 10 + (s[1] - '0');\n    int m = (s[3] - '0') * 10 + (s[4] - '0');\n    if (h > 23 || m > 59) return std::nullopt;\n    return h * 60 + m;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"Valid\") { EQ(toMinutes(\"09:45\"), std::optional<int>(585)); EQ(toMinutes(\"00:00\"), std::optional<int>(0)); EQ(toMinutes(\"23:59\"), std::optional<int>(1439)); }\nTEST(\"Invalid\") { EXPECT(!toMinutes(\"24:00\"), \"24:00\"); EXPECT(!toMinutes(\"9:45\"), \"9:45\"); EXPECT(!toMinutes(\"09-45\"), \"09-45\"); EXPECT(!toMinutes(\"ab:cd\"), \"ab:cd\"); EXPECT(!toMinutes(\"12:60\"), \"12:60\"); }\n"
+      }
+    },
+    {
+      "id": "graph-islands",
+      "topic": "dsa",
+      "type": "practical",
+      "title": "Count Islands",
+      "prompt": "Write `int countIslands(std::vector<std::string> grid)`: `'#'` is land, `'.'` is water. Count groups of land connected up, down, left or right.\n",
+      "starterCode": "#include <string>\n#include <vector>\n\nint countIslands(std::vector<std::string> grid) {\n    return 0;\n}\n",
+      "solutionCode": "#include <string>\n#include <utility>\n#include <vector>\n\nint countIslands(std::vector<std::string> grid) {\n    int count = 0;\n    for (size_t r = 0; r < grid.size(); r++) {\n        for (size_t c = 0; c < grid[r].size(); c++) {\n            if (grid[r][c] != '#') continue;\n            count++;\n            std::vector<std::pair<int, int>> stack = {{static_cast<int>(r), static_cast<int>(c)}};\n            grid[r][c] = '.';\n            while (!stack.empty()) {\n                auto [y, x] = stack.back();\n                stack.pop_back();\n                const int dy[] = {1, -1, 0, 0}, dx[] = {0, 0, 1, -1};\n                for (int k = 0; k < 4; k++) {\n                    int ny = y + dy[k], nx = x + dx[k];\n                    if (ny < 0 || ny >= static_cast<int>(grid.size()) || nx < 0 || nx >= static_cast<int>(grid[ny].size())) continue;\n                    if (grid[ny][nx] == '#') {\n                        grid[ny][nx] = '.';\n                        stack.push_back({ny, nx});\n                    }\n                }\n            }\n        }\n    }\n    return count;\n}\n",
+      "validation": {
+        "testCode": "TEST(\"countIslands\") { EQ(countIslands({\"##..#\", \"#...#\", \"..#..\", \".....\"}), 3); EQ(countIslands({\".....\"}), 0); EQ(countIslands({\"#.#\", \".#.\", \"#.#\"}), 5); }\n"
+      }
+    },
+    {
+      "id": "coin-change-cpp",
+      "topic": "dsa",
+      "type": "practical",
+      "title": "Coin Change",
+      "prompt": "Write `int minCoins(const std::vector<int>& coins, int amount)`: the fewest coins making `amount`, or -1 if impossible. It must handle amounts up to 10,000 quickly.\n",
+      "starterCode": "#include <vector>\n\nint minCoins(const std::vector<int>& coins, int amount) {\n    return -1;\n}\n",
+      "solutionCode": "#include <algorithm>\n#include <climits>\n#include <vector>\n\nint minCoins(const std::vector<int>& coins, int amount) {\n    std::vector<int> best(amount + 1, INT_MAX);\n    best[0] = 0;\n    for (int a = 1; a <= amount; a++) {\n        for (int c : coins) {\n            if (c <= a && best[a - c] != INT_MAX) best[a] = std::min(best[a], best[a - c] + 1);\n        }\n    }\n    return best[amount] == INT_MAX ? -1 : best[amount];\n}\n",
+      "validation": {
+        "testCode": "TEST(\"minCoins\") { EQ(minCoins({1, 5, 10, 25}, 63), 6); EQ(minCoins({2}, 3), -1); EQ(minCoins({4, 7}, 0), 0); }\nTEST(\"Fast\") { EQ(minCoins({3, 7, 11}, 10000), 912); }\n"
+      }
+    }
+  ]
+}

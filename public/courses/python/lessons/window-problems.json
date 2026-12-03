@@ -1,0 +1,50 @@
+{
+  "id": "window-problems",
+  "moduleId": "interview",
+  "order": 253,
+  "title": "Sliding Windows",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Moving a window along a list\n\n\"Longest substring with no repeated letters\" or \"best total of k days in a row\" don't need every possible slice. Keep a **window** with a left and right edge, grow it on the right, and shrink it from the left when it breaks the rule:\n\n```python\nbest = left = 0\nseen = {}\nfor right, ch in enumerate(s):\n    if ch in seen and seen[ch] >= left:\n        left = seen[ch] + 1      # jump past the repeat\n    seen[ch] = right\n    best = max(best, right - left + 1)\n```\n\nEach item enters and leaves the window once, so it's O(n).\n",
+  "taskDescription": "1. `longest_unique(s)` returns the length of the longest substring with no repeated characters\n2. `best_run(nums, k)` returns the largest sum of `k` consecutive numbers (update the sum as the window slides; don't re-add the whole window each time)\n3. `shortest_over(nums, target)` returns the length of the shortest run of consecutive positive numbers whose sum is at least `target`, or 0\n",
+  "checklist": [
+    "longest_unique",
+    "best_run",
+    "shortest_over"
+  ],
+  "starterCode": "def longest_unique(s):\n    pass\n\ndef best_run(nums, k):\n    pass\n\ndef shortest_over(nums, target):\n    pass\n",
+  "hints": [
+    "best_run: start with `sum(nums[:k])`, then add `nums[i]` and subtract `nums[i - k]`",
+    "shortest_over: grow right, and while the sum is big enough, record the length and drop the left item"
+  ],
+  "solutionCode": "def longest_unique(s):\n    best = left = 0\n    seen = {}\n    for right, ch in enumerate(s):\n        if ch in seen and seen[ch] >= left:\n            left = seen[ch] + 1\n        seen[ch] = right\n        best = max(best, right - left + 1)\n    return best\n\ndef best_run(nums, k):\n    window = sum(nums[:k])\n    best = window\n    for i in range(k, len(nums)):\n        window += nums[i] - nums[i - k]\n        best = max(best, window)\n    return best\n\ndef shortest_over(nums, target):\n    best = 0\n    left = total = 0\n    for right, n in enumerate(nums):\n        total += n\n        while total >= target:\n            length = right - left + 1\n            best = length if best == 0 else min(best, length)\n            total -= nums[left]\n            left += 1\n    return best\n",
+  "validation": {
+    "testCode": "def test_unique():\n    \"\"\"longest_unique\"\"\"\n    assert [longest_unique(s) for s in (\"abcabcbb\", \"bbbbb\", \"pwwkew\", \"\", \"abba\")] == [3, 1, 3, 0, 2]\n\ndef test_best_run():\n    \"\"\"best_run\"\"\"\n    assert best_run([1, 4, 2, 10, 2, 3, 1, 0, 20], 4) == 24 and best_run([5, -1, -2], 1) == 5\n\ndef test_shortest():\n    \"\"\"shortest_over\"\"\"\n    assert shortest_over([2, 3, 1, 2, 4, 3], 7) == 2 and shortest_over([1, 1, 1], 5) == 0 and shortest_over([1, 4, 4], 4) == 1\n"
+  },
+  "review": [
+    {
+      "id": "window-problems-1",
+      "prompt": "Why is a sliding window O(n)?",
+      "options": [
+        "It sorts first",
+        "Each item enters and leaves the window at most once",
+        "It uses a dict",
+        "It skips items"
+      ],
+      "answer": 1,
+      "explanation": "Two pointers only move forward."
+    },
+    {
+      "id": "window-problems-2",
+      "prompt": "In 'abba', what's the longest substring without repeats?",
+      "options": [
+        "4",
+        "3",
+        "2",
+        "1"
+      ],
+      "answer": 2,
+      "explanation": "'ab' or 'ba'."
+    }
+  ]
+}

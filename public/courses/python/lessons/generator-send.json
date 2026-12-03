@@ -1,0 +1,52 @@
+{
+  "id": "generator-send",
+  "moduleId": "generators-deep",
+  "order": 117,
+  "title": "Sending Values into Generators",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Two-way generators\n\n`yield` can also **receive** a value. `gen.send(value)` resumes the generator, and `yield` evaluates to that value:\n\n```python\ndef running_average():\n    total = count = 0\n    average = None\n    while True:\n        value = yield average   # hand out the average, wait for a number\n        total += value\n        count += 1\n        average = total / count\n\navg = running_average()\nnext(avg)          # start it: runs to the first yield\navg.send(10)       # 10.0\navg.send(20)       # 15.0\n```\n\nYou must call `next()` once first to get the generator to its first `yield`.\n",
+  "taskDescription": "1. `accumulator()` is a generator that yields the running total of every number sent to it (it starts at 0)\n2. `max_tracker()` yields the largest value seen so far (it starts at `None`)\n3. `feed(gen_func, values)` creates the generator, primes it with `next`, sends each value and returns the list of results\n",
+  "checklist": [
+    "accumulator",
+    "max_tracker",
+    "feed primes and sends"
+  ],
+  "starterCode": "def accumulator():\n    pass\n",
+  "hints": [
+    "`total = 0` then `while True: total += yield total`",
+    "`feed`: `g = gen_func(); next(g); return [g.send(v) for v in values]`"
+  ],
+  "solutionCode": "def accumulator():\n    total = 0\n    while True:\n        total += yield total\n\ndef max_tracker():\n    biggest = None\n    while True:\n        value = yield biggest\n        if biggest is None or value > biggest:\n            biggest = value\n\ndef feed(gen_func, values):\n    g = gen_func()\n    next(g)\n    return [g.send(v) for v in values]\n",
+  "validation": {
+    "testCode": "def test_accumulator():\n    \"\"\"accumulator\"\"\"\n    assert feed(accumulator, [5, 10, -3]) == [5, 15, 12]\n\ndef test_max():\n    \"\"\"max_tracker\"\"\"\n    assert feed(max_tracker, [3, 1, 7, 2]) == [3, 3, 7, 7]\n\ndef test_manual():\n    \"\"\"Works with next and send\"\"\"\n    g = accumulator()\n    assert next(g) == 0 and g.send(2) == 2\n"
+  },
+  "review": [
+    {
+      "id": "generator-send-1",
+      "prompt": "What must you do before send() on a new generator?",
+      "options": [
+        "Nothing",
+        "Call next() to reach the first yield",
+        "Close it",
+        "Send None twice"
+      ],
+      "answer": 1,
+      "explanation": "Prime it."
+    },
+    {
+      "id": "generator-send-2",
+      "prompt": "What does this print?",
+      "code": "def g():\n    x = yield 1\n    yield x * 2\nit = g()\nnext(it)\nprint(it.send(5))",
+      "options": [
+        "1",
+        "5",
+        "10",
+        "Error"
+      ],
+      "answer": 2,
+      "explanation": "x receives 5.",
+      "checkOutput": true
+    }
+  ]
+}

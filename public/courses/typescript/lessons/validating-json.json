@@ -1,0 +1,50 @@
+{
+  "id": "validating-json",
+  "moduleId": "ts-data",
+  "order": 71,
+  "title": "Validating Unknown Data",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Never trust JSON\n\n`JSON.parse` returns `any`, which is dangerous. Treat outside data as `unknown` and **check it**:\n\n```ts\ntype User = { name: string; age: number };\n\nfunction isUser(x: unknown): x is User {\n  return (\n    typeof x === \"object\" && x !== null &&\n    \"name\" in x && typeof x.name === \"string\" &&\n    \"age\" in x && typeof x.age === \"number\"\n  );\n}\n\nconst data: unknown = JSON.parse(text);\nif (isUser(data)) data.name.toUpperCase();\n```\n\nAfter `\"name\" in x`, TypeScript knows `x.name` exists (as `unknown`), so you can check its type.\n",
+  "taskDescription": "```ts\ntype Product = { id: number; name: string; tags: string[] };\n```\n\n1. `isProduct(x: unknown): x is Product`\n2. `parseProducts(json: string): Product[]` parses an array, keeps only valid products, and returns `[]` if the JSON is invalid or not an array\n",
+  "checklist": [
+    "isProduct checks every field",
+    "tags are all strings",
+    "parseProducts"
+  ],
+  "starterCode": "type Product = { id: number; name: string; tags: string[] };\n\nfunction isProduct(x: unknown): x is Product {\n\n}\n\nfunction parseProducts(json: string): Product[] {\n\n}\n",
+  "hints": [
+    "Check `Array.isArray(x.tags) && x.tags.every((t) => typeof t === \"string\")`.",
+    "parseProducts: try/catch around JSON.parse, then `Array.isArray(data) ? data.filter(isProduct) : []`."
+  ],
+  "solutionCode": "type Product = { id: number; name: string; tags: string[] };\n\nfunction isProduct(x: unknown): x is Product {\n  return (\n    typeof x === \"object\" &&\n    x !== null &&\n    \"id\" in x && typeof x.id === \"number\" &&\n    \"name\" in x && typeof x.name === \"string\" &&\n    \"tags\" in x && Array.isArray(x.tags) &&\n    x.tags.every((t: unknown) => typeof t === \"string\")\n  );\n}\n\nfunction parseProducts(json: string): Product[] {\n  let data: unknown;\n  try {\n    data = JSON.parse(json);\n  } catch {\n    return [];\n  }\n  return Array.isArray(data) ? data.filter(isProduct) : [];\n}\n",
+  "validation": {
+    "testCode": "test(\"isProduct\", () => { eq(isProduct({ id: 1, name: \"a\", tags: [\"x\"] }), true); eq([isProduct(null), isProduct({ id: \"1\", name: \"a\", tags: [] }), isProduct({ id: 1, name: \"a\", tags: [2] }), isProduct({ id: 1, name: \"a\" })], [false, false, false, false]); });\ntest(\"parseProducts\", () => { eq(parseProducts('[{\"id\":1,\"name\":\"Pen\",\"tags\":[]},{\"id\":\"x\"}]'), [{ id: 1, name: \"Pen\", tags: [] }]); eq(parseProducts(\"{bad\"), []); eq(parseProducts('{\"id\":1}'), []); });\n"
+  },
+  "review": [
+    {
+      "id": "validating-json-1",
+      "prompt": "What type does `JSON.parse` return?",
+      "options": [
+        "unknown",
+        "any",
+        "object",
+        "string"
+      ],
+      "answer": 1,
+      "explanation": "any, which is why you should assign it to unknown."
+    },
+    {
+      "id": "validating-json-2",
+      "prompt": "Why check `x !== null` after `typeof x === \"object\"`?",
+      "options": [
+        "typeof null is \"object\"",
+        "For speed",
+        "It's not needed",
+        "null is a string"
+      ],
+      "answer": 0,
+      "explanation": "The old quirk again."
+    }
+  ]
+}

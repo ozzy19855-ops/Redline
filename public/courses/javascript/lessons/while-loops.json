@@ -1,0 +1,57 @@
+{
+  "id": "while-loops",
+  "moduleId": "js-loops",
+  "order": 31,
+  "title": "while Loops",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Repeat while true\n\n```js\nlet count = 3;\nwhile (count > 0) {\n  console.log(count);\n  count--;              // without this, the loop never ends!\n}\nconsole.log(\"Go!\");\n```\n\nThe condition is checked **before** each run. There's also `do...while`, which always runs at least once:\n\n```js\nlet answer;\ndo {\n  answer = prompt(\"Type yes\");\n} while (answer !== \"yes\" && answer !== null);\n```\n",
+  "taskDescription": "Read a number `n` with `prompt`, then count down from `n` to `1` with a `while` loop, and finally print `Liftoff!`.\n\nFor `3`:\n```\n3\n2\n1\nLiftoff!\n```\n",
+  "checklist": [
+    "Use a while loop",
+    "Count down",
+    "Liftoff!"
+  ],
+  "starterCode": "let n = Number(prompt(\"Start from?\"));\n",
+  "hints": [
+    "`while (n > 0) { console.log(n); n--; }`"
+  ],
+  "solutionCode": "let n = Number(prompt(\"Start from?\"));\n\nwhile (n > 0) {\n  console.log(n);\n  n--;\n}\nconsole.log(\"Liftoff!\");\n",
+  "validation": {
+    "testCode": "test(\"Uses while\", () => assert(/while\\s*\\(/.test(source), \"Use a while loop.\"));\ntest(\"Counts from 5\", async () => eq((await run([\"5\"])).lines(), [\"5\", \"4\", \"3\", \"2\", \"1\", \"Liftoff!\"]));\n",
+    "expectedStdout": "3\n2\n1\nLiftoff!\n",
+    "stdin": [
+      "3"
+    ]
+  },
+  "review": [
+    {
+      "id": "while-loops-1",
+      "prompt": "What does this print?",
+      "code": "let i = 0;\nwhile (i < 3) {\n  i++;\n}\nconsole.log(i);",
+      "options": [
+        "3",
+        "2",
+        "4",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "The loop stops when i reaches 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "while-loops-2",
+      "prompt": "What does this print?",
+      "code": "let n = 10;\ndo {\n  n++;\n} while (n < 5);\nconsole.log(n);",
+      "options": [
+        "11",
+        "10",
+        "5",
+        "6"
+      ],
+      "answer": 0,
+      "explanation": "do...while runs once before checking.",
+      "checkOutput": true
+    }
+  ]
+}

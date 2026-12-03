@@ -1,0 +1,55 @@
+{
+  "id": "format-spec",
+  "moduleId": "numbers",
+  "order": 12,
+  "title": "Formatting Numbers",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Making numbers look right\n\nInside an f-string, add `:` and a **format spec**:\n\n```python\nx = 1234.5678\nf\"{x:.2f}\"     # '1234.57'      2 decimal places\nf\"{x:,.2f}\"    # '1,234.57'     thousands separator\nf\"{0.125:.1%}\" # '12.5%'        as a percentage\nf\"{42:05d}\"    # '00042'        pad with zeros to width 5\nf\"{7:>4}\"      # '   7'         right-align in 4 characters\nf\"{'hi':<6}|\"  # 'hi    |'      left-align\nf\"{'hi':^6}|\"  # '  hi  |'      centre\n```\n\nThe pattern is `[fill][align][width][,][.precision][type]`. You'll use `.2f`, `,` and widths all the time for money and tables.\n",
+  "taskDescription": "1. `money(x)` returns e.g. `\"£1,234.50\"` (comma separators, 2 decimals)\n2. `percent(part, whole)` returns e.g. `\"12.5%\"` (1 decimal place)\n3. `receipt_line(name, price)` returns the name left-aligned in 12 characters, then the price right-aligned in 8 with 2 decimals, e.g. `\"Coffee          2.50\"`\n",
+  "checklist": [
+    "money",
+    "percent",
+    "receipt_line"
+  ],
+  "starterCode": "def money(x):\n    pass\n\ndef percent(part, whole):\n    pass\n\ndef receipt_line(name, price):\n    pass\n",
+  "hints": [
+    "`f\"£{x:,.2f}\"`",
+    "`f\"{part / whole:.1%}\"`",
+    "`f\"{name:<12}{price:>8.2f}\"`"
+  ],
+  "solutionCode": "def money(x):\n    return f\"£{x:,.2f}\"\n\ndef percent(part, whole):\n    return f\"{part / whole:.1%}\"\n\ndef receipt_line(name, price):\n    return f\"{name:<12}{price:>8.2f}\"\n",
+  "validation": {
+    "testCode": "def test_money():\n    \"\"\"money\"\"\"\n    assert money(1234.5) == \"£1,234.50\" and money(3) == \"£3.00\" and money(1000000) == \"£1,000,000.00\"\n\ndef test_percent():\n    \"\"\"percent\"\"\"\n    assert percent(1, 8) == \"12.5%\" and percent(2, 3) == \"66.7%\"\n\ndef test_receipt():\n    \"\"\"receipt_line\"\"\"\n    assert receipt_line(\"Coffee\", 2.5) == \"Coffee          2.50\"\n    assert len(receipt_line(\"Sandwich\", 12.75)) == 20\n"
+  },
+  "review": [
+    {
+      "id": "format-spec-1",
+      "prompt": "What does this print?",
+      "code": "print(f\"{3.14159:.3f}\")",
+      "options": [
+        "3.14",
+        "3.142",
+        "3.141",
+        "3.14159"
+      ],
+      "answer": 1,
+      "explanation": ".3f means 3 decimal places, rounded.",
+      "checkOutput": true
+    },
+    {
+      "id": "format-spec-2",
+      "prompt": "What does this print?",
+      "code": "print(f\"{7:03d}\")",
+      "options": [
+        "7",
+        "007",
+        "700",
+        "  7"
+      ],
+      "answer": 1,
+      "explanation": "Pad with zeros to width 3.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "structs-rust",
+  "moduleId": "rust-structs",
+  "order": 26,
+  "title": "Structs",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Your own types\n\n```rust\nstruct Player {\n    name: String,\n    level: u32,\n    alive: bool,\n}\n\nlet mut p = Player { name: String::from(\"Ada\"), level: 1, alive: true };\np.level += 1;\n\nlet name = String::from(\"Bo\");\nlet q = Player { name, level: 5, ..p };   // field init shorthand + struct update syntax\n```\n\nThe whole struct must be `mut` to change any field. Field order doesn't matter when creating one.\n",
+  "taskDescription": "`struct Book { title: String, author: String, year: u32, pages: u32 }`\n\n1. `fn new_book(title: &str, author: &str, year: u32, pages: u32) -> Book`\n2. `fn describe(b: &Book) -> String` → `\"Dune by Frank Herbert (1965)\"`\n3. `fn is_long(b: &Book) -> bool` (over 400 pages)\n4. `fn oldest(books: &[Book]) -> Option<&Book>`\n",
+  "checklist": [
+    "new_book",
+    "describe",
+    "is_long",
+    "oldest"
+  ],
+  "starterCode": "struct Book {\n    title: String,\n    author: String,\n    year: u32,\n    pages: u32,\n}\n",
+  "hints": [
+    "oldest: `books.iter().min_by_key(|b| b.year)`"
+  ],
+  "solutionCode": "struct Book {\n    title: String,\n    author: String,\n    year: u32,\n    pages: u32,\n}\n\nfn new_book(title: &str, author: &str, year: u32, pages: u32) -> Book {\n    Book { title: title.to_string(), author: author.to_string(), year, pages }\n}\n\nfn describe(b: &Book) -> String {\n    format!(\"{} by {} ({})\", b.title, b.author, b.year)\n}\n\nfn is_long(b: &Book) -> bool {\n    b.pages > 400\n}\n\nfn oldest(books: &[Book]) -> Option<&Book> {\n    books.iter().min_by_key(|b| b.year)\n}\n",
+  "validation": {
+    "testCode": "check!(\"new_book\", { let b = new_book(\"Dune\", \"Frank Herbert\", 1965, 412); eq!(b.title.as_str(), \"Dune\"); eq!(b.pages, 412); });\ncheck!(\"describe\", { eq!(describe(&new_book(\"Dune\", \"Frank Herbert\", 1965, 412)), \"Dune by Frank Herbert (1965)\"); });\ncheck!(\"is_long\", { eq!(is_long(&new_book(\"a\", \"b\", 1, 401)), true); eq!(is_long(&new_book(\"a\", \"b\", 1, 400)), false); });\ncheck!(\"oldest\", { let books = vec![new_book(\"A\", \"x\", 1990, 1), new_book(\"B\", \"y\", 1951, 1), new_book(\"C\", \"z\", 2001, 1)]; eq!(oldest(&books).map(|b| b.title.as_str()), Some(\"B\")); eq!(oldest(&[]).map(|b| b.year), None); });\n"
+  },
+  "review": [
+    {
+      "id": "structs-rust-1",
+      "prompt": "How do you make one field of a struct mutable?",
+      "options": [
+        "Mark the field mut",
+        "Make the whole binding mut",
+        "You can't",
+        "Use &mut in the struct"
+      ],
+      "answer": 1,
+      "explanation": "Mutability belongs to the binding."
+    },
+    {
+      "id": "structs-rust-2",
+      "prompt": "What does this print?",
+      "code": "struct P { x: i32, y: i32 }\nlet a = P { x: 1, y: 2 };\nlet b = P { x: 9, ..a };\nprintln!(\"{} {}\", b.x, b.y);",
+      "options": [
+        "9 2",
+        "1 2",
+        "9 9",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "..a fills the remaining fields.",
+      "checkOutput": true
+    }
+  ]
+}

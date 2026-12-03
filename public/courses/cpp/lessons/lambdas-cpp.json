@@ -1,0 +1,53 @@
+{
+  "id": "lambdas-cpp",
+  "moduleId": "cpp-algorithms",
+  "order": 46,
+  "title": "Lambdas",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions on the spot\n\nA **lambda** is an unnamed function you can write inline:\n\n```cpp\nauto square = [](int x) { return x * x; };\nsquare(5);   // 25\n\nint bonus = 10;\nauto addBonus = [bonus](int x) { return x + bonus; };   // capture by value\nauto addTo = [&total](int x) { total += x; };           // capture by reference\n```\n\n| Capture | Meaning |\n|---|---|\n| `[]` | nothing |\n| `[x]` / `[&x]` | x by value / by reference |\n| `[=]` / `[&]` | everything used, by value / by reference |\n\n`std::function<int(int)>` can hold any callable with that signature.\n",
+  "taskDescription": "1. `std::function<int(int)> makeMultiplier(int k)` returns a lambda multiplying by k\n2. `std::function<int()> makeCounter()` returns a lambda that returns 1, 2, 3… (capture a variable by value and mark the lambda `mutable`)\n3. `int applyTwice(const std::function<int(int)>& f, int x)`\n4. `std::function<int(int)> compose(std::function<int(int)> f, std::function<int(int)> g)` returns a function computing `f(g(x))`\n",
+  "checklist": [
+    "makeMultiplier",
+    "makeCounter",
+    "applyTwice",
+    "compose"
+  ],
+  "starterCode": "#include <functional>\n\nstd::function<int(int)> makeMultiplier(int k) {\n    return [](int x) { return x; };\n}\n\nstd::function<int()> makeCounter() {\n    return [] { return 0; };\n}\n\nint applyTwice(const std::function<int(int)>& f, int x) {\n    return x;\n}\n\nstd::function<int(int)> compose(std::function<int(int)> f, std::function<int(int)> g) {\n    return g;\n}\n",
+  "hints": [
+    "makeCounter: `return [n = 0]() mutable { return ++n; };`",
+    "compose: `return [f, g](int x) { return f(g(x)); };`"
+  ],
+  "solutionCode": "#include <functional>\n\nstd::function<int(int)> makeMultiplier(int k) {\n    return [k](int x) { return x * k; };\n}\n\nstd::function<int()> makeCounter() {\n    return [n = 0]() mutable { return ++n; };\n}\n\nint applyTwice(const std::function<int(int)>& f, int x) {\n    return f(f(x));\n}\n\nstd::function<int(int)> compose(std::function<int(int)> f, std::function<int(int)> g) {\n    return [f, g](int x) { return f(g(x)); };\n}\n",
+  "validation": {
+    "testCode": "TEST(\"makeMultiplier\") { auto triple = makeMultiplier(3); EQ(triple(7), 21); }\nTEST(\"makeCounter\") { auto a = makeCounter(); auto b = makeCounter(); a(); a(); EQ(a(), 3); EQ(b(), 1); }\nTEST(\"applyTwice\") { EQ(applyTwice([](int x) { return x + 5; }, 1), 11); }\nTEST(\"compose\") { auto f = compose([](int x) { return x * 2; }, [](int x) { return x + 1; }); EQ(f(4), 10); }\n"
+  },
+  "review": [
+    {
+      "id": "lambdas-cpp-1",
+      "prompt": "What does this print?",
+      "code": "int n = 1;\nauto byVal = [n] { return n; };\nauto byRef = [&n] { return n; };\nn = 5;\nstd::cout << byVal() << byRef();",
+      "options": [
+        "15",
+        "55",
+        "11",
+        "51"
+      ],
+      "answer": 0,
+      "explanation": "Value captures copy n when the lambda is made.",
+      "checkOutput": true
+    },
+    {
+      "id": "lambdas-cpp-2",
+      "prompt": "Why does a counter lambda need `mutable`?",
+      "options": [
+        "For speed",
+        "Value captures are const inside the lambda unless it's mutable",
+        "To capture by reference",
+        "It doesn't"
+      ],
+      "answer": 1,
+      "explanation": "mutable lets the lambda change its own copies."
+    }
+  ]
+}

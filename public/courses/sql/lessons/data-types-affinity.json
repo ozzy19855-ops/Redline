@@ -1,0 +1,53 @@
+{
+  "id": "data-types-affinity",
+  "moduleId": "sql-ddl",
+  "order": 40,
+  "title": "Types in Practice",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Choosing column types\n\n| Data | Good type | Notes |\n|---|---|---|\n| Whole numbers, ids, counts | `INTEGER` | |\n| Money | `INTEGER` (pence/cents) | Avoids floating-point rounding errors |\n| Measurements | `REAL` | |\n| Text, dates, times | `TEXT` | Dates as ISO `YYYY-MM-DD` |\n| True/false | `INTEGER` 0/1 | SQLite has no separate boolean |\n| Files, images | `BLOB` | Usually better stored outside the database |\n\nSQLite is **flexible**: a column's type is a preference (\"affinity\"). `STRICT` tables make it enforce types like other databases:\n\n```sql\nCREATE TABLE prices (item TEXT NOT NULL, pence INTEGER NOT NULL) STRICT;\nINSERT INTO prices VALUES ('pen', 'cheap');   -- error: cannot store TEXT value in INTEGER column\n```\n",
+  "taskDescription": "1. Create a `STRICT` table `payments` with: `id` INTEGER PRIMARY KEY, `payer` TEXT NOT NULL, `pence` INTEGER NOT NULL (must be > 0), `paid_on` TEXT NOT NULL, `refunded` INTEGER NOT NULL DEFAULT 0 (must be 0 or 1)\n2. Insert: Ada paid £12.50 on 2024-05-01; Bo paid £3.99 on 2024-05-02 and was refunded\n3. Finish with `SELECT payer, pence / 100.0 AS pounds, refunded FROM payments ORDER BY id;`\n",
+  "checklist": [
+    "STRICT table",
+    "Money in pence",
+    "Refund flag",
+    "Final select"
+  ],
+  "starterCode": "-- CREATE TABLE payments (...) STRICT;\n",
+  "hints": [
+    "Put `STRICT` after the closing bracket.",
+    "£12.50 is 1250 pence.",
+    "`refunded INTEGER NOT NULL DEFAULT 0 CHECK (refunded IN (0, 1))`"
+  ],
+  "solutionCode": "CREATE TABLE payments (\n  id INTEGER PRIMARY KEY,\n  payer TEXT NOT NULL,\n  pence INTEGER NOT NULL CHECK (pence > 0),\n  paid_on TEXT NOT NULL,\n  refunded INTEGER NOT NULL DEFAULT 0 CHECK (refunded IN (0, 1))\n) STRICT;\nINSERT INTO payments (payer, pence, paid_on) VALUES ('Ada', 1250, '2024-05-01');\nINSERT INTO payments (payer, pence, paid_on, refunded) VALUES ('Bo', 399, '2024-05-02', 1);\nSELECT payer, pence / 100.0 AS pounds, refunded FROM payments ORDER BY id;\n",
+  "validation": {
+    "testCode": "test(\"Payments\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"payer\",\"pounds\",\"refunded\"], \"Column names\"); eq(s.rows, [[\"Ada\",12.5,0],[\"Bo\",3.99,1]]); });\nconst rejects = (sql) => { try { query(sql); return false; } catch { return true; } };\ntest(\"Types enforced (STRICT)\", () => assert(rejects(\"INSERT INTO payments (payer, pence, paid_on) VALUES ('x', 'lots', '2024-01-01')\"), \"Text in pence should be rejected.\"));\ntest(\"Checks\", () => { assert(rejects(\"INSERT INTO payments (payer, pence, paid_on) VALUES ('x', 0, '2024-01-01')\"), \"pence must be > 0.\"); assert(rejects(\"INSERT INTO payments (payer, pence, paid_on, refunded) VALUES ('x', 5, '2024-01-01', 2)\"), \"refunded is 0 or 1.\"); });\n",
+    "setup": "-- empty database\n"
+  },
+  "review": [
+    {
+      "id": "data-types-affinity-1",
+      "prompt": "Why store money as whole pence?",
+      "options": [
+        "Smaller",
+        "Avoids floating-point rounding errors",
+        "SQLite has no REAL",
+        "Faster sorting"
+      ],
+      "answer": 1,
+      "explanation": "0.1 + 0.2 isn't exactly 0.3 in floating point."
+    },
+    {
+      "id": "data-types-affinity-2",
+      "prompt": "What does `STRICT` change?",
+      "options": [
+        "Makes columns required",
+        "Enforces column types",
+        "Makes it read-only",
+        "Adds indexes"
+      ],
+      "answer": 1,
+      "explanation": "Values must match the declared type."
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+{
+  "id": "lists",
+  "moduleId": "collections",
+  "order": 37,
+  "title": "Lists",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Ordered collections\n\nA **list** holds many values in order, inside square brackets:\n\n```python\nsongs = [\"Intro\", \"Skyline\", \"Echoes\"]\nprint(songs[0])     # Intro\nprint(songs[-1])    # Echoes\nprint(songs[1:])    # ['Skyline', 'Echoes']\nprint(len(songs))   # 3\n```\n\nLists are **mutable**, you can change them in place:\n\n```python\nsongs.append(\"Neon\")        # add to the end\nsongs.insert(0, \"Prelude\")  # add at a position\nsongs.remove(\"Echoes\")      # remove by value\nlast = songs.pop()          # remove and return the last item\nsongs[1] = \"Intro (Live)\"   # replace by index\n```\n\n`sorted(songs)` returns a new sorted list; `songs.sort()` sorts the list itself.\n",
+  "taskDescription": "Starting from the `playlist` provided:\n\n1. Append `\"Neon\"` to the end\n2. Insert `\"Prelude\"` at the very start\n3. Remove `\"Echoes\"`\n4. Set `first_two` to a **slice** of the first two songs\n5. Set `count` to the number of songs\n",
+  "checklist": [
+    "Append and insert",
+    "Remove `Echoes`",
+    "Slice `first_two`",
+    "`count` uses `len()`"
+  ],
+  "starterCode": "playlist = [\"Intro\", \"Skyline\", \"Echoes\"]\n\n# Update the playlist, then build first_two and count\n",
+  "hints": [
+    "`playlist.append(\"Neon\")` and `playlist.insert(0, \"Prelude\")`.",
+    "`playlist.remove(\"Echoes\")` removes by value.",
+    "`first_two = playlist[:2]` and `count = len(playlist)`."
+  ],
+  "solutionCode": "playlist = [\"Intro\", \"Skyline\", \"Echoes\"]\n\nplaylist.append(\"Neon\")\nplaylist.insert(0, \"Prelude\")\nplaylist.remove(\"Echoes\")\n\nfirst_two = playlist[:2]\ncount = len(playlist)\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "playlist\\s*=\\s*\\[\\s*[\\\"']Prelude",
+        "message": "Change the list with its methods instead of rewriting it."
+      }
+    ],
+    "testCode": "def test_playlist():\n    \"\"\"playlist is updated in the right order\"\"\"\n    assert playlist == [\"Prelude\", \"Intro\", \"Skyline\", \"Neon\"], f\"Got {playlist!r}.\"\n\ndef test_first_two():\n    \"\"\"first_two is a slice\"\"\"\n    assert first_two == [\"Prelude\", \"Intro\"], f\"Got {first_two!r}.\"\n    assert \"[:2]\" in CODE.replace(\" \", \"\") or \"[0:2]\" in CODE.replace(\" \", \"\"), \"Use slicing for first_two.\"\n\ndef test_count():\n    \"\"\"count uses len()\"\"\"\n    assert count == 4 and \"len(\" in CODE, \"Set count with len(playlist).\"\n\ndef test_methods():\n    \"\"\"Uses append, insert and remove\"\"\"\n    for m in (\".append(\", \".insert(\", \".remove(\"):\n        assert m in CODE, f\"Use {m[1:-1]}().\"\n"
+  },
+  "review": [
+    {
+      "id": "lists-1",
+      "prompt": "What does this print?",
+      "code": "nums = [3, 1, 2]\nnums.append(5)\nnums.sort()\nprint(nums[-1], len(nums))",
+      "options": [
+        "5 4",
+        "2 4",
+        "5 3",
+        "3 4"
+      ],
+      "answer": 0,
+      "explanation": "After sorting, the last item is 5 and there are 4 items.",
+      "checkOutput": true
+    },
+    {
+      "id": "lists-2",
+      "prompt": "What does this print?",
+      "code": "xs = [\"a\", \"b\", \"c\", \"d\"]\nprint(xs[1:3])",
+      "options": [
+        "['b', 'c']",
+        "['a', 'b', 'c']",
+        "['b', 'c', 'd']",
+        "['c', 'd']"
+      ],
+      "answer": 0,
+      "explanation": "Slice from index 1 up to (not including) 3.",
+      "checkOutput": true
+    }
+  ]
+}

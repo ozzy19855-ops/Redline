@@ -1,0 +1,50 @@
+{
+  "id": "sizing-overflow",
+  "moduleId": "css-box",
+  "order": 25,
+  "title": "Sizing & Overflow",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Controlling size\n\n```css\n.container {\n  max-width: 960px;     /* never wider than this... */\n  width: 100%;          /* ...but shrinks on small screens */\n  margin: 0 auto;\n}\n.hero { min-height: 300px; }         /* at least this tall, can grow */\nimg { max-width: 100%; height: auto; }   /* images never overflow */\n```\n\nWhen content doesn't fit, **overflow** decides what happens:\n\n```css\n.box { height: 100px; overflow: auto; }    /* scroll bars only when needed */\n.clip { overflow: hidden; }                 /* cut it off */\n.x-scroll { overflow-x: auto; white-space: nowrap; }\n.ellipsis { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }  /* \"Long te…\" */\n```\n",
+  "taskDescription": "1. `.container`: at most `600px` wide, and centred\n2. `.scroll`: `120px` tall, scrolling vertically when the text is too long (`overflow-y: auto`)\n3. `.truncate` (in a `200px`-wide box): one line, with `…` where it's cut off\n4. `.banner`: at least `150px` tall\n",
+  "checklist": [
+    "max-width container",
+    "Scrolling box",
+    "Ellipsis",
+    "min-height"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Sizing</title>\n  </head>\n  <body>\n    <div class=\"container\">\n      <div class=\"banner\">Banner</div>\n      <div class=\"scroll\">\n        <p>Line one</p><p>Line two</p><p>Line three</p><p>Line four</p><p>Line five</p><p>Line six</p>\n      </div>\n      <p class=\"truncate\" style=\"width: 200px\">This sentence is far too long to fit on one line here.</p>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.truncate { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Sizing</title>\n    <style>\n      .container {\n        max-width: 600px;\n        margin: 0 auto;\n      }\n\n      .scroll {\n        height: 120px;\n        overflow-y: auto;\n      }\n\n      .truncate {\n        white-space: nowrap;\n        overflow: hidden;\n        text-overflow: ellipsis;\n      }\n\n      .banner {\n        min-height: 150px;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"container\">\n      <div class=\"banner\">Banner</div>\n      <div class=\"scroll\">\n        <p>Line one</p><p>Line two</p><p>Line three</p><p>Line four</p><p>Line five</p><p>Line six</p>\n      </div>\n      <p class=\"truncate\" style=\"width: 200px\">This sentence is far too long to fit on one line here.</p>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Container\", () => { eq(rect(\".container\").width, 600); const r = rect(\".container\"); assert(Math.abs(r.left - (innerWidth - r.right - (innerWidth - document.documentElement.clientWidth))) <= 2, \"Centre it with auto margins.\"); });\ntest(\"Scrolls\", () => { const el = $(\".scroll\"); eq(el.clientHeight, 120, \"Visible height\"); eq(css(el, \"overflow-y\"), \"auto\"); assert(el.scrollHeight > el.clientHeight, \"The content should overflow and scroll.\"); });\ntest(\"Ellipsis\", () => { eq(css(\".truncate\", \"text-overflow\"), \"ellipsis\"); eq(css(\".truncate\", \"white-space\"), \"nowrap\"); eq(css(\".truncate\", \"overflow-x\"), \"hidden\"); });\ntest(\"Banner\", () => eq(css(\".banner\", \"min-height\"), \"150px\"));\n"
+  },
+  "review": [
+    {
+      "id": "sizing-overflow-1",
+      "prompt": "Why combine width: 100% with max-width: 960px?",
+      "options": [
+        "To make it 960px always",
+        "It fills small screens but stops growing on big ones",
+        "It hides overflow",
+        "It centres it"
+      ],
+      "answer": 1,
+      "explanation": "Fluid up to a limit."
+    },
+    {
+      "id": "sizing-overflow-2",
+      "prompt": "Which shows scroll bars only when needed?",
+      "options": [
+        "overflow: scroll",
+        "overflow: auto",
+        "overflow: hidden",
+        "overflow: visible"
+      ],
+      "answer": 1,
+      "explanation": "auto adds scroll bars when content overflows."
+    }
+  ]
+}

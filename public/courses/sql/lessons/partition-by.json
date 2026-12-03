@@ -1,0 +1,52 @@
+{
+  "id": "partition-by",
+  "moduleId": "sql-windows",
+  "order": 63,
+  "title": "PARTITION BY",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Windows per group\n\n`PARTITION BY` restarts the window for each group, like `GROUP BY` but keeping all rows:\n\n```sql\nSELECT name, category, price,\n       RANK() OVER (PARTITION BY category ORDER BY price DESC) AS rank_in_category,\n       AVG(price) OVER (PARTITION BY category) AS category_avg\nFROM products;\n```\n\nAggregates like `SUM`, `AVG`, `COUNT` work as window functions too: `AVG(price) OVER (PARTITION BY category)` puts each category's average on every row of that category.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `departments` | id, name, budget |\n| `employees` | id, name, title, department_id, manager_id, salary, hired |\n\n`manager_id` points at another row in `employees`.\n",
+  "taskDescription": "One query over `employees` with a department (skip the CEO), returning:\n\n- `name`, `department_id`, `salary`\n- `dept_rank`: rank by salary within the department (highest = 1)\n- `dept_avg`: the department's average salary, rounded to 0 places (as an integer: `CAST(ROUND(...) AS INTEGER)`)\n- `vs_avg`: salary minus the department average, as an integer the same way\n\nOrder by department_id, then dept_rank.\n",
+  "checklist": [
+    "dept_rank",
+    "dept_avg",
+    "vs_avg",
+    "Ordering"
+  ],
+  "starterCode": "SELECT name, department_id, salary\nFROM employees\nWHERE department_id IS NOT NULL;\n",
+  "hints": [
+    "`RANK() OVER (PARTITION BY department_id ORDER BY salary DESC)`",
+    "`AVG(salary) OVER (PARTITION BY department_id)`"
+  ],
+  "solutionCode": "SELECT name, department_id, salary,\n       RANK() OVER (PARTITION BY department_id ORDER BY salary DESC) AS dept_rank,\n       CAST(ROUND(AVG(salary) OVER (PARTITION BY department_id)) AS INTEGER) AS dept_avg,\n       CAST(ROUND(salary - AVG(salary) OVER (PARTITION BY department_id)) AS INTEGER) AS vs_avg\nFROM employees\nWHERE department_id IS NOT NULL\nORDER BY department_id, dept_rank;\n",
+  "validation": {
+    "testCode": "test(\"Department view\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"department_id\",\"salary\",\"dept_rank\",\"dept_avg\",\"vs_avg\"], \"Column names\"); eq(s.rows, [[\"Noah\",1,160000,1,110500,49500],[\"Ava\",1,105000,2,110500,-5500],[\"Leo\",1,95000,3,110500,-15500],[\"Zoe\",1,82000,4,110500,-28500],[\"Mia\",2,120000,1,83333,36667],[\"Eli\",2,66000,2,83333,-17333],[\"Ivy\",2,64000,3,83333,-19333],[\"Ruby\",3,81000,1,79500,1500],[\"Max\",3,78000,2,79500,-1500],[\"Sam\",4,58000,1,50000,8000],[\"Tia\",4,42000,2,50000,-8000]]); });\ntest(\"PARTITION BY\", () => assert(/PARTITION\\s+BY/i.test(source), \"Use PARTITION BY.\"));\n",
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, budget INTEGER);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT, department_id INTEGER REFERENCES departments(id), manager_id INTEGER REFERENCES employees(id), salary INTEGER, hired TEXT);\nINSERT INTO departments VALUES (1,'Engineering',900000),(2,'Sales',400000),(3,'Design',250000),(4,'Support',200000),(5,'Research',NULL);\nINSERT INTO employees VALUES\n (1,'Olivia','CEO',NULL,NULL,180000,'2015-03-01'),\n (2,'Noah','CTO',1,1,160000,'2016-01-11'),\n (3,'Mia','Head of Sales',2,1,120000,'2016-07-04'),\n (4,'Leo','Engineer',1,2,95000,'2018-02-19'),\n (5,'Ava','Engineer',1,2,105000,'2017-09-30'),\n (6,'Zoe','Engineer',1,5,82000,'2021-05-17'),\n (7,'Eli','Sales Rep',2,8,66000,'2019-11-02'),\n (8,'Ivy','Sales Rep',2,3,64000,'2020-03-23'),\n (9,'Max','Designer',3,2,78000,'2019-06-10'),\n (10,'Ruby','Designer',3,9,81000,'2022-01-03'),\n (11,'Sam','Support Lead',4,3,58000,'2018-08-08'),\n (12,'Tia','Support',4,11,42000,'2023-02-14');\n"
+  },
+  "review": [
+    {
+      "id": "partition-by-1",
+      "prompt": "What does PARTITION BY do?",
+      "options": [
+        "Sorts rows",
+        "Restarts the window calculation for each group",
+        "Removes rows",
+        "Groups and collapses"
+      ],
+      "answer": 1,
+      "explanation": "Each partition is computed separately."
+    },
+    {
+      "id": "partition-by-2",
+      "prompt": "How many rows does `SELECT AVG(x) OVER (PARTITION BY g) FROM t` return?",
+      "options": [
+        "One per group",
+        "One per row of t",
+        "One",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "Windows keep every row."
+    }
+  ]
+}

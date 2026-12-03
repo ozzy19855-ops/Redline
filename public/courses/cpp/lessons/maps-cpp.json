@@ -1,0 +1,52 @@
+{
+  "id": "maps-cpp",
+  "moduleId": "cpp-stl",
+  "order": 41,
+  "title": "std::map",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Key → value lookups\n\n`std::map` stores pairs **sorted by key**:\n\n```cpp\n#include <map>\nstd::map<std::string, int> stock = {{\"apple\", 5}, {\"pear\", 2}};\nstock[\"kiwi\"] = 7;            // insert or overwrite\nstock[\"apple\"]++;             // [] creates the key (value 0) if missing!\nstock.contains(\"fig\");        // false (C++20)\nstock.erase(\"pear\");\n\nfor (const auto& [fruit, qty] : stock)   // sorted: apple, kiwi\n    std::cout << fruit << \": \" << qty << \"\\n\";\n```\n\nUse `.find()` or `.contains()` to check for a key without creating it. `.at(key)` reads without creating, but stops the program if the key is missing.\n",
+  "taskDescription": "1. `std::map<std::string, int> wordCounts(const std::string& text)` counts lower-cased words (split on spaces)\n2. `std::string mostCommon(const std::map<std::string, int>& counts)`: the key with the highest count (the alphabetically first on ties, which the map's order gives you for free)\n3. `int stockOf(const std::map<std::string, int>& stock, const std::string& item)` returns 0 for missing items **without** adding them\n",
+  "checklist": [
+    "wordCounts",
+    "mostCommon",
+    "stockOf doesn't insert"
+  ],
+  "starterCode": "#include <map>\n#include <string>\n\nstd::map<std::string, int> wordCounts(const std::string& text) {\n    return {};\n}\n\nstd::string mostCommon(const std::map<std::string, int>& counts) {\n    return \"\";\n}\n\nint stockOf(const std::map<std::string, int>& stock, const std::string& item) {\n    return 0;\n}\n",
+  "hints": [
+    "stockOf: `auto it = stock.find(item); return it == stock.end() ? 0 : it->second;`",
+    "mostCommon: only replace the best when a count is strictly greater."
+  ],
+  "solutionCode": "#include <cctype>\n#include <map>\n#include <sstream>\n#include <string>\n\nstd::map<std::string, int> wordCounts(const std::string& text) {\n    std::map<std::string, int> counts;\n    std::istringstream in(text);\n    std::string word;\n    while (in >> word) {\n        for (char& c : word) c = std::tolower(c);\n        counts[word]++;\n    }\n    return counts;\n}\n\nstd::string mostCommon(const std::map<std::string, int>& counts) {\n    std::string best;\n    int bestCount = 0;\n    for (const auto& [word, count] : counts) {\n        if (count > bestCount) {\n            best = word;\n            bestCount = count;\n        }\n    }\n    return best;\n}\n\nint stockOf(const std::map<std::string, int>& stock, const std::string& item) {\n    auto it = stock.find(item);\n    return it == stock.end() ? 0 : it->second;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"wordCounts\") { auto c = wordCounts(\"The cat and THE hat and the bat\"); EQ(c[\"the\"], 3); EQ(c[\"and\"], 2); EQ(c.size(), 5u); }\nTEST(\"mostCommon\") { EQ(mostCommon({{\"b\", 2}, {\"a\", 2}, {\"c\", 1}}), \"a\"); EQ(mostCommon({}), \"\"); }\nTEST(\"stockOf\") { const std::map<std::string, int> s = {{\"apple\", 4}}; EQ(stockOf(s, \"apple\"), 4); EQ(stockOf(s, \"fig\"), 0); EQ(s.size(), 1u); }\n"
+  },
+  "review": [
+    {
+      "id": "maps-cpp-1",
+      "prompt": "What does this print?",
+      "code": "std::map<std::string, int> m;\nm[\"b\"] = 2;\nm[\"a\"] = 1;\nm[\"c\"];\nfor (auto& [k, v] : m) std::cout << k << v;",
+      "options": [
+        "a1b2c0",
+        "b2a1c0",
+        "a1b2",
+        "c0a1b2"
+      ],
+      "answer": 0,
+      "explanation": "Maps are sorted by key, and m[\"c\"] created c with 0.",
+      "checkOutput": true
+    },
+    {
+      "id": "maps-cpp-2",
+      "prompt": "What does map[key] do if the key is missing?",
+      "options": [
+        "Throws",
+        "Inserts the key with a default value",
+        "Returns null",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Use find or contains to check without inserting."
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "id": "pick-omit",
+  "moduleId": "ts-utility",
+  "order": 52,
+  "title": "Pick & Omit",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Choosing properties\n\n```ts\ntype User = { id: number; name: string; email: string; password: string };\n\ntype PublicUser = Omit<User, \"password\">;      // everything but password\ntype Login = Pick<User, \"email\" | \"password\">; // only those two\n```\n\nThese keep types in sync. Add a field to `User` and `PublicUser` gets it automatically.\n\nA runtime helper to match:\n\n```ts\nfunction omit<T, K extends keyof T>(obj: T, ...keys: K[]): Omit<T, K> {\n  const copy = { ...obj };\n  for (const k of keys) delete copy[k];\n  return copy;\n}\n```\n",
+  "taskDescription": "```ts\ntype Account = { id: number; username: string; email: string; passwordHash: string; createdAt: number };\n```\n\n1. `type PublicAccount = Omit<Account, \"passwordHash\" | \"email\">;`\n2. `toPublic(a: Account): PublicAccount`\n3. `pick<T, K extends keyof T>(obj: T, keys: K[]): Pick<T, K>`\n",
+  "checklist": [
+    "PublicAccount",
+    "toPublic removes secrets",
+    "pick"
+  ],
+  "starterCode": "type Account = { id: number; username: string; email: string; passwordHash: string; createdAt: number };\n",
+  "hints": [
+    "Destructure: `const { passwordHash, email, ...rest } = a; return rest;`",
+    "`const out = {} as Pick<T, K>; for (const k of keys) out[k] = obj[k];`"
+  ],
+  "solutionCode": "type Account = { id: number; username: string; email: string; passwordHash: string; createdAt: number };\n\ntype PublicAccount = Omit<Account, \"passwordHash\" | \"email\">;\n\nfunction toPublic(a: Account): PublicAccount {\n  const { passwordHash, email, ...rest } = a;\n  return rest;\n}\n\nfunction pick<T, K extends keyof T>(obj: T, keys: K[]): Pick<T, K> {\n  const out = {} as Pick<T, K>;\n  for (const k of keys) out[k] = obj[k];\n  return out;\n}\n",
+  "validation": {
+    "testCode": "const acc = { id: 1, username: \"ada\", email: \"a@x.io\", passwordHash: \"zzz\", createdAt: 5 };\ntest(\"toPublic\", () => eq(toPublic(acc), { id: 1, username: \"ada\", createdAt: 5 }));\ntest(\"pick\", () => eq(pick(acc, [\"id\", \"email\"]), { id: 1, email: \"a@x.io\" }));\nrejects(`toPublic({ id: 1, username: \"\", email: \"\", passwordHash: \"\", createdAt: 0 }).email;`, \"PublicAccount has no email\");\naccepts(`const __p: { id: number } = pick({ id: 1, x: 2 }, [\"id\"]);`, \"pick returns the chosen keys\");\n"
+  },
+  "review": [
+    {
+      "id": "pick-omit-1",
+      "prompt": "`Pick<T, \"a\">` vs `Omit<T, \"a\">`?",
+      "options": [
+        "The same",
+        "Pick keeps only a; Omit keeps everything else",
+        "Omit keeps only a",
+        "Both remove a"
+      ],
+      "answer": 1,
+      "explanation": "They're opposites."
+    },
+    {
+      "id": "pick-omit-2",
+      "prompt": "Why derive PublicUser from User instead of writing it out?",
+      "options": [
+        "It's shorter at runtime",
+        "It stays in sync when User changes",
+        "It's required",
+        "It hides fields at runtime"
+      ],
+      "answer": 1,
+      "explanation": "One source of truth."
+    }
+  ]
+}

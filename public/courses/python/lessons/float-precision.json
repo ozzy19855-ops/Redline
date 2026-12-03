@@ -1,0 +1,52 @@
+{
+  "id": "float-precision",
+  "moduleId": "numbers",
+  "order": 9,
+  "title": "Floats Aren't Exact",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Why 0.1 + 0.2 isn't 0.3\n\nComputers store decimals in binary, and most decimals (like 0.1) can't be stored exactly. So you get tiny errors:\n\n```python\nprint(0.1 + 0.2)          # 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)   # False\n```\n\nTwo fixes:\n\n- **Round for display:** `round(0.1 + 0.2, 2)` gives `0.3`\n- **Compare with a tolerance:** `math.isclose(0.1 + 0.2, 0.3)` gives `True`\n\nNever compare floats with `==` after doing maths on them. Whole numbers (`int`) are always exact, however big they get.\n",
+  "taskDescription": "1. Write `total(prices)` that returns the sum of a list of prices rounded to 2 decimal places\n2. Write `same(a, b)` that returns `True` if two floats are close enough to be equal (use `math.isclose`)\n3. Print `total([0.1, 0.2, 0.3])`\n",
+  "checklist": [
+    "total rounds to 2 places",
+    "same uses math.isclose",
+    "Print the total"
+  ],
+  "starterCode": "import math\n\ndef total(prices):\n    pass\n\ndef same(a, b):\n    pass\n",
+  "hints": [
+    "`return round(sum(prices), 2)`",
+    "`return math.isclose(a, b)`"
+  ],
+  "solutionCode": "import math\n\ndef total(prices):\n    return round(sum(prices), 2)\n\ndef same(a, b):\n    return math.isclose(a, b)\n\nprint(total([0.1, 0.2, 0.3]))\n",
+  "validation": {
+    "testCode": "def test_total():\n    \"\"\"total rounds to 2 places\"\"\"\n    assert total([0.1, 0.2]) == 0.3, \"total([0.1, 0.2]) should be 0.3\"\n    assert total([19.99, 5.01, 0.005]) == 25.0\n    assert total([]) == 0\n\ndef test_same():\n    \"\"\"same compares with a tolerance\"\"\"\n    assert same(0.1 + 0.2, 0.3) is True\n    assert same(1.0, 1.1) is False\n    assert \"isclose\" in CODE, \"Use math.isclose.\"\n\ndef test_output():\n    \"\"\"Prints the total\"\"\"\n    assert OUTPUT.strip() == \"0.6\", \"Print total([0.1, 0.2, 0.3]), which is 0.6\"\n"
+  },
+  "review": [
+    {
+      "id": "float-precision-1",
+      "prompt": "What does this print?",
+      "code": "print(0.1 + 0.2 == 0.3)",
+      "options": [
+        "True",
+        "False",
+        "0.3",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "0.1 + 0.2 is 0.30000000000000004.",
+      "checkOutput": true
+    },
+    {
+      "id": "float-precision-2",
+      "prompt": "How should you check two floats are equal after maths?",
+      "options": [
+        "==",
+        "is",
+        "math.isclose(a, b)",
+        "a.equals(b)"
+      ],
+      "answer": 2,
+      "explanation": "Compare with a tolerance."
+    }
+  ]
+}

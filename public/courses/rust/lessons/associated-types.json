@@ -1,0 +1,52 @@
+{
+  "id": "associated-types",
+  "moduleId": "rust-generics",
+  "order": 54,
+  "title": "Associated Types & Iterator",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Traits with type slots\n\nSome traits have an **associated type** that each implementation fills in. The most famous is `Iterator`:\n\n```rust\ntrait Iterator {\n    type Item;\n    fn next(&mut self) -> Option<Self::Item>;\n    // ...plus dozens of free methods: map, filter, sum, collect...\n}\n\nstruct Countdown(u32);\nimpl Iterator for Countdown {\n    type Item = u32;\n    fn next(&mut self) -> Option<u32> {\n        if self.0 == 0 { None } else { self.0 -= 1; Some(self.0 + 1) }\n    }\n}\n\nlet v: Vec<u32> = Countdown(3).collect();   // [3, 2, 1]\n```\n\nImplement `next`, and every iterator method works with your type.\n",
+  "taskDescription": "1. `struct Fib { a: u64, b: u64 }` implementing `Iterator<Item = u64>` yielding 0, 1, 1, 2, 3, 5…; `fn fib() -> Fib`\n2. `struct Range2D { w: u32, h: u32, x: u32, y: u32 }` yielding `(x, y)` row by row; `fn grid(w: u32, h: u32) -> Range2D`\n3. `fn even_fibs_below(limit: u64) -> u64`: the sum of even Fibonacci numbers below limit, using `fib()` with `take_while`, `filter` and `sum`\n",
+  "checklist": [
+    "Fib iterator",
+    "grid iterator",
+    "even_fibs_below"
+  ],
+  "starterCode": "struct Fib {\n    a: u64,\n    b: u64,\n}\n\nstruct Range2D {\n    w: u32,\n    h: u32,\n    x: u32,\n    y: u32,\n}\n",
+  "hints": [
+    "Fib::next: `let out = self.a; self.a = self.b; self.b += out; Some(out)`",
+    "Range2D::next: return None once `y == h`; otherwise remember `(x, y)`, advance x, and wrap to the next row."
+  ],
+  "solutionCode": "struct Fib {\n    a: u64,\n    b: u64,\n}\n\nimpl Iterator for Fib {\n    type Item = u64;\n    fn next(&mut self) -> Option<u64> {\n        let out = self.a;\n        self.a = self.b;\n        self.b += out;\n        Some(out)\n    }\n}\n\nfn fib() -> Fib {\n    Fib { a: 0, b: 1 }\n}\n\nstruct Range2D {\n    w: u32,\n    h: u32,\n    x: u32,\n    y: u32,\n}\n\nimpl Iterator for Range2D {\n    type Item = (u32, u32);\n    fn next(&mut self) -> Option<(u32, u32)> {\n        if self.w == 0 || self.y >= self.h {\n            return None;\n        }\n        let out = (self.x, self.y);\n        self.x += 1;\n        if self.x == self.w {\n            self.x = 0;\n            self.y += 1;\n        }\n        Some(out)\n    }\n}\n\nfn grid(w: u32, h: u32) -> Range2D {\n    Range2D { w, h, x: 0, y: 0 }\n}\n\nfn even_fibs_below(limit: u64) -> u64 {\n    fib().take_while(|&n| n < limit).filter(|n| n % 2 == 0).sum()\n}\n",
+  "validation": {
+    "testCode": "check!(\"Fib\", { eq!(fib().take(8).collect::<Vec<_>>(), vec![0, 1, 1, 2, 3, 5, 8, 13]); });\ncheck!(\"grid\", { eq!(grid(2, 2).collect::<Vec<_>>(), vec![(0, 0), (1, 0), (0, 1), (1, 1)]); eq!(grid(3, 4).count(), 12); eq!(grid(0, 5).count(), 0); });\ncheck!(\"even_fibs_below\", { eq!(even_fibs_below(4_000_000), 4613732); });\n"
+  },
+  "review": [
+    {
+      "id": "associated-types-1",
+      "prompt": "What do you have to write to implement Iterator?",
+      "options": [
+        "Every method",
+        "Just type Item and next()",
+        "map and filter",
+        "collect"
+      ],
+      "answer": 1,
+      "explanation": "Everything else comes for free."
+    },
+    {
+      "id": "associated-types-2",
+      "prompt": "What does this print?",
+      "code": "let v: Vec<u32> = (1..).map(|x| x * x).take_while(|&x| x < 30).collect();\nprintln!(\"{:?}\", v);",
+      "options": [
+        "[1, 4, 9, 16, 25]",
+        "[1, 4, 9, 16, 25, 36]",
+        "[1, 2, 3, 4, 5]",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Infinite ranges are fine with take_while.",
+      "checkOutput": true
+    }
+  ]
+}

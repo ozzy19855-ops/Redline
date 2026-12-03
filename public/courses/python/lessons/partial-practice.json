@@ -1,0 +1,53 @@
+{
+  "id": "partial-practice",
+  "moduleId": "functools-more",
+  "order": 149,
+  "title": "Practice: Building Functions from Functions",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Functions that make functions\n\nYou've seen closures, `partial` and decorators. Together they let you build specialised functions instead of repeating yourself:\n\n```python\nfrom functools import partial\n\ndef power(base, exp):\n    return base ** exp\n\nsquare = partial(power, exp=2)\n\ndef make_formatter(prefix):\n    def fmt(value):\n        return f\"{prefix}{value:,.2f}\"\n    return fmt\n\npounds = make_formatter(\"£\")\n```\n",
+  "taskDescription": "1. `make_validator(min_len, max_len)` returns a function that checks a string's length is within the range (inclusive)\n2. `compose(*fns)` returns a function that applies each function left to right: `compose(str.strip, str.upper)(\" hi \")` is `\"HI\"`\n3. Use `functools.partial` to create `tax(amount)` from a given `apply_rate(amount, rate)` with `rate=0.2`\n",
+  "checklist": [
+    "make_validator",
+    "compose",
+    "tax via partial"
+  ],
+  "starterCode": "from functools import partial\n\ndef apply_rate(amount, rate):\n    return round(amount * rate, 2)\n",
+  "hints": [
+    "`def check(s): return min_len <= len(s) <= max_len` and return check",
+    "compose: loop over fns applying each to the value",
+    "`tax = partial(apply_rate, rate=0.2)`"
+  ],
+  "solutionCode": "from functools import partial\n\ndef apply_rate(amount, rate):\n    return round(amount * rate, 2)\n\ndef make_validator(min_len, max_len):\n    def check(s):\n        return min_len <= len(s) <= max_len\n    return check\n\ndef compose(*fns):\n    def run(value):\n        for fn in fns:\n            value = fn(value)\n        return value\n    return run\n\ntax = partial(apply_rate, rate=0.2)\n",
+  "validation": {
+    "testCode": "def test_validator():\n    \"\"\"make_validator\"\"\"\n    v = make_validator(3, 5)\n    assert [v(\"ab\"), v(\"abc\"), v(\"abcde\"), v(\"abcdef\")] == [False, True, True, False]\n\ndef test_compose():\n    \"\"\"compose\"\"\"\n    assert compose(str.strip, str.upper)(\" hi \") == \"HI\" and compose()(5) == 5\n    assert compose(lambda x: x + 1, lambda x: x * 10)(2) == 30\n\ndef test_tax():\n    \"\"\"tax\"\"\"\n    from functools import partial as _p\n    assert isinstance(tax, _p) and tax(50) == 10.0\n"
+  },
+  "review": [
+    {
+      "id": "partial-practice-1",
+      "prompt": "What does partial(f, x=1) return?",
+      "options": [
+        "The result of f",
+        "A new function with x already filled in",
+        "A copy of f",
+        "An error"
+      ],
+      "answer": 1,
+      "explanation": "Pre-filled arguments."
+    },
+    {
+      "id": "partial-practice-2",
+      "prompt": "What does this print?",
+      "code": "def make(n):\n    return lambda x: x * n\ntriple = make(3)\nprint(triple(4))",
+      "options": [
+        "7",
+        "12",
+        "34",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "The lambda remembers n = 3.",
+      "checkOutput": true
+    }
+  ]
+}

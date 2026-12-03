@@ -1,0 +1,54 @@
+{
+  "id": "chained-comparisons",
+  "moduleId": "decisions-deep",
+  "order": 23,
+  "title": "Chained Comparisons",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Comparisons that read like maths\n\nPython lets you chain comparisons:\n\n```python\nif 0 <= score <= 100:\n    print(\"valid\")\n```\n\n`a < b < c` means `a < b and b < c`, and `b` is only worked out once.\n\nYou can chain `==` too: `a == b == c` is true when all three are equal.\n",
+  "taskDescription": "Use chained comparisons:\n\n1. `in_range(x, lo, hi)` returns `True` when `lo <= x <= hi`\n2. `ascending(a, b, c)` returns `True` when `a < b < c`\n3. `grade(score)` returns `\"A\"` for 70 to 100, `\"B\"` for 60 to 69, `\"C\"` for 50 to 59, `\"F\"` for 0 to 49, and `\"invalid\"` otherwise\n",
+  "checklist": [
+    "in_range",
+    "ascending",
+    "grade"
+  ],
+  "starterCode": "def in_range(x, lo, hi):\n    pass\n\ndef ascending(a, b, c):\n    pass\n\ndef grade(score):\n    pass\n",
+  "hints": [
+    "`return lo <= x <= hi`",
+    "`if 70 <= score <= 100: return \"A\"`"
+  ],
+  "solutionCode": "def in_range(x, lo, hi):\n    return lo <= x <= hi\n\ndef ascending(a, b, c):\n    return a < b < c\n\ndef grade(score):\n    if 70 <= score <= 100:\n        return \"A\"\n    if 60 <= score < 70:\n        return \"B\"\n    if 50 <= score < 60:\n        return \"C\"\n    if 0 <= score < 50:\n        return \"F\"\n    return \"invalid\"\n",
+  "validation": {
+    "testCode": "def test_in_range():\n    \"\"\"in_range\"\"\"\n    assert in_range(5, 1, 10) and in_range(10, 1, 10) and not in_range(11, 1, 10)\n\ndef test_ascending():\n    \"\"\"ascending\"\"\"\n    assert ascending(1, 2, 3) and not ascending(1, 3, 2) and not ascending(1, 1, 2)\n\ndef test_grade():\n    \"\"\"grade\"\"\"\n    assert [grade(s) for s in (100, 70, 69, 55, 0, 101, -1)] == [\"A\", \"A\", \"B\", \"C\", \"F\", \"invalid\", \"invalid\"]\n    import re\n    assert re.search(r\"\\d+\\s*<=\\s*\\w+\\s*<=?\\s*\\d+\", CODE), \"Use chained comparisons like 70 <= score <= 100.\"\n"
+  },
+  "review": [
+    {
+      "id": "chained-comparisons-1",
+      "prompt": "What does this print?",
+      "code": "print(1 < 3 > 2)",
+      "options": [
+        "True",
+        "False",
+        "Error",
+        "None"
+      ],
+      "answer": 0,
+      "explanation": "1 < 3 and 3 > 2.",
+      "checkOutput": true
+    },
+    {
+      "id": "chained-comparisons-2",
+      "prompt": "What does this print?",
+      "code": "x = 5\nprint(1 < x < 4)",
+      "options": [
+        "True",
+        "False",
+        "Error",
+        "4"
+      ],
+      "answer": 1,
+      "explanation": "5 < 4 is false.",
+      "checkOutput": true
+    }
+  ]
+}

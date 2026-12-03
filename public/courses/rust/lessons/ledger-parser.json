@@ -1,0 +1,52 @@
+{
+  "id": "ledger-parser",
+  "moduleId": "rust-capstone",
+  "order": 77,
+  "title": "Capstone 2: Parsing Commands",
+  "xpReward": 40,
+  "estimatedMinutes": 25,
+  "theoryMarkdown": "# Text to transactions\n\nThe ledger accepts commands like:\n\n```\nopen alice\ndeposit alice 120.50\nwithdraw bob 40\ntransfer alice bob 20.25\n```\n\nAmounts are pounds, optionally with exactly two decimal places, converted to pence. Slice patterns on the split words make the parser short and readable:\n\n```rust\nmatch parts.as_slice() {\n    [\"open\", name] => ...,\n    [\"transfer\", from, to, amount] => ...,\n    _ => ...,\n}\n```\n",
+  "taskDescription": "Add (your ledger code is included):\n\n1. `fn parse_amount(s: &str) -> Result<u64, String>`: `\"120.50\"` → 12050, `\"40\"` → 4000; anything else (like `\"1.5\"`, `\"abc\"`, `\"-3\"`) → `Err(\"bad amount: <s>\")`\n2. `fn parse_tx(line: &str) -> Result<Tx, String>` using slice patterns. Errors: `\"empty line\"`, `\"unknown command: <word>\"` (wrong argument counts count as unknown commands too), and amount errors from `parse_amount` via `?`.\n",
+  "checklist": [
+    "parse_amount",
+    "Amount errors",
+    "parse_tx",
+    "Command errors"
+  ],
+  "starterCode": "use std::collections::BTreeMap;\nuse std::fmt;\n\n#[derive(Debug, Clone, PartialEq)]\nenum LedgerError {\n    NoAccount(String),\n    Exists(String),\n    Insufficient { name: String, balance: u64, needed: u64 },\n    Zero,\n}\n\nimpl fmt::Display for LedgerError {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        match self {\n            LedgerError::NoAccount(n) => write!(f, \"no account named {}\", n),\n            LedgerError::Exists(n) => write!(f, \"account {} already exists\", n),\n            LedgerError::Insufficient { name, balance, needed } => write!(f, \"{} has {} but needs {}\", name, balance, needed),\n            LedgerError::Zero => write!(f, \"amount must be positive\"),\n        }\n    }\n}\n\n#[derive(Debug, Clone, PartialEq)]\nenum Tx {\n    Open(String),\n    Deposit(String, u64),\n    Withdraw(String, u64),\n    Transfer(String, String, u64),\n}\n\n#[derive(Default)]\nstruct Ledger {\n    balances: BTreeMap<String, u64>,\n    history: Vec<Tx>,\n}\n\nimpl Ledger {\n    fn balance(&self, name: &str) -> Result<u64, LedgerError> {\n        self.balances.get(name).copied().ok_or_else(|| LedgerError::NoAccount(name.to_string()))\n    }\n\n    fn apply(&mut self, tx: Tx) -> Result<(), LedgerError> {\n        match &tx {\n            Tx::Open(name) => {\n                if self.balances.contains_key(name) {\n                    return Err(LedgerError::Exists(name.clone()));\n                }\n                self.balances.insert(name.clone(), 0);\n            }\n            Tx::Deposit(name, amount) => {\n                if *amount == 0 {\n                    return Err(LedgerError::Zero);\n                }\n                let bal = self.balance(name)?;\n                self.balances.insert(name.clone(), bal + amount);\n            }\n            Tx::Withdraw(name, amount) => {\n                if *amount == 0 {\n                    return Err(LedgerError::Zero);\n                }\n                let bal = self.balance(name)?;\n                if bal < *amount {\n                    return Err(LedgerError::Insufficient { name: name.clone(), balance: bal, needed: *amount });\n                }\n                self.balances.insert(name.clone(), bal - amount);\n            }\n            Tx::Transfer(from, to, amount) => {\n                if *amount == 0 {\n                    return Err(LedgerError::Zero);\n                }\n                let from_bal = self.balance(from)?;\n                let to_bal = self.balance(to)?;\n                if from_bal < *amount {\n                    return Err(LedgerError::Insufficient { name: from.clone(), balance: from_bal, needed: *amount });\n                }\n                self.balances.insert(from.clone(), from_bal - amount);\n                let to_bal = if from == to { from_bal - amount } else { to_bal };\n                self.balances.insert(to.clone(), to_bal + amount);\n            }\n        }\n        self.history.push(tx);\n        Ok(())\n    }\n}\n",
+  "hints": [
+    "parse_amount: `match s.split_once('.') { Some((p, d)) if d.len() == 2 => ..., Some(_) => return Err(...), None => (s, \"00\") }`"
+  ],
+  "solutionCode": "use std::collections::BTreeMap;\nuse std::fmt;\n\n#[derive(Debug, Clone, PartialEq)]\nenum LedgerError {\n    NoAccount(String),\n    Exists(String),\n    Insufficient { name: String, balance: u64, needed: u64 },\n    Zero,\n}\n\nimpl fmt::Display for LedgerError {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        match self {\n            LedgerError::NoAccount(n) => write!(f, \"no account named {}\", n),\n            LedgerError::Exists(n) => write!(f, \"account {} already exists\", n),\n            LedgerError::Insufficient { name, balance, needed } => write!(f, \"{} has {} but needs {}\", name, balance, needed),\n            LedgerError::Zero => write!(f, \"amount must be positive\"),\n        }\n    }\n}\n\n#[derive(Debug, Clone, PartialEq)]\nenum Tx {\n    Open(String),\n    Deposit(String, u64),\n    Withdraw(String, u64),\n    Transfer(String, String, u64),\n}\n\n#[derive(Default)]\nstruct Ledger {\n    balances: BTreeMap<String, u64>,\n    history: Vec<Tx>,\n}\n\nimpl Ledger {\n    fn balance(&self, name: &str) -> Result<u64, LedgerError> {\n        self.balances.get(name).copied().ok_or_else(|| LedgerError::NoAccount(name.to_string()))\n    }\n\n    fn apply(&mut self, tx: Tx) -> Result<(), LedgerError> {\n        match &tx {\n            Tx::Open(name) => {\n                if self.balances.contains_key(name) {\n                    return Err(LedgerError::Exists(name.clone()));\n                }\n                self.balances.insert(name.clone(), 0);\n            }\n            Tx::Deposit(name, amount) => {\n                if *amount == 0 {\n                    return Err(LedgerError::Zero);\n                }\n                let bal = self.balance(name)?;\n                self.balances.insert(name.clone(), bal + amount);\n            }\n            Tx::Withdraw(name, amount) => {\n                if *amount == 0 {\n                    return Err(LedgerError::Zero);\n                }\n                let bal = self.balance(name)?;\n                if bal < *amount {\n                    return Err(LedgerError::Insufficient { name: name.clone(), balance: bal, needed: *amount });\n                }\n                self.balances.insert(name.clone(), bal - amount);\n            }\n            Tx::Transfer(from, to, amount) => {\n                if *amount == 0 {\n                    return Err(LedgerError::Zero);\n                }\n                let from_bal = self.balance(from)?;\n                let to_bal = self.balance(to)?;\n                if from_bal < *amount {\n                    return Err(LedgerError::Insufficient { name: from.clone(), balance: from_bal, needed: *amount });\n                }\n                self.balances.insert(from.clone(), from_bal - amount);\n                let to_bal = if from == to { from_bal - amount } else { to_bal };\n                self.balances.insert(to.clone(), to_bal + amount);\n            }\n        }\n        self.history.push(tx);\n        Ok(())\n    }\n}\nfn parse_amount(s: &str) -> Result<u64, String> {\n    let (pounds, pence) = match s.split_once('.') {\n        Some((p, d)) if d.len() == 2 => (p, d),\n        Some(_) => return Err(format!(\"bad amount: {}\", s)),\n        None => (s, \"00\"),\n    };\n    let p: u64 = pounds.parse().map_err(|_| format!(\"bad amount: {}\", s))?;\n    let d: u64 = pence.parse().map_err(|_| format!(\"bad amount: {}\", s))?;\n    Ok(p * 100 + d)\n}\n\nfn parse_tx(line: &str) -> Result<Tx, String> {\n    let parts: Vec<&str> = line.split_whitespace().collect();\n    match parts.as_slice() {\n        [\"open\", name] => Ok(Tx::Open(name.to_string())),\n        [\"deposit\", name, amount] => Ok(Tx::Deposit(name.to_string(), parse_amount(amount)?)),\n        [\"withdraw\", name, amount] => Ok(Tx::Withdraw(name.to_string(), parse_amount(amount)?)),\n        [\"transfer\", from, to, amount] => Ok(Tx::Transfer(from.to_string(), to.to_string(), parse_amount(amount)?)),\n        [] => Err(\"empty line\".to_string()),\n        [cmd, ..] => Err(format!(\"unknown command: {}\", cmd)),\n    }\n}\n",
+  "validation": {
+    "testCode": "fn s(x: &str) -> String { x.to_string() }\ncheck!(\"parse_amount\", { eq!(parse_amount(\"120.50\"), Ok(12050)); eq!(parse_amount(\"40\"), Ok(4000)); eq!(parse_amount(\"0.07\"), Ok(7)); });\ncheck!(\"Amount errors\", { eq!(parse_amount(\"1.5\"), Err(s(\"bad amount: 1.5\"))); eq!(parse_amount(\"abc\"), Err(s(\"bad amount: abc\"))); eq!(parse_amount(\"-3\"), Err(s(\"bad amount: -3\"))); });\ncheck!(\"parse_tx\", { eq!(parse_tx(\"open alice\"), Ok(Tx::Open(s(\"alice\")))); eq!(parse_tx(\"transfer a b 20.25\"), Ok(Tx::Transfer(s(\"a\"), s(\"b\"), 2025))); eq!(parse_tx(\"  deposit bob 40 \"), Ok(Tx::Deposit(s(\"bob\"), 4000))); });\ncheck!(\"Command errors\", { eq!(parse_tx(\"\"), Err(s(\"empty line\"))); eq!(parse_tx(\"fly away\"), Err(s(\"unknown command: fly\"))); eq!(parse_tx(\"open\"), Err(s(\"unknown command: open\"))); eq!(parse_tx(\"withdraw bob lots\"), Err(s(\"bad amount: lots\"))); });\n"
+  },
+  "review": [
+    {
+      "id": "ledger-parser-1",
+      "prompt": "What does this print?",
+      "code": "let parts = [\"move\", \"3\"];\nlet r = match parts.as_slice() { [\"move\", n] => n.parse::<i32>().unwrap_or(0), _ => -1 };\nprintln!(\"{r}\");",
+      "options": [
+        "3",
+        "-1",
+        "0",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The slice pattern matches and binds n.",
+      "checkOutput": true
+    },
+    {
+      "id": "ledger-parser-2",
+      "prompt": "Why parse into a Tx enum instead of executing commands directly?",
+      "options": [
+        "Speed",
+        "Parsing and executing can be tested separately, and Tx values can be stored as history",
+        "Enums are required",
+        "It uses less memory"
+      ],
+      "answer": 1,
+      "explanation": "Separate concerns."
+    }
+  ]
+}

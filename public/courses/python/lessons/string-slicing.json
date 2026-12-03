@@ -1,0 +1,71 @@
+{
+  "id": "string-slicing",
+  "moduleId": "types-strings",
+  "order": 8,
+  "title": "String Slicing & Methods",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Working with text\n\nEach character in a string has a position, starting at **0**:\n\n```python\nword = \"Python\"\nword[0]     # \"P\"\nword[-1]    # \"n\"  (negative counts from the end)\nword[0:3]   # \"Pyt\" (start up to, not including, 3)\nword[2:]    # \"thon\"\nword[::-1]  # \"nohtyP\" (reversed)\nlen(word)   # 6\n```\n\n## Methods\n\nStrings come with built-in **methods**, called with a dot:\n\n```python\n\" hi \".strip()          # \"hi\"\n\"hi\".upper()            # \"HI\"\n\"A-B-C\".replace(\"-\", \"\")  # \"ABC\"\n\"Ada Lovelace\".split()  # [\"Ada\", \"Lovelace\"]\n```\n\nMethods return a **new** string; the original is unchanged.\n",
+  "taskDescription": "`raw = \"   ada lovelace   \"` has messy spacing and casing. Create:\n\n1. `clean`: `raw` with the spaces trimmed from both ends\n2. `title_name`: `clean` in Title Case (`\"Ada Lovelace\"`)\n3. `initials`: the first letter of each word, uppercase: `\"AL\"`\n4. `backwards`: `clean` reversed\n5. `length`: the number of characters in `clean`\n",
+  "checklist": [
+    "`clean` is trimmed",
+    "`title_name` is `Ada Lovelace`",
+    "`initials` is `AL`",
+    "`backwards` is reversed",
+    "`length` uses `len()`"
+  ],
+  "starterCode": "raw = \"   ada lovelace   \"\n\n# Build clean, title_name, initials, backwards and length\n",
+  "hints": [
+    "`clean = raw.strip()` and `title_name = clean.title()`.",
+    "`clean.split()` gives you a list of the two words; take `[0]` of each.",
+    "`backwards = clean[::-1]` and `length = len(clean)`."
+  ],
+  "solutionCode": "raw = \"   ada lovelace   \"\n\nclean = raw.strip()\ntitle_name = clean.title()\nfirst, last = clean.split()\ninitials = (first[0] + last[0]).upper()\nbackwards = clean[::-1]\nlength = len(clean)\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "[\\\"']AL[\\\"']",
+        "message": "Build initials from the string rather than typing \"AL\"."
+      },
+      {
+        "pattern": "[\\\"']ecalevol ada[\\\"']",
+        "message": "Reverse the string with slicing rather than typing it."
+      },
+      {
+        "pattern": "[\\\"']Ada Lovelace[\\\"']",
+        "message": "Use a string method to create title_name."
+      }
+    ],
+    "testCode": "def test_clean():\n    \"\"\"clean has no outer spaces\"\"\"\n    assert clean == \"ada lovelace\", f\"clean should be 'ada lovelace', got {clean!r}.\"\n\ndef test_title():\n    \"\"\"title_name is Title Case\"\"\"\n    assert title_name == \"Ada Lovelace\", f\"Got {title_name!r}.\"\n\ndef test_initials():\n    \"\"\"initials is AL\"\"\"\n    assert initials == \"AL\", f\"Got {initials!r}.\"\n\ndef test_backwards():\n    \"\"\"backwards is reversed\"\"\"\n    assert backwards == \"ecalevol ada\", f\"Got {backwards!r}.\"\n\ndef test_length():\n    \"\"\"length is 12\"\"\"\n    assert length == 12, f\"length should be 12, got {length!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "string-slicing-1",
+      "prompt": "What does this print?",
+      "code": "word = \"Python\"\nprint(word[1:4])",
+      "options": [
+        "Pyt",
+        "yth",
+        "ytho",
+        "Pyth"
+      ],
+      "answer": 1,
+      "explanation": "Slices start at the first index and stop before the second.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-slicing-2",
+      "prompt": "What does this print?",
+      "code": "print(\"  hi  \".strip().upper())",
+      "options": [
+        "  HI  ",
+        "HI",
+        "hi",
+        "Hi"
+      ],
+      "answer": 1,
+      "explanation": "strip() removes outer spaces, then upper() capitalises.",
+      "checkOutput": true
+    }
+  ]
+}

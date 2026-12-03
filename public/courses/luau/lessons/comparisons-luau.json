@@ -1,0 +1,52 @@
+{
+  "id": "comparisons-luau",
+  "moduleId": "luau-logic",
+  "order": 11,
+  "title": "Comparisons",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Comparing values\n\n| Operator | Meaning |\n|---|---|\n| `==` | equal |\n| `~=` | **not** equal (not `!=`!) |\n| `<` `>` `<=` `>=` | less / greater |\n\n```lua\nprint(5 == 5)        --> true\nprint(5 == \"5\")      --> false   (different types are never equal)\nprint(\"a\" < \"b\")     --> true    (strings compare alphabetically)\nprint({} == {})      --> false   (two different tables)\n```\n\nComparing a number with a string using `<` throws an error, so convert first with `tonumber`.\n",
+  "taskDescription": "Write `compareGuess(guess, secret)`. It returns `\"Correct!\"`, `\"Too low\"` or `\"Too high\"`. `guess` might be a **string** like `\"7\"`, so convert it with `tonumber`. If it isn't a number at all, return `\"Not a number\"`.\n",
+  "checklist": [
+    "Correct",
+    "Too low / too high",
+    "String guesses",
+    "Not a number"
+  ],
+  "starterCode": "local function compareGuess(guess, secret)\n\nend\n",
+  "hints": [
+    "`local n = tonumber(guess)` then `if n == nil then return \"Not a number\" end`."
+  ],
+  "solutionCode": "local function compareGuess(guess, secret)\n  local n = tonumber(guess)\n  if n == nil then\n    return \"Not a number\"\n  elseif n == secret then\n    return \"Correct!\"\n  elseif n < secret then\n    return \"Too low\"\n  else\n    return \"Too high\"\n  end\nend\n",
+  "validation": {
+    "testCode": "test(\"Numbers\", function() eq(compareGuess(7, 7), \"Correct!\"); eq(compareGuess(3, 7), \"Too low\"); eq(compareGuess(9, 7), \"Too high\") end)\ntest(\"Strings\", function() eq(compareGuess(\"7\", 7), \"Correct!\"); eq(compareGuess(\"10\", 7), \"Too high\") end)\ntest(\"Not a number\", function() eq(compareGuess(\"seven\", 7), \"Not a number\") end)\n"
+  },
+  "review": [
+    {
+      "id": "comparisons-luau-1",
+      "prompt": "What does this print?",
+      "code": "print(5 ~= 6, 5 == \"5\", \"apple\" < \"banana\")",
+      "options": [
+        "true\tfalse\ttrue",
+        "false\ttrue\ttrue",
+        "true\ttrue\ttrue",
+        "true\tfalse\tfalse"
+      ],
+      "answer": 0,
+      "explanation": "~= is not-equal; different types are never equal.",
+      "checkOutput": true
+    },
+    {
+      "id": "comparisons-luau-2",
+      "prompt": "How do you write \"not equal\" in Luau?",
+      "options": [
+        "!=",
+        "~=",
+        "<>",
+        "=/="
+      ],
+      "answer": 1,
+      "explanation": "Luau uses ~=."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "pseudo-classes",
+  "moduleId": "css-advanced",
+  "order": 47,
+  "title": "Pseudo-classes & States",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Styling states\n\n**Pseudo-classes** (with one colon) match elements in a particular state or position:\n\n```css\na:hover { color: crimson; }            /* the mouse is over it */\nbutton:focus-visible { outline: 3px solid gold; }   /* keyboard focus */\nbutton:active { transform: scale(0.98); }\ninput:disabled { opacity: 0.5; }\ninput:invalid { border-color: red; }\ninput:checked + label { font-weight: bold; }\n\nli:first-child { font-weight: bold; }\nli:last-child { border: none; }\nli:nth-child(odd) { background: #f5f5f5; }      /* zebra stripes */\nli:nth-child(3n) { color: blue; }               /* every 3rd */\np:not(.intro) { font-size: 0.9rem; }\n```\n\nNever remove focus outlines without a replacement: keyboard users need to see where they are.\n",
+  "taskDescription": "1. Odd rows in `.table tbody tr` get a `#f3f4f6` background (zebra stripes)\n2. The first `li` in `.steps` is bold (`700`), and the last has no bottom border (`border-bottom: none`) while the others have `1px solid #ddd`\n3. `.btn:focus-visible` has a `3px solid gold` outline\n4. Every `li` in `.steps` that **isn't** `.done` is `crimson`\n5. A checked checkbox makes the label right after it get `text-decoration: line-through`\n",
+  "checklist": [
+    "Zebra stripes",
+    "first-child / last-child",
+    "focus-visible",
+    ":not()",
+    ":checked + label"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>States</title>\n  </head>\n  <body>\n    <table class=\"table\"><tbody>\n      <tr><td>One</td></tr><tr><td>Two</td></tr><tr><td>Three</td></tr><tr><td>Four</td></tr>\n    </tbody></table>\n    <ul class=\"steps\"><li class=\"done\">Plan</li><li>Build</li><li>Test</li></ul>\n    <button class=\"btn\">Focus me</button>\n    <input type=\"checkbox\" id=\"t1\" checked><label for=\"t1\">Buy milk</label>\n    <input type=\"checkbox\" id=\"t2\"><label for=\"t2\">Walk dog</label>\n  </body>\n</html>\n",
+  "hints": [
+    "`.table tbody tr:nth-child(odd) { background: #f3f4f6; }`",
+    "`.steps li:not(.done) { color: crimson; }`",
+    "`input:checked + label { text-decoration: line-through; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>States</title>\n    <style>\n      .table tbody tr:nth-child(odd) {\n        background: #f3f4f6;\n      }\n\n      .steps li {\n        border-bottom: 1px solid #ddd;\n      }\n\n      .steps li:first-child {\n        font-weight: 700;\n      }\n\n      .steps li:last-child {\n        border-bottom: none;\n      }\n\n      .btn:focus-visible {\n        outline: 3px solid gold;\n      }\n\n      .steps li:not(.done) {\n        color: crimson;\n      }\n\n      input:checked + label {\n        text-decoration: line-through;\n      }\n    </style>\n  </head>\n  <body>\n    <table class=\"table\"><tbody>\n      <tr><td>One</td></tr><tr><td>Two</td></tr><tr><td>Three</td></tr><tr><td>Four</td></tr>\n    </tbody></table>\n    <ul class=\"steps\"><li class=\"done\">Plan</li><li>Build</li><li>Test</li></ul>\n    <button class=\"btn\">Focus me</button>\n    <input type=\"checkbox\" id=\"t1\" checked><label for=\"t1\">Buy milk</label>\n    <input type=\"checkbox\" id=\"t2\"><label for=\"t2\">Walk dog</label>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Zebra\", () => { const rows = $$(\".table tr\"); eq(css(rows[0], \"background-color\"), rgb(\"#f3f4f6\")); eq(css(rows[1], \"background-color\"), \"rgba(0, 0, 0, 0)\"); eq(css(rows[2], \"background-color\"), rgb(\"#f3f4f6\")); });\ntest(\"First and last\", () => { const li = $$(\".steps li\"); eq(css(li[0], \"font-weight\"), \"700\"); eq(css(li[1], \"font-weight\"), \"400\"); eq(css(li[0], \"border-bottom-style\"), \"solid\"); eq(css(li[2], \"border-bottom-style\"), \"none\"); });\ntest(\"focus-visible\", () => assert(rules().some((r) => /\\.btn:focus-visible/.test(r.selector) && r.style.outlineWidth === \"3px\" && r.style.outlineStyle === \"solid\" && r.style.outlineColor === \"gold\"), \"Add .btn:focus-visible { outline: 3px solid gold; }.\"));\ntest(\":not\", () => { const li = $$(\".steps li\"); assert(css(li[0], \"color\") !== rgb(\"crimson\"), \"Done items stay normal.\"); eq(css(li[1], \"color\"), rgb(\"crimson\")); });\ntest(\"Checked\", () => { eq(css(\"label[for=t1]\", \"text-decoration-line\"), \"line-through\"); eq(css(\"label[for=t2]\", \"text-decoration-line\"), \"none\"); });\n"
+  },
+  "review": [
+    {
+      "id": "pseudo-classes-1",
+      "prompt": "What does li:nth-child(2n) select?",
+      "options": [
+        "The 2nd item",
+        "Every even item",
+        "Every odd item",
+        "The last 2"
+      ],
+      "answer": 1,
+      "explanation": "2n = 2, 4, 6…"
+    },
+    {
+      "id": "pseudo-classes-2",
+      "prompt": "Why prefer :focus-visible over :focus for outlines?",
+      "options": [
+        "It's newer",
+        "It shows for keyboard focus without flashing on mouse clicks",
+        "It's faster",
+        "It works on images"
+      ],
+      "answer": 1,
+      "explanation": "Browsers show focus-visible when it's helpful."
+    }
+  ]
+}

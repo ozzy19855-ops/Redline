@@ -1,0 +1,55 @@
+{
+  "id": "return-and-scope",
+  "moduleId": "functions",
+  "order": 52,
+  "title": "return vs print & Scope",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Giving values back\n\n`print()` **shows** a value to a human. `return` **hands** a value back to the code that called the function so it can be used:\n\n```python\ndef shout_print(word):\n    print(word.upper())\n\ndef shout_return(word):\n    return word.upper()\n\nx = shout_print(\"hi\")    # shows HI, but x is None\ny = shout_return(\"hi\")   # y is \"HI\"\n```\n\nA function stops as soon as it hits `return`. A function with no `return` gives back `None`.\n\n## Scope\n\nVariables created inside a function are **local**, they disappear when the function ends and can't be seen outside:\n\n```python\ndef make_total():\n    total = 10\n\nmake_total()\nprint(total)   # NameError\n```\n\nInstead of reaching outside, pass values **in** as arguments and send results **out** with `return`.\n",
+  "taskDescription": "The starter functions `print` their results, so the rest of the program can't use them. Fix them so they **return** instead and print nothing:\n\n1. `add_vat(price, rate=0.2)`: returns the price plus VAT, rounded to 2 decimal places\n2. `double_all(numbers)`: returns a **new** list with every number doubled (leave the original list unchanged)\n",
+  "checklist": [
+    "`add_vat` returns instead of printing",
+    "`double_all` returns a new list",
+    "Neither function prints"
+  ],
+  "starterCode": "def add_vat(price, rate=0.2):\n    print(round(price * (1 + rate), 2))\n\n\ndef double_all(numbers):\n    for i in range(len(numbers)):\n        numbers[i] = numbers[i] * 2\n    print(numbers)\n",
+  "hints": [
+    "Swap `print(...)` for `return ...` in `add_vat`.",
+    "In `double_all`, start with `result = []` and `append` each doubled number.",
+    "Finish with `return result`, don't modify `numbers` itself."
+  ],
+  "solutionCode": "def add_vat(price, rate=0.2):\n    return round(price * (1 + rate), 2)\n\n\ndef double_all(numbers):\n    result = []\n    for n in numbers:\n        result.append(n * 2)\n    return result\n",
+  "validation": {
+    "testCode": "def test_vat_returns():\n    \"\"\"add_vat returns the value\"\"\"\n    value, printed = capture(add_vat, 10)\n    assert value == 12.0, f\"add_vat(10) should return 12.0, got {value!r}.\"\n    assert printed == \"\", \"add_vat should not print anything.\"\n\ndef test_vat_rate():\n    \"\"\"add_vat respects a custom rate\"\"\"\n    assert add_vat(19.99, 0.05) == 20.99, f\"add_vat(19.99, 0.05) returned {add_vat(19.99, 0.05)!r}.\"\n\ndef test_double_all():\n    \"\"\"double_all returns a doubled list\"\"\"\n    original = [1, 2, 3]\n    value, printed = capture(double_all, original)\n    assert value == [2, 4, 6], f\"double_all([1, 2, 3]) returned {value!r}.\"\n    assert printed == \"\", \"double_all should not print anything.\"\n\ndef test_original_unchanged():\n    \"\"\"The original list is untouched\"\"\"\n    original = [5, 6]\n    double_all(original)\n    assert original == [5, 6], \"Build a new list instead of changing the one passed in.\"\n"
+  },
+  "review": [
+    {
+      "id": "return-and-scope-1",
+      "prompt": "What does this print?",
+      "code": "def f():\n    print(\"hi\")\nx = f()\nprint(x)",
+      "options": [
+        "hi\nhi",
+        "hi\nNone",
+        "None",
+        "hi"
+      ],
+      "answer": 1,
+      "explanation": "f prints hi but returns nothing, so x is None.",
+      "checkOutput": true
+    },
+    {
+      "id": "return-and-scope-2",
+      "prompt": "What does this print?",
+      "code": "total = 1\ndef add():\n    total = 5\nadd()\nprint(total)",
+      "options": [
+        "5",
+        "1",
+        "6",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "The total inside add is a separate local variable.",
+      "checkOutput": true
+    }
+  ]
+}

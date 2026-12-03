@@ -1,0 +1,50 @@
+{
+  "id": "joining-data",
+  "moduleId": "data-processing",
+  "order": 135,
+  "title": "Joining Two Datasets",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Matching records\n\nOften data comes in two pieces: orders and customers, scores and students. To combine them, build a **lookup dict** from one side, then walk the other:\n\n```python\ncustomers = {c[\"id\"]: c for c in customer_rows}\nfor order in orders:\n    customer = customers.get(order[\"customer_id\"])\n```\n\nThat's fast (one dict lookup per order) and it's exactly what a database JOIN does. Decide what happens to records with **no match**: skip them, or keep them with blanks.\n",
+  "taskDescription": "1. `join(orders, customers)` returns a list of dicts with `order_id`, `name` and `amount`, skipping orders whose customer doesn't exist (an \"inner join\")\n2. `left_join(orders, customers)` keeps every order, using `\"unknown\"` for missing names\n3. `customers_without_orders(orders, customers)` returns the names of customers who never ordered, sorted\n",
+  "checklist": [
+    "join",
+    "left_join",
+    "customers_without_orders"
+  ],
+  "starterCode": "def join(orders, customers):\n    pass\n",
+  "hints": [
+    "`by_id = {c[\"id\"]: c[\"name\"] for c in customers}`",
+    "`ordered = {o[\"customer_id\"] for o in orders}`"
+  ],
+  "solutionCode": "def join(orders, customers):\n    by_id = {c[\"id\"]: c[\"name\"] for c in customers}\n    return [{\"order_id\": o[\"id\"], \"name\": by_id[o[\"customer_id\"]], \"amount\": o[\"amount\"]} for o in orders if o[\"customer_id\"] in by_id]\n\ndef left_join(orders, customers):\n    by_id = {c[\"id\"]: c[\"name\"] for c in customers}\n    return [{\"order_id\": o[\"id\"], \"name\": by_id.get(o[\"customer_id\"], \"unknown\"), \"amount\": o[\"amount\"]} for o in orders]\n\ndef customers_without_orders(orders, customers):\n    ordered = {o[\"customer_id\"] for o in orders}\n    return sorted(c[\"name\"] for c in customers if c[\"id\"] not in ordered)\n",
+  "validation": {
+    "testCode": "CUSTOMERS = [{\"id\": 1, \"name\": \"Ada\"}, {\"id\": 2, \"name\": \"Bo\"}, {\"id\": 3, \"name\": \"Cy\"}]\nORDERS = [{\"id\": 10, \"customer_id\": 1, \"amount\": 5}, {\"id\": 11, \"customer_id\": 9, \"amount\": 7}, {\"id\": 12, \"customer_id\": 1, \"amount\": 2}, {\"id\": 13, \"customer_id\": 2, \"amount\": 4}]\n\ndef test_join():\n    \"\"\"join\"\"\"\n    assert [r[\"order_id\"] for r in join(ORDERS, CUSTOMERS)] == [10, 12, 13] and join(ORDERS, CUSTOMERS)[2] == {\"order_id\": 13, \"name\": \"Bo\", \"amount\": 4}\n\ndef test_left_join():\n    \"\"\"left_join\"\"\"\n    assert [r[\"name\"] for r in left_join(ORDERS, CUSTOMERS)] == [\"Ada\", \"unknown\", \"Ada\", \"Bo\"]\n\ndef test_without():\n    \"\"\"customers_without_orders\"\"\"\n    assert customers_without_orders(ORDERS, CUSTOMERS) == [\"Cy\"]\n"
+  },
+  "review": [
+    {
+      "id": "joining-data-1",
+      "prompt": "Why build a dict from one side before joining?",
+      "options": [
+        "Sorting",
+        "Each lookup is instant instead of searching a list",
+        "Dicts are required",
+        "To remove duplicates"
+      ],
+      "answer": 1,
+      "explanation": "O(1) lookups."
+    },
+    {
+      "id": "joining-data-2",
+      "prompt": "What does a 'left join' keep?",
+      "options": [
+        "Only matches",
+        "Every row from the left side, matched or not",
+        "Every row from both sides",
+        "Only unmatched rows"
+      ],
+      "answer": 1,
+      "explanation": "Unmatched left rows get blanks."
+    }
+  ]
+}

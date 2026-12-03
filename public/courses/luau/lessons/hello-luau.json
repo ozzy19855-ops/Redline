@@ -1,0 +1,51 @@
+{
+  "id": "hello-luau",
+  "moduleId": "luau-foundations",
+  "order": 1,
+  "title": "Hello, Luau",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# Your first Luau program\n\n**Luau** is the language Roblox games are written in. It's a fast, safe, typed version of Lua.\n\n```lua\nprint(\"Hello!\")\nprint(42)\nprint(\"Score:\", 10)     -- values separated by commas are joined with a tab\n```\n\n- Text goes in quotes: `\"double\"` or `'single'`.\n- Every `print` starts a new line.\n- Luau is **case-sensitive**: `Print` isn't `print`.\n- There are no semicolons. Each statement just goes on its own line.\n\nIn Roblox, `print` output shows up in the **Output** window. Here, it's the Console.\n",
+  "taskDescription": "Print exactly:\n\n```\nHello, World!\nI am learning Luau\n```\n",
+  "checklist": [
+    "Print Hello, World!",
+    "Print the second line"
+  ],
+  "starterCode": "-- Write your code below\n",
+  "hints": [
+    "`print(\"Hello, World!\")`"
+  ],
+  "solutionCode": "print(\"Hello, World!\")\nprint(\"I am learning Luau\")\n",
+  "validation": {
+    "testCode": "test(\"Uses print\", function() expect(string.find(SOURCE, \"print(\", 1, true), \"Use print().\") end)\n",
+    "expectedStdout": "Hello, World!\nI am learning Luau\n"
+  },
+  "review": [
+    {
+      "id": "hello-luau-1",
+      "prompt": "What does this print?",
+      "code": "print(\"Level\", 3)",
+      "options": [
+        "Level\t3",
+        "Level3",
+        "Level, 3",
+        "Level 3"
+      ],
+      "answer": 0,
+      "explanation": "print separates its values with a tab character.",
+      "checkOutput": true
+    },
+    {
+      "id": "hello-luau-2",
+      "prompt": "Which line prints Hi?",
+      "options": [
+        "print(Hi)",
+        "print(\"Hi\")",
+        "Print(\"Hi\")",
+        "console.log(\"Hi\")"
+      ],
+      "answer": 1,
+      "explanation": "Text needs quotes, and the function is lower-case print."
+    }
+  ]
+}

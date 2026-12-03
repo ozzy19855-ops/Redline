@@ -1,0 +1,56 @@
+{
+  "id": "default-rest-params",
+  "moduleId": "js-functions-deep",
+  "order": 46,
+  "title": "Default & Rest Parameters",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Flexible arguments\n\n**Default parameters** fill in missing arguments:\n\n```js\nfunction greet(name = \"friend\", punctuation = \"!\") {\n  return `Hi ${name}${punctuation}`;\n}\ngreet();              // \"Hi friend!\"\ngreet(undefined, \"?\") // \"Hi friend?\"  (undefined triggers the default, null doesn't)\n```\n\nA **rest parameter** collects any number of extra arguments into an array:\n\n```js\nfunction sum(...nums) {\n  return nums.reduce((a, b) => a + b, 0);\n}\nsum(1, 2, 3);   // 6\n```\n\n**Spread** does the opposite when calling: `Math.max(...[1, 5, 3])`.\n",
+  "taskDescription": "1. `makeTag(text, tag = \"p\")` returns `<tag>text</tag>`\n2. `average(...nums)` returns the average, or 0 with no arguments\n3. `logWith(prefix, ...messages)` returns one string: the prefix then each message, joined by spaces\n4. `range(start, end, step = 1)` returns an array of numbers from start up to (not including) end\n",
+  "checklist": [
+    "makeTag default",
+    "average with rest",
+    "logWith",
+    "range"
+  ],
+  "starterCode": "function makeTag(text, tag) {\n\n}\n",
+  "hints": [
+    "`function makeTag(text, tag = \"p\")`",
+    "`function average(...nums) { return nums.length ? ... : 0; }`",
+    "`[prefix, ...messages].join(\" \")`"
+  ],
+  "solutionCode": "function makeTag(text, tag = \"p\") {\n  return `<${tag}>${text}</${tag}>`;\n}\n\nfunction average(...nums) {\n  return nums.length ? nums.reduce((a, b) => a + b, 0) / nums.length : 0;\n}\n\nfunction logWith(prefix, ...messages) {\n  return [prefix, ...messages].join(\" \");\n}\n\nfunction range(start, end, step = 1) {\n  const out = [];\n  for (let i = start; i < end; i += step) out.push(i);\n  return out;\n}\n",
+  "validation": {
+    "testCode": "test(\"makeTag default\", () => { eq(makeTag(\"hi\"), \"<p>hi</p>\"); eq(makeTag(\"x\", \"h1\"), \"<h1>x</h1>\"); });\ntest(\"average with rest\", () => { eq(average(2, 4, 6), 4); eq(average(), 0); assert(source.includes(\"...nums\") || /\\.\\.\\.\\w+\\)/.test(source)); });\ntest(\"logWith\", () => eq(logWith(\"[info]\", \"a\", \"b\"), \"[info] a b\"));\ntest(\"range\", () => { eq(range(0, 5), [0, 1, 2, 3, 4]); eq(range(1, 10, 3), [1, 4, 7]); });\n"
+  },
+  "review": [
+    {
+      "id": "default-rest-params-1",
+      "prompt": "What does this print?",
+      "code": "function f(a = 5) { return a; }\nconsole.log(f(null), f(undefined));",
+      "options": [
+        "null 5",
+        "5 5",
+        "null null",
+        "5 null"
+      ],
+      "answer": 0,
+      "explanation": "Only undefined triggers the default.",
+      "checkOutput": true
+    },
+    {
+      "id": "default-rest-params-2",
+      "prompt": "What does this print?",
+      "code": "function f(...xs) { return xs.length; }\nconsole.log(f(1, 2, 3));",
+      "options": [
+        "3",
+        "1",
+        "[1, 2, 3]",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "Rest collects all arguments.",
+      "checkOutput": true
+    }
+  ]
+}

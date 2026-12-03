@@ -1,0 +1,50 @@
+{
+  "id": "async-iterators",
+  "moduleId": "js-async-deep",
+  "order": 129,
+  "title": "Async Iterators & for await",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Streams of async values\n\nAn **async generator** (`async function*`) can `await` and `yield`. Loop over it with `for await`:\n\n```js\nasync function* ticks(n) {\n  for (let i = 1; i <= n; i++) {\n    await wait(1000);\n    yield i;\n  }\n}\n\nfor await (const t of ticks(3)) console.log(t);   // 1, 2, 3 one second apart\n```\n\nPerfect for paginated APIs: fetch page 1, yield its items, fetch page 2, and so on, without loading everything first.\n",
+  "taskDescription": "`fetchPage(n)` (provided) resolves after 200 ms with `{ items, next }` where `next` is the next page number or `null`.\n\n1. `async function* allItems()` yields every item across all pages, one at a time\n2. `firstMatching(test)` uses `for await` and returns the first item passing `test`, stopping early (it should only fetch pages it needs)\n3. `collect(asyncIterable)` returns an array of everything it yields\n",
+  "checklist": [
+    "allItems yields everything",
+    "firstMatching stops early",
+    "collect"
+  ],
+  "starterCode": "const PAGES = { 1: { items: [1, 2, 3], next: 2 }, 2: { items: [4, 5], next: 3 }, 3: { items: [6], next: null } };\nlet pagesFetched = 0;\nconst fetchPage = (n) => new Promise((r) => setTimeout(() => { pagesFetched++; r(PAGES[n]); }, 200));\n\nasync function* allItems() {\n\n}\n",
+  "hints": [
+    "`let page = 1; while (page !== null) { const data = await fetchPage(page); yield* data.items; page = data.next; }`",
+    "firstMatching: `for await (const item of allItems()) if (test(item)) return item;`"
+  ],
+  "solutionCode": "const PAGES = { 1: { items: [1, 2, 3], next: 2 }, 2: { items: [4, 5], next: 3 }, 3: { items: [6], next: null } };\nlet pagesFetched = 0;\nconst fetchPage = (n) => new Promise((r) => setTimeout(() => { pagesFetched++; r(PAGES[n]); }, 200));\n\nasync function* allItems() {\n  let page = 1;\n  while (page !== null) {\n    const data = await fetchPage(page);\n    yield* data.items;\n    page = data.next;\n  }\n}\n\nasync function firstMatching(test) {\n  for await (const item of allItems()) {\n    if (test(item)) return item;\n  }\n  return null;\n}\n\nasync function collect(asyncIterable) {\n  const out = [];\n  for await (const item of asyncIterable) out.push(item);\n  return out;\n}\n",
+  "validation": {
+    "testCode": "test(\"allItems yields everything\", async () => eq(await collect(allItems()), [1, 2, 3, 4, 5, 6]));\ntest(\"firstMatching stops early\", async () => {\n  pagesFetched = 0;\n  eq(await firstMatching((x) => x > 3), 4);\n  eq(pagesFetched, 2, \"Pages fetched\");\n  eq(await firstMatching((x) => x > 99), null);\n});\ntest(\"collect\", async () => { async function* g() { yield \"a\"; yield \"b\"; } eq(await collect(g()), [\"a\", \"b\"]); assert(source.includes(\"for await\")); });\n"
+  },
+  "review": [
+    {
+      "id": "async-iterators-1",
+      "prompt": "How do you loop over an async generator?",
+      "options": [
+        "for...of",
+        "for await...of",
+        "while await",
+        "forEach"
+      ],
+      "answer": 1,
+      "explanation": "for await."
+    },
+    {
+      "id": "async-iterators-2",
+      "prompt": "Why are async generators good for paginated APIs?",
+      "options": [
+        "They're faster",
+        "They fetch pages only as you need them",
+        "They cache results",
+        "They retry automatically"
+      ],
+      "answer": 1,
+      "explanation": "Lazy and step by step."
+    }
+  ]
+}

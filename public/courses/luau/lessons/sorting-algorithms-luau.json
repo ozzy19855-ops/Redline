@@ -1,0 +1,56 @@
+{
+  "id": "sorting-algorithms-luau",
+  "moduleId": "luau-algorithms",
+  "order": 73,
+  "title": "Sorting Algorithms",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# How sorting works\n\n**Insertion sort** builds the sorted list one item at a time. It's simple and fast for small or nearly-sorted lists:\n\n```lua\nfor i = 2, #t do\n  local value, j = t[i], i - 1\n  while j >= 1 and t[j] > value do\n    t[j + 1] = t[j]\n    j -= 1\n  end\n  t[j + 1] = value\nend\n```\n\n**Merge sort** splits in half, sorts each half, then merges them. It takes O(n log n) time and is **stable**: equal items keep their order.\n\nIn real code, use `table.sort`. But knowing how sorting works helps you reason about performance.\n",
+  "taskDescription": "1. `insertionSort(list)` returns a sorted **copy**, without using `table.sort`\n2. `mergeSort(list, less)` returns a sorted **copy** using merge sort, with an optional comparator `less(a, b)` (default `a < b`). It must be **stable**.\n",
+  "checklist": [
+    "insertionSort",
+    "mergeSort",
+    "Comparator",
+    "Stable"
+  ],
+  "starterCode": "local function insertionSort(list)\n\nend\n\nlocal function mergeSort(list, less)\n\nend\n",
+  "hints": [
+    "mergeSort: base case `#list <= 1`. Split with `table.move` or loops, recurse, then merge: take from the left unless `less(right, left)` (that keeps it stable)."
+  ],
+  "solutionCode": "local function insertionSort(list)\n  local t = table.clone(list)\n  for i = 2, #t do\n    local value, j = t[i], i - 1\n    while j >= 1 and t[j] > value do\n      t[j + 1] = t[j]\n      j -= 1\n    end\n    t[j + 1] = value\n  end\n  return t\nend\n\nlocal function mergeSort(list, less)\n  less = less or function(a, b) return a < b end\n  if #list <= 1 then return table.clone(list) end\n  local mid = #list // 2\n  local left, right = {}, {}\n  for i = 1, mid do table.insert(left, list[i]) end\n  for i = mid + 1, #list do table.insert(right, list[i]) end\n  left, right = mergeSort(left, less), mergeSort(right, less)\n  local out, i, j = {}, 1, 1\n  while i <= #left and j <= #right do\n    if less(right[j], left[i]) then\n      table.insert(out, right[j]); j += 1\n    else\n      table.insert(out, left[i]); i += 1\n    end\n  end\n  for k = i, #left do table.insert(out, left[k]) end\n  for k = j, #right do table.insert(out, right[k]) end\n  return out\nend\n",
+  "validation": {
+    "testCode": "test(\"insertionSort\", function() local t = {5, -2, 9, 0, 5}; eq(insertionSort(t), {-2, 0, 5, 5, 9}); eq(t[1], 5) end)\ntest(\"mergeSort\", function() eq(mergeSort({3, 1, 2}), {1, 2, 3}); eq(mergeSort({3, 1, 2}, function(a, b) return a > b end), {3, 2, 1}); eq(mergeSort({}), {}) end)\ntest(\"Stable\", function() local items = {{k = 2, id = \"a\"}, {k = 1, id = \"b\"}, {k = 2, id = \"c\"}, {k = 1, id = \"d\"}}; local s = mergeSort(items, function(a, b) return a.k < b.k end); local ids = {}; for _, v in s do table.insert(ids, v.id) end; eq(ids, {\"b\", \"d\", \"a\", \"c\"}) end)\n",
+    "forbiddenPatterns": [
+      {
+        "pattern": "table\\.sort",
+        "message": "Write the sorting yourself, without table.sort."
+      }
+    ]
+  },
+  "review": [
+    {
+      "id": "sorting-algorithms-luau-1",
+      "prompt": "What does stable sorting mean?",
+      "options": [
+        "It never crashes",
+        "Equal items keep their original order",
+        "It's always fast",
+        "It sorts in place"
+      ],
+      "answer": 1,
+      "explanation": "Stability preserves the order of ties."
+    },
+    {
+      "id": "sorting-algorithms-luau-2",
+      "prompt": "Is table.sort stable?",
+      "options": [
+        "Yes",
+        "No",
+        "Only for numbers",
+        "Only in --!strict"
+      ],
+      "answer": 1,
+      "explanation": "table.sort makes no stability promise."
+    }
+  ]
+}

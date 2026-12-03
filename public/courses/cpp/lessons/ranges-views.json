@@ -1,0 +1,53 @@
+{
+  "id": "ranges-views",
+  "moduleId": "cpp-algorithms",
+  "order": 50,
+  "title": "Ranges & Views",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Pipelines (C++20)\n\n**Ranges** take whole containers, and **views** are lazy pipelines joined with `|`:\n\n```cpp\n#include <ranges>\nnamespace views = std::views;\n\nauto evensSquared = v\n    | views::filter([](int x) { return x % 2 == 0; })\n    | views::transform([](int x) { return x * x; });\n\nfor (int x : evensSquared) std::cout << x << \" \";\n\nviews::iota(1, 6)          // 1 2 3 4 5\nviews::take(3), views::drop(2), views::reverse\nstd::ranges::to<std::vector>(view)   // C++23: collect into a vector\n```\n\nViews don't copy anything, they compute each value when you ask for it.\n",
+  "taskDescription": "Use views (and `std::ranges::to<std::vector>()` to collect) for each:\n\n1. `std::vector<int> squaresOfOdds(const std::vector<int>& v)`\n2. `std::vector<int> firstNMultiples(int k, int n)`: `{k, 2k, …, nk}` using `views::iota` and `transform`\n3. `std::vector<std::string> topNames(const std::vector<std::string>& names, int n)`: the first n names longer than 2 characters, reversed\n",
+  "checklist": [
+    "squaresOfOdds",
+    "firstNMultiples",
+    "topNames",
+    "Uses views"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nstd::vector<int> squaresOfOdds(const std::vector<int>& v) {\n    return {};\n}\n\nstd::vector<int> firstNMultiples(int k, int n) {\n    return {};\n}\n\nstd::vector<std::string> topNames(const std::vector<std::string>& names, int n) {\n    return {};\n}\n",
+  "hints": [
+    "`return v | std::views::filter(...) | std::views::transform(...) | std::ranges::to<std::vector>();`",
+    "topNames: filter, take(n), then reverse."
+  ],
+  "solutionCode": "#include <ranges>\n#include <string>\n#include <vector>\n\nstd::vector<int> squaresOfOdds(const std::vector<int>& v) {\n    return v | std::views::filter([](int x) { return x % 2 != 0; })\n             | std::views::transform([](int x) { return x * x; })\n             | std::ranges::to<std::vector>();\n}\n\nstd::vector<int> firstNMultiples(int k, int n) {\n    return std::views::iota(1, n + 1)\n         | std::views::transform([k](int i) { return i * k; })\n         | std::ranges::to<std::vector>();\n}\n\nstd::vector<std::string> topNames(const std::vector<std::string>& names, int n) {\n    return names | std::views::filter([](const std::string& s) { return s.size() > 2; })\n                 | std::views::take(n)\n                 | std::views::reverse\n                 | std::ranges::to<std::vector>();\n}\n",
+  "validation": {
+    "testCode": "TEST(\"squaresOfOdds\") { EQ(squaresOfOdds({1, 2, 3, 4, 5}), std::vector<int>{1, 9, 25}); }\nTEST(\"firstNMultiples\") { EQ(firstNMultiples(7, 4), std::vector<int>{7, 14, 21, 28}); }\nTEST(\"topNames\") { EQ(topNames({\"Al\", \"Ada\", \"Bo\", \"Grace\", \"Linus\", \"Yu\"}, 2), std::vector<std::string>{\"Grace\", \"Ada\"}); }\nTEST(\"Views\") { EXPECT(HAS(\"views::\"), \"Use std::views.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "ranges-views-1",
+      "prompt": "What does this print?",
+      "code": "for (int x : std::views::iota(1, 10) | std::views::filter([](int x) { return x % 3 == 0; })) std::cout << x;",
+      "options": [
+        "369",
+        "123",
+        "3691",
+        "36"
+      ],
+      "answer": 0,
+      "explanation": "iota(1, 10) is 1..9; multiples of 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "ranges-views-2",
+      "prompt": "What does 'lazy' mean for a view?",
+      "options": [
+        "It's slow",
+        "Values are computed only when you iterate",
+        "It copies the data",
+        "It can't be reused"
+      ],
+      "answer": 1,
+      "explanation": "Views do no work until asked."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "primitive-types",
+  "moduleId": "ts-basics",
+  "order": 4,
+  "title": "Primitive Types",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# All the primitives\n\n```ts\nconst big: bigint = 9007199254740993n;   // whole numbers of any size\nconst id: symbol = Symbol(\"id\");         // unique keys\nlet nothing: null = null;\nlet missing: undefined = undefined;\n```\n\nBecause of `strict` mode, `null` and `undefined` are **not** allowed in other types:\n\n```ts\nlet name: string = null;   // error: Type 'null' is not assignable to type 'string'\n```\n\nWhen something might be missing, say so with a union: `let name: string | null = null;`\n\nFunctions can annotate their parameters and return type:\n\n```ts\nfunction shout(text: string): string {\n  return text.toUpperCase() + \"!\";\n}\n```\n",
+  "taskDescription": "1. Write `describe(value: number): string` that returns `\"big\"` if `value` is over 100, otherwise `\"small\"`\n2. Write `square(n: bigint): bigint` that returns `n * n`\n3. Declare `let winner: string | null = null;`\n",
+  "checklist": [
+    "describe",
+    "square with bigint",
+    "winner can be null"
+  ],
+  "starterCode": "function describe(value: number): string {\n\n}\n\nfunction square(n: bigint): bigint {\n\n}\n",
+  "hints": [
+    "`return value > 100 ? \"big\" : \"small\";`",
+    "bigint literals end in n: `2n * 2n`"
+  ],
+  "solutionCode": "function describe(value: number): string {\n  return value > 100 ? \"big\" : \"small\";\n}\n\nfunction square(n: bigint): bigint {\n  return n * n;\n}\n\nlet winner: string | null = null;\n",
+  "validation": {
+    "testCode": "test(\"describe\", () => { eq(describe(500), \"big\"); eq(describe(100), \"small\"); });\ntest(\"square\", () => eq(square(12345678901n), 152415787526596567801n));\ntest(\"winner\", () => eq(winner, null));\nrejects(`describe(\"7\");`, \"describe takes a number\");\nrejects(`const __x: number = square(3n);`, \"square returns a bigint, not a number\");\naccepts(`winner = \"Ada\"; winner = null;`, \"winner accepts a string or null\");\n"
+  },
+  "review": [
+    {
+      "id": "primitive-types-1",
+      "prompt": "In strict mode, is `let s: string = undefined;` allowed?",
+      "options": [
+        "Yes",
+        "No",
+        "Only in functions",
+        "Only with let"
+      ],
+      "answer": 1,
+      "explanation": "null and undefined have to be listed in the type."
+    },
+    {
+      "id": "primitive-types-2",
+      "prompt": "What does this print?",
+      "code": "const n: bigint = 2n ** 64n;\nconsole.log(String(n).length);",
+      "options": [
+        "19",
+        "20",
+        "21",
+        "ERR"
+      ],
+      "answer": 1,
+      "explanation": "2^64 = 18446744073709551616, 20 digits.",
+      "checkOutput": true
+    }
+  ]
+}

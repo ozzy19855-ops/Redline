@@ -1,0 +1,51 @@
+{
+  "id": "grids-cpp",
+  "moduleId": "cpp-vectors",
+  "order": 30,
+  "title": "2D Vectors & Grids",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Grids of data\n\nA vector of vectors makes a grid:\n\n```cpp\nstd::vector<std::vector<int>> grid(3, std::vector<int>(4, 0));   // 3 rows, 4 columns\ngrid[1][2] = 5;       // row 1, column 2\n\nfor (const auto& row : grid) {\n    for (int cell : row) std::cout << cell << \" \";\n    std::cout << \"\\n\";\n}\n```\n\nBoard games, maps, images and spreadsheets are all grids. Check neighbours with direction offsets, staying inside the bounds.\n",
+  "taskDescription": "1. `std::vector<std::vector<int>> transpose(const std::vector<std::vector<int>>& m)` (rows become columns)\n2. `int countNeighbours(const std::vector<std::string>& board, int r, int c)`: how many of the 8 cells around `(r, c)` contain `'#'`\n3. `std::vector<std::vector<int>> multiplicationGrid(int n)`: an n×n grid where cell `[r][c]` is `(r + 1) * (c + 1)`\n",
+  "checklist": [
+    "transpose",
+    "countNeighbours",
+    "multiplicationGrid"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nstd::vector<std::vector<int>> transpose(const std::vector<std::vector<int>>& m) {\n    return m;\n}\n\nint countNeighbours(const std::vector<std::string>& board, int r, int c) {\n    return 0;\n}\n\nstd::vector<std::vector<int>> multiplicationGrid(int n) {\n    return {};\n}\n",
+  "hints": [
+    "countNeighbours: loop `dr` and `dc` from -1 to 1, skip (0, 0), and check bounds before reading."
+  ],
+  "solutionCode": "#include <string>\n#include <vector>\n\nstd::vector<std::vector<int>> transpose(const std::vector<std::vector<int>>& m) {\n    if (m.empty()) return {};\n    std::vector<std::vector<int>> out(m[0].size(), std::vector<int>(m.size()));\n    for (size_t r = 0; r < m.size(); r++)\n        for (size_t c = 0; c < m[r].size(); c++) out[c][r] = m[r][c];\n    return out;\n}\n\nint countNeighbours(const std::vector<std::string>& board, int r, int c) {\n    int count = 0;\n    for (int dr = -1; dr <= 1; dr++) {\n        for (int dc = -1; dc <= 1; dc++) {\n            if (dr == 0 && dc == 0) continue;\n            int nr = r + dr, nc = c + dc;\n            if (nr < 0 || nr >= static_cast<int>(board.size())) continue;\n            if (nc < 0 || nc >= static_cast<int>(board[nr].size())) continue;\n            if (board[nr][nc] == '#') count++;\n        }\n    }\n    return count;\n}\n\nstd::vector<std::vector<int>> multiplicationGrid(int n) {\n    std::vector<std::vector<int>> grid(n, std::vector<int>(n));\n    for (int r = 0; r < n; r++)\n        for (int c = 0; c < n; c++) grid[r][c] = (r + 1) * (c + 1);\n    return grid;\n}\n",
+  "validation": {
+    "testCode": "using Grid = std::vector<std::vector<int>>;\nTEST(\"transpose\") { EQ(transpose({{1, 2, 3}, {4, 5, 6}}), Grid{{1, 4}, {2, 5}, {3, 6}}); }\nTEST(\"countNeighbours\") { std::vector<std::string> b = {\"#.#\", \".#.\", \"##.\"}; EQ(countNeighbours(b, 1, 1), 4); EQ(countNeighbours(b, 0, 0), 1); EQ(countNeighbours(b, 2, 2), 2); }\nTEST(\"multiplicationGrid\") { auto g = multiplicationGrid(4); EQ(g.size(), 4u); EQ(g[2][3], 12); EQ(g[0][0], 1); }\n"
+  },
+  "review": [
+    {
+      "id": "grids-cpp-1",
+      "prompt": "What does this print?",
+      "code": "std::vector<std::vector<int>> g(2, std::vector<int>(3, 7));\nstd::cout << g.size() << g[0].size() << g[1][2];",
+      "options": [
+        "237",
+        "327",
+        "236",
+        "77"
+      ],
+      "answer": 0,
+      "explanation": "2 rows of 3 sevens.",
+      "checkOutput": true
+    },
+    {
+      "id": "grids-cpp-2",
+      "prompt": "In grid[r][c], what does r usually mean?",
+      "options": [
+        "Column",
+        "Row",
+        "Radius",
+        "Range"
+      ],
+      "answer": 1,
+      "explanation": "The outer vector holds rows."
+    }
+  ]
+}

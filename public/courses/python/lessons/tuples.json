@@ -1,0 +1,60 @@
+{
+  "id": "tuples",
+  "moduleId": "collections",
+  "order": 38,
+  "title": "Tuples & Unpacking",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Fixed groups of values\n\nA **tuple** is like a list that can't be changed after it's created. Use round brackets:\n\n```python\npoint = (3, 4)\nprint(point[0])   # 3\npoint[0] = 10     # TypeError: tuples are immutable\n```\n\nTuples are great for values that belong together: coordinates, RGB colours, a date.\n\n## Unpacking\n\nSplit a tuple into separate variables in one line:\n\n```python\nx, y = point\n```\n\nThis also gives Python's famous one-line swap:\n\n```python\na, b = 1, 2\na, b = b, a      # a is 2, b is 1\n```\n",
+  "taskDescription": "1. Unpack `position` into variables `x` and `y`.\n2. Set `distance` to the distance from the origin: `(x² + y²) ** 0.5`.\n3. Create a tuple `crimson` holding `220, 38, 38`.\n4. Swap the values of `left` and `right` in a single line.\n",
+  "checklist": [
+    "Unpack into `x` and `y`",
+    "Calculate `distance`",
+    "`crimson` is a tuple",
+    "Swap in one line"
+  ],
+  "starterCode": "position = (6, 8)\nleft = \"L\"\nright = \"R\"\n\n# Unpack, calculate, create crimson and swap\n",
+  "hints": [
+    "`x, y = position`",
+    "`distance = (x ** 2 + y ** 2) ** 0.5`",
+    "`crimson = (220, 38, 38)` and `left, right = right, left`."
+  ],
+  "solutionCode": "position = (6, 8)\nleft = \"L\"\nright = \"R\"\n\nx, y = position\ndistance = (x ** 2 + y ** 2) ** 0.5\ncrimson = (220, 38, 38)\nleft, right = right, left\n",
+  "validation": {
+    "forbiddenPatterns": [
+      {
+        "pattern": "\\bdistance\\s*=\\s*10",
+        "message": "Calculate distance from x and y."
+      }
+    ],
+    "testCode": "def test_unpack():\n    \"\"\"x and y come from position\"\"\"\n    assert (x, y) == (6, 8), \"Unpack position into x and y.\"\n\ndef test_distance():\n    \"\"\"distance is 10.0\"\"\"\n    assert distance == 10.0, f\"distance should be 10.0, got {distance!r}.\"\n\ndef test_crimson():\n    \"\"\"crimson is a tuple\"\"\"\n    assert isinstance(crimson, tuple) and crimson == (220, 38, 38), \"crimson should be the tuple (220, 38, 38).\"\n\ndef test_swap():\n    \"\"\"left and right are swapped\"\"\"\n    assert left == \"R\" and right == \"L\", \"Swap left and right.\"\n"
+  },
+  "review": [
+    {
+      "id": "tuples-1",
+      "prompt": "What does this print?",
+      "code": "a, b = 1, 2\na, b = b, a\nprint(a, b)",
+      "options": [
+        "1 2",
+        "2 1",
+        "2 2",
+        "1 1"
+      ],
+      "answer": 1,
+      "explanation": "Tuple unpacking swaps both at once.",
+      "checkOutput": true
+    },
+    {
+      "id": "tuples-2",
+      "prompt": "What happens with point[0] = 5 when point is a tuple?",
+      "options": [
+        "It changes the first item",
+        "TypeError",
+        "It adds a new item",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Tuples are immutable."
+    }
+  ]
+}

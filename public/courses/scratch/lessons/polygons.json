@@ -1,0 +1,39 @@
+{
+  "id": "polygons",
+  "moduleId": "loops-pen",
+  "order": 11,
+  "title": "Shapes & Colours",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Any shape you like\n\nFor a shape with **n** sides, turn **360 ÷ n** degrees each time:\n\n| Shape | Sides | Turn |\n|---|---|---|\n| Triangle | 3 | 120 |\n| Square | 4 | 90 |\n| Hexagon | 6 | 60 |\n\nStyle your lines with `set pen color to [red]` and `set pen size to (4)`.\n",
+  "taskDescription": "Draw a **red hexagon** with sides of **60** steps and a pen size of **4**.\n",
+  "checklist": [
+    "Set pen colour red and size 4",
+    "Repeat 6 times",
+    "Move 60, turn 60"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "360 ÷ 6 = 60.",
+    "Set the colour and size *before* `pen down`.",
+    "Use `repeat (6)`."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"pen_clear\", \"next\": {\"block\": {\"type\": \"pen_setpencolorto\", \"fields\": {\"COLOR\": \"red\"}, \"next\": {\"block\": {\"type\": \"pen_setpensizeto\", \"inputs\": {\"SIZE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 4}}}}, \"next\": {\"block\": {\"type\": \"pen_pendown\", \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 6}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 60}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 60}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "const sides = result.lines;\ntest(\"Six sides\", () => assert(sides.length === 6, `Drew ${sides.length} lines; a hexagon has 6.`));\ntest(\"Sides are 60 steps\", () => assert(sides.every((l) => near(Math.hypot(l.x2 - l.x1, l.y2 - l.y1), 60, 1)), \"Make each side 60 steps.\"));\ntest(\"Closes up\", () => assert(sides.length && near(sides[0].x1, sides.at(-1).x2, 1) && near(sides[0].y1, sides.at(-1).y2, 1), \"Turn 60° each time so the hexagon closes.\"));\ntest(\"Red, size 4\", () => assert(sides.every((l) => l.color === \"#dc2626\" && l.size === 4), \"Set the pen to red and size 4 before drawing.\"));\n"
+  },
+  "review": [
+    {
+      "id": "polygons-1",
+      "prompt": "How many degrees should you turn for each corner of a triangle?",
+      "options": [
+        "60",
+        "90",
+        "120",
+        "180"
+      ],
+      "answer": 2,
+      "explanation": "360 ÷ 3 = 120."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "rosette",
+  "moduleId": "pen-maths",
+  "order": 40,
+  "title": "Rosettes",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Repeating a shape while turning\n\nDraw a shape, turn a little, draw it again, and patterns appear:\n\n```\nrepeat (36)\n  square (80)\n  turn ↻ (10) degrees\nend\n```\n\n36 squares × 10° = one full rotation. Try different shapes and angles for completely different art.\n",
+  "taskDescription": "Define `square` (input `size`). When the flag is clicked: erase all, go to 0, 0, set pen colour to purple, pen down, then repeat **36** times: `square 80`, turn ↻ 10 degrees.\n\nTick **run without screen refresh** on `square` so it draws fast.\n",
+  "checklist": [
+    "square custom block",
+    "Repeat 36",
+    "Turn 10 each time"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Reuse your square block from Module 7.",
+    "36 × 10 = 360.",
+    "The checkbox makes each square instant."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"pen_clear\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"pen_setpencolorto\", \"fields\": {\"COLOR\": \"purple\"}, \"next\": {\"block\": {\"type\": \"pen_pendown\", \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 36}}}, \"SUBSTACK\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"square\"}, \"inputs\": {\"ARG0\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 80}}}, \"ARG1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 10}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"procedures_definition\", \"fields\": {\"NAME\": \"square\", \"PARAMS\": \"size\", \"WARP\": true}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 4}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"size\"}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}}}}}}}}, \"x\": 380, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"144 lines\", () => assert(result.lines.length === 144, `Drew ${result.lines.length} lines; 36 squares have 144.`));\ntest(\"Purple\", () => assert(result.lines.every((l) => l.color === \"#a855f7\"), \"Set the pen colour to purple.\"));\ntest(\"Full rotation\", () => assert(result.sprite.direction === 90, \"36 × 10° should bring the robot back to facing right.\"));\ntest(\"Uses the custom block\", () => assert(uses(\"procedures_call\") && count(\"motion_movesteps\") === 1, \"Draw with a square custom block.\"));\n"
+  },
+  "review": [
+    {
+      "id": "rosette-1",
+      "prompt": "To make a rosette of 24 copies all the way round, how far should you turn each time?",
+      "options": [
+        "10°",
+        "15°",
+        "24°",
+        "36°"
+      ],
+      "answer": 1,
+      "explanation": "360 ÷ 24 = 15."
+    }
+  ]
+}

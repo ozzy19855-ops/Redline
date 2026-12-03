@@ -1,0 +1,60 @@
+{
+  "id": "break-continue-luau",
+  "moduleId": "luau-loops",
+  "order": 19,
+  "title": "break & continue",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Controlling loops\n\n```lua\nfor i = 1, 10 do\n  if i % 2 == 0 then continue end   -- skip evens (continue is Luau-only)\n  if i > 7 then break end            -- leave the loop\n  print(i)                           -- 1 3 5 7\nend\n```\n\n- **`break`** leaves the loop straight away.\n- **`continue`** skips to the next round.\n",
+  "taskDescription": "1. `firstNegative(list)` returns the **index** of the first negative number, or `nil`. Use `break`.\n2. `sumPositive(list)` adds up only the positive numbers, skipping others with `continue`\n3. `readScores()` reads numbers with `input()` until it gets `\"done\"` or `nil`. It skips anything that isn't a number (with `continue`) and returns the total.\n",
+  "checklist": [
+    "firstNegative with break",
+    "sumPositive with continue",
+    "readScores"
+  ],
+  "starterCode": "local function firstNegative(list)\n\nend\n\nlocal function sumPositive(list)\n\nend\n\nlocal function readScores()\n\nend\n\nprint(\"Total:\", readScores())\n",
+  "hints": [
+    "`for i, v in list do if v < 0 then found = i break end end`",
+    "readScores: `while true do local line = input() if line == nil or line == \"done\" then break end ... end`"
+  ],
+  "solutionCode": "local function firstNegative(list)\n  local found = nil\n  for i, v in list do\n    if v < 0 then\n      found = i\n      break\n    end\n  end\n  return found\nend\n\nlocal function sumPositive(list)\n  local total = 0\n  for _, v in list do\n    if v <= 0 then continue end\n    total += v\n  end\n  return total\nend\n\nlocal function readScores()\n  local total = 0\n  while true do\n    local line = input(\"Score?\")\n    if line == nil or line == \"done\" then break end\n    local n = tonumber(line)\n    if n == nil then continue end\n    total += n\n  end\n  return total\nend\n\nprint(\"Total:\", readScores())\n",
+  "validation": {
+    "testCode": "test(\"firstNegative\", function() eq(firstNegative({3, 5, -2, -8}), 3); eq(firstNegative({1, 2}), nil) end)\ntest(\"sumPositive\", function() eq(sumPositive({4, -1, 0, 6}), 10) end)\ntest(\"Uses break and continue\", function() expect(string.find(SOURCE, \"break\") and string.find(SOURCE, \"continue\"), \"Use break and continue.\") end)\n",
+    "expectedStdout": "Total:\t15\n",
+    "stdin": [
+      "10",
+      "oops",
+      "5",
+      "done",
+      "100"
+    ]
+  },
+  "review": [
+    {
+      "id": "break-continue-luau-1",
+      "prompt": "What does this print?",
+      "code": "local s = \"\"\nfor i = 1, 5 do\n  if i == 2 then continue end\n  if i == 4 then break end\n  s ..= i\nend\nprint(s)",
+      "options": [
+        "13",
+        "135",
+        "1",
+        "123"
+      ],
+      "answer": 0,
+      "explanation": "2 is skipped and the loop stops at 4.",
+      "checkOutput": true
+    },
+    {
+      "id": "break-continue-luau-2",
+      "prompt": "Which keyword skips to the next loop iteration in Luau?",
+      "options": [
+        "skip",
+        "next",
+        "continue",
+        "pass"
+      ],
+      "answer": 2,
+      "explanation": "continue (a Luau addition to Lua)."
+    }
+  ]
+}

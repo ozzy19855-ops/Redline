@@ -1,0 +1,39 @@
+{
+  "id": "clone-variables",
+  "moduleId": "clones",
+  "order": 33,
+  "title": "Clone Variables",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Each clone remembers its own value\n\nA normal variable is shared by everyone. A **clone variable** (\"for this sprite only\") gives **each clone its own copy**. Create one with **Make a Clone Variable**.\n\nWhen a clone is created it copies the original's current values, so set the value *just before* creating the clone:\n\n```\nset [next id] to (0)\nrepeat (3)\n  change [next id] by (1)\n  set [my id] to (next id)      ← clone variable\n  create clone of myself\nend\n\nwhen I start as a clone\nsay (join [Clone ] (my id))\n```\n",
+  "taskDescription": "1. Make a normal variable `next id` and a **clone variable** `my id`.\n2. When the flag is clicked: hide; set `next id` to 0; repeat 3 times: change `next id` by 1, set `my id` to `next id`, create a clone.\n3. When I start as a clone: show, change x by `my id` × 100 − 200, then say `Clone <my id>`.\n",
+  "checklist": [
+    "Clone variable my id",
+    "Set it before cloning",
+    "Each clone says its id"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Use **Make a Clone Variable** for `my id`.",
+    "Inside the repeat: change next id, set my id to next id, then create clone.",
+    "`((my id) * (100)) - (200)` gives -100, 0, 100."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"looks_hide\", \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-next id\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 3}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-next id\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-my id\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-next id\"}}}}}, \"next\": {\"block\": {\"type\": \"control_create_clone_of\"}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"control_start_as_clone\", \"next\": {\"block\": {\"type\": \"looks_show\", \"next\": {\"block\": {\"type\": \"motion_changexby\", \"inputs\": {\"DX\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"operator_multiply\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-my id\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 200}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_say\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Clone \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-my id\"}}}}}}}}}}}}}}, \"x\": 380, \"y\": 40}]}, \"variables\": [{\"name\": \"next id\", \"id\": \"var-next id\", \"type\": \"\"}, {\"name\": \"my id\", \"id\": \"var-my id\", \"type\": \"local\"}]}",
+  "validation": {
+    "testCode": "test(\"Three clones\", () => assert(result.clones.length === 3, `There are ${result.clones.length} clones.`));\ntest(\"Each has its own id\", () => assert(JSON.stringify(result.clones.map((c) => Number(c.locals[\"my id\"])).sort()) === \"[1,2,3]\", `Clone ids: ${result.clones.map((c) => c.locals[\"my id\"]).join(\", \")}`));\ntest(\"They introduce themselves\", () => assert([\"Clone 1\", \"Clone 2\", \"Clone 3\"].every((t) => result.said.includes(t)), `Said: ${result.said.join(\", \")}`));\ntest(\"Spread by id\", () => assert(JSON.stringify(result.clones.map((c) => Math.round(c.x)).sort((a, b) => a - b)) === \"[-100,0,100]\", \"Change x by my id × 100 − 200.\"));\n"
+  },
+  "review": [
+    {
+      "id": "clone-variables-1",
+      "prompt": "Two clones each change a clone variable by 1. Do they affect each other?",
+      "options": [
+        "Yes",
+        "No — each has its own copy",
+        "Only the original changes",
+        "It errors"
+      ],
+      "answer": 1,
+      "explanation": "Clone variables are per-sprite."
+    }
+  ]
+}

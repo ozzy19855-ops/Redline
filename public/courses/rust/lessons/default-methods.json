@@ -1,0 +1,49 @@
+{
+  "id": "default-methods",
+  "moduleId": "rust-traits",
+  "order": 47,
+  "title": "Default Methods & Supertraits",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Traits with built-in behaviour\n\nTraits can provide **default** implementations that types get for free (and may override):\n\n```rust\ntrait Greeter {\n    fn name(&self) -> String;\n    fn greet(&self) -> String { format!(\"Hello, {}!\", self.name()) }   // default\n}\n```\n\nA **supertrait** requires another trait first:\n\n```rust\ntrait Loud: Greeter {\n    fn shout(&self) -> String { self.greet().to_uppercase() }\n}\n```\n\nDefault methods let a trait offer a rich API while each type writes only a small core.\n",
+  "taskDescription": "1. `trait Animal { fn name(&self) -> String; fn sound(&self) -> String; fn speak(&self) -> String { /* default: \"Rex says Woof\" */ } fn legs(&self) -> u32 { 4 } }`\n2. `Dog { name }` (sound `\"Woof\"`), `Bird { name }` (sound `\"Tweet\"`, overrides `legs` to 2)\n3. Supertrait `trait Pet: Animal { fn owner(&self) -> String; fn tag(&self) -> String { /* \"Rex (owner: Ada)\" */ } }` implemented for `Dog` with owner `\"Ada\"`\n",
+  "checklist": [
+    "speak default",
+    "legs override",
+    "Pet supertrait"
+  ],
+  "starterCode": "trait Animal {\n    fn name(&self) -> String;\n    fn sound(&self) -> String;\n}\n\nstruct Dog {\n    name: String,\n}\n\nstruct Bird {\n    name: String,\n}\n",
+  "hints": [
+    "`fn speak(&self) -> String { format!(\"{} says {}\", self.name(), self.sound()) }`"
+  ],
+  "solutionCode": "trait Animal {\n    fn name(&self) -> String;\n    fn sound(&self) -> String;\n    fn speak(&self) -> String {\n        format!(\"{} says {}\", self.name(), self.sound())\n    }\n    fn legs(&self) -> u32 {\n        4\n    }\n}\n\ntrait Pet: Animal {\n    fn owner(&self) -> String;\n    fn tag(&self) -> String {\n        format!(\"{} (owner: {})\", self.name(), self.owner())\n    }\n}\n\nstruct Dog {\n    name: String,\n}\n\nstruct Bird {\n    name: String,\n}\n\nimpl Animal for Dog {\n    fn name(&self) -> String {\n        self.name.clone()\n    }\n    fn sound(&self) -> String {\n        \"Woof\".to_string()\n    }\n}\n\nimpl Animal for Bird {\n    fn name(&self) -> String {\n        self.name.clone()\n    }\n    fn sound(&self) -> String {\n        \"Tweet\".to_string()\n    }\n    fn legs(&self) -> u32 {\n        2\n    }\n}\n\nimpl Pet for Dog {\n    fn owner(&self) -> String {\n        \"Ada\".to_string()\n    }\n}\n",
+  "validation": {
+    "testCode": "check!(\"speak\", { eq!(Dog { name: \"Rex\".into() }.speak(), \"Rex says Woof\"); eq!(Bird { name: \"Tweety\".into() }.speak(), \"Tweety says Tweet\"); });\ncheck!(\"legs\", { eq!(Dog { name: \"Rex\".into() }.legs(), 4); eq!(Bird { name: \"T\".into() }.legs(), 2); });\ncheck!(\"Pet\", { eq!(Dog { name: \"Rex\".into() }.tag(), \"Rex (owner: Ada)\"); });\n"
+  },
+  "review": [
+    {
+      "id": "default-methods-1",
+      "prompt": "What does a default method in a trait do?",
+      "options": [
+        "Must be overridden",
+        "Gives every implementing type that method unless it overrides it",
+        "Runs automatically",
+        "Makes the trait generic"
+      ],
+      "answer": 1,
+      "explanation": "Types get it for free."
+    },
+    {
+      "id": "default-methods-2",
+      "prompt": "What does `trait Pet: Animal` mean?",
+      "options": [
+        "Pet contains an Animal",
+        "Anything implementing Pet must also implement Animal",
+        "Animal inherits Pet",
+        "They're the same"
+      ],
+      "answer": 1,
+      "explanation": "A supertrait requirement."
+    }
+  ]
+}

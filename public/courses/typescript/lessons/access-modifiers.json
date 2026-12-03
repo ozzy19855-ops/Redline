@@ -1,0 +1,52 @@
+{
+  "id": "access-modifiers",
+  "moduleId": "ts-classes",
+  "order": 37,
+  "title": "public, private & protected",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Controlling access\n\n```ts\nclass Account {\n  public owner: string;          // anyone (the default)\n  private balance = 0;           // only inside this class\n  protected log: string[] = [];  // this class and subclasses\n\n  constructor(owner: string) {\n    this.owner = owner;\n  }\n\n  deposit(n: number) {\n    this.balance += n;\n    this.log.push(`+${n}`);\n  }\n}\n\nconst a = new Account(\"Ada\");\na.balance = 1e9;   // error: Property 'balance' is private\n```\n\n`private` is a TypeScript-only check. JavaScript's `#balance` is private at runtime too. Both are fine. TypeScript code often uses `private`.\n\n`readonly` fields can only be set in the constructor.\n",
+  "taskDescription": "Write `class Wallet`:\n\n- `readonly owner: string` set in the constructor\n- `private coins = 0`\n- `add(n: number): void` throws `Error(\"Must be positive\")` for `n <= 0`\n- `spend(n: number): boolean` returns false (and changes nothing) if there aren't enough coins\n- `get balance(): number`\n",
+  "checklist": [
+    "owner readonly",
+    "coins private",
+    "add",
+    "spend",
+    "balance getter"
+  ],
+  "starterCode": "class Wallet {\n\n}\n",
+  "hints": [
+    "`constructor(owner: string) { this.owner = owner; }`",
+    "spend: `if (n > this.coins) return false;`"
+  ],
+  "solutionCode": "class Wallet {\n  readonly owner: string;\n  private coins = 0;\n\n  constructor(owner: string) {\n    this.owner = owner;\n  }\n\n  add(n: number): void {\n    if (n <= 0) throw new Error(\"Must be positive\");\n    this.coins += n;\n  }\n\n  spend(n: number): boolean {\n    if (n > this.coins) return false;\n    this.coins -= n;\n    return true;\n  }\n\n  get balance(): number {\n    return this.coins;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"add and balance\", async () => { const w = new Wallet(\"Ada\"); w.add(10); eq(w.balance, 10); eq((await throwsError(() => w.add(0)))?.message, \"Must be positive\"); });\ntest(\"spend\", () => { const w = new Wallet(\"Ada\"); w.add(5); eq(w.spend(6), false); eq(w.balance, 5); eq(w.spend(5), true); eq(w.balance, 0); });\nrejects(`new Wallet(\"x\").coins = 99;`, \"coins is private\");\nrejects(`new Wallet(\"x\").owner = \"y\";`, \"owner is readonly\");\n"
+  },
+  "review": [
+    {
+      "id": "access-modifiers-1",
+      "prompt": "Who can access a `protected` member?",
+      "options": [
+        "Anyone",
+        "Only the class",
+        "The class and its subclasses",
+        "Only subclasses"
+      ],
+      "answer": 2,
+      "explanation": "protected extends to subclasses."
+    },
+    {
+      "id": "access-modifiers-2",
+      "prompt": "Is TypeScript's `private` enforced when the code runs?",
+      "options": [
+        "Yes",
+        "No, use #field for runtime privacy",
+        "Only in Node",
+        "Only for methods"
+      ],
+      "answer": 1,
+      "explanation": "private is compile-time only."
+    }
+  ]
+}

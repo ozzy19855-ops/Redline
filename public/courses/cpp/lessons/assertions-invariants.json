@@ -1,0 +1,51 @@
+{
+  "id": "assertions-invariants",
+  "moduleId": "cpp-errors",
+  "order": 69,
+  "title": "Assertions & Invariants",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Catching bugs early\n\nAn **assertion** checks something that must always be true. If it isn't, the program stops immediately with a message, pointing straight at the bug:\n\n```cpp\n#include <cassert>\ndouble average(const std::vector<int>& v) {\n    assert(!v.empty() && \"average needs at least one value\");\n    ...\n}\n```\n\nUse assertions for **programmer mistakes** (things that should be impossible), and `optional` / `expected` for **expected failures** like bad user input.\n\nAn **invariant** is a rule a class always keeps, like \"a Range's min ≤ max\". Check it in constructors and after every change. `static_assert` checks things at compile time.\n",
+  "taskDescription": "Write `class Range` with the invariant **lo ≤ hi**:\n\n- `static std::optional<Range> make(int lo, int hi)` returns nullopt if lo > hi (the constructor itself is private)\n- `int lo() const`, `int hi() const`, `int length() const` (hi - lo)\n- `bool contains(int x) const`\n- `std::optional<Range> intersect(const Range& other) const`: nullopt if they don't overlap\n- `void expand(int amount)`: grows both ends by `amount`; `assert(amount >= 0)`\n",
+  "checklist": [
+    "make validates",
+    "contains / length",
+    "intersect",
+    "expand asserts"
+  ],
+  "starterCode": "#include <cassert>\n#include <optional>\n",
+  "hints": [
+    "`static std::optional<Range> make(int lo, int hi) { if (lo > hi) return std::nullopt; return Range(lo, hi); }`",
+    "intersect: `return make(std::max(lo_, o.lo_), std::min(hi_, o.hi_));`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <cassert>\n#include <optional>\n\nclass Range {\npublic:\n    static std::optional<Range> make(int lo, int hi) {\n        if (lo > hi) return std::nullopt;\n        return Range(lo, hi);\n    }\n\n    int lo() const { return lo_; }\n    int hi() const { return hi_; }\n    int length() const { return hi_ - lo_; }\n    bool contains(int x) const { return x >= lo_ && x <= hi_; }\n\n    std::optional<Range> intersect(const Range& o) const {\n        return make(std::max(lo_, o.lo_), std::min(hi_, o.hi_));\n    }\n\n    void expand(int amount) {\n        assert(amount >= 0 && \"expand needs a non-negative amount\");\n        lo_ -= amount;\n        hi_ += amount;\n    }\n\nprivate:\n    Range(int lo, int hi) : lo_(lo), hi_(hi) {}\n    int lo_, hi_;\n};\n",
+  "validation": {
+    "testCode": "TEST(\"make\") { EXPECT(Range::make(1, 5).has_value(), \"1..5 is valid.\"); EXPECT(!Range::make(5, 1).has_value(), \"5..1 breaks the invariant.\"); EXPECT(!(std::is_constructible_v<Range, int, int>), \"Make the constructor private so make() is the only way in.\"); }\nTEST(\"contains\") { auto r = *Range::make(2, 6); EQ(r.length(), 4); EQ(r.contains(6), true); EQ(r.contains(7), false); }\nTEST(\"intersect\") { auto a = *Range::make(1, 5), b = *Range::make(4, 9), c = *Range::make(7, 8); auto ab = a.intersect(b); EXPECT(ab && ab->lo() == 4 && ab->hi() == 5, \"1..5 and 4..9 overlap on 4..5.\"); EXPECT(!a.intersect(c), \"1..5 and 7..8 don't overlap.\"); }\nTEST(\"expand\") { auto r = *Range::make(0, 1); r.expand(2); EQ(r.lo(), -2); EQ(r.hi(), 3); EXPECT(HAS(\"assert(\"), \"Assert the amount is non-negative.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "assertions-invariants-1",
+      "prompt": "When should you use assert rather than std::expected?",
+      "options": [
+        "For user input",
+        "For conditions that indicate a bug in the program",
+        "Never",
+        "For file errors"
+      ],
+      "answer": 1,
+      "explanation": "Assertions catch impossible states."
+    },
+    {
+      "id": "assertions-invariants-2",
+      "prompt": "What is a class invariant?",
+      "options": [
+        "A constant member",
+        "A rule that's always true for every object of the class",
+        "A virtual function",
+        "A static member"
+      ],
+      "answer": 1,
+      "explanation": "Constructors establish it; member functions preserve it."
+    }
+  ]
+}

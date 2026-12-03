@@ -1,0 +1,54 @@
+{
+  "id": "stack-queue-deque",
+  "moduleId": "cpp-stl",
+  "order": 44,
+  "title": "stack, queue & deque",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Container adapters\n\n| | Order | Main operations |\n|---|---|---|\n| `std::stack` | last in, first out | `push`, `top`, `pop` |\n| `std::queue` | first in, first out | `push`, `front`, `pop` |\n| `std::deque` | both ends | `push_front`, `push_back`, `pop_front`, `pop_back` |\n| `std::priority_queue` | largest first | `push`, `top`, `pop` |\n\n```cpp\nstd::stack<int> s;\ns.push(1); s.push(2);\ns.top();   // 2\ns.pop();   // removes 2 (pop returns nothing!)\n```\n\nStacks handle undo and bracket matching; queues handle turns and breadth-first search; priority queues handle \"most urgent first\".\n",
+  "taskDescription": "1. `bool balanced(const std::string& s)` checks `()`, `[]` and `{}` using a `std::stack<char>`\n2. `std::vector<std::string> serveOrder(const std::vector<std::string>& arrivals, int perRound)`: customers join a `std::queue`; each round serves up to `perRound`; return names in the order served (that's just arrival order, use the queue anyway!)\n3. `std::vector<int> topK(const std::vector<int>& v, int k)` returns the k largest values, largest first, using a `std::priority_queue`\n",
+  "checklist": [
+    "balanced",
+    "serveOrder with a queue",
+    "topK with a priority_queue"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nbool balanced(const std::string& s) {\n    return false;\n}\n\nstd::vector<std::string> serveOrder(const std::vector<std::string>& arrivals, int perRound) {\n    return {};\n}\n\nstd::vector<int> topK(const std::vector<int>& v, int k) {\n    return {};\n}\n",
+  "hints": [
+    "balanced: push the matching closer for each opener; on a closer, the stack must be non-empty and its top must match.",
+    "topK: push everything, then pop k times."
+  ],
+  "solutionCode": "#include <queue>\n#include <stack>\n#include <string>\n#include <vector>\n\nbool balanced(const std::string& s) {\n    std::stack<char> expected;\n    for (char c : s) {\n        if (c == '(') expected.push(')');\n        else if (c == '[') expected.push(']');\n        else if (c == '{') expected.push('}');\n        else if (c == ')' || c == ']' || c == '}') {\n            if (expected.empty() || expected.top() != c) return false;\n            expected.pop();\n        }\n    }\n    return expected.empty();\n}\n\nstd::vector<std::string> serveOrder(const std::vector<std::string>& arrivals, int perRound) {\n    std::queue<std::string> line;\n    for (const auto& name : arrivals) line.push(name);\n    std::vector<std::string> served;\n    while (!line.empty()) {\n        for (int i = 0; i < perRound && !line.empty(); i++) {\n            served.push_back(line.front());\n            line.pop();\n        }\n    }\n    return served;\n}\n\nstd::vector<int> topK(const std::vector<int>& v, int k) {\n    std::priority_queue<int> pq(v.begin(), v.end());\n    std::vector<int> out;\n    while (k-- > 0 && !pq.empty()) {\n        out.push_back(pq.top());\n        pq.pop();\n    }\n    return out;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"balanced\") { EQ(balanced(\"{[()()]}\"), true); EQ(balanced(\"([)]\"), false); EQ(balanced(\"((\"), false); EQ(balanced(\"a(b)c\"), true); EXPECT(HAS(\"std::stack\"), \"Use std::stack.\"); }\nTEST(\"serveOrder\") { EQ(serveOrder({\"a\", \"b\", \"c\"}, 2), std::vector<std::string>{\"a\", \"b\", \"c\"}); EXPECT(HAS(\"std::queue\"), \"Use std::queue.\"); }\nTEST(\"topK\") { EQ(topK({5, 1, 9, 3, 7}, 3), std::vector<int>{9, 7, 5}); EQ(topK({2}, 5), std::vector<int>{2}); EXPECT(HAS(\"priority_queue\"), \"Use std::priority_queue.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "stack-queue-deque-1",
+      "prompt": "What does this print?",
+      "code": "std::stack<int> s;\nfor (int i = 1; i <= 3; i++) s.push(i);\ns.pop();\nstd::cout << s.top() << s.size();",
+      "options": [
+        "22",
+        "32",
+        "12",
+        "23"
+      ],
+      "answer": 0,
+      "explanation": "3 is popped; 2 is now on top, 2 left.",
+      "checkOutput": true
+    },
+    {
+      "id": "stack-queue-deque-2",
+      "prompt": "What does this print?",
+      "code": "std::queue<char> q;\nq.push('a'); q.push('b'); q.push('c');\nq.pop();\nstd::cout << q.front() << q.back();",
+      "options": [
+        "bc",
+        "ac",
+        "ab",
+        "cb"
+      ],
+      "answer": 0,
+      "explanation": "Queues remove from the front.",
+      "checkOutput": true
+    }
+  ]
+}

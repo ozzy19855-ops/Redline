@@ -1,0 +1,53 @@
+{
+  "id": "expected-results",
+  "moduleId": "cpp-errors",
+  "order": 68,
+  "title": "std::expected",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# A value, or a reason it failed\n\n`std::optional` says \"nothing\", but not **why**. C++23's `std::expected<T, E>` holds either a value or an error:\n\n```cpp\n#include <expected>\nstd::expected<int, std::string> parseAge(const std::string& s) {\n    auto n = toInt(s);\n    if (!n) return std::unexpected(\"not a number\");\n    if (*n < 0 || *n > 150) return std::unexpected(\"out of range\");\n    return *n;\n}\n\nauto r = parseAge(\"abc\");\nif (r) std::cout << *r;\nelse std::cout << r.error();   // \"not a number\"\n```\n\nLike optional it supports `.value_or`, `.and_then`, `.transform` and `.or_else`, so steps can be chained and the first error flows through.\n",
+  "taskDescription": "`enum class Err { Empty, NotANumber, Negative };` is provided.\n\n1. `std::expected<int, Err> parseQuantity(const std::string& s)`\n2. `std::string message(Err e)` → `\"empty\"`, `\"not a number\"`, `\"negative\"`\n3. `std::expected<int, Err> parseTotal(const std::string& qty, int unitPrice)` chains `parseQuantity(...).transform(...)` to multiply by the price\n4. `std::string orderLine(const std::string& qty, int price)` → `\"Total: 30\"` or `\"Error: negative\"`\n",
+  "checklist": [
+    "parseQuantity",
+    "message",
+    "parseTotal with transform",
+    "orderLine"
+  ],
+  "starterCode": "#include <expected>\n#include <string>\n\nenum class Err { Empty, NotANumber, Negative };\n",
+  "hints": [
+    "`return parseQuantity(qty).transform([price](int q) { return q * price; });`",
+    "orderLine: `auto r = parseTotal(qty, price); return r ? \"Total: \" + std::to_string(*r) : \"Error: \" + message(r.error());`"
+  ],
+  "solutionCode": "#include <charconv>\n#include <expected>\n#include <string>\n\nenum class Err { Empty, NotANumber, Negative };\n\nstd::expected<int, Err> parseQuantity(const std::string& s) {\n    if (s.empty()) return std::unexpected(Err::Empty);\n    int value = 0;\n    auto [ptr, ec] = std::from_chars(s.data(), s.data() + s.size(), value);\n    if (ec != std::errc() || ptr != s.data() + s.size()) return std::unexpected(Err::NotANumber);\n    if (value < 0) return std::unexpected(Err::Negative);\n    return value;\n}\n\nstd::string message(Err e) {\n    switch (e) {\n        case Err::Empty: return \"empty\";\n        case Err::NotANumber: return \"not a number\";\n        case Err::Negative: return \"negative\";\n    }\n    return \"unknown\";\n}\n\nstd::expected<int, Err> parseTotal(const std::string& qty, int unitPrice) {\n    return parseQuantity(qty).transform([unitPrice](int q) { return q * unitPrice; });\n}\n\nstd::string orderLine(const std::string& qty, int price) {\n    auto r = parseTotal(qty, price);\n    return r ? \"Total: \" + std::to_string(*r) : \"Error: \" + message(r.error());\n}\n",
+  "validation": {
+    "testCode": "TEST(\"parseQuantity\") { EQ(parseQuantity(\"12\").value_or(-1), 12); EXPECT(parseQuantity(\"\").error() == Err::Empty, \"Empty input.\"); EXPECT(parseQuantity(\"1x\").error() == Err::NotANumber, \"Bad number.\"); EXPECT(parseQuantity(\"-3\").error() == Err::Negative, \"Negative.\"); }\nTEST(\"message\") { EQ(message(Err::NotANumber), \"not a number\"); }\nTEST(\"parseTotal\") { EQ(parseTotal(\"3\", 10).value_or(0), 30); EXPECT(!parseTotal(\"x\", 10), \"Errors flow through.\"); EXPECT(HAS(\"transform\"), \"Chain with transform.\"); }\nTEST(\"orderLine\") { EQ(orderLine(\"3\", 10), \"Total: 30\"); EQ(orderLine(\"-1\", 10), \"Error: negative\"); }\n"
+  },
+  "review": [
+    {
+      "id": "expected-results-1",
+      "prompt": "What does std::expected add over std::optional?",
+      "options": [
+        "Speed",
+        "The reason for failure (an error value)",
+        "Multiple values",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "expected<T, E> carries an E on failure."
+    },
+    {
+      "id": "expected-results-2",
+      "prompt": "What does this print?",
+      "code": "std::expected<int, std::string> e = std::unexpected(std::string(\"bad\"));\nstd::cout << e.has_value() << e.error() << e.value_or(7);",
+      "options": [
+        "0bad7",
+        "1bad7",
+        "0bad",
+        "bad7"
+      ],
+      "answer": 0,
+      "explanation": "No value, the error is \"bad\", and value_or falls back to 7.",
+      "checkOutput": true
+    }
+  ]
+}

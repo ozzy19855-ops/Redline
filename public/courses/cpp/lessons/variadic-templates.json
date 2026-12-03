@@ -1,0 +1,53 @@
+{
+  "id": "variadic-templates",
+  "moduleId": "cpp-templates",
+  "order": 64,
+  "title": "Variadic Templates & Folds",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Any number of arguments\n\nA **parameter pack** (`typename... Args`) accepts any number of arguments of any types. **Fold expressions** apply an operator across the pack:\n\n```cpp\ntemplate <typename... Args>\nauto sum(Args... args) { return (args + ...); }      // a + (b + (c + ...))\n\ntemplate <typename... Args>\nvoid printAll(const Args&... args) {\n    ((std::cout << args << \" \"), ...);               // comma fold\n}\n\nsum(1, 2, 3.5);          // 6.5\nsizeof...(Args);         // how many arguments\n```\n\nThat's how `std::make_unique<T>(args...)` forwards any constructor arguments, and how `std::format` takes any number of values.\n",
+  "taskDescription": "1. `template <typename... Args> auto product(Args... args)` using a fold (empty pack isn't needed)\n2. `template <typename... Args> std::size_t countArgs(const Args&...)` using `sizeof...`\n3. `template <typename T, typename... Args> bool allEqual(const T& first, const Args&... rest)`: true if every argument equals the first\n4. `template <typename... Args> std::string joinAll(const Args&... args)` joins all arguments with `\"-\"` using a `std::ostringstream` (`joinAll(1, \"a\", 2.5)` → `\"1-a-2.5\"`)\n",
+  "checklist": [
+    "product",
+    "countArgs",
+    "allEqual",
+    "joinAll"
+  ],
+  "starterCode": "#include <sstream>\n#include <string>\n",
+  "hints": [
+    "allEqual: `return ((first == rest) && ...);`",
+    "joinAll: write each argument, adding `-` before all but the first, e.g. with a counter inside a comma fold."
+  ],
+  "solutionCode": "#include <cstddef>\n#include <sstream>\n#include <string>\n\ntemplate <typename... Args>\nauto product(Args... args) {\n    return (args * ...);\n}\n\ntemplate <typename... Args>\nstd::size_t countArgs(const Args&...) {\n    return sizeof...(Args);\n}\n\ntemplate <typename T, typename... Args>\nbool allEqual(const T& first, const Args&... rest) {\n    return ((first == rest) && ...);\n}\n\ntemplate <typename... Args>\nstd::string joinAll(const Args&... args) {\n    std::ostringstream out;\n    int i = 0;\n    ((out << (i++ ? \"-\" : \"\") << args), ...);\n    return out.str();\n}\n",
+  "validation": {
+    "testCode": "TEST(\"product\") { EQ(product(2, 3, 4), 24); NEAR(product(1.5, 2), 3.0); }\nTEST(\"countArgs\") { EQ(countArgs(1, \"two\", 3.0, 'c'), 4u); EQ(countArgs(), 0u); }\nTEST(\"allEqual\") { EQ(allEqual(3, 3, 3), true); EQ(allEqual(3, 3, 4), false); EQ(allEqual(7), true); }\nTEST(\"joinAll\") { EQ(joinAll(1, \"a\", 2.5), \"1-a-2.5\"); EQ(joinAll(\"solo\"), \"solo\"); }\n"
+  },
+  "review": [
+    {
+      "id": "variadic-templates-1",
+      "prompt": "What does this print?",
+      "code": "auto f = [](auto... xs) { return (xs + ... + 0); };\nstd::cout << f(1, 2, 3) << f();",
+      "options": [
+        "60",
+        "6",
+        "06",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "A binary fold with an initial value handles the empty pack.",
+      "checkOutput": true
+    },
+    {
+      "id": "variadic-templates-2",
+      "prompt": "What does sizeof...(Args) give?",
+      "options": [
+        "The bytes used",
+        "The number of arguments in the pack",
+        "The largest argument",
+        "The first argument"
+      ],
+      "answer": 1,
+      "explanation": "It counts the pack."
+    }
+  ]
+}

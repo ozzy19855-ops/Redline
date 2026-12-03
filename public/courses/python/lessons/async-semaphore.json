@@ -1,0 +1,51 @@
+{
+  "id": "async-semaphore",
+  "moduleId": "async-deep",
+  "order": 197,
+  "title": "Limiting Concurrency",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Not everything at once\n\nStarting 1,000 downloads at the same time can overload a server. An `asyncio.Semaphore` limits how many tasks enter a block together:\n\n```python\nlimit = asyncio.Semaphore(3)\n\nasync def download(url):\n    async with limit:          # at most 3 tasks inside at once\n        await asyncio.sleep(1)\n```\n\nThe rest wait their turn at `async with`. A `Lock` is just a semaphore of 1: use it to protect shared data that a task changes across an `await`.\n",
+  "taskDescription": "1. `async def fetch_all(urls, max_at_once)` runs `fetch(url)` (provided, takes 1 second) for every URL, never more than `max_at_once` at a time, and returns `(results, elapsed)` in the original order\n2. `async def peak(urls, max_at_once)` returns the highest number of fetches that were running at the same moment (track a counter inside the semaphore block)\n",
+  "checklist": [
+    "Uses a Semaphore",
+    "Results in order",
+    "Correct timing",
+    "peak never above the limit"
+  ],
+  "starterCode": "import asyncio\n\nasync def fetch(url):\n    await asyncio.sleep(1)\n    return url.upper()\n\nasync def fetch_all(urls, max_at_once):\n    pass\n\nasync def peak(urls, max_at_once):\n    pass\n",
+  "hints": [
+    "`sem = asyncio.Semaphore(max_at_once)` then a helper `async def one(url): async with sem: return await fetch(url)`",
+    "peak: keep `running` and `highest` in a list or dict so the inner function can change them"
+  ],
+  "solutionCode": "import asyncio\n\nasync def fetch(url):\n    await asyncio.sleep(1)\n    return url.upper()\n\nasync def fetch_all(urls, max_at_once):\n    loop = asyncio.get_running_loop()\n    start = loop.time()\n    sem = asyncio.Semaphore(max_at_once)\n\n    async def one(url):\n        async with sem:\n            return await fetch(url)\n\n    results = await asyncio.gather(*(one(u) for u in urls))\n    return list(results), loop.time() - start\n\nasync def peak(urls, max_at_once):\n    sem = asyncio.Semaphore(max_at_once)\n    state = {\"running\": 0, \"highest\": 0}\n\n    async def one(url):\n        async with sem:\n            state[\"running\"] += 1\n            state[\"highest\"] = max(state[\"highest\"], state[\"running\"])\n            await fetch(url)\n            state[\"running\"] -= 1\n\n    await asyncio.gather(*(one(u) for u in urls))\n    return state[\"highest\"]\n",
+  "validation": {
+    "testCode": "import asyncio as _a\n\nURLS = [f\"u{i}\" for i in range(7)]\n\ndef test_results():\n    \"\"\"Results in order\"\"\"\n    results, _ = _a.run(fetch_all(URLS, 3))\n    assert results == [u.upper() for u in URLS]\n    assert \"Semaphore(\" in CODE\n\ndef test_timing():\n    \"\"\"Timing\"\"\"\n    _, t3 = _a.run(fetch_all(URLS, 3))\n    _, t7 = _a.run(fetch_all(URLS, 7))\n    assert abs(t3 - 3) < 0.01 and abs(t7 - 1) < 0.01, f\"Took {t3} and {t7}.\"\n\ndef test_peak():\n    \"\"\"peak\"\"\"\n    assert _a.run(peak(URLS, 3)) == 3 and _a.run(peak(URLS, 1)) == 1 and _a.run(peak(URLS[:2], 5)) == 2\n"
+  },
+  "review": [
+    {
+      "id": "async-semaphore-1",
+      "prompt": "With Semaphore(2) and 6 one-second jobs, how long does it take?",
+      "options": [
+        "1 second",
+        "2 seconds",
+        "3 seconds",
+        "6 seconds"
+      ],
+      "answer": 2,
+      "explanation": "Two at a time, three rounds."
+    },
+    {
+      "id": "async-semaphore-2",
+      "prompt": "What is a Lock?",
+      "options": [
+        "A semaphore that lets one task in at a time",
+        "A faster queue",
+        "A timer",
+        "A way to stop the loop"
+      ],
+      "answer": 0,
+      "explanation": "Semaphore(1)."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "nested-comprehensions",
+  "moduleId": "comprehensions-deep",
+  "order": 69,
+  "title": "Nested Comprehensions",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Loops inside comprehensions\n\nA comprehension can have several `for` parts. They run in the same order as nested loops:\n\n```python\npairs = [(x, y) for x in range(3) for y in range(2)]\n# same as:\n# for x in range(3):\n#     for y in range(2):\n#         pairs.append((x, y))\n\nflat = [n for row in grid for n in row]        # flatten a grid\ngrid = [[0 for _ in range(3)] for _ in range(2)]   # build a grid\n```\n\nRead the `for` parts left to right as outer to inner. If it needs more than two loops, write normal loops instead.\n",
+  "taskDescription": "1. `flatten(grid)` returns all values of a list of lists in one list\n2. `coordinates(rows, cols)` returns every `(r, c)` pair, row by row\n3. `multiplication_grid(n)` returns an n × n grid where cell `[r][c]` is `(r + 1) * (c + 1)`\n\nUse comprehensions for all three.\n",
+  "checklist": [
+    "flatten",
+    "coordinates",
+    "multiplication_grid",
+    "Comprehensions only"
+  ],
+  "starterCode": "def flatten(grid):\n    pass\n\ndef coordinates(rows, cols):\n    pass\n\ndef multiplication_grid(n):\n    pass\n",
+  "hints": [
+    "`[n for row in grid for n in row]`",
+    "`[(r, c) for r in range(rows) for c in range(cols)]`",
+    "`[[(r + 1) * (c + 1) for c in range(n)] for r in range(n)]`"
+  ],
+  "solutionCode": "def flatten(grid):\n    return [n for row in grid for n in row]\n\ndef coordinates(rows, cols):\n    return [(r, c) for r in range(rows) for c in range(cols)]\n\ndef multiplication_grid(n):\n    return [[(r + 1) * (c + 1) for c in range(n)] for r in range(n)]\n",
+  "validation": {
+    "testCode": "def test_flatten():\n    \"\"\"flatten\"\"\"\n    assert flatten([[1, 2], [3], []]) == [1, 2, 3]\n\ndef test_coordinates():\n    \"\"\"coordinates\"\"\"\n    assert coordinates(2, 2) == [(0, 0), (0, 1), (1, 0), (1, 1)]\n\ndef test_grid():\n    \"\"\"multiplication_grid\"\"\"\n    assert multiplication_grid(3) == [[1, 2, 3], [2, 4, 6], [3, 6, 9]]\n\ndef test_style():\n    \"\"\"Comprehensions only\"\"\"\n    import re\n    assert not re.search(r\"^\\s*for\\b\", CODE, re.M), \"Use comprehensions, not for statements.\"\n"
+  },
+  "review": [
+    {
+      "id": "nested-comprehensions-1",
+      "prompt": "What does this print?",
+      "code": "print([x * y for x in [1, 2] for y in [10, 100]])",
+      "options": [
+        "[10, 100, 20, 200]",
+        "[10, 20, 100, 200]",
+        "[110, 220]",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The outer loop is x.",
+      "checkOutput": true
+    },
+    {
+      "id": "nested-comprehensions-2",
+      "prompt": "What does this print?",
+      "code": "print([[c for c in 'ab'] for _ in range(2)])",
+      "options": [
+        "[['a', 'b'], ['a', 'b']]",
+        "['a', 'b', 'a', 'b']",
+        "[['a', 'a'], ['b', 'b']]",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "A list of lists.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "platforms",
+  "moduleId": "physics",
+  "order": 51,
+  "title": "Landing on Platforms",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Collisions with other sprites\n\n`touching [another sprite] ?` checks whether this sprite overlaps any other sprite or clone. Use a clone as a platform:\n\n```\nswitch costume to [block]\ngo to x: (0) y: (-100)\ncreate clone of myself         ← this copy stays as the platform\nswitch costume to [standing]\ngo to x: (0) y: (150)\nrepeat until <touching [another sprite] ?>\n  change [vy] by (-1)\n  change y by (vy)\nend\n```\n",
+  "taskDescription": "Make a variable `vy`. On the flag: make a platform clone at x: 0, y: −100 using the `block` costume, switch back to `standing`, go to x: 0, y: 150, set vy to 0, fall with gravity until touching another sprite, then say `On the platform!`.\n",
+  "checklist": [
+    "Platform clone",
+    "Fall with gravity",
+    "Stop when touching"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "The platform is a clone wearing the `block` costume.",
+    "Switch back to standing *after* making the clone.",
+    "`touching [another sprite] ?` is in Sensing."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"block\"}, \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -100}}}}, \"next\": {\"block\": {\"type\": \"control_create_clone_of\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"standing\"}, \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 150}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_repeat_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"sensing_touchingobject\", \"fields\": {\"TARGET\": \"_sprite_\"}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -1}}}}, \"next\": {\"block\": {\"type\": \"motion_changeyby\", \"inputs\": {\"DY\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_say\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"On the platform!\"}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"vy\", \"id\": \"var-vy\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"Platform clone\", () => assert(result.clones.length === 1 && result.clones[0].costume === 4 && near(result.clones[0].y, -100), \"Create a block clone at y: -100.\"));\ntest(\"Lands on it\", () => assert(result.sprite.y < -40 && result.sprite.y > -100, `The robot stopped at y: ${Math.round(result.sprite.y)}.`));\ntest(\"Says On the platform!\", () => assert(result.said.includes(\"On the platform!\"), \"Say On the platform! after landing.\"));\ntest(\"Uses touching\", () => assert(uses(\"sensing_touchingobject\"), \"Use touching [another sprite] ?.\"));\n"
+  },
+  "review": [
+    {
+      "id": "platforms-1",
+      "prompt": "What does 'touching [another sprite]?' detect?",
+      "options": [
+        "The stage edge",
+        "Any other sprite or clone overlapping",
+        "The mouse",
+        "Only the original"
+      ],
+      "answer": 1,
+      "explanation": "It checks overlap with every other sprite and clone."
+    }
+  ]
+}

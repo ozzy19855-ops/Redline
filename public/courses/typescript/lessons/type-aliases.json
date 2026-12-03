@@ -1,0 +1,51 @@
+{
+  "id": "type-aliases",
+  "moduleId": "ts-interfaces",
+  "order": 22,
+  "title": "Type Aliases",
+  "xpReward": 15,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# type: a name for any type\n\n`type` can name **any** type, not just objects:\n\n```ts\ntype ID = string | number;\ntype Point = [x: number, y: number];\ntype Callback = (err: Error | null) => void;\ntype Status = \"idle\" | \"loading\" | \"done\";\ntype User = { id: ID; status: Status };\n```\n\nAn alias is just another name. It doesn't create anything new:\n\n```ts\ntype Meters = number;\nconst height: Meters = 1.8;\nconst n: number = height;   // fine, they're the same type\n```\n",
+  "taskDescription": "1. `type Coord = [x: number, y: number];`\n2. `type Direction = \"up\" | \"down\" | \"left\" | \"right\";`\n3. `move(c: Coord, d: Direction): Coord` moves one step (`up` decreases y)\n4. `walk(start: Coord, path: Direction[]): Coord`\n",
+  "checklist": [
+    "Coord",
+    "Direction",
+    "move",
+    "walk"
+  ],
+  "starterCode": "// type Coord = ...\n// type Direction = ...\n",
+  "hints": [
+    "`switch (d) { case \"up\": return [x, y - 1]; ... }`",
+    "walk: `path.reduce(move, start)`"
+  ],
+  "solutionCode": "type Coord = [x: number, y: number];\ntype Direction = \"up\" | \"down\" | \"left\" | \"right\";\n\nfunction move(c: Coord, d: Direction): Coord {\n  const [x, y] = c;\n  switch (d) {\n    case \"up\": return [x, y - 1];\n    case \"down\": return [x, y + 1];\n    case \"left\": return [x - 1, y];\n    case \"right\": return [x + 1, y];\n  }\n}\n\nfunction walk(start: Coord, path: Direction[]): Coord {\n  return path.reduce(move, start);\n}\n",
+  "validation": {
+    "testCode": "test(\"move\", () => eq([move([0, 0], \"up\"), move([0, 0], \"right\"), move([2, 2], \"left\"), move([2, 2], \"down\")], [[0, -1], [1, 0], [1, 2], [2, 3]]));\ntest(\"walk\", () => { eq(walk([0, 0], [\"up\", \"up\", \"right\", \"down\"]), [1, -1]); eq(walk([5, 5], []), [5, 5]); });\nrejects(`move([0, 0], \"north\");`, \"Direction only allows four words\");\nrejects(`move([0], \"up\");`, \"A Coord has two numbers\");\n"
+  },
+  "review": [
+    {
+      "id": "type-aliases-1",
+      "prompt": "Which can a `type` alias NOT be?",
+      "options": [
+        "A union",
+        "A tuple",
+        "A function type",
+        "A runtime value"
+      ],
+      "answer": 3,
+      "explanation": "Aliases are types only."
+    },
+    {
+      "id": "type-aliases-2",
+      "prompt": "`type Age = number;` Can you pass an Age where a number is expected?",
+      "options": [
+        "Yes",
+        "No",
+        "Only with as",
+        "Only if positive"
+      ],
+      "answer": 0,
+      "explanation": "An alias is the same type with another name."
+    }
+  ]
+}

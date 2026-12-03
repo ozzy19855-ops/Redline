@@ -1,0 +1,39 @@
+{
+  "id": "inventory",
+  "moduleId": "lists",
+  "order": 46,
+  "title": "Inventory System",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Items you carry\n\nGames often keep an **inventory** list. Useful blocks:\n\n- `[inventory] contains [key] ?`: is it there?\n- `item # of [map] in [inventory]`: where is it? (0 if missing)\n- `delete (item # of [map] in [inventory]) of [inventory]`: remove it by name\n\n```\nif <[inventory] contains [key] ?> then\n  say [Door opens!]\nelse\n  say [Locked]\nend\n```\n",
+  "taskDescription": "Make a list `inventory`. On the flag: delete all, add `sword`, `map` and `key`. If it contains `key`, say `Door opens!` for 1 second, otherwise `Locked`. Then remove `map` by finding its position, and say `join [Items: ] (length of [inventory])`.\n",
+  "checklist": [
+    "contains",
+    "item # of",
+    "Delete by position"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`contains ?` is pointy, it goes in the if.",
+    "Put `item # of [map] in [inventory]` inside the delete block.",
+    "length of inventory should then be 2."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_deletealloflist\", \"fields\": {\"LIST\": {\"id\": \"list-inventory\"}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-inventory\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"sword\"}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-inventory\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"map\"}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-inventory\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"key\"}}}}, \"next\": {\"block\": {\"type\": \"control_if_else\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"data_listcontainsitem\", \"fields\": {\"LIST\": {\"id\": \"list-inventory\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"key\"}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Door opens!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"SUBSTACK2\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Locked\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}, \"next\": {\"block\": {\"type\": \"data_deleteoflist\", \"fields\": {\"LIST\": {\"id\": \"list-inventory\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_itemnumoflist\", \"fields\": {\"LIST\": {\"id\": \"list-inventory\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"map\"}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_say\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Items: \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-inventory\"}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"inventory\", \"id\": \"list-inventory\", \"type\": \"list\"}]}",
+  "validation": {
+    "testCode": "test(\"Door opens\", () => assert(result.said.includes(\"Door opens!\"), `Said: ${result.said.join(\", \")}`));\ntest(\"Map removed\", () => assert(JSON.stringify(result.lists.inventory) === JSON.stringify([\"sword\", \"key\"]), `inventory is ${JSON.stringify(result.lists.inventory)}`));\ntest(\"Counts items\", () => assert(result.said.includes(\"Items: 2\"), `Said: ${result.said.join(\", \")}`));\ntest(\"Uses contains and item #\", () => assert(uses(\"data_listcontainsitem\") && uses(\"data_itemnumoflist\"), \"Use contains and item # of.\"));\n"
+  },
+  "review": [
+    {
+      "id": "inventory-1",
+      "prompt": "What does item # of [x] in [list] report if x isn't there?",
+      "options": [
+        "-1",
+        "0",
+        "Nothing",
+        "An error"
+      ],
+      "answer": 1,
+      "explanation": "Scratch reports 0 for missing items."
+    }
+  ]
+}

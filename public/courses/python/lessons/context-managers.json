@@ -1,0 +1,53 @@
+{
+  "id": "context-managers",
+  "moduleId": "advanced-oop",
+  "order": 214,
+  "title": "Context Managers",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Setup and cleanup, guaranteed\n\nA `with` block runs setup code, then **always** runs cleanup code, even if an exception happens inside:\n\n```python\nclass Timer:\n    def __enter__(self):\n        self.start = time.perf_counter()\n        return self                       # bound to the name after `as`\n\n    def __exit__(self, exc_type, exc, tb):\n        self.elapsed = time.perf_counter() - self.start\n        return False                      # False: don't swallow exceptions\n\nwith Timer() as t:\n    work()\nprint(t.elapsed)\n```\n\n`contextlib.contextmanager` turns a generator into a context manager, code before `yield` is setup, after it is cleanup:\n\n```python\nfrom contextlib import contextmanager\n\n@contextmanager\ndef tag(name):\n    print(f\"<{name}>\")\n    try:\n        yield\n    finally:\n        print(f\"</{name}>\")\n```\n",
+  "taskDescription": "1. `class Transaction` for a dict-based store: `__init__(self, store)`; on enter, save a **copy** of the store and return the store; on exit, if an exception happened, restore the saved copy (`store.clear()` then `store.update(saved)`), and let the exception propagate. If no exception, keep the changes.\n2. `@contextmanager def indented(lines, prefix)` that yields a function `add(text)`; everything added inside is appended to `lines` with `prefix` in front, and after the block `lines.append(\"end\")` happens even on errors.\n",
+  "checklist": [
+    "Transaction keeps changes on success",
+    "Transaction rolls back on error",
+    "Exceptions still propagate",
+    "indented"
+  ],
+  "starterCode": "from contextlib import contextmanager\n\n\nclass Transaction:\n    def __init__(self, store):\n        self.store = store\n\n\n@contextmanager\ndef indented(lines, prefix):\n    yield\n",
+  "hints": [
+    "`def __exit__(self, exc_type, exc, tb): if exc_type is not None: ...restore...; return False`",
+    "In `indented`, put `lines.append(\"end\")` in a `finally:`."
+  ],
+  "solutionCode": "from contextlib import contextmanager\n\n\nclass Transaction:\n    def __init__(self, store):\n        self.store = store\n\n    def __enter__(self):\n        self.saved = dict(self.store)\n        return self.store\n\n    def __exit__(self, exc_type, exc, tb):\n        if exc_type is not None:\n            self.store.clear()\n            self.store.update(self.saved)\n        return False\n\n\n@contextmanager\ndef indented(lines, prefix):\n    def add(text):\n        lines.append(prefix + text)\n    try:\n        yield add\n    finally:\n        lines.append(\"end\")\n",
+  "validation": {
+    "testCode": "def test_commit():\n    \"\"\"Transaction keeps changes on success\"\"\"\n    store = {\"a\": 1}\n    with Transaction(store) as s:\n        s[\"b\"] = 2\n    assert store == {\"a\": 1, \"b\": 2}\n\ndef test_rollback():\n    \"\"\"Transaction rolls back on error\"\"\"\n    store = {\"a\": 1}\n    try:\n        with Transaction(store) as s:\n            s[\"a\"] = 99\n            s[\"c\"] = 3\n            raise RuntimeError(\"boom\")\n    except RuntimeError:\n        pass\n    assert store == {\"a\": 1}, store\n\ndef test_propagates():\n    \"\"\"Exceptions still propagate\"\"\"\n    try:\n        with Transaction({}):\n            raise KeyError(\"x\")\n    except KeyError:\n        return\n    assert False, \"Don't swallow exceptions: return False from __exit__.\"\n\ndef test_indented():\n    \"\"\"indented\"\"\"\n    lines = []\n    with indented(lines, \"  \") as add:\n        add(\"one\"); add(\"two\")\n    assert lines == [\"  one\", \"  two\", \"end\"]\n    lines = []\n    try:\n        with indented(lines, \"> \") as add:\n            add(\"x\")\n            raise ValueError\n    except ValueError:\n        pass\n    assert lines == [\"> x\", \"end\"], lines\n"
+  },
+  "review": [
+    {
+      "id": "context-managers-1",
+      "prompt": "What does this print?",
+      "code": "from contextlib import contextmanager\n@contextmanager\ndef tag():\n    print(\"<b>\")\n    yield\n    print(\"</b>\")\nwith tag():\n    print(\"hi\")",
+      "options": [
+        "<b>\nhi\n</b>",
+        "hi\n<b>\n</b>",
+        "<b>\n</b>\nhi",
+        "hi"
+      ],
+      "answer": 0,
+      "explanation": "Code before yield is setup; after yield is cleanup.",
+      "checkOutput": true
+    },
+    {
+      "id": "context-managers-2",
+      "prompt": "What does returning True from __exit__ do?",
+      "options": [
+        "Nothing",
+        "Swallows the exception",
+        "Re-raises it",
+        "Closes the file"
+      ],
+      "answer": 1,
+      "explanation": "Usually you return False so errors aren't hidden."
+    }
+  ]
+}

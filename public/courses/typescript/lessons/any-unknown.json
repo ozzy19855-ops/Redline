@@ -1,0 +1,58 @@
+{
+  "id": "any-unknown",
+  "moduleId": "ts-basics",
+  "order": 5,
+  "title": "any vs unknown",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Escape hatches\n\n`any` switches type checking **off**:\n\n```ts\nlet x: any = \"hi\";\nx.flyToTheMoon();   // no error... until it crashes at runtime\n```\n\n`unknown` means \"could be anything, so **check before you use it**\":\n\n```ts\nlet y: unknown = \"hi\";\ny.toUpperCase();              // error: 'y' is of type 'unknown'\nif (typeof y === \"string\") {\n  y.toUpperCase();            // ok: inside here y is a string\n}\n```\n\nPrefer `unknown` for values from outside (user input, JSON). Avoid `any`: it silently spreads through your code.\n",
+  "taskDescription": "Write `toLabel(value: unknown): string`:\n\n- strings: returned in upper case\n- numbers: returned with two decimals (`3` → `\"3.00\"`)\n- booleans: `\"yes\"` or `\"no\"`\n- anything else: `\"?\"`\n\nDon't use `any` anywhere.\n",
+  "checklist": [
+    "Strings",
+    "Numbers",
+    "Booleans",
+    "Everything else",
+    "No any"
+  ],
+  "starterCode": "function toLabel(value: unknown): string {\n\n}\n",
+  "hints": [
+    "Check `typeof value === \"string\"` before calling string methods.",
+    "`value.toFixed(2)` works once you've checked it's a number."
+  ],
+  "solutionCode": "function toLabel(value: unknown): string {\n  if (typeof value === \"string\") return value.toUpperCase();\n  if (typeof value === \"number\") return value.toFixed(2);\n  if (typeof value === \"boolean\") return value ? \"yes\" : \"no\";\n  return \"?\";\n}\n",
+  "validation": {
+    "testCode": "test(\"strings\", () => eq(toLabel(\"hi\"), \"HI\"));\ntest(\"numbers\", () => eq([toLabel(3), toLabel(2.456)], [\"3.00\", \"2.46\"]));\ntest(\"booleans\", () => eq([toLabel(true), toLabel(false)], [\"yes\", \"no\"]));\ntest(\"others\", () => eq([toLabel(null), toLabel([1]), toLabel(undefined)], [\"?\", \"?\", \"?\"]));\n",
+    "forbiddenPatterns": [
+      {
+        "pattern": "\\bany\\b",
+        "message": "Don't use any. Use unknown and typeof checks."
+      }
+    ]
+  },
+  "review": [
+    {
+      "id": "any-unknown-1",
+      "prompt": "Which is safer for data you don't trust?",
+      "options": [
+        "any",
+        "unknown",
+        "never",
+        "object"
+      ],
+      "answer": 1,
+      "explanation": "unknown forces you to check before using it."
+    },
+    {
+      "id": "any-unknown-2",
+      "prompt": "`let v: unknown = 5; v + 1;` What happens?",
+      "options": [
+        "6",
+        "Type error",
+        "\"51\"",
+        "NaN"
+      ],
+      "answer": 1,
+      "explanation": "You can't do maths on unknown until you narrow it."
+    }
+  ]
+}

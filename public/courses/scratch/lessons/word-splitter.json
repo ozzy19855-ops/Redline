@@ -1,0 +1,43 @@
+{
+  "id": "word-splitter",
+  "moduleId": "text-codes",
+  "order": 58,
+  "title": "Splitting Sentences into Words",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# From text to a list of words\n\nWalk through the sentence letter by letter, building up the current `word`:\n\n- a **space** ends the word: add it to the list (if it isn't empty) and start again\n- any other letter is joined onto the word\n\n```\nif <[ ] contains (letter (i) of (answer))?> then      // the first box holds one space\n  if <(length of (word)) > (0)> then\n    add (word) to [words]\n    set [word] to []\n  end\nelse\n  set [word] to (join (word) (letter (i) of (answer)))\nend\n```\n\nDon't forget the **last** word, there's no space after it, so add it after the loop.\n",
+  "taskDescription": "Ask `Type a sentence`. Split it into a list `words` (ignoring extra spaces), then say `<n> words` for 2 seconds.\n\nVariables: `i`, `word`.\n",
+  "checklist": [
+    "Split on spaces",
+    "Ignore extra spaces",
+    "Add the last word",
+    "Say the count"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Clear the list first.",
+    "Type a single space into the first box of `contains`.",
+    "After the loop, add the word if it isn't empty."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_deletealloflist\", \"fields\": {\"LIST\": {\"id\": \"list-words\"}}, \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Type a sentence\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-word\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"operator_length\", \"inputs\": {\"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_if_else\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_contains\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \" \"}}}, \"STRING2\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"operator_length\", \"inputs\": {\"STRING\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-word\"}}}}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-words\"}}, \"inputs\": {\"ITEM\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-word\"}}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-word\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}}}}}}}}, \"SUBSTACK2\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-word\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-word\"}}}}, \"STRING2\": {\"block\": {\"type\": \"operator_letter_of\", \"inputs\": {\"LETTER\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}, \"STRING\": {\"block\": {\"type\": \"sensing_answer\"}}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"operator_length\", \"inputs\": {\"STRING\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-word\"}}}}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-words\"}}, \"inputs\": {\"ITEM\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-word\"}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-words\"}}}}, \"STRING2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \" words\"}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"i\", \"id\": \"var-i\", \"type\": \"\"}, {\"name\": \"word\", \"id\": \"var-word\", \"type\": \"\"}, {\"name\": \"words\", \"id\": \"list-words\", \"type\": \"list\"}]}",
+  "validation": {
+    "testCode": "const r = run({ answers: [\"the quick  brown fox\"] });\ntest(\"Splits on spaces\", () => assert(JSON.stringify(r.lists.words) === JSON.stringify([\"the\", \"quick\", \"brown\", \"fox\"]), `words is ${JSON.stringify(r.lists.words)}`));\ntest(\"Says the count\", () => assert(r.said.includes(\"4 words\"), `Said: ${r.said.join(\", \")}`));\ntest(\"One word\", () => assert(run({ answers: [\"hello\"] }).said.includes(\"1 words\"), \"A single word should still be added after the loop.\"));\n",
+    "stdin": [
+      "the quick  brown fox"
+    ]
+  },
+  "review": [
+    {
+      "id": "word-splitter-1",
+      "prompt": "Why add the word once more after the loop?",
+      "options": [
+        "To double it",
+        "The last word has no space after it, so the loop never adds it",
+        "Lists need it",
+        "It isn't needed"
+      ],
+      "answer": 1,
+      "explanation": "The end of the text also ends a word."
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "async-practice",
+  "moduleId": "js-async-deep",
+  "order": 130,
+  "title": "Practice: Request Queue",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# A tiny job queue\n\nReal apps queue background work: uploads, emails, syncing. A queue that runs jobs with a concurrency limit, retries failures and reports results combines everything from this module.\n",
+  "taskDescription": "Write `class JobQueue(limit, retries)`:\n\n1. `add(name, fn)` stores a job (`fn` returns a promise)\n2. `run()` processes all jobs with at most `limit` at a time; each job gets up to `retries` extra attempts (no delay needed between attempts). It resolves to an array (in the order added) of `{ name, status: \"done\", value }` or `{ name, status: \"failed\", error: message, attempts }`\n3. `onProgress(cb)` registers a callback called with `(finished, total)` each time a job finishes\n",
+  "checklist": [
+    "Runs jobs in order",
+    "Retries",
+    "Concurrency limit",
+    "Progress"
+  ],
+  "starterCode": "class JobQueue {\n\n}\n",
+  "hints": [
+    "Run each job through a helper `async #attempt(job)` that loops up to `retries + 1` times.",
+    "Reuse the worker-pool idea: workers pull `this.#jobs[next++]` until none are left."
+  ],
+  "solutionCode": "class JobQueue {\n  #jobs = [];\n  #listeners = [];\n\n  constructor(limit, retries) {\n    this.limit = limit;\n    this.retries = retries;\n  }\n\n  add(name, fn) {\n    this.#jobs.push({ name, fn });\n  }\n\n  onProgress(cb) {\n    this.#listeners.push(cb);\n  }\n\n  async #attempt(job) {\n    let lastError;\n    for (let attempt = 1; attempt <= this.retries + 1; attempt++) {\n      try {\n        return { name: job.name, status: \"done\", value: await job.fn() };\n      } catch (err) {\n        lastError = err;\n      }\n    }\n    return { name: job.name, status: \"failed\", error: lastError.message, attempts: this.retries + 1 };\n  }\n\n  async run() {\n    const results = [];\n    let next = 0, finished = 0;\n    const worker = async () => {\n      while (next < this.#jobs.length) {\n        const i = next++;\n        results[i] = await this.#attempt(this.#jobs[i]);\n        finished++;\n        for (const cb of this.#listeners) cb(finished, this.#jobs.length);\n      }\n    };\n    await Promise.all(Array.from({ length: Math.min(this.limit, this.#jobs.length) }, worker));\n    return results;\n  }\n}\n",
+  "validation": {
+    "testCode": "const after = (v, ms) => () => new Promise((r) => setTimeout(() => r(v), ms));\ntest(\"Runs jobs in order\", async () => {\n  const q = new JobQueue(2, 0);\n  q.add(\"a\", after(1, 300)); q.add(\"b\", after(2, 100));\n  eq(await q.run(), [{ name: \"a\", status: \"done\", value: 1 }, { name: \"b\", status: \"done\", value: 2 }]);\n});\ntest(\"Retries\", async () => {\n  let calls = 0;\n  const q = new JobQueue(1, 2);\n  q.add(\"flaky\", async () => { calls++; if (calls < 3) throw new Error(\"nope\"); return \"yay\"; });\n  q.add(\"broken\", async () => { throw new Error(\"always\"); });\n  eq(await q.run(), [{ name: \"flaky\", status: \"done\", value: \"yay\" }, { name: \"broken\", status: \"failed\", error: \"always\", attempts: 3 }]);\n});\ntest(\"Concurrency limit\", async () => {\n  const q = new JobQueue(3, 0);\n  for (let i = 0; i < 6; i++) q.add(`j${i}`, after(i, 100));\n  const start = clock();\n  await q.run();\n  eq(clock() - start, 200);\n});\ntest(\"Progress\", async () => {\n  const q = new JobQueue(2, 0), seen = [];\n  q.add(\"a\", after(1, 10)); q.add(\"b\", after(2, 20)); q.add(\"c\", after(3, 30));\n  q.onProgress((done, total) => seen.push(`${done}/${total}`));\n  await q.run();\n  eq(seen, [\"1/3\", \"2/3\", \"3/3\"]);\n});\n"
+  },
+  "review": [
+    {
+      "id": "async-practice-1",
+      "prompt": "Why does each worker loop with `while (next < length)`?",
+      "options": [
+        "To run forever",
+        "So a worker picks up the next job as soon as it finishes one",
+        "To sort jobs",
+        "Required by Promise.all"
+      ],
+      "answer": 1,
+      "explanation": "That's what keeps N jobs busy."
+    },
+    {
+      "id": "async-practice-2",
+      "prompt": "Why report failures in the results instead of throwing?",
+      "options": [
+        "Throwing is slow",
+        "One failed job shouldn't hide the results of all the others",
+        "Errors can't be thrown in async code",
+        "Style"
+      ],
+      "answer": 1,
+      "explanation": "Like allSettled."
+    }
+  ]
+}

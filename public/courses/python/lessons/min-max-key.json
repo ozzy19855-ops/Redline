@@ -1,0 +1,55 @@
+{
+  "id": "min-max-key",
+  "moduleId": "iteration-tools",
+  "order": 76,
+  "title": "min, max & sorted with key",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Finding the best item\n\n`min`, `max` and `sorted` all take a `key` function:\n\n```python\nwords = [\"kiwi\", \"banana\", \"fig\"]\nmax(words, key=len)                  # 'banana'\nmin(people, key=lambda p: p[\"age\"])  # youngest person\nmax(scores, key=scores.get)          # dict key with the biggest value\nmax([], default=None)                # no error on empty input\n```\n\nThe result is the **original item**, not the key value. For ties, `min`/`max` return the first one found.\n",
+  "taskDescription": "People are dicts like `{\"name\": \"Ada\", \"age\": 36, \"city\": \"London\"}`.\n\n1. `youngest(people)` returns the youngest person's name (or `None` for an empty list, using `default=`)\n2. `longest_name(people)` returns the longest name (the first on ties)\n3. `by_city_then_age(people)` returns names sorted by city, then age\n",
+  "checklist": [
+    "youngest",
+    "longest_name",
+    "by_city_then_age"
+  ],
+  "starterCode": "def youngest(people):\n    pass\n\ndef longest_name(people):\n    pass\n\ndef by_city_then_age(people):\n    pass\n",
+  "hints": [
+    "`p = min(people, key=lambda p: p[\"age\"], default=None)`",
+    "`max((p[\"name\"] for p in people), key=len)`",
+    "`key=lambda p: (p[\"city\"], p[\"age\"])`"
+  ],
+  "solutionCode": "def youngest(people):\n    p = min(people, key=lambda p: p[\"age\"], default=None)\n    return p[\"name\"] if p else None\n\ndef longest_name(people):\n    return max((p[\"name\"] for p in people), key=len)\n\ndef by_city_then_age(people):\n    return [p[\"name\"] for p in sorted(people, key=lambda p: (p[\"city\"], p[\"age\"]))]\n",
+  "validation": {
+    "testCode": "PEOPLE = [\n    {\"name\": \"Ada\", \"age\": 36, \"city\": \"London\"},\n    {\"name\": \"Bo\", \"age\": 12, \"city\": \"Leeds\"},\n    {\"name\": \"Cyrus\", \"age\": 50, \"city\": \"London\"},\n    {\"name\": \"Dee\", \"age\": 30, \"city\": \"Leeds\"},\n]\n\ndef test_youngest():\n    \"\"\"youngest\"\"\"\n    assert youngest(PEOPLE) == \"Bo\" and youngest([]) is None\n\ndef test_longest():\n    \"\"\"longest_name\"\"\"\n    assert longest_name(PEOPLE) == \"Cyrus\"\n\ndef test_sort():\n    \"\"\"by_city_then_age\"\"\"\n    assert by_city_then_age(PEOPLE) == [\"Bo\", \"Dee\", \"Ada\", \"Cyrus\"]\n"
+  },
+  "review": [
+    {
+      "id": "min-max-key-1",
+      "prompt": "What does this print?",
+      "code": "print(max(['aa', 'b', 'cc'], key=len))",
+      "options": [
+        "aa",
+        "cc",
+        "b",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "First one found on ties.",
+      "checkOutput": true
+    },
+    {
+      "id": "min-max-key-2",
+      "prompt": "What does this print?",
+      "code": "print(max([], default=0))",
+      "options": [
+        "0",
+        "None",
+        "[]",
+        "ValueError"
+      ],
+      "answer": 0,
+      "explanation": "default avoids the error.",
+      "checkOutput": true
+    }
+  ]
+}

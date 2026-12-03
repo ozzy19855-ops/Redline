@@ -1,0 +1,50 @@
+{
+  "id": "date-functions",
+  "moduleId": "sql-sets-dates",
+  "order": 33,
+  "title": "Dates & Times",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Dates in SQLite\n\nSQLite stores dates as text in ISO format (`'2024-03-09'`, `'2024-06-01 08:10'`), which sorts correctly. Functions:\n\n```sql\nSELECT date('2024-03-09');                     -- '2024-03-09'\nSELECT date('2024-03-09', '+7 days');          -- '2024-03-16'\nSELECT date('2024-01-31', '+1 month');         -- '2024-03-02' (careful!)\nSELECT date('2024-03-09', 'start of month');   -- '2024-03-01'\nSELECT strftime('%Y', '2024-03-09');           -- '2024'\nSELECT strftime('%m', '2024-03-09');           -- '03'\nSELECT strftime('%w', '2024-03-09');           -- '6' (day of week, 0 = Sunday)\nSELECT time('2024-06-01 08:10');               -- '08:10:00'\n```\n\n`strftime('%H', played_at)` gives the hour, perfect for grouping by time of day.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `artists` | id, name, country, formed |\n| `albums` | id, artist_id, title, released |\n| `tracks` | id, album_id, title, seconds, genre |\n| `plays` | track_id, listener, played_at |\n",
+  "taskDescription": "Write **two** queries over `plays`:\n\n1. `day` (the date part of `played_at`) and `plays` (count), by day\n2. `listener` and `first_play` (their earliest `played_at`) and `due_back` (the date 30 days after that first play), by listener\n",
+  "checklist": [
+    "Plays per day",
+    "First play + 30 days"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`date(played_at) AS day ... GROUP BY day`",
+    "`MIN(played_at) AS first_play, date(MIN(played_at), '+30 days') AS due_back`"
+  ],
+  "solutionCode": "SELECT date(played_at) AS day, COUNT(*) AS plays FROM plays GROUP BY day ORDER BY day;\nSELECT listener, MIN(played_at) AS first_play, date(MIN(played_at), '+30 days') AS due_back FROM plays GROUP BY listener ORDER BY listener;\n",
+  "validation": {
+    "testCode": "test(\"Per day\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"day\",\"plays\"], \"Column names\"); eq(s.rows, [[\"2024-06-01\",4],[\"2024-06-02\",6],[\"2024-06-03\",3],[\"2024-06-04\",3],[\"2024-06-05\",3]]); });\ntest(\"Due back\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"listener\",\"first_play\",\"due_back\"], \"Column names\"); eq(s.rows, [[\"jo\",\"2024-06-01 12:00\",\"2024-07-01\"],[\"kai\",\"2024-06-02 21:00\",\"2024-07-02\"],[\"lee\",\"2024-06-03 10:00\",\"2024-07-03\"],[\"mo\",\"2024-06-05 20:00\",\"2024-07-05\"],[\"sam\",\"2024-06-01 08:10\",\"2024-07-01\"]]); });\n",
+    "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+  },
+  "review": [
+    {
+      "id": "date-functions-1",
+      "prompt": "Why store dates as 'YYYY-MM-DD' text?",
+      "options": [
+        "It's required",
+        "It sorts and compares correctly",
+        "It's shorter",
+        "SQLite has no dates"
+      ],
+      "answer": 1,
+      "explanation": "ISO dates sort chronologically as text."
+    },
+    {
+      "id": "date-functions-2",
+      "prompt": "What does `strftime('%Y', d)` return?",
+      "options": [
+        "The year as text",
+        "The year as a number",
+        "The month",
+        "The weekday"
+      ],
+      "answer": 0,
+      "explanation": "strftime returns text."
+    }
+  ]
+}

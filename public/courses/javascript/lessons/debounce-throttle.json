@@ -1,0 +1,51 @@
+{
+  "id": "debounce-throttle",
+  "moduleId": "js-functional",
+  "order": 133,
+  "title": "Debounce & Throttle",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Taming fast events\n\nSome events fire constantly, like typing, scrolling and resizing. Two classic tools control how often your code reacts.\n\n**Debounce**: wait until things have been **quiet** for `ms`, then run once. Search boxes use it so they only search after you stop typing.\n\n```js\nfunction debounce(fn, ms) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\n```\n\n**Throttle**: run at most once every `ms`. It suits scroll handlers and game input.\n\n```\ncalls:     x x x x x x x x x .......\ndebounce:                    ........X\nthrottle:  X . . . X . . . X\n```\n",
+  "taskDescription": "1. `debounce(fn, ms)`: as above, but the returned function also has `.cancel()`, which stops any pending call\n2. `throttle(fn, ms)`: calls `fn` straight away on the first call, then ignores calls until `ms` has passed since the last time it ran\n3. `autosave(save, ms = 1000)` returns `{ edit(text) }`. It calls `save(latestText)` once editing has paused for `ms`. Build it with your `debounce`.\n",
+  "checklist": [
+    "debounce",
+    "debounce.cancel",
+    "throttle",
+    "autosave uses debounce"
+  ],
+  "starterCode": "function debounce(fn, ms) {\n\n}\n\nfunction throttle(fn, ms) {\n\n}\n\nfunction autosave(save, ms = 1000) {\n\n}\n",
+  "hints": [
+    "throttle: keep `let last = -Infinity;` and use `Date.now()`... but timers here run on a simulated clock, so instead set a `ready` flag back to true with `setTimeout`.",
+    "autosave: `const later = debounce(save, ms); return { edit: (text) => later(text) };`"
+  ],
+  "solutionCode": "function debounce(fn, ms) {\n  let timer;\n  const debounced = (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n  debounced.cancel = () => clearTimeout(timer);\n  return debounced;\n}\n\nfunction throttle(fn, ms) {\n  let ready = true;\n  return (...args) => {\n    if (!ready) return;\n    ready = false;\n    fn(...args);\n    setTimeout(() => (ready = true), ms);\n  };\n}\n\nfunction autosave(save, ms = 1000) {\n  const later = debounce(save, ms);\n  return { edit: (text) => later(text) };\n}\n",
+  "validation": {
+    "testCode": "const wait = (ms) => new Promise((r) => setTimeout(r, ms));\ntest(\"debounce\", async () => {\n  const calls = []; const f = debounce((x) => calls.push([x, clock()]), 300); const start = clock();\n  f(\"a\"); await wait(100); f(\"b\"); await wait(100); f(\"c\"); await wait(500);\n  eq(calls.map(([x, t]) => [x, t - start]), [[\"c\", 500]]);\n});\ntest(\"cancel\", async () => { let n = 0; const f = debounce(() => n++, 100); f(); f.cancel(); await wait(300); eq(n, 0); });\ntest(\"throttle\", async () => {\n  const calls = []; const f = throttle((x) => calls.push(x), 250);\n  for (let i = 0; i < 10; i++) { f(i); await wait(100); }\n  eq(calls, [0, 3, 6, 9]);\n});\ntest(\"autosave\", async () => { const saved = []; const doc = autosave((t) => saved.push(t), 500); doc.edit(\"H\"); await wait(200); doc.edit(\"Hi\"); await wait(200); doc.edit(\"Hi!\"); await wait(600); doc.edit(\"Hi!!\"); await wait(600); eq(saved, [\"Hi!\", \"Hi!!\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "debounce-throttle-1",
+      "prompt": "A search box should query the server after the user stops typing. Which tool fits?",
+      "options": [
+        "throttle",
+        "debounce",
+        "setInterval",
+        "memoize"
+      ],
+      "answer": 1,
+      "explanation": "Debounce waits for a quiet period."
+    },
+    {
+      "id": "debounce-throttle-2",
+      "prompt": "A game should fire at most one bullet every 200 ms while a key is held. Which tool fits?",
+      "options": [
+        "debounce",
+        "throttle",
+        "once",
+        "Promise.race"
+      ],
+      "answer": 1,
+      "explanation": "Throttle allows one call per time window."
+    }
+  ]
+}

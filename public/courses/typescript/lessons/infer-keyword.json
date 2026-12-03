@@ -1,0 +1,50 @@
+{
+  "id": "infer-keyword",
+  "moduleId": "ts-type-level",
+  "order": 58,
+  "title": "infer",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Pulling types out with infer\n\nInside a conditional type, `infer` captures part of a type into a new name:\n\n```ts\ntype Unwrap<T> = T extends Promise<infer V> ? V : T;\ntype A = Unwrap<Promise<number>>;   // number\n\ntype FirstArg<F> = F extends (first: infer A, ...rest: any[]) => any ? A : never;\ntype B = FirstArg<(name: string, age: number) => void>;   // string\n\ntype Head<T> = T extends [infer H, ...unknown[]] ? H : never;\ntype C = Head<[boolean, string]>;   // boolean\n```\n\nThis is how `ReturnType`, `Parameters` and `Awaited` are written.\n",
+  "taskDescription": "Write:\n\n1. `type MyReturnType<F> = F extends (...args: any[]) => infer R ? R : never;`\n2. `type Last<T> = T extends [...unknown[], infer L] ? L : never;`\n3. `type PropType<T, K extends string> = T extends { [P in K]: infer V } ? V : never;`\n\nAnd `lastItem<T extends unknown[]>(items: [...T]): Last<T>` which returns the last item (cast the result).\n",
+  "checklist": [
+    "MyReturnType",
+    "Last",
+    "PropType",
+    "lastItem"
+  ],
+  "starterCode": "// your types\n",
+  "hints": [
+    "`return items[items.length - 1] as Last<T>;`"
+  ],
+  "solutionCode": "type MyReturnType<F> = F extends (...args: any[]) => infer R ? R : never;\ntype Last<T> = T extends [...unknown[], infer L] ? L : never;\ntype PropType<T, K extends string> = T extends { [P in K]: infer V } ? V : never;\n\nfunction lastItem<T extends unknown[]>(items: [...T]): Last<T> {\n  return items[items.length - 1] as Last<T>;\n}\n",
+  "validation": {
+    "testCode": "test(\"lastItem\", () => eq([lastItem([1, \"a\", true]), lastItem([\"x\"])], [true, \"x\"]));\naccepts(`const __r: MyReturnType<() => string[]> = [\"a\"];`, \"MyReturnType reads the return type\");\nrejects(`const __r: MyReturnType<() => string> = 5;`, \"MyReturnType of a string function is string\");\naccepts(`const __l: Last<[1, 2, \"end\"]> = \"end\";`, \"Last picks the final tuple member\");\naccepts(`const __b: boolean = lastItem([1, true]);`, \"lastItem's return type is precise\");\naccepts(`const __p: PropType<{ age: number }, \"age\"> = 3;`, \"PropType reads a property type\");\n"
+  },
+  "review": [
+    {
+      "id": "infer-keyword-1",
+      "prompt": "Where can `infer` be used?",
+      "options": [
+        "Anywhere",
+        "Only in the extends part of a conditional type",
+        "In function bodies",
+        "In interfaces"
+      ],
+      "answer": 1,
+      "explanation": "It captures a piece of the matched type."
+    },
+    {
+      "id": "infer-keyword-2",
+      "prompt": "What is `T extends Array<infer U> ? U : never` for `T = Date[]`?",
+      "options": [
+        "Date[]",
+        "Date",
+        "never",
+        "unknown"
+      ],
+      "answer": 1,
+      "explanation": "U is captured as Date."
+    }
+  ]
+}

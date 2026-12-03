@@ -1,0 +1,54 @@
+{
+  "id": "decorators",
+  "moduleId": "advanced",
+  "order": 114,
+  "title": "Decorators",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Functions that wrap functions\n\nIn Python, functions are values: you can pass them around and return them. A **decorator** is a function that takes a function and returns a new, upgraded version:\n\n```python\ndef loud(func):\n    def wrapper(*args, **kwargs):\n        result = func(*args, **kwargs)\n        return result.upper()\n    return wrapper\n\n@loud\ndef greet(name):\n    return f\"hi {name}\"\n\ngreet(\"mo\")    # 'HI MO'\n```\n\n`@loud` above `def greet` is shorthand for `greet = loud(greet)`.\n\n`*args, **kwargs` let the wrapper pass along whatever arguments it receives.\n\n## Keeping the original name\n\nWrapping hides the original function's name and docstring. `functools.wraps` copies them back:\n\n```python\nfrom functools import wraps\n\ndef loud(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        ...\n```\n\nDecorators are everywhere in real code: timing, logging, caching (`@functools.cache`), web routes and `@dataclass`.\n",
+  "taskDescription": "1. Write a decorator `count_calls` that counts how many times the decorated function is called, storing the number on the wrapper as `wrapper.calls` (starting at 0). Use `@wraps`.\n2. Write a decorator `exclaim` that adds `\"!\"` to the end of whatever string the function returns.\n3. Decorate `greet` with **both**, so `greet(\"Ana\")` returns `\"Hello, Ana!\"` and `greet.calls` goes up each time.\n",
+  "checklist": [
+    "`count_calls` tracks `wrapper.calls`",
+    "`exclaim` adds `!`",
+    "Both use `*args, **kwargs`",
+    "`greet` keeps its name"
+  ],
+  "starterCode": "from functools import wraps\n\n\n# Write count_calls and exclaim here\n\n\ndef greet(name):\n    \"\"\"Say hello.\"\"\"\n    return f\"Hello, {name}\"\n",
+  "hints": [
+    "Inside `count_calls`, define `wrapper(*args, **kwargs)` which does `wrapper.calls += 1` then returns `func(*args, **kwargs)`.",
+    "After defining `wrapper`, set `wrapper.calls = 0` and `return wrapper`. Put `@wraps(func)` above `def wrapper`.",
+    "Stack them: `@count_calls` on the first line, `@exclaim` underneath, then `def greet`."
+  ],
+  "solutionCode": "from functools import wraps\n\n\ndef count_calls(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return func(*args, **kwargs)\n\n    wrapper.calls = 0\n    return wrapper\n\n\ndef exclaim(func):\n    @wraps(func)\n    def wrapper(*args, **kwargs):\n        return func(*args, **kwargs) + \"!\"\n\n    return wrapper\n\n\n@count_calls\n@exclaim\ndef greet(name):\n    \"\"\"Say hello.\"\"\"\n    return f\"Hello, {name}\"\n",
+  "validation": {
+    "testCode": "def test_greet():\n    \"\"\"greet adds an exclamation mark\"\"\"\n    assert greet(\"Ana\") == \"Hello, Ana!\", f\"Got {greet('Ana')!r}.\"\n\ndef test_counts():\n    \"\"\"greet.calls counts calls\"\"\"\n    before = greet.calls\n    greet(\"x\"); greet(\"y\")\n    assert greet.calls == before + 2, \"Each call should add 1 to greet.calls.\"\n\ndef test_reusable():\n    \"\"\"Decorators work on other functions\"\"\"\n    @count_calls\n    def add(a, b=0):\n        return a + b\n    assert add.calls == 0, \"calls should start at 0.\"\n    assert add(2, b=3) == 5 and add.calls == 1, \"Pass *args and **kwargs through.\"\n\n    @exclaim\n    def word():\n        return \"wow\"\n    assert word() == \"wow!\"\n\ndef test_wraps():\n    \"\"\"Keeps the original name\"\"\"\n    assert greet.__name__ == \"greet\" and greet.__doc__ == \"Say hello.\", \"Use @wraps(func) in both decorators.\"\n"
+  },
+  "review": [
+    {
+      "id": "decorators-1",
+      "prompt": "What does this print?",
+      "code": "def twice(f):\n    def w(x):\n        return f(f(x))\n    return w\n@twice\ndef inc(x):\n    return x + 1\nprint(inc(5))",
+      "options": [
+        "6",
+        "7",
+        "10",
+        "5"
+      ],
+      "answer": 1,
+      "explanation": "The decorated inc runs the original twice: 5 → 6 → 7.",
+      "checkOutput": true
+    },
+    {
+      "id": "decorators-2",
+      "prompt": "@deco above def f is the same as…",
+      "options": [
+        "f = deco",
+        "f = deco(f)",
+        "deco = f(deco)",
+        "f(deco)"
+      ],
+      "answer": 1,
+      "explanation": "The decorator receives the function and replaces it with what it returns."
+    }
+  ]
+}

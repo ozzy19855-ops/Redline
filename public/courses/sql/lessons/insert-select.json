@@ -1,0 +1,51 @@
+{
+  "id": "insert-select",
+  "moduleId": "sql-dml",
+  "order": 42,
+  "title": "INSERT ... SELECT",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Copying data between tables\n\n`INSERT` can take its rows from a query:\n\n```sql\nCREATE TABLE london_customers (id INTEGER PRIMARY KEY, name TEXT);\n\nINSERT INTO london_customers (id, name)\nSELECT id, name FROM customers WHERE city = 'London';\n```\n\nYou can also create a table straight from a query:\n\n```sql\nCREATE TABLE order_totals AS\nSELECT order_id, SUM(qty * unit_price) AS total FROM order_items GROUP BY order_id;\n```\n\n(`CREATE TABLE ... AS` copies data but not constraints or keys.)\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `students` | id, name, year, house |\n| `teachers` | id, name, subject |\n| `courses` | id, title, teacher_id, credits |\n| `enrollments` | student_id, course_id, grade |\n",
+  "taskDescription": "1. Create `honour_roll(student_id INTEGER PRIMARY KEY, name TEXT NOT NULL, average REAL NOT NULL)`\n2. Fill it with every student whose average grade (ignoring NULL) is 80 or more, with the average rounded to 1 place, using `INSERT ... SELECT`\n3. Finish with `SELECT name, average FROM honour_roll ORDER BY average DESC;`\n",
+  "checklist": [
+    "Create honour_roll",
+    "INSERT ... SELECT",
+    "Final select"
+  ],
+  "starterCode": "-- Your statements here\n",
+  "hints": [
+    "`INSERT INTO honour_roll (student_id, name, average) SELECT s.id, s.name, ROUND(AVG(e.grade), 1) FROM students s JOIN enrollments e ...`",
+    "Filter with `HAVING AVG(e.grade) >= 80`."
+  ],
+  "solutionCode": "CREATE TABLE honour_roll (student_id INTEGER PRIMARY KEY, name TEXT NOT NULL, average REAL NOT NULL);\nINSERT INTO honour_roll (student_id, name, average)\nSELECT s.id, s.name, ROUND(AVG(e.grade), 1)\nFROM students s\nJOIN enrollments e ON e.student_id = s.id\nGROUP BY s.id\nHAVING AVG(e.grade) >= 80;\nSELECT name, average FROM honour_roll ORDER BY average DESC;\n",
+  "validation": {
+    "testCode": "test(\"Honour roll\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"name\",\"average\"], \"Column names\"); eq(s.rows, [[\"Ella\",87.3],[\"Hugo\",81]]); });\ntest(\"INSERT ... SELECT\", () => assert(/INSERT\\s+INTO\\s+honour_roll[\\s\\S]*?SELECT/i.test(source), \"Use INSERT ... SELECT.\"));\nconst rejects = (sql) => { try { query(sql); return false; } catch { return true; } };\ntest(\"Constraints kept\", () => assert(rejects(\"INSERT INTO honour_roll (student_id, name) VALUES (99, 'x')\"), \"average is required.\"));\n",
+    "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+  },
+  "review": [
+    {
+      "id": "insert-select-1",
+      "prompt": "Does `CREATE TABLE t AS SELECT ...` copy primary keys and constraints?",
+      "options": [
+        "Yes",
+        "No, only columns and data",
+        "Only keys",
+        "Only NOT NULL"
+      ],
+      "answer": 1,
+      "explanation": "Create the table first if you need constraints."
+    },
+    {
+      "id": "insert-select-2",
+      "prompt": "In `INSERT INTO t (a, b) SELECT x, y FROM s`, how are columns matched?",
+      "options": [
+        "By name",
+        "By position",
+        "Randomly",
+        "By type"
+      ],
+      "answer": 1,
+      "explanation": "x goes to a, y goes to b."
+    }
+  ]
+}

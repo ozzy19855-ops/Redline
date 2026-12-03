@@ -1,0 +1,55 @@
+{
+  "id": "luau-strings",
+  "moduleId": "luau-foundations",
+  "order": 5,
+  "title": "Strings & Interpolation",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Working with text\n\n```lua\nlocal first = \"Ada\"\nprint(\"Hi \" .. first .. \"!\")       -- .. joins strings\nprint(#first)                      --> 3   (# is the length)\n\n-- String interpolation with backticks (Luau):\nlocal coins = 12\nprint(`{first} has {coins} coins ({coins * 2} doubled)`)\n\n-- Converting\ntostring(42)       --> \"42\"\ntonumber(\"3.5\")    --> 3.5\ntonumber(\"abc\")    --> nil\n```\n\nNumbers are joined automatically: `\"Level \" .. 5` gives `\"Level 5\"`.\n",
+  "taskDescription": "Using **backtick interpolation**, print a receipt:\n\n```\n2 x Sword = 300 gold\n3 x Potion = 75 gold\nTotal: 375 gold\n```\n\nUse the variables given.\n",
+  "checklist": [
+    "Uses backticks with {}",
+    "Sword line",
+    "Potion line",
+    "Total line"
+  ],
+  "starterCode": "local swordQty, swordPrice = 2, 150\nlocal potionQty, potionPrice = 3, 25\n",
+  "hints": [
+    "`` print(`{swordQty} x Sword = {swordQty * swordPrice} gold`) ``"
+  ],
+  "solutionCode": "local swordQty, swordPrice = 2, 150\nlocal potionQty, potionPrice = 3, 25\n\nlocal swords = swordQty * swordPrice\nlocal potions = potionQty * potionPrice\nprint(`{swordQty} x Sword = {swords} gold`)\nprint(`{potionQty} x Potion = {potions} gold`)\nprint(`Total: {swords + potions} gold`)\n",
+  "validation": {
+    "testCode": "test(\"Uses interpolation\", function() expect(string.find(SOURCE, \"`[^`]*{\", 1), \"Use backtick strings with {}.\") end)\n",
+    "expectedStdout": "2 x Sword = 300 gold\n3 x Potion = 75 gold\nTotal: 375 gold\n"
+  },
+  "review": [
+    {
+      "id": "luau-strings-1",
+      "prompt": "What does this print?",
+      "code": "local n = 4\nprint(`{n} doubled is {n * 2}`)",
+      "options": [
+        "4 doubled is 8",
+        "{n} doubled is {n * 2}",
+        "n doubled is n*2",
+        "4 doubled is n * 2"
+      ],
+      "answer": 0,
+      "explanation": "Expressions inside {} are evaluated.",
+      "checkOutput": true
+    },
+    {
+      "id": "luau-strings-2",
+      "prompt": "What does this print?",
+      "code": "print(#\"hello\" .. \"!\", tonumber(\"x\"))",
+      "options": [
+        "5!\tnil",
+        "hello!\tnil",
+        "5!\t0",
+        "6\tnil"
+      ],
+      "answer": 0,
+      "explanation": "# gives the length 5; tonumber fails with nil.",
+      "checkOutput": true
+    }
+  ]
+}

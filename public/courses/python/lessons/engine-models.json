@@ -1,0 +1,39 @@
+{
+  "id": "engine-models",
+  "moduleId": "capstone",
+  "order": 256,
+  "title": "Capstone 1: Data Models",
+  "xpReward": 40,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Building a real program\n\nAcross these five lessons you'll build an **inventory & analytics engine**, the kind of program a small shop runs on. Each lesson adds one layer; the starter code always includes the layers you've already finished.\n\n1. **Models**: what a product *is*\n2. **Inventory**: the rules for changing stock\n3. **Persistence**: saving and loading JSON\n4. **Analytics**: reporting on sales\n5. **CLI**: a command-line interface\n\n## Validating in dataclasses\n\n`__post_init__` runs right after a dataclass's generated `__init__`. It's the place to reject bad data, so an invalid object can never exist:\n\n```python\ndef __post_init__(self):\n    if self.price < 0:\n        raise ValueError(\"price can't be negative\")\n```\n\nA `@property` computes a value on demand, read like an attribute: `product.value`.\n",
+  "taskDescription": "Create a dataclass `Product` with `sku: str`, `name: str`, `price: float` and `qty: int = 0`.\n\n- In `__post_init__`, raise `ValueError` with these exact messages:\n  - blank `sku` (after stripping) → `\"sku required\"`\n  - negative `price` → `\"price can't be negative\"`\n  - negative `qty` → `\"qty can't be negative\"`\n- Add a `value` property: `price × qty`, rounded to 2 decimal places\n",
+  "checklist": [
+    "Dataclass fields",
+    "Validation in __post_init__",
+    "value property"
+  ],
+  "starterCode": "from dataclasses import dataclass\n\n\n# Define Product\n",
+  "hints": [
+    "`@dataclass` above `class Product:` with the four annotated fields.",
+    "`def __post_init__(self):` with three `if ... raise ValueError(...)` checks.",
+    "`@property` above `def value(self): return round(self.price * self.qty, 2)`"
+  ],
+  "solutionCode": "from dataclasses import dataclass\n\n\n@dataclass\nclass Product:\n    sku: str\n    name: str\n    price: float\n    qty: int = 0\n\n    def __post_init__(self):\n        if not self.sku.strip():\n            raise ValueError(\"sku required\")\n        if self.price < 0:\n            raise ValueError(\"price can't be negative\")\n        if self.qty < 0:\n            raise ValueError(\"qty can't be negative\")\n\n    @property\n    def value(self):\n        return round(self.price * self.qty, 2)\n",
+  "validation": {
+    "testCode": "import dataclasses\n\ndef raises(fn, message):\n    try:\n        fn()\n    except ValueError as err:\n        return str(err) == message\n    return False\n\ndef test_fields():\n    \"\"\"Product dataclass\"\"\"\n    assert dataclasses.is_dataclass(Product)\n    p = Product(\"T1\", \"Tea\", 2.5)\n    assert p.qty == 0 and p.name == \"Tea\"\n\ndef test_validation():\n    \"\"\"Rejects bad data\"\"\"\n    assert raises(lambda: Product(\"  \", \"x\", 1), \"sku required\"), \"Blank sku should raise ValueError('sku required').\"\n    assert raises(lambda: Product(\"A\", \"x\", -1), \"price can't be negative\")\n    assert raises(lambda: Product(\"A\", \"x\", 1, -3), \"qty can't be negative\")\n\ndef test_value():\n    \"\"\"value property\"\"\"\n    assert Product(\"C1\", \"Cake\", 3.333, 3).value == 10.0\n    assert isinstance(Product.__dict__.get(\"value\"), property), \"Make value a @property.\"\n"
+  },
+  "review": [
+    {
+      "id": "engine-models-1",
+      "prompt": "Where should a dataclass reject invalid values?",
+      "options": [
+        "In __repr__",
+        "In __post_init__",
+        "In a separate print",
+        "It can't"
+      ],
+      "answer": 1,
+      "explanation": "__post_init__ runs right after the generated __init__."
+    }
+  ]
+}

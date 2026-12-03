@@ -1,0 +1,38 @@
+{
+  "id": "green-flag",
+  "moduleId": "getting-started",
+  "order": 1,
+  "title": "Your First Script",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# Snapping blocks together\n\nIn this course you build programs by **dragging blocks** from the palette on the left and snapping them together like puzzle pieces.\n\nEvery script starts with an **event** block (yellow). The most common one is:\n\n`when ▶ clicked`: runs the blocks underneath when you press **Run**.\n\nBlocks underneath a hat run **top to bottom**. To make the robot talk, add a purple **Looks** block:\n\n`say [Hello!] for (2) seconds`\n\nClick a white box in a block to type a new value. Press **Run** to watch the stage.\n",
+  "taskDescription": "Make the robot say `Hello!` for 2 seconds when the project starts.\n",
+  "checklist": [
+    "Use `when ▶ clicked`",
+    "Attach `say [Hello!] for (2) seconds`"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Open the **Looks** category.",
+    "Drag `say [Hello!] for (2) seconds` and snap it under the yellow block.",
+    "Check the text says exactly `Hello!`."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Hello!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Starts on the green flag\", () => assert(uses(\"event_whenflagclicked\"), \"Start with the when ▶ clicked block.\"));\ntest(\"Says Hello!\", () => assert(result.said.includes(\"Hello!\"), \"The robot should say Hello!\"));\n"
+  },
+  "review": [
+    {
+      "id": "green-flag-1",
+      "prompt": "What makes a script start when you press Run?",
+      "options": [
+        "A say block",
+        "The when ▶ clicked block",
+        "A repeat block",
+        "The stage"
+      ],
+      "answer": 1,
+      "explanation": "Event (hat) blocks decide when a script starts."
+    }
+  ]
+}

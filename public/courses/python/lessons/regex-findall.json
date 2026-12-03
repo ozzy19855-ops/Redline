@@ -1,0 +1,42 @@
+{
+  "id": "regex-findall",
+  "moduleId": "regex",
+  "order": 152,
+  "title": "findall & finditer",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Finding every match\n\n`re.findall` returns a list of every non-overlapping match:\n\n```python\nre.findall(r\"\\d+\", \"3 cats, 12 dogs\")      # ['3', '12']\nre.findall(r\"#\\w+\", \"loving #python and #coding\")   # ['#python', '#coding']\n```\n\nIf the pattern has **one group** `( )`, findall returns just the group:\n\n```python\nre.findall(r\"#(\\w+)\", \"#python #coding\")     # ['python', 'coding']\n```\n\n`re.finditer` gives match objects one at a time, useful when you need positions:\n\n```python\nfor m in re.finditer(r\"\\d+\", \"a1b22\"):\n    print(m.group(), m.start())\n```\n",
+  "taskDescription": "1. `hashtags(text)`: list of hashtags **without** the `#`, lower-cased\n2. `total(text)`: the sum of all whole numbers in the text\n3. `prices(text)`: list of floats for every price like `£4.99` or `£12` in the text\n4. `positions(text, word)`: list of the start index of every occurrence of `word` (use `finditer`)\n",
+  "checklist": [
+    "hashtags with a group",
+    "total of numbers",
+    "prices as floats",
+    "positions with finditer"
+  ],
+  "starterCode": "import re\n\n\ndef hashtags(text):\n    pass\n\n\ndef total(text):\n    pass\n\n\ndef prices(text):\n    pass\n\n\ndef positions(text, word):\n    pass\n",
+  "hints": [
+    "`[t.lower() for t in re.findall(r\"#(\\w+)\", text)]`",
+    "`r\"£(\\d+(?:\\.\\d+)?)\"`: `(?: )` groups without capturing.",
+    "`[m.start() for m in re.finditer(re.escape(word), text)]`"
+  ],
+  "solutionCode": "import re\n\n\ndef hashtags(text):\n    return [tag.lower() for tag in re.findall(r\"#(\\w+)\", text)]\n\n\ndef total(text):\n    return sum(int(n) for n in re.findall(r\"\\d+\", text))\n\n\ndef prices(text):\n    return [float(p) for p in re.findall(r\"£(\\d+(?:\\.\\d+)?)\", text)]\n\n\ndef positions(text, word):\n    return [m.start() for m in re.finditer(re.escape(word), text)]\n",
+  "validation": {
+    "testCode": "def test_hashtags():\n    \"\"\"hashtags\"\"\"\n    assert hashtags(\"Loving #Python and #coding_life!\") == [\"python\", \"coding_life\"], f\"Got {hashtags('Loving #Python and #coding_life!')!r}.\"\n\ndef test_total():\n    \"\"\"total\"\"\"\n    assert total(\"3 apples, 12 pears and 100 grapes\") == 115 and total(\"none\") == 0\n\ndef test_prices():\n    \"\"\"prices\"\"\"\n    assert prices(\"Tea £2.50, cake £4 and a mug £12.99\") == [2.5, 4.0, 12.99], f\"Got {prices('Tea £2.50, cake £4 and a mug £12.99')!r}.\"\n\ndef test_positions():\n    \"\"\"positions uses finditer\"\"\"\n    assert positions(\"the cat sat on the mat\", \"the\") == [0, 15], f\"Got {positions('the cat sat on the mat', 'the')!r}.\"\n    assert \"finditer(\" in CODE, \"Use re.finditer.\"\n"
+  },
+  "review": [
+    {
+      "id": "regex-findall-1",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(re.findall(r\"#(\\w+)\", \"#a and #bc\"))",
+      "options": [
+        "['a', 'bc']",
+        "['#a', '#bc']",
+        "['a']",
+        "[('a', 'bc')]"
+      ],
+      "answer": 0,
+      "explanation": "With one group, findall returns just the group text.",
+      "checkOutput": true
+    }
+  ]
+}

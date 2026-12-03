@@ -1,0 +1,43 @@
+{
+  "id": "linear-search",
+  "moduleId": "block-algorithms",
+  "order": 61,
+  "title": "Searching a List",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Looking through every item\n\nA **linear search** checks each item in turn until it finds a match:\n\n```\nset [found] to (0)\nset [i] to (1)\nrepeat (length of [names])\n  if <(item (i) of [names]) = (answer)> then\n    set [found] to (i)\n  end\n  change [i] by (1)\nend\n```\n\nIf `found` is still 0 afterwards, the item isn't there. Scratch has an `item # of` block that does this for you, but writing it yourself is how you learn what it costs: on a list of a million items it may check a million times.\n",
+  "taskDescription": "Fill a list `names` with `Ada, Bo, Cy, Di, Ed`. Ask `Who are you looking for?`, search the list yourself (no `item # of` or `contains` list blocks), then say `Found at 3` or `Not found` for 2 seconds.\n",
+  "checklist": [
+    "Fill the list",
+    "Search with a loop",
+    "Found message",
+    "Not found message"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Set found to 0 before the loop.",
+    "Compare `item (i) of [names]` with the answer.",
+    "Check `found = 0` afterwards."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_deletealloflist\", \"fields\": {\"LIST\": {\"id\": \"list-names\"}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-names\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Ada\"}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-names\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Bo\"}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-names\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Cy\"}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-names\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Di\"}}}}, \"next\": {\"block\": {\"type\": \"data_addtolist\", \"fields\": {\"LIST\": {\"id\": \"list-names\"}}, \"inputs\": {\"ITEM\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Ed\"}}}}, \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Who are you looking for?\"}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-found\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"block\": {\"type\": \"data_lengthoflist\", \"fields\": {\"LIST\": {\"id\": \"list-names\"}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_itemoflist\", \"fields\": {\"LIST\": {\"id\": \"list-names\"}}, \"inputs\": {\"INDEX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}}}}, \"OPERAND2\": {\"block\": {\"type\": \"sensing_answer\"}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-found\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-i\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if_else\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-found\"}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Not found\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}, \"SUBSTACK2\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Found at \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-found\"}}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"found\", \"id\": \"var-found\", \"type\": \"\"}, {\"name\": \"i\", \"id\": \"var-i\", \"type\": \"\"}, {\"name\": \"names\", \"id\": \"list-names\", \"type\": \"list\"}]}",
+  "validation": {
+    "testCode": "test(\"Finds Cy\", () => assert(run({ answers: [\"Cy\"] }).said.includes(\"Found at 3\"), `Said: ${run({ answers: [\"Cy\"] }).said.join(\", \")}`));\ntest(\"Finds Ed\", () => assert(run({ answers: [\"ed\"] }).said.includes(\"Found at 5\"), \"= ignores capitals, so ed matches Ed.\"));\ntest(\"Not found\", () => assert(run({ answers: [\"Zed\"] }).said.includes(\"Not found\"), \"Say Not found when there's no match.\"));\ntest(\"Searches by hand\", () => assert(!uses(\"data_itemnumoflist\") && !uses(\"data_listcontainsitem\"), \"Write the search yourself, without item # of or contains.\"));\n",
+    "stdin": [
+      "Cy"
+    ]
+  },
+  "review": [
+    {
+      "id": "linear-search-1",
+      "prompt": "In the worst case, how many items does a linear search check?",
+      "options": [
+        "1",
+        "Half of them",
+        "Every item",
+        "Two"
+      ],
+      "answer": 2,
+      "explanation": "If the item is last (or missing), it checks them all."
+    }
+  ]
+}

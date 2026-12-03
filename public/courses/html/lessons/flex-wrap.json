@@ -1,0 +1,50 @@
+{
+  "id": "flex-wrap",
+  "moduleId": "css-flexbox",
+  "order": 28,
+  "title": "Wrapping & Gaps",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Multiple lines\n\nBy default, flex items squeeze onto one line. Let them wrap:\n\n```css\n.tags {\n  display: flex;\n  flex-wrap: wrap;         /* move to the next line when there's no room */\n  gap: 8px 12px;           /* row-gap column-gap */\n}\n```\n\nWith several lines, `align-content` spaces the **lines** (like `justify-content` does for items).\n\n`flex-flow: row wrap;` is shorthand for `flex-direction` plus `flex-wrap`.\n",
+  "taskDescription": "`.gallery` is `400px` wide and holds eight `120px` boxes.\n\n1. Make it a flex container that **wraps**, with a `10px` row gap and a `20px` column gap\n2. Three boxes should fit on each line (3 × 120 + 2 × 20 = 400)\n3. Centre each line's items with `justify-content: center`\n",
+  "checklist": [
+    "Wrapping",
+    "Row and column gap",
+    "Three per line",
+    "Centred lines"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Wrap</title>\n    <style>\n      .tile {\n        width: 120px;\n        height: 60px;\n        background: #fecaca;\n        box-sizing: border-box;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"gallery\" style=\"width: 400px\">\n      <div class=\"tile\">1</div><div class=\"tile\">2</div><div class=\"tile\">3</div><div class=\"tile\">4</div>\n      <div class=\"tile\">5</div><div class=\"tile\">6</div><div class=\"tile\">7</div><div class=\"tile\">8</div>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.gallery { display: flex; flex-wrap: wrap; gap: 10px 20px; justify-content: center; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Wrap</title>\n    <style>\n      .tile {\n        width: 120px;\n        height: 60px;\n        background: #fecaca;\n        box-sizing: border-box;\n      }\n\n      .gallery {\n        display: flex;\n        flex-wrap: wrap;\n        gap: 10px 20px;\n        justify-content: center;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"gallery\" style=\"width: 400px\">\n      <div class=\"tile\">1</div><div class=\"tile\">2</div><div class=\"tile\">3</div><div class=\"tile\">4</div>\n      <div class=\"tile\">5</div><div class=\"tile\">6</div><div class=\"tile\">7</div><div class=\"tile\">8</div>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Wraps\", () => eq(css(\".gallery\", \"flex-wrap\"), \"wrap\"));\ntest(\"Three per line\", () => { const tops = $$(\".tile\").map((t) => Math.round(t.getBoundingClientRect().top)); eq([...new Set(tops)].length, 3, \"Number of lines\"); eq(tops.filter((t) => t === tops[0]).length, 3, \"Tiles on the first line\"); });\ntest(\"Gaps\", () => { const [a, b, , d] = $$(\".tile\").map((t) => t.getBoundingClientRect()); eq(Math.round(b.left - a.right), 20, \"Column gap\"); eq(Math.round(d.top - a.bottom), 10, \"Row gap\"); });\ntest(\"Last line centred\", () => { const last = $$(\".tile\").slice(6).map((t) => t.getBoundingClientRect()); const g = rect(\".gallery\"); assert(Math.abs(last[0].left - g.left - (g.right - last[1].right)) < 2, \"Centre the items on each line.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "flex-wrap-1",
+      "prompt": "What does flex-wrap: wrap do?",
+      "options": [
+        "Shrinks items",
+        "Lets items move onto new lines",
+        "Wraps text",
+        "Adds a border"
+      ],
+      "answer": 1,
+      "explanation": "Items flow onto extra lines."
+    },
+    {
+      "id": "flex-wrap-2",
+      "prompt": "gap: 8px 16px sets…",
+      "options": [
+        "Row gap 8px, column gap 16px",
+        "Column gap 8px, row gap 16px",
+        "Margin",
+        "Padding"
+      ],
+      "answer": 0,
+      "explanation": "row-gap then column-gap."
+    }
+  ]
+}

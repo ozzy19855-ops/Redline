@@ -1,0 +1,54 @@
+{
+  "id": "truthiness",
+  "moduleId": "js-types",
+  "order": 9,
+  "title": "Booleans & Truthiness",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# True, false and \"truthy\"\n\nComparisons produce booleans: `5 > 3` is `true`.\n\nAny value can be used where a boolean is expected. These eight are **falsy**:\n\n```js\nfalse, 0, -0, 0n, \"\", null, undefined, NaN\n```\n\n**Everything else is truthy**, including `\"0\"`, `\"false\"`, `[]` and `{}`!\n\n```js\nBoolean(\"\");        // false\nBoolean(\"hello\");   // true\n!!0;                // false  (double \"not\" converts to boolean)\n\nconst name = \"\";\nif (name) {\n  console.log(\"Hi\", name);\n} else {\n  console.log(\"No name given\");\n}\n```\n",
+  "taskDescription": "For each value in `samples`, print whether it is truthy or falsy:\n\n```\n0 -> falsy\n\"0\" -> truthy\n...\n```\n\nUse `JSON.stringify(value)` to show the value. That's why strings keep their quotes.\n",
+  "checklist": [
+    "Loop over samples",
+    "Decide truthy or falsy",
+    "Print with JSON.stringify"
+  ],
+  "starterCode": "const samples = [0, \"0\", \"\", \" \", null, [], undefined, 42];\n\nfor (const value of samples) {\n\n}\n",
+  "hints": [
+    "`if (value)` is true for truthy values.",
+    "`` `${JSON.stringify(value)} -> ${value ? \"truthy\" : \"falsy\"}` ``"
+  ],
+  "solutionCode": "const samples = [0, \"0\", \"\", \" \", null, [], undefined, 42];\n\nfor (const value of samples) {\n  const kind = value ? \"truthy\" : \"falsy\";\n  console.log(`${JSON.stringify(value)} -> ${kind}`);\n}\n",
+  "validation": {
+    "testCode": "test(\"Loops over samples\", () => assert(/for\\s*\\(/.test(source), \"Use a loop.\"));\n",
+    "expectedStdout": "0 -> falsy\n\"0\" -> truthy\n\"\" -> falsy\n\" \" -> truthy\nnull -> falsy\n[] -> truthy\nundefined -> falsy\n42 -> truthy\n",
+    "strictOutput": true
+  },
+  "review": [
+    {
+      "id": "truthiness-1",
+      "prompt": "What does this print?",
+      "code": "console.log(Boolean(\"0\"), Boolean(0));",
+      "options": [
+        "true false",
+        "false false",
+        "true true",
+        "false true"
+      ],
+      "answer": 0,
+      "explanation": "A non-empty string is truthy, even \"0\"; the number 0 is falsy.",
+      "checkOutput": true
+    },
+    {
+      "id": "truthiness-2",
+      "prompt": "Which value is truthy?",
+      "options": [
+        "\"\"",
+        "null",
+        "[]",
+        "NaN"
+      ],
+      "answer": 2,
+      "explanation": "Empty arrays and objects are truthy."
+    }
+  ]
+}

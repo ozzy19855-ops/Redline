@@ -1,0 +1,51 @@
+{
+  "id": "tweening",
+  "moduleId": "luau-game-math",
+  "order": 70,
+  "title": "Easing & Tweening",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Smooth movement over time\n\nRoblox's `TweenService` animates properties smoothly using **easing functions**, which take `t` from 0 to 1 and return an eased progress:\n\n```lua\nlocal function linear(t) return t end\nlocal function easeInQuad(t) return t * t end                  -- slow start\nlocal function easeOutQuad(t) return 1 - (1 - t) ^ 2 end       -- slow end\nlocal function easeInOutQuad(t)\n  return if t < 0.5 then 2 * t * t else 1 - (-2 * t + 2) ^ 2 / 2\nend\n```\n\nA tween runs over a duration, updating every frame:\n\n```lua\nlocal elapsed = 0\nwhile elapsed < duration do\n  elapsed += task.wait(1/30)\n  local alpha = easeOutQuad(math.min(elapsed / duration, 1))\n  part.Position = start:Lerp(goal, alpha)\nend\n```\n",
+  "taskDescription": "1. Write `easeInQuad`, `easeOutQuad` and `easeInOutQuad`\n2. `tween(from, to, duration, easing, onUpdate)` updates in steps of `0.1` seconds using `task.wait(0.1)`. At each step it calls `onUpdate(value)` with the eased value (it starts at `from` and **ends exactly at `to`**). Return the number of updates.\n",
+  "checklist": [
+    "Easing functions",
+    "tween updates",
+    "Ends exactly on target"
+  ],
+  "starterCode": "local function easeInQuad(t)\n\nend\n\nlocal function easeOutQuad(t)\n\nend\n\nlocal function easeInOutQuad(t)\n\nend\n\nlocal function tween(from, to, duration, easing, onUpdate)\n\nend\n",
+  "hints": [
+    "tween: `onUpdate(from)` first, then loop `while elapsed < duration do task.wait(0.1) elapsed += 0.1 local t = math.min(elapsed / duration, 1) onUpdate(from + (to - from) * easing(t)) end`"
+  ],
+  "solutionCode": "local function easeInQuad(t)\n  return t * t\nend\n\nlocal function easeOutQuad(t)\n  return 1 - (1 - t) ^ 2\nend\n\nlocal function easeInOutQuad(t)\n  return if t < 0.5 then 2 * t * t else 1 - (-2 * t + 2) ^ 2 / 2\nend\n\nlocal function tween(from, to, duration, easing, onUpdate)\n  local updates = 1\n  onUpdate(from)\n  local elapsed = 0\n  while elapsed < duration - 1e-9 do\n    task.wait(0.1)\n    elapsed += 0.1\n    local t = math.min(elapsed / duration, 1)\n    onUpdate(from + (to - from) * easing(t))\n    updates += 1\n  end\n  return updates\nend\n",
+  "validation": {
+    "testCode": "test(\"Easing\", function() eq({easeInQuad(0.5), easeOutQuad(0.5), easeInOutQuad(0.25), easeInOutQuad(0.75)}, {0.25, 0.75, 0.125, 0.875}); eq({easeInQuad(0), easeOutQuad(1)}, {0, 1}) end)\ntest(\"tween\", function()\n  local values = {}\n  local n = tween(0, 100, 1, easeOutQuad, function(v) table.insert(values, v) end)\n  eq(n, 11); eq(values[1], 0); near(values[#values], 100); near(values[6], 75)\nend)\n"
+  },
+  "review": [
+    {
+      "id": "tweening-1",
+      "prompt": "What does an ease-out curve look like?",
+      "options": [
+        "Slow start, fast end",
+        "Fast start, slow end",
+        "Constant speed",
+        "Bouncing"
+      ],
+      "answer": 1,
+      "explanation": "It decelerates into the target."
+    },
+    {
+      "id": "tweening-2",
+      "prompt": "What does this print?",
+      "code": "local function e(t) return t * t end\nprint(e(0), e(0.5), e(1))",
+      "options": [
+        "0\t0.25\t1",
+        "0\t0.5\t1",
+        "0\t1\t2",
+        "1\t0.25\t0"
+      ],
+      "answer": 0,
+      "explanation": "easeInQuad squares t.",
+      "checkOutput": true
+    }
+  ]
+}

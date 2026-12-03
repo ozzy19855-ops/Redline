@@ -1,0 +1,56 @@
+{
+  "id": "locals",
+  "moduleId": "luau-foundations",
+  "order": 3,
+  "title": "Variables & local",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Variables\n\n```lua\nlocal name = \"Ada\"       -- local: belongs to this script or block\nlocal score = 0\nscore = score + 10       -- update it\nscore += 5               -- compound assignment (Luau)\nprint(name, \"has\", score, \"points\")   --> Ada\thas\t15\tpoints\n\nlocal nothing            -- a variable with no value is nil\nprint(nothing)           --> nil\n```\n\n- **Always use `local`.** Without it, you create a *global* variable that any script can change by accident, and globals are slower too.\n- Names can contain letters, digits and `_`, but can't start with a digit. Use `camelCase` (`playerName`) or `PascalCase` for classes.\n- Luau's compound operators are `+=`, `-=`, `*=`, `/=`, `//=`, `%=`, `^=` and `..=`.\n",
+  "taskDescription": "1. Create a `local` called `player` set to `\"Nova\"`, and a `local` called `coins` set to `0`\n2. Add `25` to `coins` with `+=`, then add `10` more\n3. Print `Nova has 35 coins` using the variables. You can join text with `..`, for example `player .. \" has \"`.\n",
+  "checklist": [
+    "local player",
+    "local coins",
+    "Compound assignment",
+    "Print the message"
+  ],
+  "starterCode": "-- Create player and coins here\n",
+  "hints": [
+    "`local coins = 0` then `coins += 25`",
+    "`print(player .. \" has \" .. coins .. \" coins\")`"
+  ],
+  "solutionCode": "local player = \"Nova\"\nlocal coins = 0\ncoins += 25\ncoins += 10\nprint(player .. \" has \" .. coins .. \" coins\")\n",
+  "validation": {
+    "testCode": "test(\"Uses local\", function() expect(string.find(SOURCE, \"local player\", 1, true) and string.find(SOURCE, \"local coins\", 1, true), \"Declare both with local.\") end)\ntest(\"coins is 35\", function() eq(coins, 35, \"coins\") end)\ntest(\"Uses +=\", function() expect(string.find(SOURCE, \"+=\", 1, true), \"Use the += operator.\") end)\n",
+    "expectedStdout": "Nova has 35 coins\n"
+  },
+  "review": [
+    {
+      "id": "locals-1",
+      "prompt": "What does this print?",
+      "code": "local lives = 3\nlives -= 1\nlives *= 2\nprint(lives)",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "2"
+      ],
+      "answer": 0,
+      "explanation": "3 - 1 = 2, then 2 × 2 = 4.",
+      "checkOutput": true
+    },
+    {
+      "id": "locals-2",
+      "prompt": "What does this print?",
+      "code": "local x\nprint(x)",
+      "options": [
+        "nil",
+        "0",
+        "undefined",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "A local with no value holds nil.",
+      "checkOutput": true
+    }
+  ]
+}

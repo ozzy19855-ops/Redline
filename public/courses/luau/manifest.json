@@ -1,0 +1,220 @@
+{
+  "id": "luau",
+  "title": "Luau",
+  "language": "luau",
+  "runnerType": "luau",
+  "icon": "luau",
+  "accentColor": "#38BDF8",
+  "fileName": "main.luau",
+  "description": "The language of Roblox: tables, metatables, coroutines, typed Luau and real game systems, from print to a full round loop.",
+  "modules": [
+    {
+      "id": "luau-foundations",
+      "title": "Luau Foundations",
+      "description": "print, comments, local variables, maths and string basics.",
+      "badge": "First Steps",
+      "lessons": [
+        "hello-luau",
+        "luau-comments",
+        "locals",
+        "luau-math",
+        "luau-strings"
+      ]
+    },
+    {
+      "id": "luau-types",
+      "title": "Types & Strings",
+      "description": "type and typeof, the string library, formatting, truthiness and type annotations.",
+      "badge": "Type Detective",
+      "lessons": [
+        "types",
+        "string-library",
+        "string-format",
+        "truthiness-luau",
+        "type-annotations"
+      ]
+    },
+    {
+      "id": "luau-logic",
+      "title": "Logic & Decisions",
+      "description": "Comparisons, if / elseif / else, and / or / not, if-expressions and guard clauses.",
+      "badge": "Decision Maker",
+      "lessons": [
+        "comparisons-luau",
+        "if-elseif",
+        "and-or-not",
+        "guard-clauses",
+        "input-decisions"
+      ]
+    },
+    {
+      "id": "luau-loops",
+      "title": "Loops",
+      "description": "while, numeric for, repeat-until, break, continue and nested loops.",
+      "badge": "Loop Master",
+      "lessons": [
+        "while-loops-luau",
+        "numeric-for",
+        "repeat-until",
+        "break-continue-luau",
+        "nested-loops-luau"
+      ]
+    },
+    {
+      "id": "luau-functions",
+      "title": "Functions",
+      "description": "Parameters, multiple returns, varargs, closures and recursion.",
+      "badge": "Function Builder",
+      "lessons": [
+        "functions-luau",
+        "multiple-returns",
+        "varargs",
+        "closures-luau",
+        "recursion-luau"
+      ]
+    },
+    {
+      "id": "luau-arrays",
+      "title": "Tables as Arrays",
+      "description": "1-based arrays, ipairs, the table library, algorithms and grids.",
+      "badge": "Collector",
+      "lessons": [
+        "arrays-luau",
+        "iterating-luau",
+        "table-library",
+        "array-algorithms",
+        "grids"
+      ]
+    },
+    {
+      "id": "luau-dictionaries",
+      "title": "Tables as Dictionaries",
+      "description": "Keys and values, pairs, counting, nesting, copying and sets.",
+      "badge": "Table Wrangler",
+      "lessons": [
+        "dictionaries",
+        "counting-grouping",
+        "nested-tables",
+        "table-references",
+        "sets-luau"
+      ]
+    },
+    {
+      "id": "luau-higher-order",
+      "title": "Higher-Order Functions",
+      "description": "Functions as values, map / filter / reduce, comparators, memoising and iterators.",
+      "badge": "Pipeline Pro",
+      "lessons": [
+        "functions-as-values",
+        "map-filter-reduce",
+        "sort-comparators",
+        "memoize-luau",
+        "iterators-luau"
+      ]
+    },
+    {
+      "id": "luau-errors",
+      "title": "Errors & Debugging",
+      "description": "error, pcall, assert, error objects, validation and debugging.",
+      "badge": "Bug Hunter",
+      "lessons": [
+        "error-pcall",
+        "assert-validation",
+        "error-objects",
+        "xpcall-debug",
+        "defensive-luau"
+      ]
+    },
+    {
+      "id": "luau-oop",
+      "title": "Metatables & OOP",
+      "description": "__index, classes, inheritance, metamethods and read-only tables.",
+      "badge": "Architect",
+      "lessons": [
+        "metatables-intro",
+        "classes-luau",
+        "inheritance-luau",
+        "metamethods",
+        "readonly-proxy"
+      ]
+    },
+    {
+      "id": "luau-patterns",
+      "title": "Modules & Game Patterns",
+      "description": "Module tables, encapsulation, signals, state machines and enums.",
+      "badge": "System Designer",
+      "lessons": [
+        "module-tables",
+        "signals",
+        "state-machines",
+        "enums-config",
+        "encapsulation"
+      ]
+    },
+    {
+      "id": "luau-coroutines",
+      "title": "Coroutines & Tasks",
+      "description": "coroutine.create / resume / yield, generators, task.wait, task.spawn and cooldowns.",
+      "badge": "Task Master",
+      "lessons": [
+        "coroutines-basics",
+        "generators-wrap",
+        "task-library",
+        "cooldowns-debounce",
+        "producer-consumer"
+      ]
+    },
+    {
+      "id": "luau-strings",
+      "title": "String Patterns",
+      "description": "Character classes, captures, gmatch, gsub and command parsing.",
+      "badge": "Pattern Hunter",
+      "lessons": [
+        "patterns-basics",
+        "captures",
+        "gmatch-loops",
+        "gsub-transform",
+        "chat-commands"
+      ]
+    },
+    {
+      "id": "luau-game-math",
+      "title": "Game Maths",
+      "description": "Vectors, randomness, lerp and clamp, collisions and easing.",
+      "badge": "Game Mathematician",
+      "lessons": [
+        "vectors-luau",
+        "randomness",
+        "lerp-clamp",
+        "collisions",
+        "tweening"
+      ]
+    },
+    {
+      "id": "luau-algorithms",
+      "title": "Data Structures & Algorithms",
+      "description": "Queues, binary search, sorting, pathfinding and dynamic programming.",
+      "badge": "Algorithmist",
+      "lessons": [
+        "queues-stacks",
+        "binary-search-luau",
+        "sorting-algorithms-luau",
+        "pathfinding",
+        "dynamic-programming"
+      ]
+    },
+    {
+      "id": "luau-capstone",
+      "title": "Capstone: Game Systems",
+      "description": "Build inventory, combat, leaderboard, quest and round systems.",
+      "badge": "Luau Engineer",
+      "lessons": [
+        "capstone-inventory",
+        "capstone-combat",
+        "capstone-leaderboard",
+        "capstone-quests",
+        "capstone-round"
+      ]
+    }
+  ]
+}

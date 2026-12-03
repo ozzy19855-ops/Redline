@@ -1,0 +1,194 @@
+{
+  "id": "scratch",
+  "title": "Scratch",
+  "language": "scratch",
+  "runnerType": "blocks",
+  "icon": "scratch",
+  "accentColor": "#F59E0B",
+  "fileName": "project",
+  "description": "Scratch-style block coding: drag, snap and run. From first moves to clones, lists, physics, secret codes, sorting algorithms and a multi-level arcade game, no typing.",
+  "modules": [
+    {
+      "id": "getting-started",
+      "title": "Getting Started",
+      "description": "Events, motion, sequences and coordinates.",
+      "badge": "First Flag",
+      "lessons": [
+        "green-flag",
+        "move-and-turn",
+        "sequences",
+        "glide"
+      ]
+    },
+    {
+      "id": "looks",
+      "title": "Looks & Position",
+      "description": "Costumes, size, x and y, and directions.",
+      "badge": "Stage Star",
+      "lessons": [
+        "costumes",
+        "size-show-hide",
+        "x-and-y",
+        "directions"
+      ]
+    },
+    {
+      "id": "loops-pen",
+      "title": "Loops & Drawing",
+      "description": "repeat, pen drawing, shapes and forever.",
+      "badge": "Loop Artist",
+      "lessons": [
+        "repeat",
+        "pen-square",
+        "polygons",
+        "forever-bounce"
+      ]
+    },
+    {
+      "id": "events-decisions",
+      "title": "Events & Decisions",
+      "description": "Keys, clicks, if … else and repeat until.",
+      "badge": "Quick Thinker",
+      "lessons": [
+        "key-events",
+        "sprite-clicked",
+        "if-else",
+        "repeat-until"
+      ]
+    },
+    {
+      "id": "variables",
+      "title": "Variables & Operators",
+      "description": "Variables, ask, join, random numbers and maths.",
+      "badge": "Number Cruncher",
+      "lessons": [
+        "variables",
+        "ask-join",
+        "random",
+        "maths"
+      ]
+    },
+    {
+      "id": "projects",
+      "title": "Messages & Games",
+      "description": "Broadcasts, a countdown, a guessing game and a clicker game.",
+      "badge": "Game Maker",
+      "lessons": [
+        "broadcast",
+        "countdown",
+        "guessing-game",
+        "clicker-game"
+      ]
+    },
+    {
+      "id": "custom-blocks",
+      "title": "Custom Blocks",
+      "description": "Define your own blocks with number, text and true/false inputs.",
+      "badge": "Block Builder",
+      "lessons": [
+        "first-custom-block",
+        "block-inputs",
+        "text-inputs",
+        "boolean-inputs",
+        "screen-refresh",
+        "block-library"
+      ]
+    },
+    {
+      "id": "clones",
+      "title": "Clones & Clone Variables",
+      "description": "Copies of sprites, clone variables, bullets and particles.",
+      "badge": "Clone Commander",
+      "lessons": [
+        "first-clone",
+        "falling-clones",
+        "clone-variables",
+        "bullets",
+        "particles",
+        "clone-cleanup"
+      ]
+    },
+    {
+      "id": "pen-maths",
+      "title": "Coordinate Maths & Pen Art",
+      "description": "sin and cos, angles, velocity, rosettes, stars and fractals.",
+      "badge": "Geometry Wizard",
+      "lessons": [
+        "trig-circle",
+        "angles-distance",
+        "velocity-bounce",
+        "rosette",
+        "star-shapes",
+        "fractal-tree"
+      ]
+    },
+    {
+      "id": "lists",
+      "title": "Lists & Inventories",
+      "description": "Lists, loops, high scores, inventories and queues.",
+      "badge": "List Keeper",
+      "lessons": [
+        "make-list",
+        "list-loops",
+        "high-scores",
+        "inventory",
+        "dialogue-queue",
+        "word-tools"
+      ]
+    },
+    {
+      "id": "physics",
+      "title": "Game Physics & Collisions",
+      "description": "Gravity, jumping, platforms, hitboxes, states and chasing.",
+      "badge": "Physics Engineer",
+      "lessons": [
+        "gravity",
+        "jumping",
+        "platforms",
+        "collectables",
+        "state-machines",
+        "chase-ai"
+      ]
+    },
+    {
+      "id": "text-codes",
+      "title": "Text & Secret Codes",
+      "description": "Letters, palindromes, ciphers, word splitting and acronyms.",
+      "badge": "Code Breaker",
+      "lessons": [
+        "vowel-counter",
+        "palindrome-checker",
+        "caesar-cipher",
+        "word-splitter",
+        "acronym-maker"
+      ]
+    },
+    {
+      "id": "block-algorithms",
+      "title": "Algorithms with Blocks",
+      "description": "Finding the biggest, searching, sorting, binary search and sequences.",
+      "badge": "Algorithm Ace",
+      "lessons": [
+        "max-min",
+        "linear-search",
+        "bubble-sort",
+        "binary-guess",
+        "fibonacci-list"
+      ]
+    },
+    {
+      "id": "arcade",
+      "title": "Arcade Game Capstone",
+      "description": "Build Star Dodger: controls, spawning, lives, score, levels and winning.",
+      "badge": "Arcade Legend",
+      "lessons": [
+        "arcade-player",
+        "arcade-spawner",
+        "arcade-lives",
+        "arcade-score",
+        "arcade-levels",
+        "arcade-final"
+      ]
+    }
+  ]
+}

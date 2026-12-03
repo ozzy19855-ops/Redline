@@ -1,0 +1,52 @@
+{
+  "id": "dynamic-programming",
+  "moduleId": "luau-algorithms",
+  "order": 75,
+  "title": "Dynamic Programming",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Building answers from smaller answers\n\n**Dynamic programming** solves a problem by combining solutions to smaller subproblems, and stores each answer so it's only worked out once.\n\n**Coin change**: what's the fewest coins that make an amount?\n\n```lua\nlocal best = { [0] = 0 }\nfor amount = 1, target do\n  best[amount] = math.huge\n  for _, coin in coins do\n    if coin <= amount and best[amount - coin] + 1 < best[amount] then\n      best[amount] = best[amount - coin] + 1\n    end\n  end\nend\n```\n\nThe same idea solves crafting costs, the best order of upgrades and many puzzle mechanics.\n",
+  "taskDescription": "1. `minCoins(coins, amount)` returns the fewest coins needed, or `nil` if it's impossible\n2. `waysToClimb(n)`: the number of ways to climb `n` steps taking 1 or 2 at a time (`waysToClimb(4)` is `5`). Build it bottom-up.\n3. `bestLoot(items, capacity)`: a 0/1 knapsack. `items` are `{weight, value}`. It returns the maximum total value within `capacity`.\n",
+  "checklist": [
+    "minCoins",
+    "Impossible amounts",
+    "waysToClimb",
+    "knapsack"
+  ],
+  "starterCode": "local function minCoins(coins, amount)\n\nend\n\nlocal function waysToClimb(n)\n\nend\n\nlocal function bestLoot(items, capacity)\n\nend\n",
+  "hints": [
+    "Knapsack: `local best = table.create(capacity + 1, 0)`. For each item, loop `w` from `capacity` down to `item.weight`: `best[w + 1] = math.max(best[w + 1], best[w - item.weight + 1] + item.value)`."
+  ],
+  "solutionCode": "local function minCoins(coins, amount)\n  local best = { [0] = 0 }\n  for a = 1, amount do\n    best[a] = math.huge\n    for _, c in coins do\n      if c <= a and best[a - c] + 1 < best[a] then\n        best[a] = best[a - c] + 1\n      end\n    end\n  end\n  return if best[amount] == math.huge then nil else best[amount]\nend\n\nlocal function waysToClimb(n)\n  local a, b = 1, 1\n  for _ = 2, n do\n    a, b = b, a + b\n  end\n  return b\nend\n\nlocal function bestLoot(items, capacity)\n  local best = table.create(capacity + 1, 0)\n  for _, item in items do\n    for w = capacity, item.weight, -1 do\n      best[w + 1] = math.max(best[w + 1], best[w - item.weight + 1] + item.value)\n    end\n  end\n  return best[capacity + 1]\nend\n",
+  "validation": {
+    "testCode": "test(\"minCoins\", function() eq(minCoins({1, 5, 10, 25}, 63), 6); eq(minCoins({4, 7}, 15), 3); eq(minCoins({5}, 3), nil); eq(minCoins({1}, 0), 0) end)\ntest(\"waysToClimb\", function() eq({waysToClimb(1), waysToClimb(4), waysToClimb(10)}, {1, 5, 89}) end)\ntest(\"bestLoot\", function() eq(bestLoot({{weight = 1, value = 1}, {weight = 3, value = 4}, {weight = 4, value = 5}, {weight = 5, value = 7}}, 7), 9) end)\n"
+  },
+  "review": [
+    {
+      "id": "dynamic-programming-1",
+      "prompt": "What's the key idea of dynamic programming?",
+      "options": [
+        "Random guessing",
+        "Store answers to smaller subproblems and reuse them",
+        "Always use recursion",
+        "Sort first"
+      ],
+      "answer": 1,
+      "explanation": "Each subproblem is solved once."
+    },
+    {
+      "id": "dynamic-programming-2",
+      "prompt": "What does this print?",
+      "code": "local a, b = 1, 1\nfor _ = 2, 5 do a, b = b, a + b end\nprint(b)",
+      "options": [
+        "8",
+        "5",
+        "13",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "1, 1, 2, 3, 5, 8.",
+      "checkOutput": true
+    }
+  ]
+}

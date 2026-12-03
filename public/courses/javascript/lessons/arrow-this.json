@@ -1,0 +1,51 @@
+{
+  "id": "arrow-this",
+  "moduleId": "js-this",
+  "order": 92,
+  "title": "Arrow Functions & this",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Arrows don't have their own this\n\nAn arrow function uses the `this` from the code **around** it. That's perfect for callbacks inside methods:\n\n```js\nconst timer = {\n  seconds: 0,\n  start() {\n    setInterval(() => this.seconds++, 1000);   // this is timer\n  },\n};\n```\n\nBut it makes arrows bad as **methods** themselves:\n\n```js\nconst bad = { n: 1, get: () => this.n };   // this is NOT bad\n```\n\nRule of thumb: use method syntax for methods, arrows for callbacks inside them.\n",
+  "taskDescription": "1. Fix `stopwatch` so `start()` uses `setInterval` with an arrow callback that adds 1 to `this.ticks` every 1000 ms and stores the interval id in `this.id`; `stop()` clears it\n2. Fix `shop.total` (currently an arrow) so it's a proper method returning the sum of `this.items` prices\n3. `makeGreeter(name)` returns an object whose `greetLater(cb)` calls `cb(`Hi from NAME`)` after 500 ms using `this.name`\n",
+  "checklist": [
+    "stopwatch ticks",
+    "stop works",
+    "shop.total method",
+    "greetLater"
+  ],
+  "starterCode": "const stopwatch = {\n  ticks: 0,\n  id: null,\n  start() {\n    this.id = setInterval(function () {\n      this.ticks++;\n    }, 1000);\n  },\n  stop() {\n    clearInterval(this.id);\n  },\n};\n\nconst shop = {\n  items: [{ price: 2 }, { price: 3.5 }],\n  total: () => this.items.reduce((t, i) => t + i.price, 0),\n};\n",
+  "hints": [
+    "Change `function () {` to `() => {` inside setInterval.",
+    "`total() { return this.items.reduce(...); }`"
+  ],
+  "solutionCode": "const stopwatch = {\n  ticks: 0,\n  id: null,\n  start() {\n    this.id = setInterval(() => {\n      this.ticks++;\n    }, 1000);\n  },\n  stop() {\n    clearInterval(this.id);\n  },\n};\n\nconst shop = {\n  items: [{ price: 2 }, { price: 3.5 }],\n  total() {\n    return this.items.reduce((t, i) => t + i.price, 0);\n  },\n};\n\nfunction makeGreeter(name) {\n  return {\n    name,\n    greetLater(cb) {\n      setTimeout(() => cb(`Hi from ${this.name}`), 500);\n    },\n  };\n}\n",
+  "validation": {
+    "testCode": "const wait = (ms) => new Promise((r) => setTimeout(r, ms));\ntest(\"stopwatch ticks\", async () => { stopwatch.ticks = 0; stopwatch.start(); await wait(3500); stopwatch.stop(); eq(stopwatch.ticks, 3); });\ntest(\"stop works\", async () => { stopwatch.ticks = 0; stopwatch.start(); await wait(1500); stopwatch.stop(); await wait(5000); eq(stopwatch.ticks, 1); });\ntest(\"shop.total method\", () => eq(shop.total(), 5.5));\ntest(\"greetLater\", async () => { let got = null; makeGreeter(\"Ada\").greetLater((m) => (got = m)); await wait(600); eq(got, \"Hi from Ada\"); });\n"
+  },
+  "review": [
+    {
+      "id": "arrow-this-1",
+      "prompt": "Why is an arrow function a bad choice for an object method?",
+      "options": [
+        "It's slower",
+        "It doesn't get its own this, so this isn't the object",
+        "It can't return values",
+        "Syntax error"
+      ],
+      "answer": 1,
+      "explanation": "Arrows borrow this from outside."
+    },
+    {
+      "id": "arrow-this-2",
+      "prompt": "Why is an arrow good for a callback inside a method?",
+      "options": [
+        "Shorter only",
+        "It keeps the method's this",
+        "It runs sooner",
+        "It can be cancelled"
+      ],
+      "answer": 1,
+      "explanation": "Lexical this."
+    }
+  ]
+}

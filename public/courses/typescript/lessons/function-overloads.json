@@ -1,0 +1,51 @@
+{
+  "id": "function-overloads",
+  "moduleId": "ts-patterns",
+  "order": 66,
+  "title": "Function Overloads",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Different inputs, different outputs\n\n**Overloads** list several signatures for one function, then a single implementation:\n\n```ts\nfunction parse(value: string): number;\nfunction parse(value: string[]): number[];\nfunction parse(value: string | string[]): number | number[] {\n  return Array.isArray(value) ? value.map(Number) : Number(value);\n}\n\nconst a = parse(\"4\");          // number\nconst b = parse([\"1\", \"2\"]);   // number[]\n```\n\nCallers only see the overload signatures, not the implementation signature. Often a union or a generic is simpler. Use overloads when the **return type depends on the input**.\n",
+  "taskDescription": "Write `format` with three overloads:\n\n- `format(value: number): string` → two decimals\n- `format(value: Date): string` → `YYYY-MM-DD` (UTC)\n- `format(value: number[]): string[]` → each number with two decimals\n\nThen the implementation.\n",
+  "checklist": [
+    "number overload",
+    "Date overload",
+    "array overload",
+    "Implementation"
+  ],
+  "starterCode": "function format(value: number | Date | number[]): string | string[] {\n\n}\n",
+  "hints": [
+    "Write the three signatures (ending in `;`) above the implementation.",
+    "Date: `value.toISOString().slice(0, 10)`"
+  ],
+  "solutionCode": "function format(value: number): string;\nfunction format(value: Date): string;\nfunction format(value: number[]): string[];\nfunction format(value: number | Date | number[]): string | string[] {\n  if (Array.isArray(value)) return value.map((n) => n.toFixed(2));\n  if (value instanceof Date) return value.toISOString().slice(0, 10);\n  return value.toFixed(2);\n}\n",
+  "validation": {
+    "testCode": "test(\"format\", () => eq([format(3), format(new Date(Date.UTC(2024, 0, 9))), format([1, 2.5])], [\"3.00\", \"2024-01-09\", [\"1.00\", \"2.50\"]]));\naccepts(`const __a: string = format(1); const __b: string[] = format([1]);`, \"Each overload has the precise return type\");\nrejects(`const __c: string = format([1]);`, \"The array overload returns string[]\");\nrejects(`format(\"x\");`, \"Strings aren't one of the overloads\");\n"
+  },
+  "review": [
+    {
+      "id": "function-overloads-1",
+      "prompt": "Can callers use the implementation signature directly?",
+      "options": [
+        "Yes",
+        "No, only the overload signatures are visible",
+        "Only with any",
+        "Only in classes"
+      ],
+      "answer": 1,
+      "explanation": "The implementation signature is hidden."
+    },
+    {
+      "id": "function-overloads-2",
+      "prompt": "When are overloads worth it?",
+      "options": [
+        "Always",
+        "When the return type depends on which input type you pass",
+        "Never",
+        "For async code"
+      ],
+      "answer": 1,
+      "explanation": "Otherwise prefer unions or generics."
+    }
+  ]
+}

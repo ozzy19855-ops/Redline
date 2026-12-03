@@ -1,0 +1,52 @@
+{
+  "id": "match-basics",
+  "moduleId": "rust-control",
+  "order": 7,
+  "title": "match",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Matching patterns\n\n`match` compares a value against patterns, top to bottom, and runs the first that fits:\n\n```rust\nlet message = match code {\n    200 => \"OK\",\n    301 | 302 => \"Redirect\",          // several patterns\n    400..=499 => \"Client error\",      // a range\n    n if n >= 500 => \"Server error\",  // a guard\n    _ => \"Unknown\",                   // anything else\n};\n```\n\nA `match` must be **exhaustive**: every possible value must be handled, which the compiler checks for you. `_` is the catch-all.\n",
+  "taskDescription": "1. `fn day_name(d: u32) -> &'static str`: 1 → `\"Monday\"` … 7 → `\"Sunday\"`, else `\"Invalid\"`\n2. `fn days_in_month(month: u32, leap: bool) -> u32` using `|` patterns (invalid → 0)\n3. `fn classify(n: i32) -> &'static str`: `\"negative\"`, `\"zero\"`, `\"small\"` (1–9), `\"large\"` (10+), using a range and guards\n",
+  "checklist": [
+    "day_name",
+    "days_in_month",
+    "classify"
+  ],
+  "starterCode": "fn day_name(d: u32) -> &'static str {\n    todo!()\n}\n\nfn days_in_month(month: u32, leap: bool) -> u32 {\n    todo!()\n}\n\nfn classify(n: i32) -> &'static str {\n    todo!()\n}\n",
+  "hints": [
+    "`4 | 6 | 9 | 11 => 30,` and `2 => if leap { 29 } else { 28 },`",
+    "classify: `n if n < 0 => \"negative\", 0 => \"zero\", 1..=9 => \"small\", _ => \"large\"`"
+  ],
+  "solutionCode": "fn day_name(d: u32) -> &'static str {\n    match d {\n        1 => \"Monday\",\n        2 => \"Tuesday\",\n        3 => \"Wednesday\",\n        4 => \"Thursday\",\n        5 => \"Friday\",\n        6 => \"Saturday\",\n        7 => \"Sunday\",\n        _ => \"Invalid\",\n    }\n}\n\nfn days_in_month(month: u32, leap: bool) -> u32 {\n    match month {\n        4 | 6 | 9 | 11 => 30,\n        2 => if leap { 29 } else { 28 },\n        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,\n        _ => 0,\n    }\n}\n\nfn classify(n: i32) -> &'static str {\n    match n {\n        n if n < 0 => \"negative\",\n        0 => \"zero\",\n        1..=9 => \"small\",\n        _ => \"large\",\n    }\n}\n",
+  "validation": {
+    "testCode": "check!(\"day_name\", { eq!(day_name(1), \"Monday\"); eq!(day_name(7), \"Sunday\"); eq!(day_name(0), \"Invalid\"); });\ncheck!(\"days_in_month\", { eq!(days_in_month(2, true), 29); eq!(days_in_month(2, false), 28); eq!(days_in_month(11, false), 30); eq!(days_in_month(12, false), 31); eq!(days_in_month(13, false), 0); expect!(has!(\"match\"), \"Use match.\"); });\ncheck!(\"classify\", { eq!(classify(-4), \"negative\"); eq!(classify(0), \"zero\"); eq!(classify(9), \"small\"); eq!(classify(10), \"large\"); });\n"
+  },
+  "review": [
+    {
+      "id": "match-basics-1",
+      "prompt": "What does this print?",
+      "code": "let n = 42;\nlet s = match n {\n    0 => \"zero\",\n    1..=9 => \"digit\",\n    _ if n % 2 == 0 => \"even\",\n    _ => \"odd\",\n};\nprintln!(\"{s}\");",
+      "options": [
+        "even",
+        "odd",
+        "digit",
+        "zero"
+      ],
+      "answer": 0,
+      "explanation": "Ranges don't match; the guard does.",
+      "checkOutput": true
+    },
+    {
+      "id": "match-basics-2",
+      "prompt": "What does 'exhaustive' mean for match?",
+      "options": [
+        "It's slow",
+        "Every possible value must be covered",
+        "It must have 3 arms",
+        "It can't use _"
+      ],
+      "answer": 1,
+      "explanation": "The compiler checks you didn't forget a case."
+    }
+  ]
+}

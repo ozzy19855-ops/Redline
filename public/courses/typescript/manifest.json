@@ -1,0 +1,220 @@
+{
+  "id": "typescript",
+  "title": "TypeScript",
+  "language": "typescript",
+  "runnerType": "typescript",
+  "icon": "typescript",
+  "accentColor": "#3B82F6",
+  "fileName": "main.ts",
+  "description": "JavaScript with a safety net: real type checking from your first annotation to generics, mapped and conditional types, and a fully typed capstone. Runs offline.",
+  "modules": [
+    {
+      "id": "ts-basics",
+      "title": "TypeScript Basics",
+      "description": "Why types, annotations, inference, primitives, any and unknown.",
+      "badge": "Type Rookie",
+      "lessons": [
+        "hello-typescript",
+        "type-annotations",
+        "type-inference",
+        "primitive-types",
+        "any-unknown"
+      ]
+    },
+    {
+      "id": "ts-functions",
+      "title": "Typed Functions",
+      "description": "Parameters, return types, optional and default values, rest, function types, void and never.",
+      "badge": "Signature Smith",
+      "lessons": [
+        "typed-functions",
+        "optional-default",
+        "rest-params",
+        "function-types",
+        "void-never"
+      ]
+    },
+    {
+      "id": "ts-arrays",
+      "title": "Arrays & Tuples",
+      "description": "Typed arrays, tuples, readonly, typed array methods and as const.",
+      "badge": "Collector",
+      "lessons": [
+        "typed-arrays",
+        "tuples",
+        "readonly-arrays",
+        "typed-array-methods",
+        "as-const"
+      ]
+    },
+    {
+      "id": "ts-objects",
+      "title": "Object Types",
+      "description": "Object shapes, optional and readonly properties, index signatures and excess property checks.",
+      "badge": "Shape Shifter",
+      "lessons": [
+        "object-types",
+        "optional-readonly-props",
+        "index-signatures",
+        "excess-properties",
+        "nested-objects"
+      ]
+    },
+    {
+      "id": "ts-interfaces",
+      "title": "Interfaces & Aliases",
+      "description": "interface, type, extends, intersections and when to use which.",
+      "badge": "Contract Writer",
+      "lessons": [
+        "interfaces",
+        "type-aliases",
+        "extending-interfaces",
+        "intersections",
+        "interface-vs-type"
+      ]
+    },
+    {
+      "id": "ts-unions",
+      "title": "Unions & Narrowing",
+      "description": "Union and literal types, typeof, in and equality narrowing, discriminated unions.",
+      "badge": "Narrow Minded",
+      "lessons": [
+        "union-types",
+        "literal-types",
+        "typeof-narrowing",
+        "in-equality-narrowing",
+        "discriminated-unions"
+      ]
+    },
+    {
+      "id": "ts-guards",
+      "title": "Type Guards & Null Safety",
+      "description": "instanceof, type predicates, assertion functions, exhaustiveness and null safety.",
+      "badge": "Guardian",
+      "lessons": [
+        "instanceof-narrowing",
+        "type-predicates",
+        "assertion-functions",
+        "exhaustive-checks",
+        "null-safety"
+      ]
+    },
+    {
+      "id": "ts-classes",
+      "title": "Classes",
+      "description": "Fields, access modifiers, parameter properties, implements and abstract classes.",
+      "badge": "Architect",
+      "lessons": [
+        "class-basics",
+        "access-modifiers",
+        "parameter-properties",
+        "implements",
+        "abstract-classes"
+      ]
+    },
+    {
+      "id": "ts-generics",
+      "title": "Generics",
+      "description": "Generic functions, constraints, generic types, generic classes and defaults.",
+      "badge": "Generalist",
+      "lessons": [
+        "generic-functions",
+        "generic-constraints",
+        "generic-types",
+        "generic-classes",
+        "generic-defaults"
+      ]
+    },
+    {
+      "id": "ts-type-ops",
+      "title": "Type Operators",
+      "description": "keyof, typeof, indexed access, satisfies and enums.",
+      "badge": "Operator",
+      "lessons": [
+        "keyof-operator",
+        "typeof-types",
+        "indexed-access",
+        "satisfies-operator",
+        "enums"
+      ]
+    },
+    {
+      "id": "ts-utility",
+      "title": "Utility Types",
+      "description": "Partial, Required, Readonly, Pick, Omit, Record, ReturnType, Parameters, Exclude and Extract.",
+      "badge": "Toolsmith",
+      "lessons": [
+        "partial-required-readonly",
+        "pick-omit",
+        "record-type",
+        "returntype-parameters",
+        "exclude-extract"
+      ]
+    },
+    {
+      "id": "ts-type-level",
+      "title": "Type-Level Programming",
+      "description": "Mapped types, conditional types, infer, template literal types and recursive types.",
+      "badge": "Type Wizard",
+      "lessons": [
+        "mapped-types",
+        "conditional-types",
+        "infer-keyword",
+        "template-literal-types",
+        "recursive-types"
+      ]
+    },
+    {
+      "id": "ts-async",
+      "title": "Errors & Async",
+      "description": "unknown in catch, Result types, typed promises, async / await and Awaited.",
+      "badge": "Async Ace",
+      "lessons": [
+        "catch-unknown",
+        "typed-promises",
+        "async-await-typed",
+        "result-pattern",
+        "async-iteration"
+      ]
+    },
+    {
+      "id": "ts-patterns",
+      "title": "Typed Patterns",
+      "description": "Overloads, branded types, fluent builders, typed events and state machines.",
+      "badge": "Pattern Pro",
+      "lessons": [
+        "function-overloads",
+        "branded-types",
+        "fluent-builders",
+        "typed-events",
+        "state-machines"
+      ]
+    },
+    {
+      "id": "ts-data",
+      "title": "Safe Data",
+      "description": "Validating unknown JSON, typed Map and Set, immutable updates and typed reducers.",
+      "badge": "Data Guardian",
+      "lessons": [
+        "validating-json",
+        "typed-maps-sets",
+        "immutable-updates",
+        "typed-reducers",
+        "generic-repository"
+      ]
+    },
+    {
+      "id": "ts-capstone",
+      "title": "Capstone: Task Tracker",
+      "description": "Build a fully typed task tracker: models, a generic store, queries, commands and reports.",
+      "badge": "TypeScript Engineer",
+      "lessons": [
+        "capstone-models",
+        "capstone-store",
+        "capstone-queries",
+        "capstone-commands",
+        "capstone-report"
+      ]
+    }
+  ]
+}

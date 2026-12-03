@@ -1,0 +1,57 @@
+{
+  "id": "input-decisions",
+  "moduleId": "luau-logic",
+  "order": 15,
+  "title": "Reading Input",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Asking the player\n\nRedline provides an `input(prompt)` function that reads a line of text, a bit like a chat command arriving in a game:\n\n```lua\nlocal answer = input(\"What's your name?\")\nif answer == nil or answer == \"\" then\n  print(\"You didn't say!\")\nelse\n  print(`Welcome, {answer}!`)\nend\n\nlocal n = tonumber(input(\"Pick a number\"))\n```\n\n`input` always returns a **string** (or `nil` if there's nothing more to read), so convert numbers with `tonumber`.\n\n(Real Roblox games get input from events like `Player.Chatted` or `TextBox.FocusLost` instead, which you'll meet in the patterns module.)\n",
+  "taskDescription": "A shop terminal reads two lines: an item name, then a quantity.\n\n- If the quantity isn't a positive whole number, print `Invalid quantity`\n- If the item isn't in `prices`, print `Unknown item: <name>`\n- Otherwise print `<qty> x <item> = <total> coins`\n\nThe input given is `potion` and `3`.\n",
+  "checklist": [
+    "Reads both lines",
+    "Validates the quantity",
+    "Unknown items",
+    "Total"
+  ],
+  "starterCode": "local prices = { potion = 25, sword = 150, shield = 90 }\n",
+  "hints": [
+    "`local qty = tonumber(input(\"Quantity?\"))` then check `qty == nil or qty < 1 or qty % 1 ~= 0`."
+  ],
+  "solutionCode": "local prices = { potion = 25, sword = 150, shield = 90 }\n\nlocal item = input(\"Item?\")\nlocal qty = tonumber(input(\"Quantity?\"))\n\nif qty == nil or qty < 1 or qty % 1 ~= 0 then\n  print(\"Invalid quantity\")\nelseif prices[item] == nil then\n  print(\"Unknown item: \" .. tostring(item))\nelse\n  print(`{qty} x {item} = {qty * prices[item]} coins`)\nend\n",
+  "validation": {
+    "testCode": "test(\"Uses input\", function() expect(string.find(SOURCE, \"input(\", 1, true), \"Read the lines with input().\") end)\n",
+    "expectedStdout": "3 x potion = 75 coins\n",
+    "stdin": [
+      "potion",
+      "3"
+    ]
+  },
+  "review": [
+    {
+      "id": "input-decisions-1",
+      "prompt": "What does this print?",
+      "code": "print(tonumber(\"12\") + 1, tonumber(\"1.5\"), tonumber(\"x1\"))",
+      "options": [
+        "13\t1.5\tnil",
+        "121\t1.5\tnil",
+        "13\t1\tnil",
+        "13\t1.5\t0"
+      ],
+      "answer": 0,
+      "explanation": "tonumber returns nil when it can't convert.",
+      "checkOutput": true
+    },
+    {
+      "id": "input-decisions-2",
+      "prompt": "What type does input() return?",
+      "options": [
+        "number",
+        "string (or nil)",
+        "boolean",
+        "table"
+      ],
+      "answer": 1,
+      "explanation": "Always text; convert with tonumber."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "js-intervals",
+  "moduleId": "js-interview",
+  "order": 154,
+  "title": "Merging Intervals",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Overlapping ranges\n\nMeetings, bookings, number ranges. **Sort by start**, then merge each interval into the previous one if they overlap:\n\n```js\nconst merged = [];\nfor (const [s, e] of intervals.toSorted((a, b) => a[0] - b[0])) {\n  const last = merged.at(-1);\n  if (last && s <= last[1]) last[1] = Math.max(last[1], e);\n  else merged.push([s, e]);\n}\n```\n\nAfter sorting, an interval can only overlap the most recent one.\n",
+  "taskDescription": "1. `merge(intervals)` merges overlapping or touching `[start, end]` pairs (don't change the input arrays)\n2. `insertInterval(intervals, next)` adds one to a sorted, non-overlapping list\n3. `roomsNeeded(meetings)` returns the most meetings at the same moment (one ending at 10 and one starting at 10 don't clash)\n",
+  "checklist": [
+    "merge",
+    "Input unchanged",
+    "insertInterval",
+    "roomsNeeded"
+  ],
+  "starterCode": "function merge(intervals) {\n\n}\n",
+  "hints": [
+    "Copy each pair as you push it: `merged.push([s, e])`",
+    "roomsNeeded: events `[start, +1]` and `[end, -1]`, sorted by time with ends first on ties"
+  ],
+  "solutionCode": "function merge(intervals) {\n  const merged = [];\n  for (const [s, e] of intervals.toSorted((a, b) => a[0] - b[0])) {\n    const last = merged.at(-1);\n    if (last && s <= last[1]) last[1] = Math.max(last[1], e);\n    else merged.push([s, e]);\n  }\n  return merged;\n}\n\nfunction insertInterval(intervals, next) {\n  return merge([...intervals, next]);\n}\n\nfunction roomsNeeded(meetings) {\n  const events = meetings.flatMap(([s, e]) => [[s, 1], [e, -1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);\n  let now = 0, best = 0;\n  for (const [, change] of events) {\n    now += change;\n    best = Math.max(best, now);\n  }\n  return best;\n}\n",
+  "validation": {
+    "testCode": "test(\"merge\", () => { eq(merge([[1, 3], [8, 10], [2, 6], [15, 18]]), [[1, 6], [8, 10], [15, 18]]); eq(merge([[1, 4], [4, 5]]), [[1, 5]]); eq(merge([]), []); });\ntest(\"Input unchanged\", () => { const a = [[1, 3], [2, 6]]; merge(a); eq(a, [[1, 3], [2, 6]]); });\ntest(\"insertInterval\", () => eq(insertInterval([[1, 2], [3, 5], [6, 7], [8, 10]], [4, 8]), [[1, 2], [3, 10]]));\ntest(\"roomsNeeded\", () => { eq(roomsNeeded([[0, 30], [5, 10], [15, 20]]), 2); eq(roomsNeeded([[9, 10], [10, 11]]), 1); eq(roomsNeeded([[1, 5], [2, 6], [3, 7]]), 3); });\n"
+  },
+  "review": [
+    {
+      "id": "js-intervals-1",
+      "prompt": "What's the first step to merge intervals?",
+      "options": [
+        "Reverse them",
+        "Sort by start",
+        "Remove duplicates",
+        "Sort by length"
+      ],
+      "answer": 1,
+      "explanation": "Then overlaps are neighbours."
+    },
+    {
+      "id": "js-intervals-2",
+      "prompt": "What does this print?",
+      "code": "console.log([[3, 1], [1, 2]].toSorted((a, b) => a[0] - b[0])[0][0]);",
+      "options": [
+        "1",
+        "3",
+        "2",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Sorted by first number.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "log-parser",
+  "moduleId": "regex",
+  "order": 156,
+  "title": "Practice: Log Parser",
+  "xpReward": 40,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Real-world text processing\n\nServer logs are a classic regex job. A line like:\n\n```\n2026-12-01 10:15:02 ERROR [auth] Login failed for user=ana\n```\n\nbreaks into parts with one pattern:\n\n```python\nLINE = re.compile(\n    r\"(?P<date>\\d{4}-\\d{2}-\\d{2}) (?P<time>[\\d:]{8}) \"\n    r\"(?P<level>[A-Z]+) \\[(?P<module>\\w+)\\] (?P<message>.*)\"\n)\n```\n\nCompile once, use the match's `groupdict()` for each line, and combine with `Counter` for summaries.\n",
+  "taskDescription": "1. `parse_line(line)`: return a dict with keys `date`, `time`, `level`, `module`, `message`; return `None` for lines that don't match\n2. `error_counts(lines)`: a `Counter` of modules for lines whose level is `ERROR`\n3. `users(lines)`: a sorted list of unique usernames appearing as `user=<name>` anywhere in the messages\n",
+  "checklist": [
+    "Compiled pattern with named groups",
+    "error_counts with Counter",
+    "users from messages"
+  ],
+  "starterCode": "import re\nfrom collections import Counter\n\nLOG = \"\"\"2026-12-01 10:15:02 ERROR [auth] Login failed for user=ana\n2026-12-01 10:15:09 INFO [auth] Login ok for user=ben\ngarbage line\n2026-12-01 10:16:44 ERROR [db] Timeout after 30s\n2026-12-01 10:17:01 ERROR [auth] Login failed for user=ana\n2026-12-01 10:18:30 WARN [pay] Retry for user=cy\"\"\".splitlines()\n\n\ndef parse_line(line):\n    pass\n\n\ndef error_counts(lines):\n    pass\n\n\ndef users(lines):\n    pass\n",
+  "hints": [
+    "Compile the pattern from the theory once at the top of your file.",
+    "`Counter(r[\"module\"] for r in map(parse_line, lines) if r and r[\"level\"] == \"ERROR\")`",
+    "`sorted({name for line in lines for name in re.findall(r\"user=(\\w+)\", line)})`"
+  ],
+  "solutionCode": "import re\nfrom collections import Counter\n\nLOG = \"\"\"2026-12-01 10:15:02 ERROR [auth] Login failed for user=ana\n2026-12-01 10:15:09 INFO [auth] Login ok for user=ben\ngarbage line\n2026-12-01 10:16:44 ERROR [db] Timeout after 30s\n2026-12-01 10:17:01 ERROR [auth] Login failed for user=ana\n2026-12-01 10:18:30 WARN [pay] Retry for user=cy\"\"\".splitlines()\n\nLINE = re.compile(\n    r\"(?P<date>\\d{4}-\\d{2}-\\d{2}) (?P<time>[\\d:]{8}) \"\n    r\"(?P<level>[A-Z]+) \\[(?P<module>\\w+)\\] (?P<message>.*)\"\n)\n\n\ndef parse_line(line):\n    m = LINE.fullmatch(line)\n    return m.groupdict() if m else None\n\n\ndef error_counts(lines):\n    records = (parse_line(line) for line in lines)\n    return Counter(r[\"module\"] for r in records if r and r[\"level\"] == \"ERROR\")\n\n\ndef users(lines):\n    return sorted({name for line in lines for name in re.findall(r\"user=(\\w+)\", line)})\n",
+  "validation": {
+    "testCode": "def test_parse_line():\n    \"\"\"parse_line\"\"\"\n    r = parse_line(LOG[0])\n    assert r == {\"date\": \"2026-12-01\", \"time\": \"10:15:02\", \"level\": \"ERROR\", \"module\": \"auth\", \"message\": \"Login failed for user=ana\"}, f\"Got {r!r}.\"\n    assert parse_line(\"garbage line\") is None\n\ndef test_error_counts():\n    \"\"\"error_counts\"\"\"\n    assert dict(error_counts(LOG)) == {\"auth\": 2, \"db\": 1}, f\"Got {dict(error_counts(LOG))!r}.\"\n\ndef test_users():\n    \"\"\"users\"\"\"\n    assert users(LOG) == [\"ana\", \"ben\", \"cy\"], f\"Got {users(LOG)!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "log-parser-1",
+      "prompt": "Why compile a regex once with re.compile?",
+      "options": [
+        "It's required",
+        "To reuse it efficiently and give it a name",
+        "To make it case-insensitive",
+        "To avoid groups"
+      ],
+      "answer": 1,
+      "explanation": "Compiled patterns are reusable and keep code readable."
+    }
+  ]
+}

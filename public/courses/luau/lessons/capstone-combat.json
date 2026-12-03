@@ -1,0 +1,52 @@
+{
+  "id": "capstone-combat",
+  "moduleId": "luau-capstone",
+  "order": 77,
+  "title": "Capstone 2: Combat",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Fighters and damage\n\nA small combat model:\n\n- **Damage** is reduced by defence, but always deals at least 1\n- **Critical hits** double the attack\n- HP never goes below 0\n- When a fighter dies, a **`died` signal** fires once. Dead fighters ignore further damage.\n\nKeep the maths in one place (`takeDamage`), so balancing changes are easy.\n",
+  "taskDescription": "Add `Fighter.new(name, hp, attack, defence)`:\n\n- `:isAlive()`\n- `:takeDamage(raw)`: `dealt = max(1, raw - defence)`. Lower the hp (to a minimum of 0) and return `dealt`. A dead fighter takes 0. Fire `self.died` with the fighter when hp reaches 0.\n- `:hit(target, crit)` deals `attack` (or `attack * 2` on a crit) to the target and returns the damage dealt\n",
+  "checklist": [
+    "isAlive",
+    "takeDamage with defence",
+    "Crits",
+    "died signal fires once"
+  ],
+  "starterCode": "local Signal = {}\nSignal.__index = Signal\n\nfunction Signal.new()\n  return setmetatable({ _listeners = {} }, Signal)\nend\n\nfunction Signal:Connect(fn)\n  table.insert(self._listeners, fn)\n  local listeners = self._listeners\n  return { Disconnect = function()\n    local i = table.find(listeners, fn)\n    if i then table.remove(listeners, i) end\n  end }\nend\n\nfunction Signal:Fire(...)\n  for _, fn in table.clone(self._listeners) do fn(...) end\nend\n\nlocal Inventory = {}\nInventory.__index = Inventory\n\nfunction Inventory.new(capacity)\n  return setmetatable({ capacity = capacity, items = {}, changed = Signal.new() }, Inventory)\nend\n\nfunction Inventory:count(id)\n  return self.items[id] or 0\nend\n\nfunction Inventory:total()\n  local n = 0\n  for _, qty in self.items do n += qty end\n  return n\nend\n\nfunction Inventory:add(id, qty)\n  qty = qty or 1\n  if self:total() + qty > self.capacity then return false, \"Inventory full\" end\n  self.items[id] = self:count(id) + qty\n  self.changed:Fire(id, self.items[id])\n  return true\nend\n\nfunction Inventory:remove(id, qty)\n  qty = qty or 1\n  if self:count(id) < qty then return false, \"Not enough \" .. id end\n  self.items[id] -= qty\n  if self.items[id] == 0 then self.items[id] = nil end\n  self.changed:Fire(id, self:count(id))\n  return true\nend\nlocal Fighter = {}\nFighter.__index = Fighter\n",
+  "hints": [
+    "`self.hp = math.max(0, self.hp - dealt)` then `if self.hp == 0 then self.died:Fire(self) end`"
+  ],
+  "solutionCode": "local Signal = {}\nSignal.__index = Signal\n\nfunction Signal.new()\n  return setmetatable({ _listeners = {} }, Signal)\nend\n\nfunction Signal:Connect(fn)\n  table.insert(self._listeners, fn)\n  local listeners = self._listeners\n  return { Disconnect = function()\n    local i = table.find(listeners, fn)\n    if i then table.remove(listeners, i) end\n  end }\nend\n\nfunction Signal:Fire(...)\n  for _, fn in table.clone(self._listeners) do fn(...) end\nend\n\nlocal Inventory = {}\nInventory.__index = Inventory\n\nfunction Inventory.new(capacity)\n  return setmetatable({ capacity = capacity, items = {}, changed = Signal.new() }, Inventory)\nend\n\nfunction Inventory:count(id)\n  return self.items[id] or 0\nend\n\nfunction Inventory:total()\n  local n = 0\n  for _, qty in self.items do n += qty end\n  return n\nend\n\nfunction Inventory:add(id, qty)\n  qty = qty or 1\n  if self:total() + qty > self.capacity then return false, \"Inventory full\" end\n  self.items[id] = self:count(id) + qty\n  self.changed:Fire(id, self.items[id])\n  return true\nend\n\nfunction Inventory:remove(id, qty)\n  qty = qty or 1\n  if self:count(id) < qty then return false, \"Not enough \" .. id end\n  self.items[id] -= qty\n  if self.items[id] == 0 then self.items[id] = nil end\n  self.changed:Fire(id, self:count(id))\n  return true\nend\nlocal Fighter = {}\nFighter.__index = Fighter\n\nfunction Fighter.new(name, hp, attack, defence)\n  return setmetatable({ name = name, hp = hp, maxHp = hp, attack = attack, defence = defence, died = Signal.new() }, Fighter)\nend\n\nfunction Fighter:isAlive()\n  return self.hp > 0\nend\n\nfunction Fighter:takeDamage(raw)\n  if not self:isAlive() then return 0 end\n  local dealt = math.max(1, raw - self.defence)\n  self.hp = math.max(0, self.hp - dealt)\n  if self.hp == 0 then self.died:Fire(self) end\n  return dealt\nend\n\nfunction Fighter:hit(target, crit)\n  local raw = if crit then self.attack * 2 else self.attack\n  return target:takeDamage(raw)\nend\n",
+  "validation": {
+    "testCode": "test(\"Damage\", function() local a, b = Fighter.new(\"Ada\", 100, 20, 5), Fighter.new(\"Orc\", 50, 10, 8); eq(a:hit(b), 12); eq(b.hp, 38); eq(b:hit(a), 5); eq(a:hit(b, true), 32); eq(b.hp, 6) end)\ntest(\"Minimum 1\", function() local tank = Fighter.new(\"Tank\", 10, 1, 99); eq(tank:takeDamage(3), 1) end)\ntest(\"Death\", function() local b = Fighter.new(\"Orc\", 10, 1, 0); local deaths = 0; b.died:Connect(function(f) deaths += 1; eq(f, b) end); b:takeDamage(50); eq({b.hp, b:isAlive()}, {0, false}); eq(b:takeDamage(5), 0); eq(deaths, 1) end)\n"
+  },
+  "review": [
+    {
+      "id": "capstone-combat-1",
+      "prompt": "What does this print?",
+      "code": "print(math.max(1, 3 - 10), math.max(0, 5 - 9))",
+      "options": [
+        "1\t0",
+        "-7\t-4",
+        "1\t-4",
+        "3\t5"
+      ],
+      "answer": 0,
+      "explanation": "max keeps the damage at least 1 and the hp at least 0.",
+      "checkOutput": true
+    },
+    {
+      "id": "capstone-combat-2",
+      "prompt": "Why keep all damage maths in takeDamage?",
+      "options": [
+        "Luau requires it",
+        "Balancing changes then happen in one place",
+        "It's faster",
+        "To use less memory"
+      ],
+      "answer": 1,
+      "explanation": "A single source of truth."
+    }
+  ]
+}

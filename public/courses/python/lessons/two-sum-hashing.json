@@ -1,0 +1,51 @@
+{
+  "id": "two-sum-hashing",
+  "moduleId": "interview",
+  "order": 251,
+  "title": "Two Sum & Hash Lookups",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# The classic interview warm-up\n\n\"Find two numbers that add up to a target.\" Checking every pair is O(n²): 1,000,000 items means about a trillion checks.\n\nInstead, walk once and remember what you've seen in a dict. For each number, the partner you need is `target - n`. If you've seen it, done:\n\n```python\nseen = {}\nfor i, n in enumerate(nums):\n    if target - n in seen:\n        return seen[target - n], i\n    seen[n] = i\n```\n\nTrading a little memory for a lot of speed is the core trick in many problems.\n",
+  "taskDescription": "1. `two_sum(nums, target)` returns the indexes `(i, j)` with `i < j` of two numbers adding to `target`, or `None`\n2. `has_duplicate_within(nums, k)` returns `True` if any value repeats within `k` positions of itself\n3. `first_unique(text)` returns the first character that appears only once, or `None`\n",
+  "checklist": [
+    "two_sum",
+    "two_sum is fast",
+    "has_duplicate_within",
+    "first_unique"
+  ],
+  "starterCode": "def two_sum(nums, target):\n    for i in range(len(nums)):\n        for j in range(i + 1, len(nums)):\n            if nums[i] + nums[j] == target:\n                return (i, j)\n    return None\n\ndef has_duplicate_within(nums, k):\n    pass\n\ndef first_unique(text):\n    pass\n",
+  "hints": [
+    "has_duplicate_within: store each value's latest index in a dict",
+    "first_unique: `Counter(text)`, then the first char with count 1"
+  ],
+  "solutionCode": "from collections import Counter\n\ndef two_sum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return (seen[target - n], i)\n        seen[n] = i\n    return None\n\ndef has_duplicate_within(nums, k):\n    last = {}\n    for i, n in enumerate(nums):\n        if n in last and i - last[n] <= k:\n            return True\n        last[n] = i\n    return False\n\ndef first_unique(text):\n    counts = Counter(text)\n    return next((ch for ch in text if counts[ch] == 1), None)\n",
+  "validation": {
+    "testCode": "import time as _t\n\ndef test_two_sum():\n    \"\"\"two_sum\"\"\"\n    assert two_sum([2, 7, 11, 15], 9) == (0, 1) and two_sum([3, 2, 4], 6) == (1, 2) and two_sum([1, 2], 7) is None\n\ndef test_fast():\n    \"\"\"two_sum is fast\"\"\"\n    big = list(range(20000))\n    start = _t.perf_counter()\n    assert two_sum(big, 39997) == (19998, 19999)\n    assert _t.perf_counter() - start < 1, \"Use a dict instead of checking every pair.\"\n\ndef test_dupes():\n    \"\"\"has_duplicate_within\"\"\"\n    assert has_duplicate_within([1, 2, 3, 1], 3) and not has_duplicate_within([1, 2, 3, 1], 2) and has_duplicate_within([1, 0, 1, 1], 1)\n\ndef test_unique():\n    \"\"\"first_unique\"\"\"\n    assert first_unique(\"swiss\") == \"w\" and first_unique(\"aabb\") is None and first_unique(\"\") is None\n"
+  },
+  "review": [
+    {
+      "id": "two-sum-hashing-1",
+      "prompt": "Why is the dict version of two_sum faster?",
+      "options": [
+        "Dicts sort the data",
+        "Each 'have I seen the partner?' check is instant",
+        "It uses less memory",
+        "It skips numbers"
+      ],
+      "answer": 1,
+      "explanation": "One pass with O(1) lookups."
+    },
+    {
+      "id": "two-sum-hashing-2",
+      "prompt": "Roughly how many pair checks does the nested-loop version do for 10,000 numbers?",
+      "options": [
+        "10,000",
+        "50 million",
+        "100",
+        "20,000"
+      ],
+      "answer": 1,
+      "explanation": "About n squared over 2."
+    }
+  ]
+}

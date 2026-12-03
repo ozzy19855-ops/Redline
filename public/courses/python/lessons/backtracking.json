@@ -1,0 +1,52 @@
+{
+  "id": "backtracking",
+  "moduleId": "algorithms-2",
+  "order": 244,
+  "title": "Backtracking",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Try, and undo if it doesn't work\n\n**Backtracking** builds a solution step by step, abandoning a path as soon as it can't succeed:\n\n```python\ndef permutations(items):\n    result = []\n    def build(current, remaining):\n        if not remaining:\n            result.append(current[:])\n            return\n        for i, item in enumerate(remaining):\n            current.append(item)                                 # choose\n            build(current, remaining[:i] + remaining[i + 1:])    # explore\n            current.pop()                                        # un-choose\n    build([], list(items))\n    return result\n```\n\nSudoku solvers, puzzle games and route planners use the same choose → explore → undo pattern. The key to speed is **pruning**: give up early on partial solutions that already break the rules.\n",
+  "taskDescription": "1. `def subsets_summing_to(nums, target)`: every subset (keeping the input order within each subset) whose sum equals target, in the order backtracking finds them by including before excluding each number. Numbers are positive, so prune when the running sum exceeds target.\n2. `def n_queens(n)`: how many ways to place n queens on an n×n board so none attack each other\n3. `def word_paths(grid, word)`: True if the word can be traced through neighbouring letters (up/down/left/right) without reusing a cell\n",
+  "checklist": [
+    "subsets_summing_to",
+    "n_queens",
+    "word_paths"
+  ],
+  "starterCode": "def subsets_summing_to(nums, target):\n    pass\n\n\ndef n_queens(n):\n    pass\n\n\ndef word_paths(grid, word):\n    pass\n",
+  "hints": [
+    "n_queens: place one queen per row; track used columns and both diagonals (`r - c` and `r + c`) in sets.",
+    "word_paths: a recursive `search(r, c, i)` that marks the cell as used, tries the 4 neighbours, then unmarks it."
+  ],
+  "solutionCode": "def subsets_summing_to(nums, target):\n    result = []\n\n    def build(i, current, total):\n        if total == target:\n            result.append(current[:])\n            return\n        if i == len(nums) or total > target:\n            return\n        current.append(nums[i])\n        build(i + 1, current, total + nums[i])\n        current.pop()\n        build(i + 1, current, total)\n\n    build(0, [], 0)\n    return result\n\n\ndef n_queens(n):\n    cols, diag1, diag2 = set(), set(), set()\n\n    def place(r):\n        if r == n:\n            return 1\n        count = 0\n        for c in range(n):\n            if c in cols or r - c in diag1 or r + c in diag2:\n                continue\n            cols.add(c); diag1.add(r - c); diag2.add(r + c)\n            count += place(r + 1)\n            cols.discard(c); diag1.discard(r - c); diag2.discard(r + c)\n        return count\n\n    return place(0)\n\n\ndef word_paths(grid, word):\n    rows, cols = len(grid), len(grid[0]) if grid else 0\n    used = set()\n\n    def search(r, c, i):\n        if i == len(word):\n            return True\n        if not (0 <= r < rows and 0 <= c < cols) or (r, c) in used or grid[r][c] != word[i]:\n            return False\n        used.add((r, c))\n        found = any(search(r + dr, c + dc, i + 1) for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)))\n        used.discard((r, c))\n        return found\n\n    return any(search(r, c, 0) for r in range(rows) for c in range(cols))\n",
+  "validation": {
+    "testCode": "def test_subsets():\n    \"\"\"subsets_summing_to\"\"\"\n    assert subsets_summing_to([1, 2, 3, 4], 5) == [[1, 4], [2, 3]]\n    assert subsets_summing_to([5], 5) == [[5]] and subsets_summing_to([2, 4], 3) == []\n\ndef test_queens():\n    \"\"\"n_queens\"\"\"\n    assert [n_queens(n) for n in range(1, 9)] == [1, 0, 0, 2, 10, 4, 40, 92]\n\ndef test_words():\n    \"\"\"word_paths\"\"\"\n    g = [\"CAT\", \"DOG\", \"XYZ\"]\n    assert word_paths(g, \"CAT\") and word_paths(g, \"CDX\") and word_paths(g, \"CATGOD\")\n    assert not word_paths(g, \"CATC\") and not word_paths(g, \"CAD\")\n"
+  },
+  "review": [
+    {
+      "id": "backtracking-1",
+      "prompt": "What does 'pruning' mean in backtracking?",
+      "options": [
+        "Deleting results",
+        "Abandoning a partial solution early once it can't succeed",
+        "Sorting the input",
+        "Caching answers"
+      ],
+      "answer": 1,
+      "explanation": "Pruning is what makes backtracking practical."
+    },
+    {
+      "id": "backtracking-2",
+      "prompt": "What does this print?",
+      "code": "from itertools import permutations\nprint(len(list(permutations(\"abc\"))))",
+      "options": [
+        "6",
+        "3",
+        "9",
+        "27"
+      ],
+      "answer": 0,
+      "explanation": "3! = 6 orderings.",
+      "checkOutput": true
+    }
+  ]
+}

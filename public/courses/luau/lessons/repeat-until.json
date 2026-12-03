@@ -1,0 +1,51 @@
+{
+  "id": "repeat-until",
+  "moduleId": "luau-loops",
+  "order": 18,
+  "title": "repeat ... until",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Loops that run at least once\n\n```lua\nlocal roll\nrepeat\n  roll = math.random(1, 6)\n  print(\"Rolled\", roll)\nuntil roll == 6\n```\n\n`repeat ... until condition` checks **after** each run, so the body always runs at least once. It stops when the condition becomes **true**, which is the opposite of `while`.\n\nLocal variables declared inside the loop can be used in the `until` condition.\n",
+  "taskDescription": "1. `digits(n)` returns how many digits a whole number has, using `repeat` (`digits(0)` is `1`, and `digits(12345)` is `5`)\n2. `firstOver(target)` doubles a value starting at `1` until it is **greater than** `target`, and returns it. Use `repeat`.\n",
+  "checklist": [
+    "digits",
+    "Handles 0",
+    "firstOver"
+  ],
+  "starterCode": "local function digits(n)\n\nend\n\nlocal function firstOver(target)\n\nend\n",
+  "hints": [
+    "`local count = 0 repeat count += 1 n //= 10 until n == 0`"
+  ],
+  "solutionCode": "local function digits(n)\n  local count = 0\n  repeat\n    count += 1\n    n //= 10\n  until n == 0\n  return count\nend\n\nlocal function firstOver(target)\n  local value = 1\n  repeat\n    value *= 2\n  until value > target\n  return value\nend\n",
+  "validation": {
+    "testCode": "test(\"digits\", function() eq(digits(0), 1); eq(digits(7), 1); eq(digits(12345), 5) end)\ntest(\"firstOver\", function() eq(firstOver(100), 128); eq(firstOver(1), 2) end)\ntest(\"Uses repeat\", function() expect(string.find(SOURCE, \"repeat\") and string.find(SOURCE, \"until\"), \"Use repeat ... until.\") end)\n"
+  },
+  "review": [
+    {
+      "id": "repeat-until-1",
+      "prompt": "What does this print?",
+      "code": "local n = 10\nrepeat\n  n += 1\nuntil n > 5\nprint(n)",
+      "options": [
+        "11",
+        "10",
+        "6",
+        "5"
+      ],
+      "answer": 0,
+      "explanation": "The body runs once before the check.",
+      "checkOutput": true
+    },
+    {
+      "id": "repeat-until-2",
+      "prompt": "When does repeat ... until stop?",
+      "options": [
+        "When the condition is false",
+        "When the condition becomes true",
+        "After one run",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "It's the opposite of while."
+    }
+  ]
+}

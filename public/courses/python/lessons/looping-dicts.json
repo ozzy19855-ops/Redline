@@ -1,0 +1,53 @@
+{
+  "id": "looping-dicts",
+  "moduleId": "dicts-sets-deep",
+  "order": 47,
+  "title": "Looping Over Dicts",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# keys, values and items\n\n```python\nages = {\"ada\": 36, \"bo\": 12}\nfor name in ages:               # keys\nfor age in ages.values():       # values\nfor name, age in ages.items():  # both\n```\n\nDicts remember the order things were added.\n\nTo sort by value:\n\n```python\nfor name, age in sorted(ages.items(), key=lambda kv: kv[1]):\n    ...\n```\n\nDon't add or remove keys **while** looping over a dict; loop over `list(d)` instead if you need to.\n",
+  "taskDescription": "1. `oldest(ages)` returns the name with the highest age\n2. `invert(d)` swaps keys and values (`{\"a\": 1}` becomes `{1: \"a\"}`)\n3. `remove_below(scores, limit)` deletes every entry with a score below `limit` from the dict it's given\n",
+  "checklist": [
+    "oldest",
+    "invert",
+    "remove_below"
+  ],
+  "starterCode": "def oldest(ages):\n    pass\n\ndef invert(d):\n    pass\n\ndef remove_below(scores, limit):\n    pass\n",
+  "hints": [
+    "`max(ages, key=ages.get)`",
+    "`{v: k for k, v in d.items()}`",
+    "`for name in list(scores): if scores[name] < limit: del scores[name]`"
+  ],
+  "solutionCode": "def oldest(ages):\n    return max(ages, key=ages.get)\n\ndef invert(d):\n    return {v: k for k, v in d.items()}\n\ndef remove_below(scores, limit):\n    for name in list(scores):\n        if scores[name] < limit:\n            del scores[name]\n",
+  "validation": {
+    "testCode": "def test_oldest():\n    \"\"\"oldest\"\"\"\n    assert oldest({\"ada\": 36, \"bo\": 12, \"cy\": 40}) == \"cy\"\n\ndef test_invert():\n    \"\"\"invert\"\"\"\n    assert invert({\"a\": 1, \"b\": 2}) == {1: \"a\", 2: \"b\"}\n\ndef test_remove_below():\n    \"\"\"remove_below\"\"\"\n    s = {\"a\": 5, \"b\": 1, \"c\": 9, \"d\": 2}\n    remove_below(s, 3)\n    assert s == {\"a\": 5, \"c\": 9}\n"
+  },
+  "review": [
+    {
+      "id": "looping-dicts-1",
+      "prompt": "What does this print?",
+      "code": "d = {\"x\": 1, \"y\": 2}\nprint(list(d.items())[1])",
+      "options": [
+        "('y', 2)",
+        "y",
+        "2",
+        "['y', 2]"
+      ],
+      "answer": 0,
+      "explanation": "items gives (key, value) tuples.",
+      "checkOutput": true
+    },
+    {
+      "id": "looping-dicts-2",
+      "prompt": "Why loop over `list(d)` when deleting?",
+      "options": [
+        "Speed",
+        "Changing a dict while looping over it raises an error",
+        "To sort it",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Copy the keys first."
+    }
+  ]
+}

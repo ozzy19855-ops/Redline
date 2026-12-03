@@ -1,0 +1,52 @@
+{
+  "id": "linked-list",
+  "moduleId": "ds-from-scratch",
+  "order": 246,
+  "title": "Linked Lists",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Nodes that point to the next one\n\nA **linked list** stores each value in a node that points to the next node:\n\n```python\nclass Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n```\n\nAdding to the front is instant (no shifting like a Python list), but finding the 500th item means walking 500 nodes. Linked lists underpin queues, undo histories and many other structures.\n",
+  "taskDescription": "Write `class LinkedList` using `Node`:\n\n1. `push_front(value)` and `append(value)` (add at the end)\n2. `__iter__` yields values in order (so `list(ll)` works), and `__len__`\n3. `remove(value)` removes the first node with that value and returns `True`, or `False` if not found\n4. `reverse()` reverses the list in place by re-pointing the nodes (don't build a new list)\n",
+  "checklist": [
+    "push_front and append",
+    "Iteration and len",
+    "remove",
+    "reverse in place"
+  ],
+  "starterCode": "class Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n",
+  "hints": [
+    "append: walk to the node whose `.next` is None",
+    "remove: handle the head separately, then look one node ahead (`node.next.value == value`)",
+    "reverse: keep `prev = None`; for each node, save `nxt = node.next`, set `node.next = prev`, move on"
+  ],
+  "solutionCode": "class Node:\n    def __init__(self, value, next=None):\n        self.value = value\n        self.next = next\n\nclass LinkedList:\n    def __init__(self):\n        self.head = None\n\n    def push_front(self, value):\n        self.head = Node(value, self.head)\n\n    def append(self, value):\n        if self.head is None:\n            self.head = Node(value)\n            return\n        node = self.head\n        while node.next:\n            node = node.next\n        node.next = Node(value)\n\n    def __iter__(self):\n        node = self.head\n        while node:\n            yield node.value\n            node = node.next\n\n    def __len__(self):\n        return sum(1 for _ in self)\n\n    def remove(self, value):\n        if self.head is None:\n            return False\n        if self.head.value == value:\n            self.head = self.head.next\n            return True\n        node = self.head\n        while node.next:\n            if node.next.value == value:\n                node.next = node.next.next\n                return True\n            node = node.next\n        return False\n\n    def reverse(self):\n        prev, node = None, self.head\n        while node:\n            nxt = node.next\n            node.next = prev\n            prev, node = node, nxt\n        self.head = prev\n",
+  "validation": {
+    "testCode": "def _make(*vals):\n    ll = LinkedList()\n    for v in vals:\n        ll.append(v)\n    return ll\n\ndef test_add():\n    \"\"\"push_front and append\"\"\"\n    ll = LinkedList()\n    ll.append(2)\n    ll.push_front(1)\n    ll.append(3)\n    assert list(ll) == [1, 2, 3] and isinstance(ll.head, Node)\n\ndef test_iter_len():\n    \"\"\"Iteration and len\"\"\"\n    assert len(_make(5, 6, 7)) == 3 and len(LinkedList()) == 0\n\ndef test_remove():\n    \"\"\"remove\"\"\"\n    ll = _make(1, 2, 3, 2)\n    assert ll.remove(2) and list(ll) == [1, 3, 2] and ll.remove(1) and list(ll) == [3, 2] and not ll.remove(9)\n\ndef test_reverse():\n    \"\"\"reverse in place\"\"\"\n    ll = _make(1, 2, 3)\n    first = ll.head\n    ll.reverse()\n    assert list(ll) == [3, 2, 1] and ll.head.next.next is first\n    empty = LinkedList()\n    empty.reverse()\n    assert list(empty) == []\n"
+  },
+  "review": [
+    {
+      "id": "linked-list-1",
+      "prompt": "What's fast in a linked list compared with a Python list?",
+      "options": [
+        "Getting item 500",
+        "Adding at the front",
+        "Sorting",
+        "Length"
+      ],
+      "answer": 1,
+      "explanation": "No shifting needed."
+    },
+    {
+      "id": "linked-list-2",
+      "prompt": "What's slow?",
+      "options": [
+        "Adding at the front",
+        "Reaching an item by position",
+        "Removing the head",
+        "Creating a node"
+      ],
+      "answer": 1,
+      "explanation": "You walk node by node."
+    }
+  ]
+}

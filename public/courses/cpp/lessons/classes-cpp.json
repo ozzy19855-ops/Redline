@@ -1,0 +1,52 @@
+{
+  "id": "classes-cpp",
+  "moduleId": "cpp-classes",
+  "order": 37,
+  "title": "Classes & Encapsulation",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Data with rules\n\nA `class` keeps its data **private** and exposes **public** member functions that enforce the rules:\n\n```cpp\nclass BankAccount {\npublic:\n    void deposit(double amount) {\n        if (amount > 0) balance += amount;\n    }\n    double getBalance() const { return balance; }   // const: doesn't change the object\n\nprivate:\n    double balance = 0;   // outside code can't touch this\n};\n```\n\n**Encapsulation** means nobody can set `balance = -1000` by accident: every change goes through checked functions.\n\nA member function marked `const` promises not to modify the object, and is the only kind you can call on a `const` object.\n",
+  "taskDescription": "Write `class Thermostat`:\n\n- private `double target = 20;`\n- `void setTarget(double t)` clamps to 10–30\n- `void up()` / `void down()` change the target by 0.5 (still clamped)\n- `double getTarget() const`\n- `std::string status(double current) const` returns `\"heating\"` if current < target - 0.5, `\"cooling\"` if current > target + 0.5, otherwise `\"idle\"`\n",
+  "checklist": [
+    "Private target",
+    "setTarget clamps",
+    "up / down",
+    "const getters",
+    "status"
+  ],
+  "starterCode": "class Thermostat {\npublic:\n\nprivate:\n    double target = 20;\n};\n",
+  "hints": [
+    "`void setTarget(double t) { target = std::clamp(t, 10.0, 30.0); }`",
+    "`void up() { setTarget(target + 0.5); }`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <string>\n\nclass Thermostat {\npublic:\n    void setTarget(double t) { target = std::clamp(t, 10.0, 30.0); }\n    void up() { setTarget(target + 0.5); }\n    void down() { setTarget(target - 0.5); }\n    double getTarget() const { return target; }\n\n    std::string status(double current) const {\n        if (current < target - 0.5) return \"heating\";\n        if (current > target + 0.5) return \"cooling\";\n        return \"idle\";\n    }\n\nprivate:\n    double target = 20;\n};\n",
+  "validation": {
+    "testCode": "TEST(\"Default\") { Thermostat t; EQ(t.getTarget(), 20.0); }\nTEST(\"setTarget clamps\") { Thermostat t; t.setTarget(45); EQ(t.getTarget(), 30.0); t.setTarget(-5); EQ(t.getTarget(), 10.0); }\nTEST(\"up / down\") { Thermostat t; t.up(); t.up(); EQ(t.getTarget(), 21.0); t.setTarget(30); t.up(); EQ(t.getTarget(), 30.0); t.down(); EQ(t.getTarget(), 29.5); }\nTEST(\"const\") { const Thermostat t; EQ(t.getTarget(), 20.0); EQ(t.status(25), \"cooling\"); }\nTEST(\"status\") { Thermostat t; EQ(t.status(18), \"heating\"); EQ(t.status(20.4), \"idle\"); EQ(t.status(21), \"cooling\"); }\n"
+  },
+  "review": [
+    {
+      "id": "classes-cpp-1",
+      "prompt": "What does `const` after a member function mean?",
+      "options": [
+        "It returns a const",
+        "It promises not to change the object",
+        "It's static",
+        "It can't be called"
+      ],
+      "answer": 1,
+      "explanation": "const member functions can be called on const objects."
+    },
+    {
+      "id": "classes-cpp-2",
+      "prompt": "Why make data members private?",
+      "options": [
+        "Speed",
+        "So changes go through functions that enforce the rules",
+        "To save memory",
+        "It's required"
+      ],
+      "answer": 1,
+      "explanation": "That's encapsulation."
+    }
+  ]
+}

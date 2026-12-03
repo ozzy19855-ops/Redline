@@ -1,0 +1,53 @@
+{
+  "id": "enums-config",
+  "moduleId": "luau-patterns",
+  "order": 54,
+  "title": "Enums & Config Tables",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Constants that can't be mistyped\n\nStrings like `\"Plaing\"` cause silent bugs. An **enum** table catches them:\n\n```lua\nlocal GameState = table.freeze({\n  Lobby = \"Lobby\",\n  Playing = \"Playing\",\n  Results = \"Results\",\n})\n\nlocal current = GameState.Playing\n-- GameState.Plaing       --> nil (and the type checker warns you)\n```\n\nMake a frozen enum error on unknown keys with a metatable, so typos fail loudly:\n\n```lua\nlocal function strictEnum(values)\n  return table.freeze(setmetatable(values, {\n    __index = function(_, key) error(\"Unknown enum value: \" .. tostring(key), 2) end,\n  }))\nend\n```\n\n**Config tables** gather the tunable numbers in one place: `Config.RoundLength = 120`.\n",
+  "taskDescription": "1. `makeEnum(names)` takes `{\"Common\", \"Rare\", \"Epic\"}` and returns a frozen table `{Common = \"Common\", Rare = \"Rare\", Epic = \"Epic\"}` where reading an unknown key raises `error(\"Unknown enum value: <key>\", 0)`\n2. `Rarity = makeEnum({\"Common\", \"Rare\", \"Epic\", \"Legendary\"})`\n3. `Config` is a frozen table: `{ DropChances = { Common = 60, Rare = 30, Epic = 9, Legendary = 1 } }` (freeze the inner table too)\n4. `rollRarity(roll)` takes a number from 1 to 100 and returns the rarity using the cumulative chances, in the order Common → Legendary. 1–60 is Common, 61–90 Rare, 91–99 Epic and 100 Legendary.\n",
+  "checklist": [
+    "makeEnum",
+    "Unknown values error",
+    "Frozen config",
+    "rollRarity"
+  ],
+  "starterCode": "local function makeEnum(names)\n\nend\n",
+  "hints": [
+    "`local values = {} for _, n in names do values[n] = n end`",
+    "rollRarity: walk the order list, add each chance to a running total, and return the first rarity where `roll <= total`."
+  ],
+  "solutionCode": "local function makeEnum(names)\n  local values = {}\n  for _, n in names do values[n] = n end\n  return table.freeze(setmetatable(values, {\n    __index = function(_, key) error(\"Unknown enum value: \" .. tostring(key), 0) end,\n  }))\nend\n\nlocal Rarity = makeEnum({\"Common\", \"Rare\", \"Epic\", \"Legendary\"})\n\nlocal Config = table.freeze({\n  DropChances = table.freeze({ Common = 60, Rare = 30, Epic = 9, Legendary = 1 }),\n})\n\nlocal ORDER = { Rarity.Common, Rarity.Rare, Rarity.Epic, Rarity.Legendary }\n\nlocal function rollRarity(roll)\n  local total = 0\n  for _, rarity in ORDER do\n    total += Config.DropChances[rarity]\n    if roll <= total then return rarity end\n  end\n  return Rarity.Legendary\nend\n",
+  "validation": {
+    "testCode": "test(\"Enum\", function() eq(Rarity.Epic, \"Epic\"); expect(table.isfrozen(Rarity), \"Freeze the enum.\"); eq(throws(function() return Rarity.Mythic end), \"Unknown enum value: Mythic\") end)\ntest(\"Config\", function() expect(table.isfrozen(Config) and table.isfrozen(Config.DropChances), \"Freeze Config and DropChances.\"); eq(Config.DropChances.Rare, 30) end)\ntest(\"rollRarity\", function() eq({rollRarity(1), rollRarity(60), rollRarity(61), rollRarity(90), rollRarity(91), rollRarity(99), rollRarity(100)}, {\"Common\", \"Common\", \"Rare\", \"Rare\", \"Epic\", \"Epic\", \"Legendary\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "enums-config-1",
+      "prompt": "Why use an enum table instead of plain strings?",
+      "options": [
+        "Speed",
+        "Typos are caught instead of silently failing",
+        "Strings use more memory",
+        "Roblox requires it"
+      ],
+      "answer": 1,
+      "explanation": "A misspelt key errors or gets flagged."
+    },
+    {
+      "id": "enums-config-2",
+      "prompt": "What does this print?",
+      "code": "local t = table.freeze({a = 1})\nlocal ok = pcall(function() t.b = 2 end)\nprint(ok)",
+      "options": [
+        "false",
+        "true",
+        "nil",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Writing to a frozen table errors.",
+      "checkOutput": true
+    }
+  ]
+}

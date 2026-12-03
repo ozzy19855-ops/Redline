@@ -1,0 +1,51 @@
+{
+  "id": "nullptr-const",
+  "moduleId": "cpp-pointers",
+  "order": 33,
+  "title": "nullptr & const Pointers",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Pointing at nothing, safely\n\n`nullptr` means \"points to nothing\". Dereferencing it crashes, so check first:\n\n```cpp\nint* p = nullptr;\nif (p) std::cout << *p;   // a pointer is true when it's not null\n```\n\n`const` with pointers reads right to left:\n\n```cpp\nconst int* a;        // pointer to a const int: can't change *a\nint* const b = &x;   // const pointer: can't re-point b\nconst int* const c;  // neither\n```\n\nFunctions often return a pointer as \"maybe a result\": `nullptr` means not found.\n",
+  "taskDescription": "`struct Player { std::string name; int score; };` is provided.\n\n1. `const Player* findPlayer(const std::vector<Player>& players, const std::string& name)` returns a pointer to the match, or `nullptr`\n2. `std::string scoreOf(const std::vector<Player>& players, const std::string& name)` → `\"Ada: 120\"` or `\"Ada: not found\"` (use `findPlayer`)\n3. `Player* best(std::vector<Player>& players)` returns a pointer to the top scorer (`nullptr` if empty), so callers can change it\n",
+  "checklist": [
+    "findPlayer",
+    "scoreOf",
+    "best"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nstruct Player {\n    std::string name;\n    int score;\n};\n\nconst Player* findPlayer(const std::vector<Player>& players, const std::string& name) {\n    return nullptr;\n}\n\nstd::string scoreOf(const std::vector<Player>& players, const std::string& name) {\n    return \"\";\n}\n\nPlayer* best(std::vector<Player>& players) {\n    return nullptr;\n}\n",
+  "hints": [
+    "`for (const auto& p : players) if (p.name == name) return &p;`"
+  ],
+  "solutionCode": "#include <string>\n#include <vector>\n\nstruct Player {\n    std::string name;\n    int score;\n};\n\nconst Player* findPlayer(const std::vector<Player>& players, const std::string& name) {\n    for (const auto& p : players) {\n        if (p.name == name) return &p;\n    }\n    return nullptr;\n}\n\nstd::string scoreOf(const std::vector<Player>& players, const std::string& name) {\n    const Player* p = findPlayer(players, name);\n    if (!p) return name + \": not found\";\n    return p->name + \": \" + std::to_string(p->score);\n}\n\nPlayer* best(std::vector<Player>& players) {\n    Player* top = nullptr;\n    for (auto& p : players) {\n        if (!top || p.score > top->score) top = &p;\n    }\n    return top;\n}\n",
+  "validation": {
+    "testCode": "std::vector<Player> roster = {{\"Ada\", 120}, {\"Bo\", 95}, {\"Cy\", 140}};\nTEST(\"findPlayer\") { EXPECT(findPlayer(roster, \"Bo\") == &roster[1], \"Return a pointer into the vector.\"); EXPECT(findPlayer(roster, \"Zed\") == nullptr, \"Return nullptr when missing.\"); }\nTEST(\"scoreOf\") { EQ(scoreOf(roster, \"Ada\"), \"Ada: 120\"); EQ(scoreOf(roster, \"Zed\"), \"Zed: not found\"); }\nTEST(\"best\") { Player* p = best(roster); EXPECT(p == &roster[2], \"Cy is the top scorer.\"); p->score = 0; EQ(roster[2].score, 0); std::vector<Player> empty; EXPECT(best(empty) == nullptr, \"Empty roster gives nullptr.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "nullptr-const-1",
+      "prompt": "In `const int* p`, what is constant?",
+      "options": [
+        "The pointer",
+        "The int it points to",
+        "Both",
+        "Neither"
+      ],
+      "answer": 1,
+      "explanation": "Read right to left: pointer to const int."
+    },
+    {
+      "id": "nullptr-const-2",
+      "prompt": "What does this print?",
+      "code": "int* p = nullptr;\nstd::cout << (p ? \"set\" : \"null\");",
+      "options": [
+        "null",
+        "set",
+        "0",
+        "Crash"
+      ],
+      "answer": 0,
+      "explanation": "A null pointer converts to false.",
+      "checkOutput": true
+    }
+  ]
+}

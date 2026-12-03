@@ -1,0 +1,41 @@
+{
+  "id": "clicker-game",
+  "moduleId": "projects",
+  "order": 24,
+  "title": "Capstone: Clicker Game",
+  "xpReward": 40,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Putting it all together\n\nYour capstone is a clicker game. It combines events, variables, operators, motion, looks and control.\n\n```\nwhen ▶ clicked\nset [score] to (0)\nset size to (100) %\ngo to x: (0) y: (0)\n\nwhen this sprite clicked\nchange [score] by (1)\nchange size by (-5)\ngo to x: (pick random (-200) to (200)) y: (pick random (-140) to (140))\nif <(score) = (10)> then\n  say [You win!] for (2) seconds\n  stop all\nend\n```\n\nEach click scores a point, shrinks the robot and teleports it somewhere new, so it gets harder as you go.\n",
+  "taskDescription": "Build the clicker game:\n\n- **Green flag:** set `score` to 0, set size to 100%, go to x: 0, y: 0\n- **When this sprite clicked:** change score by 1, change size by -5, go to a random spot (x from -200 to 200, y from -140 to 140)\n- When `score` reaches **10**, say `You win!` for 2 seconds, then `stop all`\n",
+  "checklist": [
+    "Reset on the green flag",
+    "Score and shrink on click",
+    "Jump to a random spot",
+    "Win at 10"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Make the `score` variable first.",
+    "Drop `pick random` blocks into both slots of `go to x: () y: ()`.",
+    "Put the `if <(score) = (10)>` check at the end of the click script.",
+    "`stop all` is at the bottom of **Control**."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-score\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"0\"}}}}, \"next\": {\"block\": {\"type\": \"looks_setsizeto\", \"inputs\": {\"SIZE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}, \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"event_whenthisspriteclicked\", \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-score\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"looks_changesizeby\", \"inputs\": {\"CHANGE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -5}}}}, \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"block\": {\"type\": \"operator_random\", \"inputs\": {\"FROM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -200}}}, \"TO\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 200}}}}}, \"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"block\": {\"type\": \"operator_random\", \"inputs\": {\"FROM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -140}}}, \"TO\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 140}}}}}, \"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-score\"}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 10}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"You win!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}, \"next\": {\"block\": {\"type\": \"control_stop\"}}}}}}}}}}}}}, \"x\": 380, \"y\": 40}]}, \"variables\": [{\"name\": \"score\", \"id\": \"var-score\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "const clicks = (n) => Array.from({ length: n }, (_, i) => ({ time: 0.3 + i * 0.3, click: true }));\nconst ten = run({ events: clicks(10) });\nconst three = run({ events: clicks(3) });\ntest(\"Scores a point per click\", () => assert(Number(three.vars.score) === 3, `After 3 clicks score is ${three.vars.score}.`));\ntest(\"Shrinks each click\", () => assert(three.sprite.size === 85, `After 3 clicks size is ${three.sprite.size}%, expected 85%.`));\ntest(\"Moves somewhere new\", () => assert(!(three.sprite.x === 0 && three.sprite.y === 0) && Math.abs(three.sprite.x) <= 200 && Math.abs(three.sprite.y) <= 140, \"Go to a random position within the range after each click.\"));\ntest(\"Wins at 10\", () => assert(ten.said.includes(\"You win!\") && Number(ten.vars.score) === 10, \"Say You win! when score reaches 10.\"));\ntest(\"Doesn't win early\", () => assert(!three.said.includes(\"You win!\"), \"Only win when score is 10.\"));\ntest(\"Green flag resets\", () => assert(Number(result.vars.score) === 0 && result.sprite.size === 100, \"Set score to 0 and size to 100% on the green flag.\"));\n"
+  },
+  "review": [
+    {
+      "id": "clicker-game-1",
+      "prompt": "Why reset score to 0 on the green flag?",
+      "options": [
+        "It's not needed",
+        "So every new game starts fresh",
+        "To make it harder",
+        "To stop the game"
+      ],
+      "answer": 1,
+      "explanation": "Without resetting, the score carries over from the last game."
+    }
+  ]
+}

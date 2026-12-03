@@ -1,0 +1,50 @@
+{
+  "id": "strategy-pattern",
+  "moduleId": "oop-patterns",
+  "order": 216,
+  "title": "Strategy: Swappable Behaviour",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Pick the algorithm at runtime\n\nThe **strategy** pattern passes behaviour in, instead of hard-coding it with a big `if`/`elif`. In Python, functions are objects, so a strategy can just be a function:\n\n```python\ndef no_discount(total): return total\ndef ten_off(total): return total * 0.9\n\nclass Checkout:\n    def __init__(self, discount=no_discount):\n        self.discount = discount\n    def total(self, prices):\n        return self.discount(sum(prices))\n```\n\nAdding a new discount means writing a new function, not editing `Checkout`.\n",
+  "taskDescription": "1. Write three shipping strategies that each take `(weight, total)` and return a cost: `standard` (£3 plus £1 per kg), `express` (double standard), and `free_over(limit)`, which **returns a strategy** that costs 0 when `total >= limit` and standard otherwise\n2. `class Order` takes `items` (list of `(price, weight)`) and a `shipping` strategy; `cost()` returns item total plus shipping, rounded to 2 places\n",
+  "checklist": [
+    "standard and express",
+    "free_over makes a strategy",
+    "Order uses the strategy"
+  ],
+  "starterCode": "def standard(weight, total):\n    pass\n",
+  "hints": [
+    "`def free_over(limit): def strategy(weight, total): ...; return strategy`",
+    "`total = sum(p for p, _ in self.items)`"
+  ],
+  "solutionCode": "def standard(weight, total):\n    return 3 + weight\n\ndef express(weight, total):\n    return 2 * standard(weight, total)\n\ndef free_over(limit):\n    def strategy(weight, total):\n        return 0 if total >= limit else standard(weight, total)\n    return strategy\n\nclass Order:\n    def __init__(self, items, shipping=standard):\n        self.items = items\n        self.shipping = shipping\n\n    def cost(self):\n        total = sum(p for p, _ in self.items)\n        weight = sum(w for _, w in self.items)\n        return round(total + self.shipping(weight, total), 2)\n",
+  "validation": {
+    "testCode": "ITEMS = [(10.0, 1), (25.5, 2)]\n\ndef test_basic():\n    \"\"\"standard and express\"\"\"\n    assert standard(3, 0) == 6 and express(3, 0) == 12\n\ndef test_free_over():\n    \"\"\"free_over\"\"\"\n    s = free_over(30)\n    assert s(5, 30) == 0 and s(5, 29.99) == 8\n\ndef test_order():\n    \"\"\"Order uses the strategy\"\"\"\n    assert Order(ITEMS).cost() == 41.5 and Order(ITEMS, express).cost() == 47.5 and Order(ITEMS, free_over(20)).cost() == 35.5\n"
+  },
+  "review": [
+    {
+      "id": "strategy-pattern-1",
+      "prompt": "What problem does the strategy pattern solve?",
+      "options": [
+        "Slow code",
+        "A growing if/elif choosing between behaviours",
+        "Memory leaks",
+        "Naming"
+      ],
+      "answer": 1,
+      "explanation": "Pass behaviour in instead."
+    },
+    {
+      "id": "strategy-pattern-2",
+      "prompt": "In Python, what's the simplest form of a strategy?",
+      "options": [
+        "A class with one method",
+        "A function",
+        "A dict",
+        "A module"
+      ],
+      "answer": 1,
+      "explanation": "Functions are objects."
+    }
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "id": "dict-methods",
+  "moduleId": "dicts-sets-deep",
+  "order": 46,
+  "title": "Dictionary Methods",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Working with dicts\n\n```python\nstock = {\"apple\": 3}\nstock.get(\"pear\")         # None (no error)\nstock.get(\"pear\", 0)      # 0    (default)\nstock.setdefault(\"kiwi\", 0)   # adds kiwi: 0 if missing, returns the value\nstock.pop(\"apple\")        # removes and returns 3\nstock.pop(\"nope\", None)   # no error with a default\nstock.update({\"fig\": 2})  # add or overwrite several\nmerged = a | b            # new dict, b wins on clashes\n\"kiwi\" in stock           # check a key\ndel stock[\"fig\"]          # remove (error if missing)\n```\n\n`stock[key]` raises `KeyError` for a missing key; `.get()` doesn't.\n",
+  "taskDescription": "Write an inventory using a dict:\n\n1. `add(stock, item, qty)` adds to the count (starting from 0 for new items) and returns the new count\n2. `take(stock, item, qty)` removes stock and returns `True`, or returns `False` without changing anything if there isn't enough. Remove items that reach 0\n3. `combine(a, b)` returns a **new** dict with counts from both added together\n",
+  "checklist": [
+    "add",
+    "take",
+    "Removes empty items",
+    "combine"
+  ],
+  "starterCode": "def add(stock, item, qty):\n    pass\n\ndef take(stock, item, qty):\n    pass\n\ndef combine(a, b):\n    pass\n",
+  "hints": [
+    "`stock[item] = stock.get(item, 0) + qty`",
+    "`if stock.get(item, 0) < qty: return False`",
+    "Start from `dict(a)` and add each of b's counts with `.get`."
+  ],
+  "solutionCode": "def add(stock, item, qty):\n    stock[item] = stock.get(item, 0) + qty\n    return stock[item]\n\ndef take(stock, item, qty):\n    if stock.get(item, 0) < qty:\n        return False\n    stock[item] -= qty\n    if stock[item] == 0:\n        del stock[item]\n    return True\n\ndef combine(a, b):\n    result = dict(a)\n    for item, qty in b.items():\n        result[item] = result.get(item, 0) + qty\n    return result\n",
+  "validation": {
+    "testCode": "def test_add():\n    \"\"\"add\"\"\"\n    s = {}\n    assert add(s, \"pen\", 3) == 3 and add(s, \"pen\", 2) == 5 and s == {\"pen\": 5}\n\ndef test_take():\n    \"\"\"take\"\"\"\n    s = {\"pen\": 5}\n    assert take(s, \"pen\", 6) is False and s == {\"pen\": 5}\n    assert take(s, \"pen\", 5) is True and s == {}\n    assert take(s, \"ink\", 1) is False\n\ndef test_combine():\n    \"\"\"combine\"\"\"\n    a, b = {\"x\": 1, \"y\": 2}, {\"y\": 3, \"z\": 4}\n    assert combine(a, b) == {\"x\": 1, \"y\": 5, \"z\": 4} and a == {\"x\": 1, \"y\": 2}\n"
+  },
+  "review": [
+    {
+      "id": "dict-methods-1",
+      "prompt": "What does this print?",
+      "code": "d = {\"a\": 1}\nprint(d.get(\"b\", 0))",
+      "options": [
+        "None",
+        "0",
+        "1",
+        "KeyError"
+      ],
+      "answer": 1,
+      "explanation": "get returns the default for missing keys.",
+      "checkOutput": true
+    },
+    {
+      "id": "dict-methods-2",
+      "prompt": "What does this print?",
+      "code": "print({\"a\": 1, \"b\": 2} | {\"b\": 9})",
+      "options": [
+        "{'a': 1, 'b': 2}",
+        "{'a': 1, 'b': 9}",
+        "{'b': 9}",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "The right-hand dict wins.",
+      "checkOutput": true
+    }
+  ]
+}

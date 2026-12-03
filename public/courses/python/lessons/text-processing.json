@@ -1,0 +1,53 @@
+{
+  "id": "text-processing",
+  "moduleId": "regex",
+  "order": 155,
+  "title": "Splitting & Flags",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Breaking text apart\n\n`re.split` splits on a pattern, not just one character:\n\n```python\nre.split(r\"[,;\\s]+\", \"a, b;c  d\")     # ['a', 'b', 'c', 'd']\n```\n\n**Flags** change how matching works:\n\n| Flag | Effect |\n|---|---|\n| `re.IGNORECASE` (`re.I`) | case-insensitive |\n| `re.MULTILINE` (`re.M`) | `^` and `$` match at each line |\n| `re.VERBOSE` (`re.X`) | allow spaces and comments in the pattern |\n\n```python\nre.findall(r\"^\\w+\", \"one two\\nthree four\", re.MULTILINE)   # ['one', 'three']\n```\n\n`re.compile(pattern)` saves a pattern to reuse many times.\n",
+  "taskDescription": "1. `words(text)`: a list of the words in `text`, splitting on anything that isn't a letter or apostrophe, with empty strings removed\n2. `count_word(text, word)`: how many times `word` appears as a whole word, ignoring case\n3. `headings(markdown)`: a list of the text of every line starting with `# ` (use `re.MULTILINE`)\n",
+  "checklist": [
+    "split on non-letters",
+    "count whole words ignoring case",
+    "MULTILINE headings"
+  ],
+  "starterCode": "import re\n\n\ndef words(text):\n    pass\n\n\ndef count_word(text, word):\n    pass\n\n\ndef headings(markdown):\n    pass\n",
+  "hints": [
+    "`[w for w in re.split(r\"[^A-Za-z']+\", text) if w]`",
+    "`len(re.findall(rf\"\\b{re.escape(word)}\\b\", text, re.IGNORECASE))`",
+    "`re.findall(r\"^# (.+)$\", markdown, re.MULTILINE)`"
+  ],
+  "solutionCode": "import re\n\n\ndef words(text):\n    return [w for w in re.split(r\"[^A-Za-z']+\", text) if w]\n\n\ndef count_word(text, word):\n    return len(re.findall(rf\"\\b{re.escape(word)}\\b\", text, re.IGNORECASE))\n\n\ndef headings(markdown):\n    return re.findall(r\"^# (.+)$\", markdown, re.MULTILINE)\n",
+  "validation": {
+    "testCode": "def test_words():\n    \"\"\"words\"\"\"\n    sample = \"It's 9am -- time, for tea!\"\n    assert words(sample) == [\"It's\", \"am\", \"time\", \"for\", \"tea\"], f\"Got {words(sample)!r}.\"\n\ndef test_count_word():\n    \"\"\"count_word\"\"\"\n    assert count_word(\"The cat. THE end. Then the\", \"the\") == 3, f\"Got {count_word('The cat. THE end. Then the', 'the')!r}.\"\n\ndef test_headings():\n    \"\"\"headings\"\"\"\n    md = \"# Intro\\ntext\\n## Sub\\n# Usage\\n#nope\"\n    assert headings(md) == [\"Intro\", \"Usage\"], f\"Got {headings(md)!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "text-processing-1",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(re.split(r\"[,;]\\s*\", \"a, b;c\"))",
+      "options": [
+        "['a', 'b', 'c']",
+        "['a', ' b', 'c']",
+        "['a,', 'b;', 'c']",
+        "['abc']"
+      ],
+      "answer": 0,
+      "explanation": "Split on a comma or semicolon plus any following spaces.",
+      "checkOutput": true
+    },
+    {
+      "id": "text-processing-2",
+      "prompt": "What does re.MULTILINE change?",
+      "options": [
+        "Dots match newlines",
+        "^ and $ match at the start and end of each line",
+        "Case is ignored",
+        "Patterns can span files"
+      ],
+      "answer": 1,
+      "explanation": "Without it, ^ and $ only match at the very start and end."
+    }
+  ]
+}

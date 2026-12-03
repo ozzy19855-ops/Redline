@@ -1,0 +1,40 @@
+{
+  "id": "bullets",
+  "moduleId": "clones",
+  "order": 34,
+  "title": "Bullets",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Firing projectiles\n\nA shooter makes a new clone for each shot. The clone copies the player's position, changes its costume and flies until it hits the edge:\n\n```\nwhen [space] key pressed\nif <not <am I a clone?>> then\n  create clone of myself\nend\n\nwhen I start as a clone\nswitch costume to [ball]\npoint in direction (90)\nrepeat until <touching [edge] ?>\n  move (12) steps\nend\ndelete this clone\n```\n\n**Watch out:** clones hear key presses too! Without the `am I a clone?` check, every bullet in the air would fire its own bullet. Only the original should shoot.\n\nThe original never changes costume, only the clones become bullets.\n",
+  "taskDescription": "1. When the flag is clicked: go to x: −200, y: 0.\n2. When space is pressed: if **not** am I a clone, create a clone.\n3. When I start as a clone: switch to costume `ball`, point in direction 90, move 12 steps at a time until touching the edge, then delete this clone.\n",
+  "checklist": [
+    "Only the original fires",
+    "Clone becomes a ball",
+    "Flies to the edge",
+    "Deletes itself"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -200}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Wrap create clone in `if <not <am I a clone?>>` so bullets don't fire bullets.",
+    "`touching [edge] ?` is in **Sensing**.",
+    "End the clone script with `delete this clone`."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -200}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"event_whenkeypressed\", \"fields\": {\"KEY\": \"space\"}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_not\", \"inputs\": {\"OPERAND\": {\"block\": {\"type\": \"sensing_isclone\"}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_create_clone_of\"}}}}}, \"x\": 380, \"y\": 40}, {\"type\": \"control_start_as_clone\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"ball\"}, \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}, \"next\": {\"block\": {\"type\": \"control_repeat_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"sensing_touchingobject\", \"fields\": {\"TARGET\": \"_edge_\"}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 12}}}}}}}, \"next\": {\"block\": {\"type\": \"control_delete_this_clone\"}}}}}}}}, \"x\": 40, \"y\": 340}]}}",
+  "validation": {
+    "testCode": "const shots = run({ events: [{ time: 0.2, key: \"space\" }, { time: 0.5, key: \"space\" }, { time: 0.8, key: \"space\" }] });\nconst mid = run({ events: [{ time: 0.2, key: \"space\" }], seconds: 0.6 });\ntest(\"Each press fires\", () => assert(shots.clonesCreated === 3, `3 presses made ${shots.clonesCreated} clones.`));\ntest(\"Bullets fly right\", () => assert(mid.clones.length === 1 && mid.clones[0].costume === 2 && mid.clones[0].x > -150, \"The clone should be a ball moving right.\"));\ntest(\"Bullets disappear at the edge\", () => assert(shots.clones.length === 0, \"Delete each bullet when it touches the edge.\"));\ntest(\"Player stays put\", () => assert(near(shots.sprite.x, -200) && shots.sprite.costume === 0, \"The original shouldn't move or change costume.\"));\n"
+  },
+  "review": [
+    {
+      "id": "bullets-1",
+      "prompt": "Why does the bullet start where the player is?",
+      "options": [
+        "Luck",
+        "Clones copy the original's position",
+        "go to random",
+        "Bullets always start at 0,0"
+      ],
+      "answer": 1,
+      "explanation": "A clone starts as an exact copy."
+    }
+  ]
+}

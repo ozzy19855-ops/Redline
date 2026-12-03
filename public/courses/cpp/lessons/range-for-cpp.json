@@ -1,0 +1,51 @@
+{
+  "id": "range-for-cpp",
+  "moduleId": "cpp-vectors",
+  "order": 28,
+  "title": "Range-for & auto",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Looping over containers\n\n```cpp\nstd::vector<std::string> names = {\"Ada\", \"Linus\"};\n\nfor (const auto& name : names) { }   // read each (no copies)\nfor (auto& name : names) name += \"!\"; // change each in place\nfor (auto name : names) { }          // a copy of each\n\nfor (size_t i = 0; i < names.size(); i++) { }   // when you need the index\n```\n\n`auto` lets the compiler work out the type. `const auto&` is the best default for reading.\n\nCareful: never `push_back` into a vector while range-for looping over it, the vector may move its storage and the loop breaks.\n",
+  "taskDescription": "1. `void doubleAll(std::vector<int>& v)` doubles every element in place (range-for with `auto&`)\n2. `std::string longest(const std::vector<std::string>& words)` (first one wins ties; `\"\"` if empty)\n3. `std::vector<std::string> numbered(const std::vector<std::string>& items)` → `{\"1. tea\", \"2. jam\"}`\n",
+  "checklist": [
+    "doubleAll in place",
+    "longest",
+    "numbered"
+  ],
+  "starterCode": "#include <string>\n#include <vector>\n\nvoid doubleAll(std::vector<int>& v) {\n    for (auto x : v) x *= 2;\n}\n\nstd::string longest(const std::vector<std::string>& words) {\n    return \"\";\n}\n\nstd::vector<std::string> numbered(const std::vector<std::string>& items) {\n    return {};\n}\n",
+  "hints": [
+    "doubleAll: the starter uses `auto x`, a copy. Change it to `auto& x`."
+  ],
+  "solutionCode": "#include <string>\n#include <vector>\n\nvoid doubleAll(std::vector<int>& v) {\n    for (auto& x : v) x *= 2;\n}\n\nstd::string longest(const std::vector<std::string>& words) {\n    std::string best;\n    for (const auto& w : words) {\n        if (w.size() > best.size()) best = w;\n    }\n    return best;\n}\n\nstd::vector<std::string> numbered(const std::vector<std::string>& items) {\n    std::vector<std::string> out;\n    int n = 1;\n    for (const auto& item : items) out.push_back(std::to_string(n++) + \". \" + item);\n    return out;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"doubleAll\") { std::vector<int> v = {1, 5, -2}; doubleAll(v); EQ(v, std::vector<int>{2, 10, -4}); }\nTEST(\"longest\") { EQ(longest({\"hi\", \"hello\", \"howdy\"}), \"hello\"); EQ(longest({}), \"\"); }\nTEST(\"numbered\") { EQ(numbered({\"tea\", \"jam\"}), std::vector<std::string>{\"1. tea\", \"2. jam\"}); }\n"
+  },
+  "review": [
+    {
+      "id": "range-for-cpp-1",
+      "prompt": "What does this print?",
+      "code": "std::vector<int> v = {1, 2, 3};\nfor (auto x : v) x = 0;\nstd::cout << v[0];\nfor (auto& x : v) x = 0;\nstd::cout << v[0];",
+      "options": [
+        "10",
+        "00",
+        "11",
+        "01"
+      ],
+      "answer": 0,
+      "explanation": "auto copies; auto& refers to the real element.",
+      "checkOutput": true
+    },
+    {
+      "id": "range-for-cpp-2",
+      "prompt": "What's the best default loop variable for reading strings?",
+      "options": [
+        "auto",
+        "auto&",
+        "const auto&",
+        "std::string"
+      ],
+      "answer": 2,
+      "explanation": "const auto& avoids copies and prevents changes."
+    }
+  ]
+}

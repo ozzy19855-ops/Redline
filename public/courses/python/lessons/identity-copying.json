@@ -1,0 +1,56 @@
+{
+  "id": "identity-copying",
+  "moduleId": "internals",
+  "order": 226,
+  "title": "Identity, Mutability & Copying",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Names point at objects\n\nA variable is a **name** for an object. Assigning doesn't copy, both names point at the same object:\n\n```python\na = [1, 2, 3]\nb = a            # same list\nb.append(4)\na                # [1, 2, 3, 4]\na is b           # True: the same object\na == [1, 2, 3, 4]  # True: equal values\n```\n\n- `is` compares **identity**; `==` compares **values**. Use `is` only for `None`, `True`/`False` and enum members.\n- `copy.copy(x)` makes a **shallow** copy: a new outer container, but the same inner objects.\n- `copy.deepcopy(x)` copies everything, all the way down.\n\nA classic bug: a mutable default argument (`def f(items=[])`) is created **once** and shared between calls. Use `None` and create the list inside.\n",
+  "taskDescription": "1. `def add_item(item, items=None)`: returns a list with item appended, creating a new list when none is given (fix the shared-default bug in the starter)\n2. `def clone_board(board)`: a fully independent copy of a 2D list (changing the copy must not affect the original)\n3. `def same_object(a, b)` and `def same_value(a, b)`\n4. `def grid(rows, cols, fill)`: builds a rows×cols 2D list **without** the `[[fill] * cols] * rows` aliasing bug\n",
+  "checklist": [
+    "add_item has no shared default",
+    "clone_board is independent",
+    "same_object / same_value",
+    "grid rows are separate lists"
+  ],
+  "starterCode": "def add_item(item, items=[]):\n    items.append(item)\n    return items\n\n\ndef clone_board(board):\n    return board[:]\n\n\ndef same_object(a, b):\n    pass\n\n\ndef same_value(a, b):\n    pass\n\n\ndef grid(rows, cols, fill):\n    return [[fill] * cols] * rows\n",
+  "hints": [
+    "`if items is None: items = []`",
+    "`copy.deepcopy(board)` or `[row[:] for row in board]`",
+    "grid: `[[fill] * cols for _ in range(rows)]`"
+  ],
+  "solutionCode": "import copy\n\n\ndef add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items\n\n\ndef clone_board(board):\n    return copy.deepcopy(board)\n\n\ndef same_object(a, b):\n    return a is b\n\n\ndef same_value(a, b):\n    return a == b\n\n\ndef grid(rows, cols, fill):\n    return [[fill] * cols for _ in range(rows)]\n",
+  "validation": {
+    "testCode": "def test_default():\n    \"\"\"add_item has no shared default\"\"\"\n    assert add_item(\"a\") == [\"a\"]\n    assert add_item(\"b\") == [\"b\"], \"Each call without a list should start fresh.\"\n    mine = [\"x\"]\n    assert add_item(\"y\", mine) is mine and mine == [\"x\", \"y\"]\n\ndef test_clone():\n    \"\"\"clone_board is independent\"\"\"\n    b = [[1, 2], [3, 4]]\n    c = clone_board(b)\n    c[0][0] = 99\n    assert b[0][0] == 1, \"Changing the copy changed the original: make a deep copy.\"\n\ndef test_identity():\n    \"\"\"same_object / same_value\"\"\"\n    a = [1]; b = [1]\n    assert same_value(a, b) and not same_object(a, b) and same_object(a, a)\n\ndef test_grid():\n    \"\"\"grid rows are separate lists\"\"\"\n    g = grid(3, 2, 0)\n    g[0][0] = 5\n    assert g == [[5, 0], [0, 0], [0, 0]], g\n"
+  },
+  "review": [
+    {
+      "id": "identity-copying-1",
+      "prompt": "What does this print?",
+      "code": "a = [1, 2]\nb = a\nc = a[:]\nb.append(3)\nprint(len(a), len(c))",
+      "options": [
+        "3 2",
+        "2 2",
+        "3 3",
+        "2 3"
+      ],
+      "answer": 0,
+      "explanation": "b is the same list; c is a copy.",
+      "checkOutput": true
+    },
+    {
+      "id": "identity-copying-2",
+      "prompt": "What does this print?",
+      "code": "def f(x=[]):\n    x.append(1)\n    return len(x)\nprint(f(), f())",
+      "options": [
+        "1 2",
+        "1 1",
+        "2 2",
+        "0 1"
+      ],
+      "answer": 0,
+      "explanation": "A mutable default is shared between calls.",
+      "checkOutput": true
+    }
+  ]
+}

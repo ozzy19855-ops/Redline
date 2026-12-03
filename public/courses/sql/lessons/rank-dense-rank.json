@@ -1,0 +1,51 @@
+{
+  "id": "rank-dense-rank",
+  "moduleId": "sql-windows",
+  "order": 62,
+  "title": "RANK & DENSE_RANK",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Handling ties\n\n| points | ROW_NUMBER | RANK | DENSE_RANK |\n|---|---|---|---|\n| 100 | 1 | 1 | 1 |\n| 90 | 2 | 2 | 2 |\n| 90 | 3 | 2 | 2 |\n| 80 | 4 | **4** | **3** |\n\n- `ROW_NUMBER` always gives different numbers (ties are broken arbitrarily)\n- `RANK` gives ties the same rank, then **skips** (like a race: two silvers, no bronze)\n- `DENSE_RANK` gives ties the same rank and **doesn't skip**\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `players` | id, handle, region, joined |\n| `matches` | id, played_on, mode |\n| `scores` | match_id, player_id, points, kills, won |\n",
+  "taskDescription": "One query over `scores` for match-level results: `match_id`, `player_id`, `points`, and\n\n- `rnk`: `RANK()` of points across **all** score rows, highest first\n- `dense`: `DENSE_RANK()` of the same\n\nOrder by `rnk`, then `match_id`, then `player_id`.\n",
+  "checklist": [
+    "RANK",
+    "DENSE_RANK",
+    "Ordering"
+  ],
+  "starterCode": "SELECT match_id, player_id, points\nFROM scores;\n",
+  "hints": [
+    "`RANK() OVER (ORDER BY points DESC) AS rnk`",
+    "`DENSE_RANK() OVER (ORDER BY points DESC) AS dense`"
+  ],
+  "solutionCode": "SELECT match_id, player_id, points,\n       RANK() OVER (ORDER BY points DESC) AS rnk,\n       DENSE_RANK() OVER (ORDER BY points DESC) AS dense\nFROM scores\nORDER BY rnk, match_id, player_id;\n",
+  "validation": {
+    "testCode": "test(\"Ranks\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"match_id\",\"player_id\",\"points\",\"rnk\",\"dense\"], \"Column names\"); eq(s.rows, [[6,1,1700,1,1],[7,5,1600,2,2],[7,1,1550,3,3],[2,3,1500,4,4],[4,2,1400,5,5],[8,3,1350,6,6],[3,2,1300,7,7],[4,5,1250,8,8],[1,1,1200,9,9],[8,4,1200,9,9],[3,6,1100,11,10],[6,4,1100,11,10],[5,3,1000,13,11],[5,4,1000,13,11],[4,1,950,15,12],[1,2,900,16,13],[6,3,900,16,13],[2,1,800,18,14],[8,2,800,18,14],[2,4,700,20,15],[8,5,700,20,15],[2,5,650,22,16],[4,6,600,23,17],[6,6,500,24,18]]); });\n",
+    "setup": "CREATE TABLE players (id INTEGER PRIMARY KEY, handle TEXT NOT NULL UNIQUE, region TEXT, joined TEXT);\nCREATE TABLE matches (id INTEGER PRIMARY KEY, played_on TEXT, mode TEXT);\nCREATE TABLE scores (match_id INTEGER REFERENCES matches(id), player_id INTEGER REFERENCES players(id), points INTEGER, kills INTEGER, won INTEGER);\nINSERT INTO players VALUES (1,'pixel','EU','2024-01-02'),(2,'nova','NA','2024-01-05'),(3,'byte','EU','2024-01-20'),(4,'echo','AS','2024-02-11'),(5,'zen','NA','2024-03-01'),(6,'drift','EU','2024-03-15');\nINSERT INTO matches VALUES (1,'2024-04-01','duel'),(2,'2024-04-01','squad'),(3,'2024-04-02','duel'),(4,'2024-04-03','squad'),(5,'2024-04-05','duel'),(6,'2024-04-06','squad'),(7,'2024-04-08','duel'),(8,'2024-04-09','squad');\nINSERT INTO scores VALUES\n (1,1,1200,8,1),(1,2,900,5,0),\n (2,1,800,4,1),(2,3,1500,11,1),(2,4,700,3,0),(2,5,650,2,0),\n (3,2,1300,9,1),(3,6,1100,7,0),\n (4,1,950,6,0),(4,2,1400,10,1),(4,5,1250,8,1),(4,6,600,2,0),\n (5,3,1000,6,1),(5,4,1000,6,0),\n (6,1,1700,12,1),(6,3,900,5,1),(6,4,1100,7,0),(6,6,500,1,0),\n (7,5,1600,11,1),(7,1,1550,10,0),\n (8,2,800,4,0),(8,3,1350,9,1),(8,4,1200,8,1),(8,5,700,3,0);\n"
+  },
+  "review": [
+    {
+      "id": "rank-dense-rank-1",
+      "prompt": "Scores 50, 40, 40, 30: what is RANK of 30?",
+      "options": [
+        "3",
+        "4",
+        "2",
+        "1"
+      ],
+      "answer": 1,
+      "explanation": "Two tied at 2, so the next is 4."
+    },
+    {
+      "id": "rank-dense-rank-2",
+      "prompt": "Scores 50, 40, 40, 30: what is DENSE_RANK of 30?",
+      "options": [
+        "3",
+        "4",
+        "2",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "No gaps."
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "id": "velocity-bounce",
+  "moduleId": "pen-maths",
+  "order": 39,
+  "title": "Velocity & Bouncing",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Moving with velocity\n\nInstead of moving a fixed amount, store the speed in each direction in variables:\n\n```\nset [vx] to (7)\nset [vy] to (4)\nrepeat (200)\n  change x by (vx)\n  change y by (vy)\n  if <([abs] of (x position)) > (230)> then\n    set [vx] to ((0) - (vx))\n  end\n  …same for y with 170\nend\n```\n\nFlipping the sign of a velocity reverses that direction, a perfect bounce off a wall.\n",
+  "taskDescription": "Make variables `vx` and `vy`. Start at 0, 0 with the pen down, `vx` = 7 and `vy` = 4. Repeat 200 times: change x by vx, change y by vy, and flip vx when |x| > 230, flip vy when |y| > 170.\n",
+  "checklist": [
+    "vx and vy variables",
+    "abs of the position",
+    "Flip the sign to bounce"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`(0) - (vx)` flips the sign.",
+    "Use `[abs] of (x position)` so one check covers both sides.",
+    "Two separate ifs: one for x, one for y."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"pen_clear\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"pen_pendown\", \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vx\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 7}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 4}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 200}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_changexby\", \"inputs\": {\"DX\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vx\"}}}}}, \"next\": {\"block\": {\"type\": \"motion_changeyby\", \"inputs\": {\"DY\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"operator_mathop\", \"fields\": {\"OPERATOR\": \"abs\"}, \"inputs\": {\"NUM\": {\"block\": {\"type\": \"motion_xposition\"}}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 230}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vx\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"NUM2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vx\"}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"operator_mathop\", \"fields\": {\"OPERATOR\": \"abs\"}, \"inputs\": {\"NUM\": {\"block\": {\"type\": \"motion_yposition\"}}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 170}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"NUM2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-vy\"}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"vx\", \"id\": \"var-vx\", \"type\": \"\"}, {\"name\": \"vy\", \"id\": \"var-vy\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "const pts = result.lines.flatMap((l) => [[l.x2, l.y2]]);\ntest(\"Moves 200 times\", () => assert(result.lines.length === 400, `Drew ${result.lines.length} lines; 200 passes of change x and change y make 400.`));\ntest(\"Stays on the stage\", () => assert(pts.every(([x, y]) => Math.abs(x) <= 240 && Math.abs(y) <= 180), \"Bounce before leaving the stage.\"));\ntest(\"Bounced\", () => assert(Number(result.vars.vx) !== 7 || Number(result.vars.vy) !== 4, \"vx or vy should have flipped.\"));\ntest(\"Uses abs\", () => assert(count(\"operator_mathop\") >= 2, \"Use [abs] of to check both edges at once.\"));\n"
+  },
+  "review": [
+    {
+      "id": "velocity-bounce-1",
+      "prompt": "vx is 7. What does set vx to (0 - vx) make it?",
+      "options": [
+        "7",
+        "-7",
+        "0",
+        "14"
+      ],
+      "answer": 1,
+      "explanation": "0 − 7 = −7: the opposite direction."
+    }
+  ]
+}

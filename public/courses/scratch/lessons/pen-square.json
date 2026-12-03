@@ -1,0 +1,39 @@
+{
+  "id": "pen-square",
+  "moduleId": "loops-pen",
+  "order": 10,
+  "title": "Drawing with the Pen",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Leaving a trail\n\nThe green **Pen** blocks draw lines as the sprite moves:\n\n- `pen down`: start drawing\n- `pen up`: stop drawing\n- `erase all`: clear the drawing\n\nTo draw a square, repeat 4 times: move, then turn 90 degrees.\n\n```\nerase all\npen down\nrepeat (4)\n  move (100) steps\n  turn ↻ (90) degrees\nend\n```\n",
+  "taskDescription": "Draw a square with sides of **100** steps using `pen down` and a `repeat (4)` loop.\n",
+  "checklist": [
+    "Erase all and pen down",
+    "Repeat 4 times",
+    "Move 100 and turn 90 each time"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Pen blocks are in the green **Pen** category at the bottom.",
+    "Inside the repeat: `move (100) steps`, then `turn ↻ (90) degrees`.",
+    "4 × 90° = 360°, a full turn."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}, \"next\": {\"block\": {\"type\": \"pen_clear\", \"next\": {\"block\": {\"type\": \"pen_pendown\", \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 4}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "const sides = result.lines;\ntest(\"Draws four lines\", () => assert(sides.length === 4, `Drew ${sides.length} lines; a square needs 4.`));\ntest(\"Each side is 100 steps\", () => assert(sides.every((l) => near(Math.hypot(l.x2 - l.x1, l.y2 - l.y1), 100, 1)), \"Make every side 100 steps.\"));\ntest(\"The square closes\", () => assert(sides.length && near(sides[0].x1, sides.at(-1).x2, 1) && near(sides[0].y1, sides.at(-1).y2, 1), \"Turn 90° each time so the shape closes.\"));\ntest(\"Uses a loop\", () => assert(uses(\"control_repeat\") && count(\"motion_movesteps\") === 1, \"Use repeat (4) with one move block.\"));\n"
+  },
+  "review": [
+    {
+      "id": "pen-square-1",
+      "prompt": "To draw a square you repeat 4 times. How many degrees should you turn each time?",
+      "options": [
+        "45",
+        "60",
+        "90",
+        "120"
+      ],
+      "answer": 2,
+      "explanation": "4 turns of 90° make a full 360° turn."
+    }
+  ]
+}

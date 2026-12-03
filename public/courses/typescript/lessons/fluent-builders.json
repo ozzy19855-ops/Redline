@@ -1,0 +1,51 @@
+{
+  "id": "fluent-builders",
+  "moduleId": "ts-patterns",
+  "order": 68,
+  "title": "Fluent Builders & this",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Chaining methods\n\nA method that returns `this` can be chained:\n\n```ts\nclass Query {\n  private parts: string[] = [];\n  where(cond: string): this {\n    this.parts.push(`WHERE ${cond}`);\n    return this;\n  }\n  limit(n: number): this {\n    this.parts.push(`LIMIT ${n}`);\n    return this;\n  }\n}\n\nnew Query().where(\"age > 18\").limit(10);\n```\n\nReturning `this` (not `Query`) means subclasses keep their own type when chaining.\n",
+  "taskDescription": "Build `class RequestBuilder`:\n\n- `constructor(private url: string)`\n- `method(m: \"GET\" | \"POST\"): this`\n- `header(name: string, value: string): this`\n- `body(data: unknown): this` (stores `JSON.stringify(data)`)\n- `build(): { url: string; method: string; headers: Record<string, string>; body?: string }`\n\nMethod defaults to `\"GET\"`. A `body` with `GET` makes `build` throw `Error(\"GET requests can't have a body\")`.\n",
+  "checklist": [
+    "Chainable methods return this",
+    "headers",
+    "body",
+    "build validation"
+  ],
+  "starterCode": "class RequestBuilder {\n\n}\n",
+  "hints": [
+    "Keep private fields: `private m: \"GET\" | \"POST\" = \"GET\"; private headers: Record<string, string> = {}; private data?: string;`",
+    "In build, only include `body` when there is one."
+  ],
+  "solutionCode": "class RequestBuilder {\n  private m: \"GET\" | \"POST\" = \"GET\";\n  private headers: Record<string, string> = {};\n  private data?: string;\n\n  constructor(private url: string) {}\n\n  method(m: \"GET\" | \"POST\"): this {\n    this.m = m;\n    return this;\n  }\n\n  header(name: string, value: string): this {\n    this.headers[name] = value;\n    return this;\n  }\n\n  body(data: unknown): this {\n    this.data = JSON.stringify(data);\n    return this;\n  }\n\n  build(): { url: string; method: string; headers: Record<string, string>; body?: string } {\n    if (this.m === \"GET\" && this.data !== undefined) throw new Error(\"GET requests can't have a body\");\n    const req: { url: string; method: string; headers: Record<string, string>; body?: string } = {\n      url: this.url,\n      method: this.m,\n      headers: { ...this.headers },\n    };\n    if (this.data !== undefined) req.body = this.data;\n    return req;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"GET\", () => eq(new RequestBuilder(\"/a\").header(\"X\", \"1\").build(), { url: \"/a\", method: \"GET\", headers: { X: \"1\" } }));\ntest(\"POST with body\", () => eq(new RequestBuilder(\"/b\").method(\"POST\").body({ n: 1 }).build(), { url: \"/b\", method: \"POST\", headers: {}, body: '{\"n\":1}' }));\ntest(\"Validation\", async () => eq((await throwsError(() => new RequestBuilder(\"/c\").body(1).build()))?.message, \"GET requests can't have a body\"));\nrejects(`new RequestBuilder(\"/\").method(\"DELETE\");`, \"Only GET and POST are allowed\");\n"
+  },
+  "review": [
+    {
+      "id": "fluent-builders-1",
+      "prompt": "Why return `this` instead of the class name?",
+      "options": [
+        "Shorter",
+        "Subclasses keep their own type when chaining",
+        "Required by TS",
+        "It's faster"
+      ],
+      "answer": 1,
+      "explanation": "Polymorphic this."
+    },
+    {
+      "id": "fluent-builders-2",
+      "prompt": "What makes method chaining work?",
+      "options": [
+        "Each method returns the object",
+        "Static methods",
+        "Getters",
+        "Arrow functions"
+      ],
+      "answer": 0,
+      "explanation": "Returning this lets you call the next method."
+    }
+  ]
+}

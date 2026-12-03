@@ -1,0 +1,51 @@
+{
+  "id": "recursive-hierarchy",
+  "moduleId": "sql-ctes",
+  "order": 59,
+  "title": "Trees with Recursion",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Walking an org chart\n\nTables that point at themselves (like `manager_id`) form trees. A recursive CTE walks them to **any depth**:\n\n```sql\nWITH RECURSIVE chain(id, name, depth) AS (\n  SELECT id, name, 0 FROM employees WHERE manager_id IS NULL   -- the top\n  UNION ALL\n  SELECT e.id, e.name, chain.depth + 1\n  FROM employees e\n  JOIN chain ON e.manager_id = chain.id                        -- children of the last level\n)\nSELECT name, depth FROM chain;\n```\n\nBuilding a **path** string as you go is a neat trick: `chain.path || ' > ' || e.name`.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `departments` | id, name, budget |\n| `employees` | id, name, title, department_id, manager_id, salary, hired |\n\n`manager_id` points at another row in `employees`.\n",
+  "taskDescription": "Write **two** queries:\n\n1. `name`, `depth` (CEO = 0) and `path` (e.g. `Olivia > Noah > Ava`) for everyone, ordered by path\n2. Everyone **under** Noah at any depth (not Noah himself): `name`, by name\n",
+  "checklist": [
+    "Org chart with paths",
+    "Noah's whole team"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "Anchor: `SELECT id, name, 0, name FROM employees WHERE manager_id IS NULL`",
+    "Step: `SELECT e.id, e.name, c.depth + 1, c.path || ' > ' || e.name FROM employees e JOIN chain c ON e.manager_id = c.id`",
+    "Query 2: start the anchor at Noah's direct reports."
+  ],
+  "solutionCode": "WITH RECURSIVE chain(id, name, depth, path) AS (\n  SELECT id, name, 0, name FROM employees WHERE manager_id IS NULL\n  UNION ALL\n  SELECT e.id, e.name, c.depth + 1, c.path || ' > ' || e.name\n  FROM employees e\n  JOIN chain c ON e.manager_id = c.id\n)\nSELECT name, depth, path FROM chain ORDER BY path;\nWITH RECURSIVE team(id, name) AS (\n  SELECT id, name FROM employees WHERE manager_id = (SELECT id FROM employees WHERE name = 'Noah')\n  UNION ALL\n  SELECT e.id, e.name FROM employees e JOIN team t ON e.manager_id = t.id\n)\nSELECT name FROM team ORDER BY name;\n",
+  "validation": {
+    "testCode": "test(\"Org chart\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"name\",\"depth\",\"path\"], \"Column names\"); eq(s.rows, [[\"Olivia\",0,\"Olivia\"],[\"Mia\",1,\"Olivia > Mia\"],[\"Ivy\",2,\"Olivia > Mia > Ivy\"],[\"Eli\",3,\"Olivia > Mia > Ivy > Eli\"],[\"Sam\",2,\"Olivia > Mia > Sam\"],[\"Tia\",3,\"Olivia > Mia > Sam > Tia\"],[\"Noah\",1,\"Olivia > Noah\"],[\"Ava\",2,\"Olivia > Noah > Ava\"],[\"Zoe\",3,\"Olivia > Noah > Ava > Zoe\"],[\"Leo\",2,\"Olivia > Noah > Leo\"],[\"Max\",2,\"Olivia > Noah > Max\"],[\"Ruby\",3,\"Olivia > Noah > Max > Ruby\"]]); });\ntest(\"Noah's team\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"name\"], \"Column names\"); eq(s.rows, [[\"Ava\"],[\"Leo\"],[\"Max\"],[\"Ruby\"],[\"Zoe\"]]); });\n",
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL, budget INTEGER);\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, title TEXT, department_id INTEGER REFERENCES departments(id), manager_id INTEGER REFERENCES employees(id), salary INTEGER, hired TEXT);\nINSERT INTO departments VALUES (1,'Engineering',900000),(2,'Sales',400000),(3,'Design',250000),(4,'Support',200000),(5,'Research',NULL);\nINSERT INTO employees VALUES\n (1,'Olivia','CEO',NULL,NULL,180000,'2015-03-01'),\n (2,'Noah','CTO',1,1,160000,'2016-01-11'),\n (3,'Mia','Head of Sales',2,1,120000,'2016-07-04'),\n (4,'Leo','Engineer',1,2,95000,'2018-02-19'),\n (5,'Ava','Engineer',1,2,105000,'2017-09-30'),\n (6,'Zoe','Engineer',1,5,82000,'2021-05-17'),\n (7,'Eli','Sales Rep',2,8,66000,'2019-11-02'),\n (8,'Ivy','Sales Rep',2,3,64000,'2020-03-23'),\n (9,'Max','Designer',3,2,78000,'2019-06-10'),\n (10,'Ruby','Designer',3,9,81000,'2022-01-03'),\n (11,'Sam','Support Lead',4,3,58000,'2018-08-08'),\n (12,'Tia','Support',4,11,42000,'2023-02-14');\n"
+  },
+  "review": [
+    {
+      "id": "recursive-hierarchy-1",
+      "prompt": "Why is recursion needed for an org chart?",
+      "options": [
+        "It isn't",
+        "The depth isn't known in advance, so a fixed number of joins won't do",
+        "For speed",
+        "Self joins are illegal"
+      ],
+      "answer": 1,
+      "explanation": "Recursion handles any depth."
+    },
+    {
+      "id": "recursive-hierarchy-2",
+      "prompt": "In the step, which table do you join to the CTE?",
+      "options": [
+        "The CTE to itself",
+        "The base table (employees)",
+        "A view",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Find the children of the previous level."
+    }
+  ]
+}

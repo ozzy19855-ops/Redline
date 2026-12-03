@@ -1,0 +1,53 @@
+{
+  "id": "guard-clauses",
+  "moduleId": "luau-logic",
+  "order": 14,
+  "title": "Guard Clauses & Early Return",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Flat, readable functions\n\nDeeply nested `if`s are hard to read:\n\n```lua\nlocal function buy(player, item)\n  if player then\n    if item then\n      if player.coins >= item.price then\n        -- buy it...\n      end\n    end\n  end\nend\n```\n\n**Guard clauses** check for problems first and `return` early:\n\n```lua\nlocal function buy(player, item)\n  if not player then return false, \"No player\" end\n  if not item then return false, \"No item\" end\n  if player.coins < item.price then return false, \"Not enough coins\" end\n\n  player.coins -= item.price\n  table.insert(player.inventory, item.name)\n  return true, \"Bought \" .. item.name\nend\n```\n\nReturning `success, message` (two values) is a very common Luau pattern.\n",
+  "taskDescription": "Write `buy(player, item)` with guard clauses. It returns two values:\n\n- `false, \"No player\"` if `player` is nil\n- `false, \"No item\"` if `item` is nil\n- `false, \"Level too low\"` if `player.level < item.minLevel`\n- `false, \"Not enough coins\"` if the player can't afford it\n- otherwise it takes the coins, adds `item.name` to `player.inventory`, and returns `true, \"Bought <name>\"`\n",
+  "checklist": [
+    "Guard: player",
+    "Guard: item",
+    "Guard: level",
+    "Guard: coins",
+    "Successful purchase"
+  ],
+  "starterCode": "local function buy(player, item)\n\nend\n",
+  "hints": [
+    "Each guard is one line: `if not player then return false, \"No player\" end`"
+  ],
+  "solutionCode": "local function buy(player, item)\n  if not player then return false, \"No player\" end\n  if not item then return false, \"No item\" end\n  if player.level < item.minLevel then return false, \"Level too low\" end\n  if player.coins < item.price then return false, \"Not enough coins\" end\n\n  player.coins -= item.price\n  table.insert(player.inventory, item.name)\n  return true, \"Bought \" .. item.name\nend\n",
+  "validation": {
+    "testCode": "local sword = {name = \"Sword\", price = 100, minLevel = 3}\ntest(\"Guards\", function()\n  eq({buy(nil, sword)}, {false, \"No player\"})\n  eq({buy({level = 5, coins = 500, inventory = {}}, nil)}, {false, \"No item\"})\n  eq({buy({level = 1, coins = 500, inventory = {}}, sword)}, {false, \"Level too low\"})\n  eq({buy({level = 5, coins = 50, inventory = {}}, sword)}, {false, \"Not enough coins\"})\nend)\ntest(\"Purchase\", function()\n  local p = {level = 5, coins = 150, inventory = {}}\n  eq({buy(p, sword)}, {true, \"Bought Sword\"})\n  eq(p.coins, 50); eq(p.inventory, {\"Sword\"})\nend)\n"
+  },
+  "review": [
+    {
+      "id": "guard-clauses-1",
+      "prompt": "What does this print?",
+      "code": "local function f(x)\n  if not x then return \"none\" end\n  return x * 2\nend\nprint(f(nil), f(4))",
+      "options": [
+        "none\t8",
+        "nil\t8",
+        "none\t4",
+        "8\tnone"
+      ],
+      "answer": 0,
+      "explanation": "The guard returns early for nil.",
+      "checkOutput": true
+    },
+    {
+      "id": "guard-clauses-2",
+      "prompt": "What's the main benefit of guard clauses?",
+      "options": [
+        "Speed",
+        "Flatter, more readable code",
+        "They prevent all errors",
+        "They're required by Luau"
+      ],
+      "answer": 1,
+      "explanation": "Handle problems first, then the main logic."
+    }
+  ]
+}

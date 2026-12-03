@@ -1,0 +1,53 @@
+{
+  "id": "table-references",
+  "moduleId": "luau-dictionaries",
+  "order": 34,
+  "title": "References & Copying",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Tables are shared, not copied\n\nAssigning a table doesn't copy it. Both names point at the **same** table:\n\n```lua\nlocal a = {1, 2}\nlocal b = a\nb[1] = 99\nprint(a[1])        --> 99!\nprint(a == b)      --> true   (same table)\nprint({} == {})    --> false  (different tables)\n```\n\nTo copy:\n\n```lua\nlocal shallow = table.clone(a)      -- nested tables are still shared\n\nlocal function deepCopy(t)\n  local copy = {}\n  for k, v in t do\n    copy[k] = if type(v) == \"table\" then deepCopy(v) else v\n  end\n  return copy\nend\n```\n\nFunctions that receive a table can change the caller's table. That's handy, but it can cause surprise bugs.\n",
+  "taskDescription": "1. `deepCopy(t)` copies all levels\n2. `deepEqual(a, b)` returns `true` if two tables have the same contents at every level\n3. Fix `resetStats(defaults)` so that it returns an **independent** copy. Right now, changing the returned stats also changes `defaults`.\n",
+  "checklist": [
+    "deepCopy",
+    "deepEqual",
+    "resetStats returns a copy"
+  ],
+  "starterCode": "local function deepCopy(t)\n\nend\n\nlocal function deepEqual(a, b)\n\nend\n\nlocal function resetStats(defaults)\n  local stats = defaults\n  return stats\nend\n",
+  "hints": [
+    "deepEqual: if either isn't a table, return `a == b`. Otherwise check every key in `a` against `b`, and every key in `b` exists in `a`."
+  ],
+  "solutionCode": "local function deepCopy(t)\n  local copy = {}\n  for k, v in t do\n    copy[k] = if type(v) == \"table\" then deepCopy(v) else v\n  end\n  return copy\nend\n\nlocal function deepEqual(a, b)\n  if type(a) ~= \"table\" or type(b) ~= \"table\" then return a == b end\n  for k, v in a do\n    if not deepEqual(v, b[k]) then return false end\n  end\n  for k in b do\n    if a[k] == nil then return false end\n  end\n  return true\nend\n\nlocal function resetStats(defaults)\n  return deepCopy(defaults)\nend\n",
+  "validation": {
+    "testCode": "test(\"deepCopy\", function() local a = {x = {y = {1}}}; local b = deepCopy(a); b.x.y[1] = 99; eq(a.x.y[1], 1); expect(a.x ~= b.x, \"Nested tables must be new tables.\") end)\ntest(\"deepEqual\", function() eq(deepEqual({1, {a = 2}}, {1, {a = 2}}), true); eq(deepEqual({1, {a = 2}}, {1, {a = 3}}), false); eq(deepEqual({a = 1}, {a = 1, b = 2}), false) end)\ntest(\"resetStats\", function() local d = {hp = 100, buffs = {}}; local s = resetStats(d); s.hp = 5; table.insert(s.buffs, \"x\"); eq(d, {hp = 100, buffs = {}}) end)\n"
+  },
+  "review": [
+    {
+      "id": "table-references-1",
+      "prompt": "What does this print?",
+      "code": "local a = {n = 1}\nlocal b = a\nb.n = 2\nprint(a.n, a == b)",
+      "options": [
+        "2\ttrue",
+        "1\tfalse",
+        "2\tfalse",
+        "1\ttrue"
+      ],
+      "answer": 0,
+      "explanation": "a and b are the same table.",
+      "checkOutput": true
+    },
+    {
+      "id": "table-references-2",
+      "prompt": "What does this print?",
+      "code": "local a = {inner = {1}}\nlocal b = table.clone(a)\nb.inner[1] = 9\nprint(a.inner[1])",
+      "options": [
+        "9",
+        "1",
+        "nil",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "clone is shallow: inner is shared.",
+      "checkOutput": true
+    }
+  ]
+}

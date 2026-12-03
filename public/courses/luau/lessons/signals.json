@@ -1,0 +1,52 @@
+{
+  "id": "signals",
+  "moduleId": "luau-patterns",
+  "order": 52,
+  "title": "Signals & Events",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# The observer pattern\n\nRoblox uses events everywhere: `Touched`, `PlayerAdded`, `Changed`. Each one is a **signal** that you `:Connect` functions to:\n\n```lua\nlocal connection = part.Touched:Connect(function(hit)\n  print(hit.Name, \"touched the part\")\nend)\nconnection:Disconnect()\n```\n\nBuilding your own `Signal` class is a classic exercise. It lets parts of your game talk to each other without knowing about each other:\n\n```lua\nlocal onCoinCollected = Signal.new()\nonCoinCollected:Connect(function(player, amount) updateUI(player, amount) end)\nonCoinCollected:Fire(player, 5)\n```\n",
+  "taskDescription": "Create a `Signal` class:\n\n- `Signal.new()`\n- `:Connect(fn)` returns a **connection** object with a `:Disconnect()` method\n- `:Fire(...)` calls every connected function with the arguments, in the order they connected\n- `:Once(fn)` connects a function that disconnects itself after one fire\n- Disconnecting **during** a fire must not skip any other listener (loop over a **copy** of the list)\n",
+  "checklist": [
+    "Connect / Fire",
+    "Disconnect",
+    "Once",
+    "Safe while firing"
+  ],
+  "starterCode": "local Signal = {}\nSignal.__index = Signal\n",
+  "hints": [
+    "Store listeners in `self._listeners`. A connection can be `{ Disconnect = function() ... remove fn ... end }`.",
+    "Fire: `for _, fn in table.clone(self._listeners) do fn(...) end`",
+    "Once: `local conn; conn = self:Connect(function(...) conn:Disconnect() fn(...) end) return conn`"
+  ],
+  "solutionCode": "local Signal = {}\nSignal.__index = Signal\n\nfunction Signal.new()\n  return setmetatable({ _listeners = {} }, Signal)\nend\n\nfunction Signal:Connect(fn)\n  table.insert(self._listeners, fn)\n  local listeners = self._listeners\n  return {\n    Connected = true,\n    Disconnect = function(conn)\n      conn.Connected = false\n      local i = table.find(listeners, fn)\n      if i then table.remove(listeners, i) end\n    end,\n  }\nend\n\nfunction Signal:Fire(...)\n  for _, fn in table.clone(self._listeners) do\n    fn(...)\n  end\nend\n\nfunction Signal:Once(fn)\n  local conn\n  conn = self:Connect(function(...)\n    conn:Disconnect()\n    fn(...)\n  end)\n  return conn\nend\n",
+  "validation": {
+    "testCode": "test(\"Connect and Fire\", function() local s = Signal.new(); local got = {}; s:Connect(function(a, b) table.insert(got, a + b) end); s:Connect(function(a) table.insert(got, a * 10) end); s:Fire(2, 3); eq(got, {5, 20}) end)\ntest(\"Disconnect\", function() local s = Signal.new(); local n = 0; local c = s:Connect(function() n += 1 end); s:Fire(); c:Disconnect(); s:Fire(); eq(n, 1) end)\ntest(\"Once\", function() local s = Signal.new(); local n = 0; s:Once(function() n += 1 end); s:Fire(); s:Fire(); eq(n, 1) end)\ntest(\"Safe while firing\", function() local s = Signal.new(); local log = {}; local c1; c1 = s:Connect(function() table.insert(log, \"a\"); c1:Disconnect() end); s:Connect(function() table.insert(log, \"b\") end); s:Fire(); s:Fire(); eq(log, {\"a\", \"b\", \"b\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "signals-1",
+      "prompt": "Why loop over a copy of the listeners in Fire?",
+      "options": [
+        "Speed",
+        "A listener might disconnect during the loop, which would shift the list and skip someone",
+        "Copies are required by Luau",
+        "To sort them"
+      ],
+      "answer": 1,
+      "explanation": "Changing a list while looping over it skips items."
+    },
+    {
+      "id": "signals-2",
+      "prompt": "What's the main benefit of signals?",
+      "options": [
+        "Faster code",
+        "Systems can react to events without depending directly on each other",
+        "Less memory",
+        "Required by Roblox"
+      ],
+      "answer": 1,
+      "explanation": "Loose coupling."
+    }
+  ]
+}

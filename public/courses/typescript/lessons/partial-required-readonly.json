@@ -1,0 +1,50 @@
+{
+  "id": "partial-required-readonly",
+  "moduleId": "ts-utility",
+  "order": 51,
+  "title": "Partial, Required & Readonly",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Built-in type transformers\n\nTypeScript ships **utility types** that make new types from old ones:\n\n```ts\ntype User = { id: number; name: string; email?: string };\n\nPartial<User>    // every property optional\nRequired<User>   // every property required (email too)\nReadonly<User>   // every property readonly\n```\n\n`Partial` is perfect for updates:\n\n```ts\nfunction updateUser(u: User, changes: Partial<User>): User {\n  return { ...u, ...changes };\n}\nupdateUser(u, { name: \"Bo\" });\n```\n",
+  "taskDescription": "```ts\ntype Task = { id: number; title: string; done: boolean; notes?: string };\n```\n\n1. `patch(t: Task, changes: Partial<Omit<Task, \"id\">>): Task` (the id can't change)\n2. `freeze(t: Task): Readonly<Task>` returns a frozen copy (`Object.freeze`)\n3. `complete(t: Task): Required<Task>` sets `done: true` and `notes` to `\"\"` if missing\n",
+  "checklist": [
+    "patch",
+    "freeze",
+    "complete"
+  ],
+  "starterCode": "type Task = { id: number; title: string; done: boolean; notes?: string };\n",
+  "hints": [
+    "`{ ...t, ...changes }`",
+    "`{ ...t, done: true, notes: t.notes ?? \"\" }`"
+  ],
+  "solutionCode": "type Task = { id: number; title: string; done: boolean; notes?: string };\n\nfunction patch(t: Task, changes: Partial<Omit<Task, \"id\">>): Task {\n  return { ...t, ...changes };\n}\n\nfunction freeze(t: Task): Readonly<Task> {\n  return Object.freeze({ ...t });\n}\n\nfunction complete(t: Task): Required<Task> {\n  return { ...t, done: true, notes: t.notes ?? \"\" };\n}\n",
+  "validation": {
+    "testCode": "const t = { id: 1, title: \"Write\", done: false };\ntest(\"patch\", () => { eq(patch(t, { title: \"Read\" }), { id: 1, title: \"Read\", done: false }); eq(t.title, \"Write\"); });\ntest(\"freeze\", () => { const f = freeze(t); assert(Object.isFrozen(f), \"Use Object.freeze\"); assert(f !== t, \"Freeze a copy\"); });\ntest(\"complete\", () => { eq(complete(t), { id: 1, title: \"Write\", done: true, notes: \"\" }); eq(complete({ ...t, notes: \"n\" }).notes, \"n\"); });\nrejects(`patch({ id: 1, title: \"\", done: false }, { id: 2 });`, \"patch can't change the id\");\nrejects(`freeze({ id: 1, title: \"\", done: false }).done = true;`, \"A Readonly task can't be changed\");\n"
+  },
+  "review": [
+    {
+      "id": "partial-required-readonly-1",
+      "prompt": "What is `Partial<{ a: number }>`?",
+      "options": [
+        "{ a: number }",
+        "{ a?: number }",
+        "{ readonly a: number }",
+        "number"
+      ],
+      "answer": 1,
+      "explanation": "Everything becomes optional."
+    },
+    {
+      "id": "partial-required-readonly-2",
+      "prompt": "Does `Readonly<T>` affect nested objects?",
+      "options": [
+        "Yes, deeply",
+        "No, only the top level",
+        "Only arrays",
+        "Only at runtime"
+      ],
+      "answer": 1,
+      "explanation": "It's shallow."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "schema-design",
+  "moduleId": "sql-design",
+  "order": 50,
+  "title": "Designing a Schema",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# From requirements to tables\n\nA good process:\n\n1. List the **things** (nouns): members, events, venues, tickets\n2. List the **facts** about each: a venue has a name and capacity\n3. Work out **relationships**: an event is at one venue (one-to-many); members attend many events (many-to-many, so a junction table, which can hold the ticket type)\n4. Choose **keys and constraints**: what must be unique, required, or within a range?\n\nGood naming conventions: plural table names, `id` for the key, `<thing>_id` for foreign keys, `snake_case` everywhere.\n",
+  "taskDescription": "Design a schema for a **gym class booking** system:\n\n- `instructors`: id, name (required)\n- `classes`: id, title (required), instructor_id (required, references instructors), starts_at (required), capacity (required, at least 1)\n- `members`: id, email (required, unique)\n- `bookings`: member_id and class_id (both required, referencing their tables), booked_at (required), with each member booking a class at most once\n\nThen insert 1 instructor, 1 class with capacity 2, 3 members, and book **two** members onto the class.\n\nFinish with: class `title`, `capacity`, `booked` (count) and `spaces` (capacity − booked).\n",
+  "checklist": [
+    "instructors",
+    "classes",
+    "members",
+    "bookings",
+    "Data and report"
+  ],
+  "starterCode": "-- Your schema here\n",
+  "hints": [
+    "`capacity INTEGER NOT NULL CHECK (capacity >= 1)`",
+    "`PRIMARY KEY (member_id, class_id)` on bookings.",
+    "Report: `SELECT c.title, c.capacity, COUNT(b.member_id) AS booked, c.capacity - COUNT(b.member_id) AS spaces FROM classes c LEFT JOIN bookings b ON b.class_id = c.id GROUP BY c.id;`"
+  ],
+  "solutionCode": "CREATE TABLE instructors (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nCREATE TABLE classes (\n  id INTEGER PRIMARY KEY,\n  title TEXT NOT NULL,\n  instructor_id INTEGER NOT NULL REFERENCES instructors(id),\n  starts_at TEXT NOT NULL,\n  capacity INTEGER NOT NULL CHECK (capacity >= 1)\n);\nCREATE TABLE members (id INTEGER PRIMARY KEY, email TEXT NOT NULL UNIQUE);\nCREATE TABLE bookings (\n  member_id INTEGER NOT NULL REFERENCES members(id),\n  class_id INTEGER NOT NULL REFERENCES classes(id),\n  booked_at TEXT NOT NULL,\n  PRIMARY KEY (member_id, class_id)\n);\nINSERT INTO instructors (id, name) VALUES (1, 'Kim');\nINSERT INTO classes (id, title, instructor_id, starts_at, capacity) VALUES (1, 'Spin', 1, '2024-06-01 07:00', 2);\nINSERT INTO members (id, email) VALUES (1, 'a@gym.test'), (2, 'b@gym.test'), (3, 'c@gym.test');\nINSERT INTO bookings (member_id, class_id, booked_at) VALUES (1, 1, '2024-05-20'), (2, 1, '2024-05-21');\nSELECT c.title, c.capacity, COUNT(b.member_id) AS booked, c.capacity - COUNT(b.member_id) AS spaces\nFROM classes c\nLEFT JOIN bookings b ON b.class_id = c.id\nGROUP BY c.id;\n",
+  "validation": {
+    "testCode": "const rejects = (sql) => { try { query(sql); return false; } catch { return true; } };\ntest(\"Report\", () => { const s = results().at(-1); assert(s, \"Finish with the report query.\"); eq(s.columns, [\"title\", \"capacity\", \"booked\", \"spaces\"], \"Column names\"); eq(s.rows.length, 1, \"One class\"); eq(s.rows[0].slice(1), [2, 2, 0]); });\ntest(\"Unique emails\", () => { const e = query(\"SELECT email FROM members LIMIT 1\")[0][0]; assert(rejects(`INSERT INTO members (email) VALUES ('${e}')`), \"Emails must be unique.\"); assert(rejects(\"INSERT INTO members (email) VALUES (NULL)\"), \"Email is required.\"); });\ntest(\"Capacity check\", () => { const i = query(\"SELECT id FROM instructors LIMIT 1\")[0][0]; assert(rejects(`INSERT INTO classes (title, instructor_id, starts_at, capacity) VALUES ('x', ${i}, '2024-01-01', 0)`), \"Capacity must be at least 1.\"); assert(rejects(\"INSERT INTO classes (title, instructor_id, starts_at, capacity) VALUES ('x', 999, '2024-01-01', 5)\"), \"instructor_id must reference instructors.\"); });\ntest(\"One booking per member per class\", () => { const [m, c] = query(\"SELECT member_id, class_id FROM bookings LIMIT 1\")[0]; assert(rejects(`INSERT INTO bookings (member_id, class_id, booked_at) VALUES (${m}, ${c}, '2024-05-22')`), \"Double booking should be rejected.\"); assert(rejects(`INSERT INTO bookings (member_id, class_id, booked_at) VALUES (999, ${c}, '2024-05-22')`), \"member_id must reference members.\"); });\n",
+    "setup": "-- empty database\n"
+  },
+  "review": [
+    {
+      "id": "schema-design-1",
+      "prompt": "Where does a one-to-many relationship's foreign key go?",
+      "options": [
+        "On the 'one' side",
+        "On the 'many' side",
+        "In a junction table",
+        "Nowhere"
+      ],
+      "answer": 1,
+      "explanation": "Each class row points at its one instructor."
+    },
+    {
+      "id": "schema-design-2",
+      "prompt": "Which naming is conventional for a foreign key to `members`?",
+      "options": [
+        "memberID",
+        "member_id",
+        "MembersFK",
+        "fk1"
+      ],
+      "answer": 1,
+      "explanation": "<thing>_id in snake_case."
+    }
+  ]
+}

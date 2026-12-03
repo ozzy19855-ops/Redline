@@ -1,0 +1,52 @@
+{
+  "id": "dunder-format-hash",
+  "moduleId": "dunder-deep",
+  "order": 234,
+  "title": "__format__, __hash__ & Ordering",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Formatting, dict keys and sorting\n\n- `__format__(self, spec)` is called by f-strings: `f\"{temp:F}\"` passes `\"F\"` as the spec.\n- If you define `__eq__`, Python sets `__hash__` to `None`, so the object can't go in sets or be a dict key. Define `__hash__` too (hash the same fields you compare), and only for objects that won't change.\n- `functools.total_ordering` fills in `<=`, `>` and `>=` if you write `__eq__` and `__lt__`.\n\n```python\nfrom functools import total_ordering\n\n@total_ordering\nclass Version:\n    def __lt__(self, other): ...\n    def __eq__(self, other): ...\n```\n",
+  "taskDescription": "1. `class Temperature(celsius)`: `f\"{t}\"` or `f\"{t:C}\"` gives `\"21.5°C\"`, `f\"{t:F}\"` gives Fahrenheit to 1 decimal (`\"70.7°F\"`), anything else raises `ValueError`\n2. `class Version(\"1.10.2\")` with `==`, `<` (comparing numbers, so 1.10 > 1.9), `@total_ordering`, a `__hash__` so versions work in sets, and `repr` like `Version('1.10.2')`\n",
+  "checklist": [
+    "Temperature format",
+    "Version comparisons",
+    "Version in sets",
+    "repr"
+  ],
+  "starterCode": "from functools import total_ordering\n",
+  "hints": [
+    "`def __format__(self, spec): if spec in (\"\", \"C\"): ...`",
+    "Store `self.parts = tuple(int(p) for p in text.split(\".\"))` and compare those tuples",
+    "`__hash__` returns `hash(self.parts)`"
+  ],
+  "solutionCode": "from functools import total_ordering\n\nclass Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n\n    def __format__(self, spec):\n        if spec in (\"\", \"C\"):\n            return f\"{self.celsius:.1f}°C\"\n        if spec == \"F\":\n            return f\"{self.celsius * 9 / 5 + 32:.1f}°F\"\n        raise ValueError(f\"unknown format: {spec}\")\n\n@total_ordering\nclass Version:\n    def __init__(self, text):\n        self.text = text\n        self.parts = tuple(int(p) for p in text.split(\".\"))\n\n    def __eq__(self, other):\n        return isinstance(other, Version) and self.parts == other.parts\n\n    def __lt__(self, other):\n        return self.parts < other.parts\n\n    def __hash__(self):\n        return hash(self.parts)\n\n    def __repr__(self):\n        return f\"Version({self.text!r})\"\n",
+  "validation": {
+    "testCode": "def test_format():\n    \"\"\"Temperature format\"\"\"\n    t = Temperature(21.5)\n    assert f\"{t}\" == \"21.5°C\" and f\"{t:C}\" == \"21.5°C\" and f\"{t:F}\" == \"70.7°F\"\n    try:\n        f\"{t:K}\"\n    except ValueError:\n        pass\n    else:\n        assert False\n\ndef test_compare():\n    \"\"\"Version comparisons\"\"\"\n    assert Version(\"1.10.0\") > Version(\"1.9.9\") and Version(\"2.0\") >= Version(\"2.0\") and Version(\"1.2\") <= Version(\"1.10\")\n    assert sorted([Version(\"1.10\"), Version(\"1.2\"), Version(\"1.9\")]) == [Version(\"1.2\"), Version(\"1.9\"), Version(\"1.10\")]\n\ndef test_hash():\n    \"\"\"Versions in sets\"\"\"\n    assert len({Version(\"1.0\"), Version(\"1.0\"), Version(\"2.0\")}) == 2\n\ndef test_repr():\n    \"\"\"repr\"\"\"\n    assert repr(Version(\"1.10.2\")) == \"Version('1.10.2')\"\n"
+  },
+  "review": [
+    {
+      "id": "dunder-format-hash-1",
+      "prompt": "What happens to __hash__ when you define only __eq__?",
+      "options": [
+        "Nothing",
+        "It's set to None, so the object can't go in sets",
+        "It becomes random",
+        "It copies __eq__"
+      ],
+      "answer": 1,
+      "explanation": "Equal objects must hash equal, so Python removes the default."
+    },
+    {
+      "id": "dunder-format-hash-2",
+      "prompt": "What does @total_ordering need from you?",
+      "options": [
+        "All six comparisons",
+        "__eq__ and one of __lt__, __le__, __gt__, __ge__",
+        "__hash__",
+        "__cmp__"
+      ],
+      "answer": 1,
+      "explanation": "It fills in the rest."
+    }
+  ]
+}

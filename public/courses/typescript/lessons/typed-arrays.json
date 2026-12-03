@@ -1,0 +1,50 @@
+{
+  "id": "typed-arrays",
+  "moduleId": "ts-arrays",
+  "order": 11,
+  "title": "Typed Arrays",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Arrays of one type\n\n```ts\nconst scores: number[] = [10, 20, 30];\nconst names: Array<string> = [\"Ada\", \"Linus\"];   // same thing, other spelling\n\nscores.push(40);      // ok\nscores.push(\"50\");    // error\n```\n\nInferred arrays work too: `const xs = [1, 2, 3]` is `number[]`.\n\nAn **empty** array needs an annotation, otherwise TypeScript doesn't know what goes in it:\n\n```ts\nconst queue: string[] = [];\n```\n\nMixed arrays use a union: `const mixed: (string | number)[] = [1, \"two\"];`\n",
+  "taskDescription": "1. `evens(nums: number[]): number[]` returns only the even numbers\n2. `longest(words: string[]): string` returns the longest word (`\"\"` for an empty array)\n3. Create `const inbox: string[] = []` and push `\"hello\"` into it\n",
+  "checklist": [
+    "evens",
+    "longest",
+    "inbox"
+  ],
+  "starterCode": "function evens(nums: number[]): number[] {\n\n}\n\nfunction longest(words: string[]): string {\n\n}\n",
+  "hints": [
+    "`nums.filter((n) => n % 2 === 0)`",
+    "Loop and keep the word with the biggest `.length`."
+  ],
+  "solutionCode": "function evens(nums: number[]): number[] {\n  return nums.filter((n) => n % 2 === 0);\n}\n\nfunction longest(words: string[]): string {\n  let best = \"\";\n  for (const w of words) if (w.length > best.length) best = w;\n  return best;\n}\n\nconst inbox: string[] = [];\ninbox.push(\"hello\");\n",
+  "validation": {
+    "testCode": "test(\"evens\", () => eq(evens([1, 2, 3, 4, 10]), [2, 4, 10]));\ntest(\"longest\", () => { eq(longest([\"a\", \"abc\", \"ab\"]), \"abc\"); eq(longest([]), \"\"); });\ntest(\"inbox\", () => eq(inbox, [\"hello\"]));\nrejects(`inbox.push(5);`, \"inbox only holds strings\");\nrejects(`evens([\"1\"]);`, \"evens takes numbers\");\n"
+  },
+  "review": [
+    {
+      "id": "typed-arrays-1",
+      "prompt": "Which is the same as `string[]`?",
+      "options": [
+        "Array<string>",
+        "Array(string)",
+        "string<Array>",
+        "[string]"
+      ],
+      "answer": 0,
+      "explanation": "Array<T> is the generic spelling."
+    },
+    {
+      "id": "typed-arrays-2",
+      "prompt": "What type is `const xs = [];` in strict mode, if nothing is added?",
+      "options": [
+        "string[]",
+        "never[] or any[]: annotate it instead",
+        "number[]",
+        "unknown"
+      ],
+      "answer": 1,
+      "explanation": "Annotate empty arrays so TypeScript knows what goes in."
+    }
+  ]
+}

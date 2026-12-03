@@ -1,0 +1,40 @@
+{
+  "id": "falling-clones",
+  "moduleId": "clones",
+  "order": 32,
+  "title": "Clones on the Move",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Every clone runs its own script\n\nEach clone runs its `when I start as a clone` script independently, perfect for rain, snow or falling objects:\n\n```\nwhen I start as a clone\nswitch costume to [star]\ngo to x: (pick random (-200) to (200)) y: (170)\nshow\nrepeat until <(y position) < (-170)>\n  change y by (-5)\nend\ndelete this clone\n```\n\nAlways delete clones you're finished with, Redline allows up to 300 at once.\n",
+  "taskDescription": "1. When the flag is clicked: hide, then repeat 5 times: create a clone, wait 0.5 seconds.\n2. When I start as a clone: switch costume to `star`, go to a random x (−200 to 200) at y: 170, show, fall 5 steps at a time until y is below −170, then delete this clone.\n",
+  "checklist": [
+    "Hide the original",
+    "Create 5 clones",
+    "Clones fall",
+    "Clones delete themselves"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Wait 0.5 inside the repeat so clones spawn one by one.",
+    "The clone script starts with `switch costume to [star]`.",
+    "Finish the clone script with `delete this clone`."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"looks_hide\", \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 5}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_create_clone_of\", \"next\": {\"block\": {\"type\": \"control_wait\", \"inputs\": {\"DURATION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0.5}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"control_start_as_clone\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"star\"}, \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"block\": {\"type\": \"operator_random\", \"inputs\": {\"FROM\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -200}}}, \"TO\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 200}}}}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 170}}}}, \"next\": {\"block\": {\"type\": \"looks_show\", \"next\": {\"block\": {\"type\": \"control_repeat_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_lt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"motion_yposition\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -170}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_changeyby\", \"inputs\": {\"DY\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -5}}}}}}}, \"next\": {\"block\": {\"type\": \"control_delete_this_clone\"}}}}}}}}}}, \"x\": 380, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "const early = run({ seconds: 1 });\ntest(\"Makes 5 clones\", () => assert(result.clonesCreated === 5, `Created ${result.clonesCreated} clones.`));\ntest(\"Stars fall\", () => assert(early.clones.length > 0 && early.clones.every((c) => c.costume === 3 && c.y < 170), \"Clones should be stars falling from y: 170.\"));\ntest(\"Clean up\", () => assert(result.clones.length === 0, \"Each clone should delete itself at the bottom.\"));\ntest(\"Original hidden\", () => assert(!result.sprite.visible, \"Hide the original.\"));\n"
+  },
+  "review": [
+    {
+      "id": "falling-clones-1",
+      "prompt": "Why delete clones when they're done?",
+      "options": [
+        "It saves your score",
+        "There's a limit to how many can exist",
+        "It's required by repeat",
+        "To reset variables"
+      ],
+      "answer": 1,
+      "explanation": "Leftover clones waste resources and eventually hit the limit."
+    }
+  ]
+}

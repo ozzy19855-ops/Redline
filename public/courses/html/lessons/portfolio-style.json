@@ -1,0 +1,52 @@
+{
+  "id": "portfolio-style",
+  "moduleId": "html-capstone",
+  "order": 77,
+  "title": "Capstone 2: Design System",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# A design system in variables\n\nDefine your **design tokens** once:\n\n- colours: background, text, muted, accent and surface\n- radius and spacing\n\nThen build every rule from them. A dark theme later becomes just a second set of values.\n\nInclude the basics every site needs:\n\n- `box-sizing: border-box` everywhere\n- readable body text (font stack and line height)\n- a visible `:focus-visible` style\n- fluid heading sizes\n",
+  "taskDescription": "Your HTML is already here. Add a `<style>` with:\n\n1. `:root` variables: `--bg: #ffffff`, `--text: #111827`, `--muted: #4b5563`, `--accent: #dc2626`, `--surface: #f3f4f6`, `--radius: 12px` and `--space: 16px`\n2. `[data-theme=\"dark\"]` overrides: `--bg: #0b0b0f`, `--text: #f3f4f6`, `--muted: #9ca3af`, `--accent: #f87171` and `--surface: #1f2937`\n3. border-box everywhere. `body`: no margin, a `sans-serif` font stack, `line-height: 1.6`, and `var(--bg)` / `var(--text)` colours. Links use `var(--accent)`.\n4. `:focus-visible`: a `3px solid var(--accent)` outline. The skip link is hidden until focused.\n5. `h1` uses `clamp(2rem, 6vw, 3.5rem)`. `.project` cards use `var(--surface)`, `var(--radius)` and `var(--space)` padding.\n",
+  "checklist": [
+    "Tokens",
+    "Dark tokens",
+    "Base styles",
+    "Focus & skip link",
+    "Fluid h1 and cards"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Nova — Web Developer</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"description\" content=\"Portfolio of Nova, a web developer\">\n  </head>\n  <body>\n    <a class=\"skip\" href=\"#main\">Skip to content</a>\n    <header class=\"site-header\">\n      <a class=\"brand\" href=\"#\">Nova</a>\n      <nav aria-label=\"Main\">\n        <ul class=\"nav-links\">\n          <li><a href=\"#about\">About</a></li>\n          <li><a href=\"#projects\">Projects</a></li>\n          <li><a href=\"#contact\">Contact</a></li>\n        </ul>\n      </nav>\n      <button id=\"theme\" aria-pressed=\"false\">Dark mode</button>\n    </header>\n    <main id=\"main\">\n      <section id=\"about\" class=\"hero\">\n        <h1>Hi, I'm Nova</h1>\n        <p>I build fast, accessible websites.</p>\n      </section>\n      <section id=\"projects\">\n        <h2>Projects</h2>\n        <div class=\"filters\">\n          <button data-tag=\"all\" aria-pressed=\"true\">All</button>\n          <button data-tag=\"web\" aria-pressed=\"false\">Web</button>\n          <button data-tag=\"game\" aria-pressed=\"false\">Games</button>\n        </div>\n        <div class=\"projects\">\n          <article class=\"project\" data-tag=\"web\"><h3>Weather app</h3><p>Forecasts with charts.</p></article>\n          <article class=\"project\" data-tag=\"game\"><h3>Snake</h3><p>Canvas arcade classic.</p></article>\n          <article class=\"project\" data-tag=\"web\"><h3>Recipe site</h3><p>Search 500 recipes.</p></article>\n        </div>\n      </section>\n      <section id=\"contact\">\n        <h2>Contact</h2>\n        <form id=\"contact-form\" novalidate>\n          <label for=\"cname\">Name</label>\n          <input id=\"cname\" name=\"name\" autocomplete=\"name\" required>\n          <label for=\"cemail\">Email</label>\n          <input id=\"cemail\" name=\"email\" type=\"email\" autocomplete=\"email\" required aria-describedby=\"form-status\">\n          <label for=\"cmsg\">Message</label>\n          <textarea id=\"cmsg\" name=\"message\" rows=\"4\" required></textarea>\n          <button>Send</button>\n          <p id=\"form-status\" role=\"status\"></p>\n        </form>\n      </section>\n    </main>\n    <footer class=\"site-footer\"><p>&copy; 2026 Nova</p></footer>\n  </body>\n</html>\n",
+  "hints": [
+    "Use `var(--...)` for every colour, so the dark theme just works.",
+    "`h1 { font-size: clamp(2rem, 6vw, 3.5rem); }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Nova — Web Developer</title>\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <meta name=\"description\" content=\"Portfolio of Nova, a web developer\">\n    <style>\n      :root {\n        --bg: #ffffff;\n        --text: #111827;\n        --muted: #4b5563;\n        --accent: #dc2626;\n        --surface: #f3f4f6;\n        --radius: 12px;\n        --space: 16px;\n      }\n\n      [data-theme=\"dark\"] {\n        --bg: #0b0b0f;\n        --text: #f3f4f6;\n        --muted: #9ca3af;\n        --accent: #f87171;\n        --surface: #1f2937;\n      }\n\n      *,\n      *::before,\n      *::after {\n        box-sizing: border-box;\n      }\n\n      body {\n        margin: 0;\n        font-family: system-ui, sans-serif;\n        line-height: 1.6;\n        background: var(--bg);\n        color: var(--text);\n      }\n\n      a {\n        color: var(--accent);\n      }\n\n      :focus-visible {\n        outline: 3px solid var(--accent);\n        outline-offset: 2px;\n      }\n\n      .skip {\n        position: absolute;\n        left: -9999px;\n      }\n\n      .skip:focus {\n        left: 8px;\n        top: 8px;\n      }\n\n      h1 {\n        font-size: clamp(2rem, 6vw, 3.5rem);\n      }\n\n      .project {\n        background: var(--surface);\n        border-radius: var(--radius);\n        padding: var(--space);\n      }\n    </style>\n  </head>\n  <body>\n    <a class=\"skip\" href=\"#main\">Skip to content</a>\n    <header class=\"site-header\">\n      <a class=\"brand\" href=\"#\">Nova</a>\n      <nav aria-label=\"Main\">\n        <ul class=\"nav-links\">\n          <li><a href=\"#about\">About</a></li>\n          <li><a href=\"#projects\">Projects</a></li>\n          <li><a href=\"#contact\">Contact</a></li>\n        </ul>\n      </nav>\n      <button id=\"theme\" aria-pressed=\"false\">Dark mode</button>\n    </header>\n    <main id=\"main\">\n      <section id=\"about\" class=\"hero\">\n        <h1>Hi, I'm Nova</h1>\n        <p>I build fast, accessible websites.</p>\n      </section>\n      <section id=\"projects\">\n        <h2>Projects</h2>\n        <div class=\"filters\">\n          <button data-tag=\"all\" aria-pressed=\"true\">All</button>\n          <button data-tag=\"web\" aria-pressed=\"false\">Web</button>\n          <button data-tag=\"game\" aria-pressed=\"false\">Games</button>\n        </div>\n        <div class=\"projects\">\n          <article class=\"project\" data-tag=\"web\"><h3>Weather app</h3><p>Forecasts with charts.</p></article>\n          <article class=\"project\" data-tag=\"game\"><h3>Snake</h3><p>Canvas arcade classic.</p></article>\n          <article class=\"project\" data-tag=\"web\"><h3>Recipe site</h3><p>Search 500 recipes.</p></article>\n        </div>\n      </section>\n      <section id=\"contact\">\n        <h2>Contact</h2>\n        <form id=\"contact-form\" novalidate>\n          <label for=\"cname\">Name</label>\n          <input id=\"cname\" name=\"name\" autocomplete=\"name\" required>\n          <label for=\"cemail\">Email</label>\n          <input id=\"cemail\" name=\"email\" type=\"email\" autocomplete=\"email\" required aria-describedby=\"form-status\">\n          <label for=\"cmsg\">Message</label>\n          <textarea id=\"cmsg\" name=\"message\" rows=\"4\" required></textarea>\n          <button>Send</button>\n          <p id=\"form-status\" role=\"status\"></p>\n        </form>\n      </section>\n    </main>\n    <footer class=\"site-footer\"><p>&copy; 2026 Nova</p></footer>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const v = (name, el = document.documentElement) => getComputedStyle(el).getPropertyValue(name).trim();\ntest(\"Tokens\", () => eq([\"--bg\", \"--text\", \"--muted\", \"--accent\", \"--surface\", \"--radius\", \"--space\"].map((n) => v(n)), [\"#ffffff\", \"#111827\", \"#4b5563\", \"#dc2626\", \"#f3f4f6\", \"12px\", \"16px\"]));\ntest(\"Dark tokens\", () => { document.documentElement.dataset.theme = \"dark\"; eq(css(\"body\", \"background-color\"), rgb(\"#0b0b0f\")); eq(css(\".project\", \"background-color\"), rgb(\"#1f2937\")); delete document.documentElement.dataset.theme; });\ntest(\"Base\", () => { eq(css(\".project\", \"box-sizing\"), \"border-box\"); eq(css(\"body\", \"margin-top\"), \"0px\"); assert(/sans-serif/.test(css(\"body\", \"font-family\")), \"Use a sans-serif stack.\"); eq(css(\"body\", \"color\"), rgb(\"#111827\")); eq(css(\"main a, footer a, .brand\", \"color\"), rgb(\"#dc2626\")); });\ntest(\"Focus and skip\", () => { assert(/:focus-visible\\s*\\{[^}]*outline:\\s*3px solid var\\(--accent\\)/.test(source), \"Add :focus-visible { outline: 3px solid var(--accent); }.\"); assert(rect(\".skip\").right < 0, \"Hide the skip link until focused.\"); });\ntest(\"h1 and cards\", () => { assert(/clamp\\(\\s*2rem\\s*,\\s*6vw\\s*,\\s*3\\.5rem\\s*\\)/.test(source), \"Use the clamp() size for h1.\"); eq(css(\".project\", \"border-top-left-radius\"), \"12px\"); eq(css(\".project\", \"padding-top\"), \"16px\"); });\n"
+  },
+  "review": [
+    {
+      "id": "portfolio-style-1",
+      "prompt": "What are design tokens?",
+      "options": [
+        "Login codes",
+        "Named values for colours, spacing and so on, reused everywhere",
+        "Fonts",
+        "Images"
+      ],
+      "answer": 1,
+      "explanation": "Variables like --accent are tokens."
+    },
+    {
+      "id": "portfolio-style-2",
+      "prompt": "How does a [data-theme=\"dark\"] block create a dark theme?",
+      "options": [
+        "It inverts the colours",
+        "It redefines the variables, and every rule using them updates",
+        "It loads another file",
+        "It needs JavaScript to recolour each element"
+      ],
+      "answer": 1,
+      "explanation": "Only the token values change."
+    }
+  ]
+}

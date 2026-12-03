@@ -1,0 +1,51 @@
+{
+  "id": "regex-compile-scan",
+  "moduleId": "regex-deep",
+  "order": 160,
+  "title": "Compiling & Tokenising",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Patterns as tools\n\n`re.compile` builds a pattern object once and reuses it, which is clearer and slightly faster in loops:\n\n```python\nWORD = re.compile(r\"[A-Za-z']+\")\nfor line in lines:\n    words = WORD.findall(line)\n```\n\nA **tokeniser** splits text into labelled pieces using named alternatives:\n\n```python\nTOKEN = re.compile(r\"(?P<num>\\d+)|(?P<op>[+*/-])|(?P<space>\\s+)\")\nfor m in TOKEN.finditer(\"12 + 3\"):\n    print(m.lastgroup, m.group())   # num 12 / space / op + / ...\n```\n\n`m.lastgroup` tells you which named group matched.\n",
+  "taskDescription": "Write `tokenise(expr)` for simple maths: it returns a list of `(kind, text)` tuples, where kind is `\"num\"` (whole or decimal numbers), `\"op\"` (`+ - * /`), `\"lparen\"`, `\"rparen\"` or `\"name\"` (letters). Skip spaces. Raise `ValueError(\"bad character: X\")` for anything else.\n",
+  "checklist": [
+    "Numbers",
+    "Operators and brackets",
+    "Names",
+    "Bad characters"
+  ],
+  "starterCode": "import re\n",
+  "hints": [
+    "One compiled pattern with named groups for each kind, plus `(?P<space>\\s+)` and `(?P<bad>.)` at the end.",
+    "Loop over `TOKEN.finditer(expr)`, using `m.lastgroup`."
+  ],
+  "solutionCode": "import re\n\nTOKEN = re.compile(r\"\"\"\n    (?P<num>\\d+(?:\\.\\d+)?)\n  | (?P<op>[+\\-*/])\n  | (?P<lparen>\\()\n  | (?P<rparen>\\))\n  | (?P<name>[A-Za-z]+)\n  | (?P<space>\\s+)\n  | (?P<bad>.)\n\"\"\", re.VERBOSE)\n\ndef tokenise(expr):\n    tokens = []\n    for m in TOKEN.finditer(expr):\n        kind = m.lastgroup\n        if kind == \"space\":\n            continue\n        if kind == \"bad\":\n            raise ValueError(f\"bad character: {m.group()}\")\n        tokens.append((kind, m.group()))\n    return tokens\n",
+  "validation": {
+    "testCode": "def test_numbers_ops():\n    \"\"\"Numbers and operators\"\"\"\n    assert tokenise(\"12 + 3.5*2\") == [(\"num\", \"12\"), (\"op\", \"+\"), (\"num\", \"3.5\"), (\"op\", \"*\"), (\"num\", \"2\")]\n\ndef test_parens_names():\n    \"\"\"Brackets and names\"\"\"\n    assert tokenise(\"(x - 1)\") == [(\"lparen\", \"(\"), (\"name\", \"x\"), (\"op\", \"-\"), (\"num\", \"1\"), (\"rparen\", \")\")]\n\ndef test_bad():\n    \"\"\"Bad characters\"\"\"\n    try:\n        tokenise(\"2 # 3\")\n    except ValueError as e:\n        assert str(e) == \"bad character: #\"\n    else:\n        assert False\n"
+  },
+  "review": [
+    {
+      "id": "regex-compile-scan-1",
+      "prompt": "What does m.lastgroup give?",
+      "options": [
+        "The last match",
+        "The name of the group that matched",
+        "The last character",
+        "The group count"
+      ],
+      "answer": 1,
+      "explanation": "Which named alternative matched."
+    },
+    {
+      "id": "regex-compile-scan-2",
+      "prompt": "Why put `(?P<bad>.)` last?",
+      "options": [
+        "Style",
+        "It only matches when nothing else did, catching unexpected characters",
+        "Required syntax",
+        "To match spaces"
+      ],
+      "answer": 1,
+      "explanation": "A catch-all at the end."
+    }
+  ]
+}

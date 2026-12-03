@@ -1,0 +1,56 @@
+{
+  "id": "iterating-objects",
+  "moduleId": "js-objects",
+  "order": 63,
+  "title": "Looping Over Objects",
+  "xpReward": 20,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Keys, values and entries\n\n```js\nconst stock = { apples: 5, pears: 0, plums: 12 };\n\nObject.keys(stock);     // [\"apples\", \"pears\", \"plums\"]\nObject.values(stock);   // [5, 0, 12]\nObject.entries(stock);  // [[\"apples\", 5], [\"pears\", 0], [\"plums\", 12]]\n\nfor (const [fruit, qty] of Object.entries(stock)) {\n  console.log(`${fruit}: ${qty}`);\n}\n\nObject.fromEntries([[\"a\", 1], [\"b\", 2]]);   // { a: 1, b: 2 }\n```\n\n`entries` → change → `fromEntries` is a powerful pattern for transforming objects.\n",
+  "taskDescription": "1. `totalStock(stock)` returns the sum of all the values\n2. `outOfStock(stock)` returns an **alphabetically sorted** array of the keys whose value is `0`\n3. `applyDiscount(prices, percent)` returns a **new** object where every price is reduced by `percent`% and rounded to 2 decimal places\n4. `report(stock)` **prints** one line per item, like `apples ..... 5`. Pad each name with dots to 10 characters, then add a space and the number.\n",
+  "checklist": [
+    "totalStock",
+    "outOfStock sorted",
+    "applyDiscount returns a new object",
+    "report prints padded lines"
+  ],
+  "starterCode": "function totalStock(stock) {\n\n}\n\nfunction outOfStock(stock) {\n\n}\n\nfunction applyDiscount(prices, percent) {\n\n}\n\nfunction report(stock) {\n\n}\n",
+  "hints": [
+    "Loop over `Object.values(stock)`.",
+    "applyDiscount: build entries, then `Object.fromEntries(...)`.",
+    "`name.padEnd(10, \".\")`"
+  ],
+  "solutionCode": "function totalStock(stock) {\n  let total = 0;\n  for (const qty of Object.values(stock)) total += qty;\n  return total;\n}\n\nfunction outOfStock(stock) {\n  const out = [];\n  for (const [name, qty] of Object.entries(stock)) if (qty === 0) out.push(name);\n  return out.sort();\n}\n\nfunction applyDiscount(prices, percent) {\n  const entries = [];\n  for (const [name, price] of Object.entries(prices)) {\n    entries.push([name, Math.round(price * (100 - percent)) / 100]);\n  }\n  return Object.fromEntries(entries);\n}\n\nfunction report(stock) {\n  for (const [name, qty] of Object.entries(stock)) {\n    console.log(`${name.padEnd(10, \".\")} ${qty}`);\n  }\n}\n",
+  "validation": {
+    "testCode": "const stock = { plums: 12, pears: 0, apples: 5, figs: 0 };\ntest(\"totalStock\", () => eq(totalStock(stock), 17));\ntest(\"outOfStock\", () => eq(outOfStock(stock), [\"figs\", \"pears\"]));\ntest(\"applyDiscount\", () => { const p = { tea: 2.5, cake: 3.99 }; eq(applyDiscount(p, 10), { tea: 2.25, cake: 3.59 }); eq(p.tea, 2.5, \"The original price\"); });\ntest(\"report\", async () => { const out = String(await capture(() => report({ apples: 5, kiwi: 12 }))); eq(out, \"apples.... 5\\nkiwi...... 12\\n\"); });\n"
+  },
+  "review": [
+    {
+      "id": "iterating-objects-1",
+      "prompt": "What does this print?",
+      "code": "const o = { x: 1, y: 2 };\nconsole.log(Object.entries(o));",
+      "options": [
+        "[ [ 'x', 1 ], [ 'y', 2 ] ]",
+        "[ 'x', 'y' ]",
+        "[ 1, 2 ]",
+        "{ x: 1, y: 2 }"
+      ],
+      "answer": 0,
+      "explanation": "entries gives [key, value] pairs.",
+      "checkOutput": true
+    },
+    {
+      "id": "iterating-objects-2",
+      "prompt": "What does this print?",
+      "code": "console.log(Object.fromEntries([[\"a\", 1]]).a);",
+      "options": [
+        "1",
+        "a",
+        "[ 'a', 1 ]",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "fromEntries builds { a: 1 }.",
+      "checkOutput": true
+    }
+  ]
+}

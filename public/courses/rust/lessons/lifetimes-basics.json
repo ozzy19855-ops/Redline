@@ -1,0 +1,50 @@
+{
+  "id": "lifetimes-basics",
+  "moduleId": "rust-generics",
+  "order": 52,
+  "title": "Lifetimes",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# How long references live\n\nEvery reference has a **lifetime**: the part of the program where it's valid. Usually Rust works it out, but when a function returns a reference built from several inputs, you must say how they relate:\n\n```rust\nfn longest<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n```\n\n`'a` says: \"the result lives no longer than both inputs\". Lifetimes don't change how long anything lives, they let the compiler check that you never use a reference after its data is gone.\n\nWhen a function takes one reference and returns a reference, Rust infers it for you (elision).\n",
+  "taskDescription": "1. `fn longest<'a>(a: &'a str, b: &'a str) -> &'a str` (the first on ties)\n2. `fn first_word(s: &str) -> &str` (elision: no annotation needed)\n3. `fn longest_line<'a>(text: &'a str) -> &'a str`\n4. `fn pick<'a>(items: &'a [String], prefix: &str) -> Option<&'a String>`: the first item starting with prefix (note: the result only borrows from `items`)\n",
+  "checklist": [
+    "longest",
+    "first_word",
+    "longest_line",
+    "pick"
+  ],
+  "starterCode": "fn longest(a: &str, b: &str) -> &str {\n    if a.len() >= b.len() { a } else { b }\n}\n",
+  "hints": [
+    "pick: `items.iter().find(|s| s.starts_with(prefix))`"
+  ],
+  "solutionCode": "fn longest<'a>(a: &'a str, b: &'a str) -> &'a str {\n    if a.len() >= b.len() { a } else { b }\n}\n\nfn first_word(s: &str) -> &str {\n    s.split_whitespace().next().unwrap_or(\"\")\n}\n\nfn longest_line<'a>(text: &'a str) -> &'a str {\n    let mut best = \"\";\n    for line in text.lines() {\n        if line.len() > best.len() {\n            best = line;\n        }\n    }\n    best\n}\n\nfn pick<'a>(items: &'a [String], prefix: &str) -> Option<&'a String> {\n    items.iter().find(|s| s.starts_with(prefix))\n}\n",
+  "validation": {
+    "testCode": "check!(\"longest\", { eq!(longest(\"hi\", \"hello\"), \"hello\"); eq!(longest(\"ab\", \"cd\"), \"ab\"); });\ncheck!(\"first_word\", { eq!(first_word(\"  hello world\"), \"hello\"); eq!(first_word(\"\"), \"\"); });\ncheck!(\"longest_line\", { eq!(longest_line(\"a\\nabc\\nab\"), \"abc\"); });\ncheck!(\"pick\", { let items = vec![\"apple\".to_string(), \"banana\".to_string()]; let found; { let prefix = String::from(\"ban\"); found = pick(&items, &prefix); } eq!(found, Some(&\"banana\".to_string())); });\n"
+  },
+  "review": [
+    {
+      "id": "lifetimes-basics-1",
+      "prompt": "Do lifetime annotations change how long values live?",
+      "options": [
+        "Yes",
+        "No: they describe relationships so the compiler can check them",
+        "Only in loops",
+        "Only for Strings"
+      ],
+      "answer": 1,
+      "explanation": "They're checked, not enforced at runtime."
+    },
+    {
+      "id": "lifetimes-basics-2",
+      "prompt": "In `fn f<'a>(x: &'a str, y: &str) -> &'a str`, what can the result borrow from?",
+      "options": [
+        "x only",
+        "y only",
+        "Both",
+        "Neither"
+      ],
+      "answer": 0,
+      "explanation": "Only x shares the 'a lifetime."
+    }
+  ]
+}

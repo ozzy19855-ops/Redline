@@ -1,0 +1,50 @@
+{
+  "id": "from-conversions",
+  "moduleId": "rust-errors",
+  "order": 44,
+  "title": "Converting Errors with From",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# ? converts errors automatically\n\nIf your error type implements `From<OtherError>`, the `?` operator converts automatically:\n\n```rust\n#[derive(Debug)]\nenum AppError { Parse(std::num::ParseIntError), Invalid(String) }\n\nimpl From<std::num::ParseIntError> for AppError {\n    fn from(e: std::num::ParseIntError) -> Self { AppError::Parse(e) }\n}\n\nfn read_number(s: &str) -> Result<i32, AppError> {\n    let n: i32 = s.parse()?;     // ParseIntError becomes AppError::Parse\n    if n < 0 { return Err(AppError::Invalid(\"negative\".into())); }\n    Ok(n)\n}\n```\n\nFor quick programs, `Box<dyn std::error::Error>` accepts any error type: `fn main() -> Result<(), Box<dyn Error>>`.\n",
+  "taskDescription": "1. `#[derive(Debug)] enum ConfigError { BadNumber(std::num::ParseIntError), Missing(String), OutOfRange(u32) }`\n2. `impl From<std::num::ParseIntError> for ConfigError`\n3. `fn parse_port(text: &str) -> Result<u16, ConfigError>`: find the line `port = N`; missing → `Missing(\"port\")`; the number parses with `?`; it must be 1024–65535 (`OutOfRange(n)`)\n4. `fn try_sum(items: &[&str]) -> Result<i64, Box<dyn std::error::Error>>` using `?` on each parse\n",
+  "checklist": [
+    "ConfigError",
+    "From conversion",
+    "parse_port",
+    "try_sum with Box<dyn Error>"
+  ],
+  "starterCode": "use std::num::ParseIntError;\n",
+  "hints": [
+    "parse_port: `let line = text.lines().find(|l| l.trim_start().starts_with(\"port\")).ok_or(ConfigError::Missing(\"port\".to_string()))?; let value = line.split_once('=').ok_or(...)?.1.trim(); let n: u32 = value.parse()?;`"
+  ],
+  "solutionCode": "use std::num::ParseIntError;\n\n#[derive(Debug)]\nenum ConfigError {\n    BadNumber(ParseIntError),\n    Missing(String),\n    OutOfRange(u32),\n}\n\nimpl From<ParseIntError> for ConfigError {\n    fn from(e: ParseIntError) -> Self {\n        ConfigError::BadNumber(e)\n    }\n}\n\nfn parse_port(text: &str) -> Result<u16, ConfigError> {\n    let line = text\n        .lines()\n        .find(|l| l.trim_start().starts_with(\"port\"))\n        .ok_or_else(|| ConfigError::Missing(\"port\".to_string()))?;\n    let value = line.split_once('=').ok_or_else(|| ConfigError::Missing(\"port\".to_string()))?.1.trim();\n    let n: u32 = value.parse()?;\n    if !(1024..=65535).contains(&n) {\n        return Err(ConfigError::OutOfRange(n));\n    }\n    Ok(n as u16)\n}\n\nfn try_sum(items: &[&str]) -> Result<i64, Box<dyn std::error::Error>> {\n    let mut total = 0;\n    for s in items {\n        total += s.trim().parse::<i64>()?;\n    }\n    Ok(total)\n}\n",
+  "validation": {
+    "testCode": "check!(\"parse_port ok\", { expect!(matches!(parse_port(\"host = x\\nport = 8080\\n\"), Ok(8080)), \"port = 8080 should parse.\"); });\ncheck!(\"Missing\", { expect!(matches!(parse_port(\"host = x\"), Err(ConfigError::Missing(ref k)) if k == \"port\"), \"No port line gives Missing(\\\"port\\\").\"); });\ncheck!(\"BadNumber via From\", { expect!(matches!(parse_port(\"port = eighty\"), Err(ConfigError::BadNumber(_))), \"A bad number gives BadNumber, converted by ?.\"); });\ncheck!(\"OutOfRange\", { expect!(matches!(parse_port(\"port = 80\"), Err(ConfigError::OutOfRange(80))), \"80 is below 1024.\"); });\ncheck!(\"try_sum\", { expect!(matches!(try_sum(&[\"1\", \" 2\", \"3\"]), Ok(6)), \"1 + 2 + 3 = 6\"); expect!(try_sum(&[\"1\", \"x\"]).is_err(), \"A bad item gives an error.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "from-conversions-1",
+      "prompt": "What lets `?` turn a ParseIntError into your own error type?",
+      "options": [
+        "Display",
+        "An impl From<ParseIntError> for your type",
+        "Debug",
+        "Clone"
+      ],
+      "answer": 1,
+      "explanation": "? calls From::from on the error."
+    },
+    {
+      "id": "from-conversions-2",
+      "prompt": "What is Box<dyn Error> good for?",
+      "options": [
+        "Speed",
+        "Returning any error type when you don't need to match on specific ones",
+        "Panicking",
+        "Copying errors"
+      ],
+      "answer": 1,
+      "explanation": "Great for small programs and main."
+    }
+  ]
+}

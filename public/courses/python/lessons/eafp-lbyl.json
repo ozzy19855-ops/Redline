@@ -1,0 +1,52 @@
+{
+  "id": "eafp-lbyl",
+  "moduleId": "exceptions-deep",
+  "order": 105,
+  "title": "Ask Forgiveness or Look First?",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Two styles\n\n**LBYL** (\"look before you leap\") checks first:\n\n```python\nif key in data:\n    value = data[key]\n```\n\n**EAFP** (\"easier to ask forgiveness than permission\") just tries it:\n\n```python\ntry:\n    value = data[key]\nexcept KeyError:\n    value = None\n```\n\nPython code often prefers EAFP: it avoids checking twice, and it's safer when things can change between the check and the use (like a file being deleted). Use LBYL when failure is common and cheap to check, or when there's a method that does it for you (`dict.get`).\n",
+  "taskDescription": "Write each function in **EAFP** style (try/except, no `if` checks):\n\n1. `to_number(text)` returns an int if possible, else a float if possible, else `None`\n2. `first_word(items)` returns the first item's first word, or `\"\"` if the list is empty or the first item isn't a string\n3. `read_or_default(path, default)` returns a file's text, or the default if it doesn't exist\n",
+  "checklist": [
+    "to_number",
+    "first_word",
+    "read_or_default",
+    "No if statements"
+  ],
+  "starterCode": "def to_number(text):\n    pass\n\ndef first_word(items):\n    pass\n\ndef read_or_default(path, default):\n    pass\n",
+  "hints": [
+    "Nest a second `try` for `float(text)` inside the first `except ValueError`.",
+    "`except (IndexError, AttributeError):`",
+    "`except FileNotFoundError: return default`"
+  ],
+  "solutionCode": "def to_number(text):\n    try:\n        return int(text)\n    except ValueError:\n        try:\n            return float(text)\n        except ValueError:\n            return None\n\ndef first_word(items):\n    try:\n        return items[0].split()[0]\n    except (IndexError, AttributeError):\n        return \"\"\n\ndef read_or_default(path, default):\n    try:\n        with open(path) as f:\n            return f.read()\n    except FileNotFoundError:\n        return default\n",
+  "validation": {
+    "testCode": "def test_to_number():\n    \"\"\"to_number\"\"\"\n    assert to_number(\"12\") == 12 and to_number(\"2.5\") == 2.5 and to_number(\"x\") is None\n\ndef test_first_word():\n    \"\"\"first_word\"\"\"\n    assert first_word([\"hello world\"]) == \"hello\" and first_word([]) == \"\" and first_word([42]) == \"\" and first_word([\"\"]) == \"\"\n\ndef test_read():\n    \"\"\"read_or_default\"\"\"\n    with open(\"exists.txt\", \"w\") as f:\n        f.write(\"data\")\n    assert read_or_default(\"exists.txt\", \"?\") == \"data\" and read_or_default(\"nope.txt\", \"?\") == \"?\"\n\ndef test_no_if():\n    \"\"\"EAFP style\"\"\"\n    import re\n    assert not re.search(r\"^\\s*if\\b\", CODE, re.M), \"Use try/except instead of if checks.\"\n"
+  },
+  "review": [
+    {
+      "id": "eafp-lbyl-1",
+      "prompt": "What does EAFP mean?",
+      "options": [
+        "Errors Always Fail Programs",
+        "Easier to Ask Forgiveness than Permission",
+        "Every Action First Planned",
+        "Exceptions Are For Programmers"
+      ],
+      "answer": 1,
+      "explanation": "Try it, handle the failure."
+    },
+    {
+      "id": "eafp-lbyl-2",
+      "prompt": "When is EAFP safer than LBYL?",
+      "options": [
+        "Never",
+        "When things can change between the check and the use",
+        "For maths",
+        "For printing"
+      ],
+      "answer": 1,
+      "explanation": "Like files being deleted."
+    }
+  ]
+}

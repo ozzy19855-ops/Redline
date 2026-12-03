@@ -1,0 +1,55 @@
+{
+  "id": "for-loops-cpp",
+  "moduleId": "cpp-loops",
+  "order": 17,
+  "title": "for Loops",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Counting loops\n\n```cpp\nfor (int i = 0; i < 5; i++) {      // start; keep going while; step\n    std::cout << i << \" \";          // 0 1 2 3 4\n}\n\nfor (int i = 10; i > 0; i -= 3) { } // 10 7 4 1\n```\n\nThe three parts are optional, and `i` only exists inside the loop.\n\nCommon patterns: running totals, counting matches and finding a maximum.\n",
+  "taskDescription": "1. `long long sumOfSquares(int n)`: 1² + 2² + … + n²\n2. `std::string countdown(int from)` → `\"5 4 3 2 1 Go!\"`\n3. `int countMultiples(int limit, int a, int b)`: how many numbers from 1 to `limit` are divisible by `a` **or** `b`\n4. `std::string timesTable(int n)` returns the lines `\"1 x 7 = 7\"` … `\"10 x 7 = 70\"`, separated by `\"\\n\"` (no trailing newline)\n",
+  "checklist": [
+    "sumOfSquares",
+    "countdown",
+    "countMultiples",
+    "timesTable"
+  ],
+  "starterCode": "#include <string>\n\nlong long sumOfSquares(int n) {\n    return 0;\n}\n\nstd::string countdown(int from) {\n    return \"\";\n}\n\nint countMultiples(int limit, int a, int b) {\n    return 0;\n}\n\nstd::string timesTable(int n) {\n    return \"\";\n}\n",
+  "hints": [
+    "countdown: build up a string with `+= std::to_string(i) + \" \"`, then add `\"Go!\"`.",
+    "timesTable: add `\"\\n\"` before every line except the first."
+  ],
+  "solutionCode": "#include <string>\n\nlong long sumOfSquares(int n) {\n    long long total = 0;\n    for (int i = 1; i <= n; i++) total += static_cast<long long>(i) * i;\n    return total;\n}\n\nstd::string countdown(int from) {\n    std::string out;\n    for (int i = from; i >= 1; i--) out += std::to_string(i) + \" \";\n    return out + \"Go!\";\n}\n\nint countMultiples(int limit, int a, int b) {\n    int count = 0;\n    for (int i = 1; i <= limit; i++) {\n        if (i % a == 0 || i % b == 0) count++;\n    }\n    return count;\n}\n\nstd::string timesTable(int n) {\n    std::string out;\n    for (int i = 1; i <= 10; i++) {\n        if (i > 1) out += \"\\n\";\n        out += std::to_string(i) + \" x \" + std::to_string(n) + \" = \" + std::to_string(i * n);\n    }\n    return out;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"sumOfSquares\") { EQ(sumOfSquares(3), 14LL); EQ(sumOfSquares(1000), 333833500LL); }\nTEST(\"countdown\") { EQ(countdown(5), \"5 4 3 2 1 Go!\"); EQ(countdown(0), \"Go!\"); }\nTEST(\"countMultiples\") { EQ(countMultiples(10, 3, 5), 5); EQ(countMultiples(100, 7, 11), 22); }\nTEST(\"timesTable\") { std::string t = timesTable(7); EQ(redline::lines(t).size(), 10u); EQ(redline::lines(t)[0], \"1 x 7 = 7\"); EQ(redline::lines(t)[9], \"10 x 7 = 70\"); EXPECT(t.back() != '\\n', \"No trailing newline.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "for-loops-cpp-1",
+      "prompt": "What does this print?",
+      "code": "for (int i = 0; i < 10; i += 4) std::cout << i;",
+      "options": [
+        "048",
+        "04812",
+        "0123",
+        "48"
+      ],
+      "answer": 0,
+      "explanation": "0, 4, 8; 12 fails the test.",
+      "checkOutput": true
+    },
+    {
+      "id": "for-loops-cpp-2",
+      "prompt": "What does this print?",
+      "code": "int t = 0;\nfor (int i = 1; i <= 4; i++) t += i;\nstd::cout << t;",
+      "options": [
+        "10",
+        "4",
+        "6",
+        "15"
+      ],
+      "answer": 0,
+      "explanation": "1 + 2 + 3 + 4.",
+      "checkOutput": true
+    }
+  ]
+}

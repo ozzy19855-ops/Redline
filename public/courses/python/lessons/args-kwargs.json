@@ -1,0 +1,55 @@
+{
+  "id": "args-kwargs",
+  "moduleId": "comprehensions",
+  "order": 67,
+  "title": "*args, **kwargs & Keyword Arguments",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions that take any number of arguments\n\nPut `*` before a parameter to collect **any number of positional arguments** into a tuple:\n\n```python\ndef total(*numbers):\n    return sum(numbers)\n\ntotal(1, 2, 3)      # 6\ntotal()             # 0\n```\n\nPut `**` before a parameter to collect **keyword arguments** into a dictionary:\n\n```python\ndef profile(name, **details):\n    for key, value in details.items():\n        print(f\"{name} {key}: {value}\")\n\nprofile(\"Mo\", age=16, city=\"Leeds\")\n```\n\nThe order is always: normal parameters, `*args`, then `**kwargs`.\n\n## Unpacking when calling\n\nThe stars also work the other way, spreading a list or dict into arguments:\n\n```python\nnums = [4, 5, 6]\ntotal(*nums)              # same as total(4, 5, 6)\nsettings = {\"age\": 16}\nprofile(\"Mo\", **settings)\n```\n",
+  "taskDescription": "1. `average(*numbers)`: returns the average of any amount of numbers, or `0` if none are given\n2. `make_tag(tag, text, **attrs)`: returns an HTML tag string, e.g. `make_tag(\"a\", \"Home\", href=\"/\")` returns `<a href=\"/\">Home</a>`. With no attributes: `<p>Hi</p>`\n3. Set `best` to the result of calling `max` on the list `marks` using `*` unpacking\n",
+  "checklist": [
+    "`average` accepts any number of values",
+    "`make_tag` builds attributes from `**attrs`",
+    "`best` uses `*marks`"
+  ],
+  "starterCode": "marks = [64, 81, 77, 93]\n\n\ndef average(*numbers):\n    pass\n\n\ndef make_tag(tag, text, **attrs):\n    pass\n",
+  "hints": [
+    "`numbers` is a tuple. Return `0` if it's empty, otherwise `sum(numbers) / len(numbers)`.",
+    "Build the attributes with `\"\".join(f' {k}=\"{v}\"' for k, v in attrs.items())`.",
+    "`best = max(*marks)`"
+  ],
+  "solutionCode": "marks = [64, 81, 77, 93]\n\n\ndef average(*numbers):\n    if not numbers:\n        return 0\n    return sum(numbers) / len(numbers)\n\n\ndef make_tag(tag, text, **attrs):\n    attributes = \"\".join(f' {key}=\"{value}\"' for key, value in attrs.items())\n    return f\"<{tag}{attributes}>{text}</{tag}>\"\n\n\nbest = max(*marks)\n",
+  "validation": {
+    "testCode": "def test_average():\n    \"\"\"average works for any count\"\"\"\n    assert average(2, 4, 6) == 4, \"average(2, 4, 6) should be 4.\"\n    assert average(5) == 5, \"average(5) should be 5.\"\n    assert average() == 0, \"average() with no numbers should be 0.\"\n\ndef test_make_tag_plain():\n    \"\"\"make_tag without attributes\"\"\"\n    assert make_tag(\"p\", \"Hi\") == \"<p>Hi</p>\", f\"Got {make_tag('p', 'Hi')!r}.\"\n\ndef test_make_tag_attrs():\n    \"\"\"make_tag with attributes\"\"\"\n    assert make_tag(\"a\", \"Home\", href=\"/\") == '<a href=\"/\">Home</a>', f\"Got {make_tag('a', 'Home', href='/')!r}.\"\n    assert make_tag(\"img\", \"\", src=\"cat.png\", alt=\"Cat\") == '<img src=\"cat.png\" alt=\"Cat\"></img>'\n\ndef test_best():\n    \"\"\"best uses unpacking\"\"\"\n    assert best == 93 and \"*marks\" in CODE, \"Set best = max(*marks).\"\n"
+  },
+  "review": [
+    {
+      "id": "args-kwargs-1",
+      "prompt": "What does this print?",
+      "code": "def f(*args, **kwargs):\n    print(len(args), sorted(kwargs))\nf(1, 2, x=3)",
+      "options": [
+        "2 ['x']",
+        "3 ['x']",
+        "2 [3]",
+        "1 ['x']"
+      ],
+      "answer": 0,
+      "explanation": "Positional arguments go to args, named ones to kwargs.",
+      "checkOutput": true
+    },
+    {
+      "id": "args-kwargs-2",
+      "prompt": "What does this print?",
+      "code": "def add(a, b, c):\n    return a + b + c\nnums = [1, 2, 3]\nprint(add(*nums))",
+      "options": [
+        "6",
+        "[1, 2, 3]",
+        "Error",
+        "123"
+      ],
+      "answer": 0,
+      "explanation": "*nums spreads the list into three arguments.",
+      "checkOutput": true
+    }
+  ]
+}

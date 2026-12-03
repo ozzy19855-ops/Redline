@@ -1,0 +1,55 @@
+{
+  "id": "functions-luau",
+  "moduleId": "luau-functions",
+  "order": 21,
+  "title": "Functions",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Reusable code\n\n```lua\nlocal function greet(name)\n  return \"Hello, \" .. name .. \"!\"\nend\n\nprint(greet(\"Ada\"))\n\nlocal double = function(n)       -- functions are values too\n  return n * 2\nend\n```\n\n- `local function` keeps the function private to the script. That's best practice.\n- A function without `return` gives back `nil`.\n- Arguments you don't pass arrive as `nil`. Extra arguments are ignored.\n- Default values use `or`: `amount = amount or 1`.\n",
+  "taskDescription": "1. `square(n)` returns `n` squared\n2. `isEven(n)` returns `true` or `false`\n3. `describe(n)` returns `\"4 squared is 16 (even)\"` or `\"3 squared is 9 (odd)\"`, using the other two functions\n4. `heal(hp, amount)` returns `hp + amount`, never more than `100`. `amount` defaults to `10`.\n",
+  "checklist": [
+    "square",
+    "isEven",
+    "describe",
+    "heal with default"
+  ],
+  "starterCode": "local function square(n)\n\nend\n\nlocal function isEven(n)\n\nend\n\nlocal function describe(n)\n\nend\n\nlocal function heal(hp, amount)\n\nend\n",
+  "hints": [
+    "`return n % 2 == 0`",
+    "`amount = amount or 10` then `return math.min(100, hp + amount)`"
+  ],
+  "solutionCode": "local function square(n)\n  return n * n\nend\n\nlocal function isEven(n)\n  return n % 2 == 0\nend\n\nlocal function describe(n)\n  return `{n} squared is {square(n)} ({if isEven(n) then \"even\" else \"odd\"})`\nend\n\nlocal function heal(hp, amount)\n  amount = amount or 10\n  return math.min(100, hp + amount)\nend\n",
+  "validation": {
+    "testCode": "test(\"square & isEven\", function() eq(square(-3), 9); eq(isEven(10), true); eq(isEven(7), false) end)\ntest(\"describe\", function() eq(describe(4), \"4 squared is 16 (even)\"); eq(describe(3), \"3 squared is 9 (odd)\") end)\ntest(\"heal\", function() eq(heal(50), 60); eq(heal(50, 25), 75); eq(heal(95, 25), 100) end)\n"
+  },
+  "review": [
+    {
+      "id": "functions-luau-1",
+      "prompt": "What does this print?",
+      "code": "local function f() end\nlocal x = f()\nprint(x)",
+      "options": [
+        "nil",
+        "",
+        "0",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "A function with no return gives back nothing, so x is nil.",
+      "checkOutput": true
+    },
+    {
+      "id": "functions-luau-2",
+      "prompt": "What does this print?",
+      "code": "local function add(a, b) return a + (b or 0) end\nprint(add(5), add(5, 2, 99))",
+      "options": [
+        "5\t7",
+        "nil\t7",
+        "5\t106",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Missing arguments are nil; extras are ignored.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "string-methods",
+  "moduleId": "strings-deep",
+  "order": 15,
+  "title": "String Methods",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Changing and searching text\n\nStrings can't be changed in place; methods return **new** strings.\n\n```python\ns = \"  Hello, World  \"\ns.strip()               # 'Hello, World'   (also lstrip, rstrip)\ns.lower(), s.upper()    # case changes\n\"ada lovelace\".title()  # 'Ada Lovelace'\n\"hello\".capitalize()    # 'Hello'\n\"banana\".count(\"a\")     # 3\n\"banana\".find(\"n\")      # 2   (-1 if missing)\n\"banana\".index(\"n\")     # 2   (error if missing)\n\"banana\".replace(\"a\", \"o\")   # 'bonono'\n\"report.pdf\".endswith(\".pdf\")  # True\n```\n",
+  "taskDescription": "1. `clean_name(s)` strips spaces and title-cases: `\"  aDA lovelace \"` gives `\"Ada Lovelace\"`\n2. `count_vowels(s)` counts a, e, i, o, u in any case\n3. `censor(text, word)` replaces every `word` with the same number of `*`\n",
+  "checklist": [
+    "clean_name",
+    "count_vowels",
+    "censor"
+  ],
+  "starterCode": "def clean_name(s):\n    pass\n\ndef count_vowels(s):\n    pass\n\ndef censor(text, word):\n    pass\n",
+  "hints": [
+    "`s.strip().title()`",
+    "Loop over `s.lower()` and count characters `in \"aeiou\"`",
+    "`text.replace(word, \"*\" * len(word))`"
+  ],
+  "solutionCode": "def clean_name(s):\n    return s.strip().title()\n\ndef count_vowels(s):\n    return sum(1 for c in s.lower() if c in \"aeiou\")\n\ndef censor(text, word):\n    return text.replace(word, \"*\" * len(word))\n",
+  "validation": {
+    "testCode": "def test_clean():\n    \"\"\"clean_name\"\"\"\n    assert clean_name(\"  aDA lovelace \") == \"Ada Lovelace\"\n\ndef test_vowels():\n    \"\"\"count_vowels\"\"\"\n    assert count_vowels(\"Programming IS fun\") == 5 and count_vowels(\"rhythm\") == 0\n\ndef test_censor():\n    \"\"\"censor\"\"\"\n    assert censor(\"that darn cat, darn it\", \"darn\") == \"that **** cat, **** it\"\n"
+  },
+  "review": [
+    {
+      "id": "string-methods-1",
+      "prompt": "What does this print?",
+      "code": "print(\"Mississippi\".count(\"ss\"))",
+      "options": [
+        "1",
+        "2",
+        "4",
+        "0"
+      ],
+      "answer": 1,
+      "explanation": "Non-overlapping matches.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-methods-2",
+      "prompt": "What does this print?",
+      "code": "print(\"hello\".find(\"z\"))",
+      "options": [
+        "0",
+        "-1",
+        "None",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "find returns -1 when missing.",
+      "checkOutput": true
+    }
+  ]
+}

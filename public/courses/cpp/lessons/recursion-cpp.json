@@ -1,0 +1,52 @@
+{
+  "id": "recursion-cpp",
+  "moduleId": "cpp-functions",
+  "order": 24,
+  "title": "Recursion",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions that call themselves\n\nA recursive function solves a problem by solving a **smaller** version of it, and needs a **base case** to stop:\n\n```cpp\nlong long factorial(int n) {\n    if (n <= 1) return 1;              // base case\n    return n * factorial(n - 1);       // recursive case\n}\n```\n\nWithout a base case, it recurses until the call stack overflows and the program crashes.\n\nRecursion shines for naturally recursive problems: trees, nested structures, divide and conquer.\n",
+  "taskDescription": "1. `int power(int base, int exp)` recursively (exp ≥ 0)\n2. `std::string reverseStr(const std::string& s)` recursively\n3. `int sumDigits(int n)` recursively\n4. `long long fastPower(long long base, int exp)` using **fast exponentiation**: if exp is even, `half = fastPower(base, exp / 2)` and return `half * half`; otherwise `base * fastPower(base, exp - 1)`\n",
+  "checklist": [
+    "power",
+    "reverseStr",
+    "sumDigits",
+    "fastPower"
+  ],
+  "starterCode": "#include <string>\n\nint power(int base, int exp) {\n    return 0;\n}\n\nstd::string reverseStr(const std::string& s) {\n    return s;\n}\n\nint sumDigits(int n) {\n    return 0;\n}\n\nlong long fastPower(long long base, int exp) {\n    return 0;\n}\n",
+  "hints": [
+    "reverseStr: `if (s.size() <= 1) return s; return reverseStr(s.substr(1)) + s[0];`"
+  ],
+  "solutionCode": "#include <string>\n\nint power(int base, int exp) {\n    if (exp == 0) return 1;\n    return base * power(base, exp - 1);\n}\n\nstd::string reverseStr(const std::string& s) {\n    if (s.size() <= 1) return s;\n    return reverseStr(s.substr(1)) + s[0];\n}\n\nint sumDigits(int n) {\n    if (n < 10) return n;\n    return n % 10 + sumDigits(n / 10);\n}\n\nlong long fastPower(long long base, int exp) {\n    if (exp == 0) return 1;\n    if (exp % 2 == 0) {\n        long long half = fastPower(base, exp / 2);\n        return half * half;\n    }\n    return base * fastPower(base, exp - 1);\n}\n",
+  "validation": {
+    "testCode": "TEST(\"power\") { EQ(power(2, 10), 1024); EQ(power(7, 0), 1); }\nTEST(\"reverseStr\") { EQ(reverseStr(\"recursion\"), \"noisrucer\"); EQ(reverseStr(\"\"), \"\"); }\nTEST(\"sumDigits\") { EQ(sumDigits(98765), 35); }\nTEST(\"fastPower\") { EQ(fastPower(3, 39), 4052555153018976267LL); EQ(fastPower(2, 62), 4611686018427387904LL); }\n"
+  },
+  "review": [
+    {
+      "id": "recursion-cpp-1",
+      "prompt": "What happens without a base case?",
+      "options": [
+        "It returns 0",
+        "Infinite recursion until the stack overflows",
+        "The compiler adds one",
+        "It runs once"
+      ],
+      "answer": 1,
+      "explanation": "Every recursive function needs a way to stop."
+    },
+    {
+      "id": "recursion-cpp-2",
+      "prompt": "What does this print?",
+      "code": "std::function<int(int)> f = [&](int n) { return n == 0 ? 0 : n + f(n - 1); };\nstd::cout << f(4);",
+      "options": [
+        "10",
+        "4",
+        "24",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "4 + 3 + 2 + 1 + 0.",
+      "checkOutput": true
+    }
+  ]
+}

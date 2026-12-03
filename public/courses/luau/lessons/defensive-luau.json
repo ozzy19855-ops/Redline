@@ -1,0 +1,54 @@
+{
+  "id": "defensive-luau",
+  "moduleId": "luau-errors",
+  "order": 45,
+  "title": "Defensive Code",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Code that survives bad data\n\nSaved data and network data can be missing, old or corrupted. Defensive code fills in the gaps instead of crashing:\n\n```lua\nlocal DEFAULTS = { coins = 0, level = 1, settings = { music = true } }\n\nlocal function loadProfile(raw)\n  local data = if type(raw) == \"table\" then raw else {}\n  return {\n    coins = if type(data.coins) == \"number\" then math.max(0, data.coins) else DEFAULTS.coins,\n    level = math.clamp(tonumber(data.level) or 1, 1, 100),\n    settings = { music = if type(data.settings) == \"table\" and data.settings.music == false then false else true },\n  }\nend\n```\n\nThis is exactly what you need when loading a Roblox DataStore profile from an older version of your game.\n",
+  "taskDescription": "Write `loadProfile(raw)`, which **never errors** and always returns:\n\n- `coins`: a whole number ≥ 0 (floor decimals). Anything else gives `0`.\n- `level`: from `tonumber(raw.level)`, clamped to 1–100 and floored. Anything else gives `1`.\n- `inventory`: an array of the **strings** from `raw.inventory` (non-strings dropped), or `{}`\n- `music`: `false` only if `raw.settings.music == false`, otherwise `true`\n\n`raw` might be `nil`, a string or a table with junk in it.\n",
+  "checklist": [
+    "coins",
+    "level",
+    "inventory",
+    "music",
+    "Never errors"
+  ],
+  "starterCode": "local function loadProfile(raw)\n\nend\n",
+  "hints": [
+    "`local data = if type(raw) == \"table\" then raw else {}`",
+    "music: `local settings = if type(data.settings) == \"table\" then data.settings else {}`"
+  ],
+  "solutionCode": "local function loadProfile(raw)\n  local data = if type(raw) == \"table\" then raw else {}\n  local coins = if type(data.coins) == \"number\" and data.coins >= 0 then math.floor(data.coins) else 0\n  local level = tonumber(data.level)\n  level = if level then math.floor(math.clamp(level, 1, 100)) else 1\n  local inventory = {}\n  if type(data.inventory) == \"table\" then\n    for _, item in data.inventory do\n      if type(item) == \"string\" then table.insert(inventory, item) end\n    end\n  end\n  local settings = if type(data.settings) == \"table\" then data.settings else {}\n  return { coins = coins, level = level, inventory = inventory, music = settings.music ~= false }\nend\n",
+  "validation": {
+    "testCode": "test(\"Good data\", function() eq(loadProfile({coins = 12.7, level = \"5\", inventory = {\"sword\", 3, \"gem\"}, settings = {music = false}}), {coins = 12, level = 5, inventory = {\"sword\", \"gem\"}, music = false}) end)\ntest(\"Junk\", function() eq(loadProfile({coins = -5, level = 500, inventory = \"nope\", settings = 1}), {coins = 0, level = 100, inventory = {}, music = true}) end)\ntest(\"Never errors\", function() for _, raw in {nil, \"save\", 42, {}, {level = \"x\"}} do eq(loadProfile(raw).level, 1) end end)\n"
+  },
+  "review": [
+    {
+      "id": "defensive-luau-1",
+      "prompt": "What does this print?",
+      "code": "print(tonumber(\"7\") or 1, tonumber(\"x\") or 1)",
+      "options": [
+        "7\t1",
+        "7\tnil",
+        "1\t1",
+        "7\tx"
+      ],
+      "answer": 0,
+      "explanation": "or supplies the fallback when tonumber fails.",
+      "checkOutput": true
+    },
+    {
+      "id": "defensive-luau-2",
+      "prompt": "Why load saved data defensively?",
+      "options": [
+        "Speed",
+        "Old or corrupted saves might be missing fields or hold the wrong types",
+        "It's required by Roblox",
+        "To save memory"
+      ],
+      "answer": 1,
+      "explanation": "Never assume saved data is perfect."
+    }
+  ]
+}

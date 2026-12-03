@@ -1,0 +1,50 @@
+{
+  "id": "polymorphism-patterns",
+  "moduleId": "cpp-inheritance",
+  "order": 60,
+  "title": "Polymorphism in Practice",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Patterns built on virtual functions\n\n**Strategy**: swap an algorithm at runtime by holding a pointer to an interface.\n\n```cpp\nclass PricingStrategy { public: virtual ~PricingStrategy() = default; virtual double price(double base) const = 0; };\nclass Checkout {\npublic:\n    void setStrategy(std::unique_ptr<PricingStrategy> s) { strategy = std::move(s); }\n    double total(double base) const { return strategy->price(base); }\nprivate:\n    std::unique_ptr<PricingStrategy> strategy;\n};\n```\n\n**Factory**: a function creates the right derived object from data (`makeShape(\"circle\")`).\n\n`dynamic_cast<Derived*>(basePtr)` checks the real type at runtime (returning `nullptr` if it doesn't match), use it rarely; a virtual function is usually better.\n",
+  "taskDescription": "1. Interface `Discount` with `virtual double apply(double price) const = 0;`\n2. `NoDiscount`, `PercentOff(double percent)` and `AmountOff(double amount)` (never below 0)\n3. `std::unique_ptr<Discount> makeDiscount(const std::string& code)`: `\"SAVE10\"` → 10% off, `\"FIVER\"` → £5 off, anything else → no discount\n4. `double checkout(const std::vector<double>& prices, const Discount& d)` applies the discount to each price and returns the total\n",
+  "checklist": [
+    "Discount interface",
+    "Three strategies",
+    "makeDiscount factory",
+    "checkout"
+  ],
+  "starterCode": "#include <memory>\n#include <string>\n#include <vector>\n",
+  "hints": [
+    "`if (code == \"SAVE10\") return std::make_unique<PercentOff>(10);`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <memory>\n#include <string>\n#include <vector>\n\nclass Discount {\npublic:\n    virtual ~Discount() = default;\n    virtual double apply(double price) const = 0;\n};\n\nclass NoDiscount : public Discount {\npublic:\n    double apply(double price) const override { return price; }\n};\n\nclass PercentOff : public Discount {\npublic:\n    explicit PercentOff(double percent) : percent(percent) {}\n    double apply(double price) const override { return price * (100 - percent) / 100; }\n\nprivate:\n    double percent;\n};\n\nclass AmountOff : public Discount {\npublic:\n    explicit AmountOff(double amount) : amount(amount) {}\n    double apply(double price) const override { return std::max(0.0, price - amount); }\n\nprivate:\n    double amount;\n};\n\nstd::unique_ptr<Discount> makeDiscount(const std::string& code) {\n    if (code == \"SAVE10\") return std::make_unique<PercentOff>(10);\n    if (code == \"FIVER\") return std::make_unique<AmountOff>(5);\n    return std::make_unique<NoDiscount>();\n}\n\ndouble checkout(const std::vector<double>& prices, const Discount& d) {\n    double total = 0;\n    for (double p : prices) total += d.apply(p);\n    return total;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"Interface\") { EXPECT(std::is_abstract_v<Discount>, \"Discount should be abstract.\"); }\nTEST(\"Strategies\") { NEAR(PercentOff(25).apply(80), 60); NEAR(AmountOff(5).apply(3), 0); NEAR(NoDiscount().apply(7), 7); }\nTEST(\"makeDiscount\") { NEAR(makeDiscount(\"SAVE10\")->apply(50), 45); NEAR(makeDiscount(\"FIVER\")->apply(50), 45); NEAR(makeDiscount(\"BOGUS\")->apply(50), 50); }\nTEST(\"checkout\") { auto d = makeDiscount(\"FIVER\"); NEAR(checkout({10, 4, 20}, *d), 20); }\n"
+  },
+  "review": [
+    {
+      "id": "polymorphism-patterns-1",
+      "prompt": "What does the Strategy pattern let you do?",
+      "options": [
+        "Avoid classes",
+        "Swap an algorithm at runtime behind an interface",
+        "Create objects",
+        "Delete objects"
+      ],
+      "answer": 1,
+      "explanation": "The caller holds an interface, not a concrete class."
+    },
+    {
+      "id": "polymorphism-patterns-2",
+      "prompt": "What does dynamic_cast return when the type doesn't match (for pointers)?",
+      "options": [
+        "The same pointer",
+        "nullptr",
+        "It crashes",
+        "A copy"
+      ],
+      "answer": 1,
+      "explanation": "Check the result before using it."
+    }
+  ]
+}

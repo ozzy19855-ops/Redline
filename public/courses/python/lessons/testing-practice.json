@@ -1,0 +1,50 @@
+{
+  "id": "testing-practice",
+  "moduleId": "testing-deep",
+  "order": 210,
+  "title": "Practice: Test a Bank Transfer",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Testing real behaviour\n\nGood tests check:\n\n- the **normal** case\n- **edges** (zero, exactly the limit)\n- **errors** (bad input raises the right exception)\n- that **nothing changes** when something fails (no half-finished transfers)\n",
+  "taskDescription": "Write `class TransferTests(unittest.TestCase)` for the provided `transfer(accounts, src, dst, amount)` with at least five tests covering: a normal transfer, transferring the exact balance, insufficient funds raising `ValueError`, a non-positive amount raising `ValueError`, an unknown account raising `KeyError`, and that balances are unchanged after a failed transfer.\n\nThe checker runs your tests against four broken versions of `transfer`. Every one must be caught.\n",
+  "checklist": [
+    "At least five tests",
+    "All pass on the real transfer",
+    "Catches every broken version"
+  ],
+  "starterCode": "import io\nimport unittest\n\ndef transfer(accounts, src, dst, amount):\n    if amount <= 0:\n        raise ValueError(\"amount must be positive\")\n    if src not in accounts or dst not in accounts:\n        raise KeyError(\"unknown account\")\n    if accounts[src] < amount:\n        raise ValueError(\"insufficient funds\")\n    accounts[src] -= amount\n    accounts[dst] += amount\n\nclass TransferTests(unittest.TestCase):\n    pass\n",
+  "hints": [
+    "Build a fresh `self.accounts = {\"a\": 100, \"b\": 50}` in setUp.",
+    "For 'unchanged after failure', copy the dict, try a bad transfer inside `assertRaises`, then compare."
+  ],
+  "solutionCode": "import io\nimport unittest\n\ndef transfer(accounts, src, dst, amount):\n    if amount <= 0:\n        raise ValueError(\"amount must be positive\")\n    if src not in accounts or dst not in accounts:\n        raise KeyError(\"unknown account\")\n    if accounts[src] < amount:\n        raise ValueError(\"insufficient funds\")\n    accounts[src] -= amount\n    accounts[dst] += amount\n\nclass TransferTests(unittest.TestCase):\n    def setUp(self):\n        self.accounts = {\"a\": 100, \"b\": 50}\n\n    def test_normal(self):\n        transfer(self.accounts, \"a\", \"b\", 30)\n        self.assertEqual(self.accounts, {\"a\": 70, \"b\": 80})\n\n    def test_exact_balance(self):\n        transfer(self.accounts, \"a\", \"b\", 100)\n        self.assertEqual(self.accounts, {\"a\": 0, \"b\": 150})\n\n    def test_insufficient(self):\n        with self.assertRaises(ValueError):\n            transfer(self.accounts, \"b\", \"a\", 51)\n\n    def test_bad_amount(self):\n        for amount in (0, -5):\n            with self.subTest(amount=amount):\n                with self.assertRaises(ValueError):\n                    transfer(self.accounts, \"a\", \"b\", amount)\n\n    def test_unknown(self):\n        with self.assertRaises(KeyError):\n            transfer(self.accounts, \"a\", \"zed\", 10)\n\n    def test_unchanged_after_failure(self):\n        before = dict(self.accounts)\n        with self.assertRaises(ValueError):\n            transfer(self.accounts, \"b\", \"a\", 500)\n        with self.assertRaises(KeyError):\n            transfer(self.accounts, \"zed\", \"a\", 10)\n        self.assertEqual(self.accounts, before)\n",
+  "validation": {
+    "testCode": "import io as _io, unittest as _ut\n\ndef _run():\n    r = _ut.TextTestRunner(stream=_io.StringIO(), verbosity=0).run(_ut.defaultTestLoader.loadTestsFromTestCase(TransferTests))\n    return r.testsRun, len(r.failures) + len(r.errors)\n\ndef test_pass():\n    \"\"\"At least five tests, all passing\"\"\"\n    runs, bad = _run()\n    assert runs >= 5 and bad == 0, f\"{runs} tests, {bad} problems.\"\n\ndef _strict(accounts, src, dst, amount):\n    if amount <= 0:\n        raise ValueError\n    if src not in accounts or dst not in accounts:\n        raise KeyError\n    if accounts[src] <= amount:\n        raise ValueError\n    accounts[src] -= amount\n    accounts[dst] += amount\n\ndef _half(accounts, src, dst, amount):\n    if amount <= 0:\n        raise ValueError\n    accounts[src] -= amount\n    if accounts[src] < 0:\n        raise ValueError\n    accounts[dst] += amount\n\ndef _no_amount_check(accounts, src, dst, amount):\n    if src not in accounts or dst not in accounts:\n        raise KeyError\n    if accounts[src] < amount:\n        raise ValueError\n    accounts[src] -= amount\n    accounts[dst] += amount\n\ndef _wrong_dest(accounts, src, dst, amount):\n    if amount <= 0:\n        raise ValueError\n    if src not in accounts:\n        raise KeyError\n    if accounts[src] < amount:\n        raise ValueError\n    accounts[src] -= amount\n    accounts[dst] = accounts.get(dst, 0) + amount\n\ndef test_mutants():\n    \"\"\"Catches every broken version\"\"\"\n    global transfer\n    real = transfer\n    try:\n        for name, broken in ((\"exact balance\", _strict), (\"half-finished transfer\", _half), (\"zero or negative amount\", _no_amount_check), (\"unknown account\", _wrong_dest)):\n            transfer = broken\n            assert _run()[1] > 0, f\"Your tests missed a bug: {name}.\"\n    finally:\n        transfer = real\n"
+  },
+  "review": [
+    {
+      "id": "testing-practice-1",
+      "prompt": "What's a 'mutant' in testing?",
+      "options": [
+        "A slow test",
+        "A deliberately broken copy of the code used to check your tests catch bugs",
+        "A flaky test",
+        "A test with no asserts"
+      ],
+      "answer": 1,
+      "explanation": "Good tests kill mutants."
+    },
+    {
+      "id": "testing-practice-2",
+      "prompt": "Why test that balances are unchanged after a failure?",
+      "options": [
+        "Speed",
+        "A transfer that fails halfway could lose or create money",
+        "unittest needs it",
+        "To test the dict"
+      ],
+      "answer": 1,
+      "explanation": "Failures must be clean."
+    }
+  ]
+}

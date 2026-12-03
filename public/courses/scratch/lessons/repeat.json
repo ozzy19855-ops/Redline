@@ -1,0 +1,39 @@
+{
+  "id": "repeat",
+  "moduleId": "loops-pen",
+  "order": 9,
+  "title": "Repeat Loops",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Doing things again and again\n\nInstead of stacking the same block ten times, wrap it in a **loop**:\n\n```\nrepeat (10)\n  move (10) steps\nend\n```\n\nEverything inside the `repeat` runs that many times, then the script carries on below it. Loops make programs shorter and easier to change.\n",
+  "taskDescription": "Using a `repeat` loop with **one** move block inside:\n\n1. Go to x: 0, y: 0\n2. Move 10 steps, 10 times\n3. Then say `Done!` for 1 second\n",
+  "checklist": [
+    "Use one repeat block",
+    "Only one move block",
+    "Say Done! after the loop"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`repeat` is in **Control**.",
+    "Drag the move block *inside* the repeat's mouth.",
+    "Put the say block *under* the repeat, not inside it."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 10}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 10}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Done!\"}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Ends at x: 100\", () => assert(near(result.sprite.x, 100), `x is ${Math.round(result.sprite.x)}, should be 100.`));\ntest(\"Uses a repeat loop\", () => assert(uses(\"control_repeat\"), \"Put the move block inside a repeat.\"));\ntest(\"Only one move block\", () => assert(count(\"motion_movesteps\") === 1, \"Use a single move block inside the loop.\"));\ntest(\"Says Done! afterwards\", () => assert(same(result.said.at(-1), \"Done!\"), \"Say Done! after the loop.\"));\n"
+  },
+  "review": [
+    {
+      "id": "repeat-1",
+      "prompt": "What runs after a repeat (3) loop finishes?",
+      "options": [
+        "The loop again",
+        "The blocks below it",
+        "Nothing",
+        "The first block of the script"
+      ],
+      "answer": 1,
+      "explanation": "After the loop is done, the script continues below it."
+    }
+  ]
+}

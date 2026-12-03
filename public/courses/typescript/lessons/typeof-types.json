@@ -1,0 +1,51 @@
+{
+  "id": "typeof-types",
+  "moduleId": "ts-type-ops",
+  "order": 47,
+  "title": "typeof in Types",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Getting a type from a value\n\nIn a type position, `typeof` reads the type of a variable:\n\n```ts\nconst defaults = { width: 800, height: 600, title: \"App\" };\ntype Config = typeof defaults;   // { width: number; height: number; title: string }\n\nfunction makeWindow(c: Config) {}\n```\n\nIt works with functions too:\n\n```ts\nfunction createUser(name: string) { return { name, id: Math.random() }; }\ntype User = ReturnType<typeof createUser>;   // { name: string; id: number }\n```\n\nThe value is the single source of truth, and the type follows it automatically.\n",
+  "taskDescription": "1. `const DEFAULT_PLAYER = { name: \"Player\", hp: 100, items: [] as string[] };`\n2. `type Player = typeof DEFAULT_PLAYER;`\n3. `newPlayer(name: string): Player` returns a fresh copy with that name (a new items array!)\n4. `damage(p: Player, amount: number): Player` returns a copy with `hp` reduced, never below 0\n",
+  "checklist": [
+    "DEFAULT_PLAYER",
+    "Player from typeof",
+    "newPlayer",
+    "damage"
+  ],
+  "starterCode": "// DEFAULT_PLAYER and type Player\n",
+  "hints": [
+    "`{ ...DEFAULT_PLAYER, name, items: [] }`",
+    "`Math.max(0, p.hp - amount)`"
+  ],
+  "solutionCode": "const DEFAULT_PLAYER = { name: \"Player\", hp: 100, items: [] as string[] };\ntype Player = typeof DEFAULT_PLAYER;\n\nfunction newPlayer(name: string): Player {\n  return { ...DEFAULT_PLAYER, name, items: [] };\n}\n\nfunction damage(p: Player, amount: number): Player {\n  return { ...p, hp: Math.max(0, p.hp - amount) };\n}\n",
+  "validation": {
+    "testCode": "test(\"newPlayer\", () => { const a = newPlayer(\"Ada\"); eq(a, { name: \"Ada\", hp: 100, items: [] }); a.items.push(\"sword\"); eq(newPlayer(\"Bo\").items, []); eq(DEFAULT_PLAYER.items, []); });\ntest(\"damage\", () => { const a = newPlayer(\"Ada\"); eq(damage(a, 30).hp, 70); eq(damage(a, 500).hp, 0); eq(a.hp, 100); });\ntest(\"typeof\", () => assert(/type\\s+Player\\s*=\\s*typeof\\s+DEFAULT_PLAYER/.test(source), \"Derive Player with typeof.\"));\nrejects(`const __p: Player = { name: \"x\", hp: \"full\", items: [] };`, \"hp is a number\");\n"
+  },
+  "review": [
+    {
+      "id": "typeof-types-1",
+      "prompt": "Where can `typeof x` produce a TypeScript type?",
+      "options": [
+        "Only in if statements",
+        "In a type position, like after a colon",
+        "Nowhere",
+        "Only on functions"
+      ],
+      "answer": 1,
+      "explanation": "In expressions it's the JS operator; in types it reads x's type."
+    },
+    {
+      "id": "typeof-types-2",
+      "prompt": "What does `ReturnType<typeof f>` give?",
+      "options": [
+        "f's parameters",
+        "The type f returns",
+        "\"function\"",
+        "f itself"
+      ],
+      "answer": 1,
+      "explanation": "A utility type applied to f's type."
+    }
+  ]
+}

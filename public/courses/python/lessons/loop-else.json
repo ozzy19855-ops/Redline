@@ -1,0 +1,54 @@
+{
+  "id": "loop-else",
+  "moduleId": "loops-deep",
+  "order": 34,
+  "title": "for ... else",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# The else on a loop\n\nA loop can have an `else`. It runs when the loop finishes **without** hitting `break`:\n\n```python\nfor item in basket:\n    if item == \"egg\":\n        print(\"found an egg\")\n        break\nelse:\n    print(\"no eggs\")\n```\n\nThink of it as \"no break happened\". It removes the need for a `found = False` flag. It works on `while` loops too.\n",
+  "taskDescription": "Use `for ... else` in both:\n\n1. `is_prime(n)` returns `True` for primes (numbers above 1 with no divisors other than 1 and themselves)\n2. `first_negative(nums)` returns the index of the first negative number, or `-1` if there isn't one\n",
+  "checklist": [
+    "is_prime",
+    "first_negative",
+    "Uses for-else"
+  ],
+  "starterCode": "def is_prime(n):\n    pass\n\ndef first_negative(nums):\n    pass\n",
+  "hints": [
+    "Loop `d` from 2 to `int(n ** 0.5)`; `break` (or return False) on a divisor, `else: return True`.",
+    "`for i, x in enumerate(nums): if x < 0: break` then `else: return -1` and `return i`"
+  ],
+  "solutionCode": "def is_prime(n):\n    if n < 2:\n        return False\n    for d in range(2, int(n ** 0.5) + 1):\n        if n % d == 0:\n            break\n    else:\n        return True\n    return False\n\ndef first_negative(nums):\n    for i, x in enumerate(nums):\n        if x < 0:\n            break\n    else:\n        return -1\n    return i\n",
+  "validation": {
+    "testCode": "def test_prime():\n    \"\"\"is_prime\"\"\"\n    assert [n for n in range(30) if is_prime(n)] == [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]\n\ndef test_first_negative():\n    \"\"\"first_negative\"\"\"\n    assert first_negative([3, 0, -2, -5]) == 2 and first_negative([1, 2]) == -1 and first_negative([]) == -1\n\ndef test_for_else():\n    \"\"\"Uses for-else\"\"\"\n    import re\n    assert len(re.findall(r\"^\\s*else\\s*:\", CODE, re.M)) >= 2, \"Give both loops an else.\"\n"
+  },
+  "review": [
+    {
+      "id": "loop-else-1",
+      "prompt": "What does this print?",
+      "code": "for i in range(3):\n    pass\nelse:\n    print(\"done\")",
+      "options": [
+        "done",
+        "",
+        "Error",
+        "0 1 2 done"
+      ],
+      "answer": 0,
+      "explanation": "No break, so else runs.",
+      "checkOutput": true
+    },
+    {
+      "id": "loop-else-2",
+      "prompt": "What does this print?",
+      "code": "for i in range(3):\n    if i == 1:\n        break\nelse:\n    print(\"done\")\nprint(i)",
+      "options": [
+        "done\n1",
+        "1",
+        "done\n2",
+        "2"
+      ],
+      "answer": 1,
+      "explanation": "break skips the else.",
+      "checkOutput": true
+    }
+  ]
+}

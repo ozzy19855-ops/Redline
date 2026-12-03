@@ -1,0 +1,52 @@
+{
+  "id": "function-templates",
+  "moduleId": "cpp-templates",
+  "order": 61,
+  "title": "Function Templates",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Write once, use with any type\n\nA **template** lets the compiler generate a function for each type you use:\n\n```cpp\ntemplate <typename T>\nT largest(const std::vector<T>& v) {\n    T best = v[0];\n    for (const T& x : v) if (x > best) best = x;\n    return best;\n}\n\nlargest(std::vector<int>{3, 9, 2});        // T = int\nlargest(std::vector<std::string>{\"a\", \"z\"}); // T = std::string\n```\n\nThe compiler deduces `T` from the arguments. Templates are how the whole STL works: `std::vector<T>`, `std::sort`, `std::max`…\n\nTemplates usually live entirely in header files, because the compiler needs the full definition to generate code.\n",
+  "taskDescription": "1. `template <typename T> void swapIt(T& a, T& b)`\n2. `template <typename T> int countIf(const std::vector<T>& v, const T& value)`: how many equal `value`\n3. `template <typename T> std::vector<T> repeatEach(const std::vector<T>& v, int times)` → `{1, 2}`, 2 → `{1, 1, 2, 2}`\n4. `template <typename K, typename V> std::vector<K> keysOf(const std::map<K, V>& m)`\n",
+  "checklist": [
+    "swapIt",
+    "countIf",
+    "repeatEach",
+    "keysOf with two parameters"
+  ],
+  "starterCode": "#include <map>\n#include <vector>\n",
+  "hints": [
+    "`template <typename K, typename V> std::vector<K> keysOf(const std::map<K, V>& m) { std::vector<K> out; for (const auto& [k, v] : m) out.push_back(k); return out; }`"
+  ],
+  "solutionCode": "#include <map>\n#include <utility>\n#include <vector>\n\ntemplate <typename T>\nvoid swapIt(T& a, T& b) {\n    T temp = std::move(a);\n    a = std::move(b);\n    b = std::move(temp);\n}\n\ntemplate <typename T>\nint countIf(const std::vector<T>& v, const T& value) {\n    int n = 0;\n    for (const T& x : v) if (x == value) n++;\n    return n;\n}\n\ntemplate <typename T>\nstd::vector<T> repeatEach(const std::vector<T>& v, int times) {\n    std::vector<T> out;\n    for (const T& x : v)\n        for (int i = 0; i < times; i++) out.push_back(x);\n    return out;\n}\n\ntemplate <typename K, typename V>\nstd::vector<K> keysOf(const std::map<K, V>& m) {\n    std::vector<K> out;\n    for (const auto& [k, v] : m) out.push_back(k);\n    return out;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"swapIt\") { int a = 1, b = 2; swapIt(a, b); EQ(a, 2); std::string x = \"x\", y = \"y\"; swapIt(x, y); EQ(x, \"y\"); }\nTEST(\"countIf\") { EQ(countIf(std::vector<int>{1, 2, 1, 1}, 1), 3); EQ(countIf(std::vector<std::string>{\"a\", \"b\"}, std::string(\"b\")), 1); }\nTEST(\"repeatEach\") { EQ(repeatEach(std::vector<int>{1, 2}, 2), std::vector<int>{1, 1, 2, 2}); EQ(repeatEach(std::vector<char>{'z'}, 3), std::vector<char>{'z', 'z', 'z'}); }\nTEST(\"keysOf\") { std::map<std::string, int> m = {{\"b\", 1}, {\"a\", 2}}; EQ(keysOf(m), std::vector<std::string>{\"a\", \"b\"}); std::map<int, char> n = {{3, 'x'}}; EQ(keysOf(n), std::vector<int>{3}); }\n"
+  },
+  "review": [
+    {
+      "id": "function-templates-1",
+      "prompt": "When is template code generated?",
+      "options": [
+        "At runtime",
+        "At compile time, for each type used",
+        "Never",
+        "On first call"
+      ],
+      "answer": 1,
+      "explanation": "Each instantiation is compiled separately."
+    },
+    {
+      "id": "function-templates-2",
+      "prompt": "What does this print?",
+      "code": "auto twice = [](auto x) { return x + x; };\nstd::cout << twice(21) << twice(std::string(\"ab\"));",
+      "options": [
+        "42abab",
+        "4242",
+        "42ab",
+        "2121"
+      ],
+      "answer": 0,
+      "explanation": "A generic lambda is a template too.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "dataclass-fields",
+  "moduleId": "classes-deep",
+  "order": 87,
+  "title": "Dataclasses in Depth",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# More from @dataclass\n\n```python\nfrom dataclasses import dataclass, field\n\n@dataclass(order=True, frozen=True)\nclass Version:\n    major: int\n    minor: int = 0\n\n@dataclass\nclass Cart:\n    owner: str\n    items: list[str] = field(default_factory=list)   # a fresh list each time\n    total: float = field(default=0.0, repr=False)\n```\n\n- `order=True` adds `<`, `>` and so on, comparing fields in order\n- `frozen=True` makes objects read-only (and hashable)\n- `field(default_factory=list)` is how you give a mutable default safely\n- `__post_init__` runs after the generated `__init__`, for validation\n",
+  "taskDescription": "1. `@dataclass(order=True, frozen=True) class Version` with `major`, `minor` and `patch` (minor and patch default to 0)\n2. `@dataclass class Playlist` with `name` and `songs` (a list, default empty, using `default_factory`), and `__post_init__` raising `ValueError` if `name` is empty\n",
+  "checklist": [
+    "Version compares",
+    "Version is frozen",
+    "Playlist songs separate",
+    "Playlist validation"
+  ],
+  "starterCode": "from dataclasses import dataclass, field\n",
+  "hints": [
+    "`@dataclass(order=True, frozen=True)`",
+    "`songs: list[str] = field(default_factory=list)`",
+    "`def __post_init__(self): if not self.name: raise ValueError(\"name required\")`"
+  ],
+  "solutionCode": "from dataclasses import dataclass, field\n\n@dataclass(order=True, frozen=True)\nclass Version:\n    major: int\n    minor: int = 0\n    patch: int = 0\n\n@dataclass\nclass Playlist:\n    name: str\n    songs: list[str] = field(default_factory=list)\n\n    def __post_init__(self):\n        if not self.name:\n            raise ValueError(\"name required\")\n",
+  "validation": {
+    "testCode": "def test_version_order():\n    \"\"\"Version compares\"\"\"\n    assert Version(1, 2) < Version(1, 10) and max(Version(2), Version(1, 9, 9)) == Version(2, 0, 0)\n    assert sorted([Version(1, 0, 1), Version(0, 9)]) == [Version(0, 9), Version(1, 0, 1)]\n\ndef test_version_frozen():\n    \"\"\"Version is frozen\"\"\"\n    v = Version(1)\n    try:\n        v.major = 2\n    except Exception:\n        pass\n    else:\n        assert False, \"Version should be frozen.\"\n    assert hash(v) == hash(Version(1))\n\ndef test_playlist():\n    \"\"\"Playlist\"\"\"\n    a, b = Playlist(\"a\"), Playlist(\"b\")\n    a.songs.append(\"x\")\n    assert b.songs == []\n    try:\n        Playlist(\"\")\n    except ValueError:\n        pass\n    else:\n        assert False, \"An empty name should raise ValueError.\"\n"
+  },
+  "review": [
+    {
+      "id": "dataclass-fields-1",
+      "prompt": "How do you give a dataclass field a list default?",
+      "options": [
+        "items: list = []",
+        "items: list = field(default_factory=list)",
+        "items = list()",
+        "You can't"
+      ],
+      "answer": 1,
+      "explanation": "default_factory makes a new list each time."
+    },
+    {
+      "id": "dataclass-fields-2",
+      "prompt": "What does `frozen=True` do?",
+      "options": [
+        "Makes it faster",
+        "Makes instances read-only",
+        "Sorts the fields",
+        "Adds a repr"
+      ],
+      "answer": 1,
+      "explanation": "Assigning raises an error."
+    }
+  ]
+}

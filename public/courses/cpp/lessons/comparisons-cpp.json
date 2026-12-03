@@ -1,0 +1,54 @@
+{
+  "id": "comparisons-cpp",
+  "moduleId": "cpp-logic",
+  "order": 11,
+  "title": "Comparisons & bool",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# True or false\n\n```cpp\n5 > 3      // true\n5 == 5     // true  (== compares, = assigns!)\n5 != 3     // true\n\"a\" < \"b\"  // careful: compares pointers! Use std::string for text comparison.\n\nstd::string a = \"apple\", b = \"banana\";\na < b      // true: alphabetical\n```\n\n`std::cout << true;` prints `1`. Use `std::boolalpha` to print `true`/`false`:\n\n```cpp\nstd::cout << std::boolalpha << (3 > 2);   // true\n```\n\nComparing doubles with `==` is risky because of rounding: `0.1 + 0.2 == 0.3` is false! Compare with a tolerance instead.\n",
+  "taskDescription": "1. `bool canVote(int age)`: 18 or over\n2. `bool closeEnough(double a, double b)`: true if they differ by less than `0.000001` (use `std::abs`)\n3. `bool comesFirst(const std::string& a, const std::string& b)`: true if `a` comes before `b` alphabetically, **ignoring case**\n",
+  "checklist": [
+    "canVote",
+    "closeEnough",
+    "comesFirst ignores case"
+  ],
+  "starterCode": "#include <string>\n\nbool canVote(int age) {\n    return false;\n}\n\nbool closeEnough(double a, double b) {\n    return false;\n}\n\nbool comesFirst(const std::string& a, const std::string& b) {\n    return false;\n}\n",
+  "hints": [
+    "`return std::abs(a - b) < 1e-6;`",
+    "Lower-case copies of both strings, then compare with `<`."
+  ],
+  "solutionCode": "#include <cctype>\n#include <cmath>\n#include <string>\n\nbool canVote(int age) {\n    return age >= 18;\n}\n\nbool closeEnough(double a, double b) {\n    return std::abs(a - b) < 1e-6;\n}\n\nstd::string lower(std::string s) {\n    for (char& c : s) c = std::tolower(c);\n    return s;\n}\n\nbool comesFirst(const std::string& a, const std::string& b) {\n    return lower(a) < lower(b);\n}\n",
+  "validation": {
+    "testCode": "TEST(\"canVote\") { EQ(canVote(18), true); EQ(canVote(17), false); }\nTEST(\"closeEnough\") { EQ(closeEnough(0.1 + 0.2, 0.3), true); EQ(closeEnough(1, 1.1), false); }\nTEST(\"comesFirst\") { EQ(comesFirst(\"apple\", \"Banana\"), true); EQ(comesFirst(\"Zed\", \"adam\"), false); }\n"
+  },
+  "review": [
+    {
+      "id": "comparisons-cpp-1",
+      "prompt": "What does this print?",
+      "code": "std::cout << (7 > 3) << (2 == 3) << std::boolalpha << (1 < 2);",
+      "options": [
+        "10true",
+        "truefalsetrue",
+        "101",
+        "10 true"
+      ],
+      "answer": 0,
+      "explanation": "Without boolalpha bools print as 1/0.",
+      "checkOutput": true
+    },
+    {
+      "id": "comparisons-cpp-2",
+      "prompt": "What does this print?",
+      "code": "std::string a = \"cat\", b = \"car\";\nstd::cout << (a < b);",
+      "options": [
+        "0",
+        "1",
+        "true",
+        "false"
+      ],
+      "answer": 0,
+      "explanation": "'t' > 'r', so \"cat\" is not less than \"car\".",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "set-generator-comprehensions",
+  "moduleId": "comprehensions-deep",
+  "order": 72,
+  "title": "Set & Generator Expressions",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Braces and brackets\n\n```python\n{w.lower() for w in words}        # SET comprehension: unique values\n(x * x for x in nums)             # GENERATOR expression: lazy, one at a time\nsum(x * x for x in nums)          # brackets can be dropped inside a call\n```\n\nA generator expression doesn't build a list in memory, so it's perfect for big data you only go through once. But you can only loop over it **once**:\n\n```python\nsquares = (x * x for x in range(3))\nlist(squares)   # [0, 1, 4]\nlist(squares)   # []  (already used up)\n```\n",
+  "taskDescription": "1. `unique_lengths(words)` returns a set of word lengths (set comprehension)\n2. `sum_of_squares(n)` returns 1² + 2² + ... + n² using a generator expression inside `sum`\n3. `first_long(words, n)` returns the first word longer than `n` letters using `next()` on a generator expression, with `None` as the default\n",
+  "checklist": [
+    "unique_lengths",
+    "sum_of_squares",
+    "first_long uses next()"
+  ],
+  "starterCode": "def unique_lengths(words):\n    pass\n\ndef sum_of_squares(n):\n    pass\n\ndef first_long(words, n):\n    pass\n",
+  "hints": [
+    "`{len(w) for w in words}`",
+    "`sum(i * i for i in range(1, n + 1))`",
+    "`next((w for w in words if len(w) > n), None)`"
+  ],
+  "solutionCode": "def unique_lengths(words):\n    return {len(w) for w in words}\n\ndef sum_of_squares(n):\n    return sum(i * i for i in range(1, n + 1))\n\ndef first_long(words, n):\n    return next((w for w in words if len(w) > n), None)\n",
+  "validation": {
+    "testCode": "def test_unique_lengths():\n    \"\"\"unique_lengths\"\"\"\n    assert unique_lengths([\"a\", \"bb\", \"cc\", \"ddd\"]) == {1, 2, 3}\n\ndef test_squares():\n    \"\"\"sum_of_squares\"\"\"\n    assert sum_of_squares(3) == 14 and sum_of_squares(0) == 0 and \"[\" not in CODE.split(\"def sum_of_squares\")[1].split(\"def \")[0]\n\ndef test_first_long():\n    \"\"\"first_long\"\"\"\n    assert first_long([\"hi\", \"hello\", \"howdy\"], 3) == \"hello\" and first_long([\"a\"], 3) is None\n    assert \"next(\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "set-generator-comprehensions-1",
+      "prompt": "What does this print?",
+      "code": "g = (x for x in [1, 2])\nprint(sum(g), sum(g))",
+      "options": [
+        "3 3",
+        "3 0",
+        "0 3",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "A generator is used up after one pass.",
+      "checkOutput": true
+    },
+    {
+      "id": "set-generator-comprehensions-2",
+      "prompt": "What does this print?",
+      "code": "print({c for c in 'banana'} == {'a', 'b', 'n'})",
+      "options": [
+        "True",
+        "False",
+        "Error",
+        "None"
+      ],
+      "answer": 0,
+      "explanation": "Sets keep each value once.",
+      "checkOutput": true
+    }
+  ]
+}

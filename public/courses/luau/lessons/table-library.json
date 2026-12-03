@@ -1,0 +1,54 @@
+{
+  "id": "table-library",
+  "moduleId": "luau-arrays",
+  "order": 28,
+  "title": "The table Library",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Built-in table tools\n\n```lua\nlocal t = {5, 2, 9}\ntable.sort(t)                              --> {2, 5, 9}\ntable.sort(t, function(a, b) return a > b end)   -- a custom order: descending\ntable.concat({\"a\", \"b\", \"c\"}, \", \")        --> \"a, b, c\"\ntable.find({\"x\", \"y\"}, \"y\")                --> 2   (Luau; nil if missing)\ntable.clone(t)                             --> a shallow copy (Luau)\ntable.clear(t)                             --> empties the table (Luau)\ntable.freeze(t)                            --> makes it read-only (Luau)\ntable.create(3, 0)                         --> {0, 0, 0}   (Luau)\ntable.move(src, 1, 3, 1, dest)             -- copy a range\n```\n\n`table.sort` sorts **in place**, and isn't stable. Its comparator must return `true` when `a` should come **before** `b`.\n",
+  "taskDescription": "1. `sortByScore(players)` returns a **new** array (don't change the input) sorted by `score`, highest first. Ties go alphabetically by `name`.\n2. `podium(players)` returns `\"1. Ada, 2. Bo, 3. Cy\"` for the top three, using `table.concat`\n3. `hasItem(inventory, name)` uses `table.find`\n",
+  "checklist": [
+    "Sorted copy",
+    "Tie-break",
+    "podium",
+    "table.find"
+  ],
+  "starterCode": "local function sortByScore(players)\n\nend\n\nlocal function podium(players)\n\nend\n\nlocal function hasItem(inventory, name)\n\nend\n",
+  "hints": [
+    "`local copy = table.clone(players)` then `table.sort(copy, function(a, b) if a.score ~= b.score then return a.score > b.score end return a.name < b.name end)`"
+  ],
+  "solutionCode": "local function sortByScore(players)\n  local copy = table.clone(players)\n  table.sort(copy, function(a, b)\n    if a.score ~= b.score then return a.score > b.score end\n    return a.name < b.name\n  end)\n  return copy\nend\n\nlocal function podium(players)\n  local sorted = sortByScore(players)\n  local parts = {}\n  for i = 1, math.min(3, #sorted) do\n    table.insert(parts, `{i}. {sorted[i].name}`)\n  end\n  return table.concat(parts, \", \")\nend\n\nlocal function hasItem(inventory, name)\n  return table.find(inventory, name) ~= nil\nend\n",
+  "validation": {
+    "testCode": "local players = {{name = \"Cy\", score = 50}, {name = \"Ada\", score = 90}, {name = \"Bo\", score = 90}, {name = \"Di\", score = 20}}\ntest(\"sortByScore\", function() local s = sortByScore(players); local names = {}; for _, p in s do table.insert(names, p.name) end; eq(names, {\"Ada\", \"Bo\", \"Cy\", \"Di\"}); eq(players[1].name, \"Cy\", \"Original order\") end)\ntest(\"podium\", function() eq(podium(players), \"1. Ada, 2. Bo, 3. Cy\") end)\ntest(\"hasItem\", function() eq(hasItem({\"sword\", \"shield\"}, \"shield\"), true); eq(hasItem({}, \"x\"), false); expect(string.find(SOURCE, \"table.find\", 1, true), \"Use table.find.\") end)\n"
+  },
+  "review": [
+    {
+      "id": "table-library-1",
+      "prompt": "What does this print?",
+      "code": "local t = {3, 1, 2}\ntable.sort(t, function(a, b) return a > b end)\nprint(table.concat(t, \"\"))",
+      "options": [
+        "321",
+        "123",
+        "312",
+        "132"
+      ],
+      "answer": 0,
+      "explanation": "The comparator puts bigger numbers first.",
+      "checkOutput": true
+    },
+    {
+      "id": "table-library-2",
+      "prompt": "What does this print?",
+      "code": "print(table.find({\"a\", \"b\", \"c\"}, \"c\"), table.find({\"a\"}, \"z\"))",
+      "options": [
+        "3\tnil",
+        "2\tnil",
+        "3\t0",
+        "3\t-1"
+      ],
+      "answer": 0,
+      "explanation": "find returns the index, or nil.",
+      "checkOutput": true
+    }
+  ]
+}

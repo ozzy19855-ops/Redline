@@ -1,0 +1,53 @@
+{
+  "id": "js-csv",
+  "moduleId": "js-data",
+  "order": 137,
+  "title": "Parsing CSV Data",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Text into records\n\nCSV is the most common data format around. A simple parser: split into lines, use the first line as headers, then build an object per row:\n\n```js\nconst [header, ...rows] = text.trim().split(\"\\n\");\nconst keys = header.split(\",\");\nconst records = rows.map((row) => {\n  const values = row.split(\",\");\n  return Object.fromEntries(keys.map((k, i) => [k, values[i]]));\n});\n```\n\nReal CSV can have commas inside quotes (`\"Smith, Ada\"`), so a proper parser has to walk character by character.\n",
+  "taskDescription": "1. `parseCsv(text)` returns an array of objects using the header line, trimming values and skipping blank lines\n2. `parseCsvLine(line)` splits one line on commas but respects double quotes: `a,\"b,c\",d` gives `[\"a\", \"b,c\", \"d\"]`, and `\"\"` inside quotes means a literal quote\n3. `toCsv(records)` turns objects back into CSV text (headers from the first object's keys), quoting any value that contains a comma or quote\n",
+  "checklist": [
+    "parseCsv",
+    "Quoted fields",
+    "Escaped quotes",
+    "toCsv"
+  ],
+  "starterCode": "function parseCsv(text) {\n\n}\n",
+  "hints": [
+    "parseCsvLine: walk characters with an `inQuotes` flag; a `\"` toggles it unless the next char is also `\"`",
+    "toCsv: `const q = (v) => /[\",]/.test(String(v)) ? `\"${String(v).replaceAll('\"', '\"\"')}\"` : String(v);`"
+  ],
+  "solutionCode": "function parseCsvLine(line) {\n  const out = [];\n  let field = \"\", inQuotes = false;\n  for (let i = 0; i < line.length; i++) {\n    const ch = line[i];\n    if (inQuotes) {\n      if (ch === '\"' && line[i + 1] === '\"') {\n        field += '\"';\n        i++;\n      } else if (ch === '\"') {\n        inQuotes = false;\n      } else {\n        field += ch;\n      }\n    } else if (ch === '\"') {\n      inQuotes = true;\n    } else if (ch === \",\") {\n      out.push(field);\n      field = \"\";\n    } else {\n      field += ch;\n    }\n  }\n  out.push(field);\n  return out;\n}\n\nfunction parseCsv(text) {\n  const [header, ...rows] = text.split(\"\\n\").filter((l) => l.trim());\n  const keys = parseCsvLine(header).map((k) => k.trim());\n  return rows.map((row) => {\n    const values = parseCsvLine(row);\n    return Object.fromEntries(keys.map((k, i) => [k, (values[i] ?? \"\").trim()]));\n  });\n}\n\nfunction toCsv(records) {\n  if (!records.length) return \"\";\n  const keys = Object.keys(records[0]);\n  const q = (v) => (/[\",]/.test(String(v)) ? `\"${String(v).replaceAll('\"', '\"\"')}\"` : String(v));\n  return [keys.join(\",\"), ...records.map((r) => keys.map((k) => q(r[k])).join(\",\"))].join(\"\\n\");\n}\n",
+  "validation": {
+    "testCode": "test(\"parseCsv\", () => eq(parseCsv(\"name, age\\nAda, 36\\n\\nBo,20\\n\"), [{ name: \"Ada\", age: \"36\" }, { name: \"Bo\", age: \"20\" }]));\ntest(\"Quoted fields\", () => { eq(parseCsvLine('a,\"b,c\",d'), [\"a\", \"b,c\", \"d\"]); eq(parseCsvLine(\",,\"), [\"\", \"\", \"\"]); });\ntest(\"Escaped quotes\", () => eq(parseCsvLine('\"say \"\"hi\"\"\",x'), ['say \"hi\"', \"x\"]));\ntest(\"toCsv\", () => {\n  eq(toCsv([{ name: \"Smith, Ada\", note: 'a \"b\"' }, { name: \"Bo\", note: \"ok\" }]), 'name,note\\n\"Smith, Ada\",\"a \"\"b\"\"\"\\nBo,ok');\n  const back = toCsv([{ a: \"x,y\" }]).split(\"\\n\")[1];\n  eq(parseCsvLine(back), [\"x,y\"]);\n});\n"
+  },
+  "review": [
+    {
+      "id": "js-csv-1",
+      "prompt": "What does this print?",
+      "code": "const [h, ...rest] = \"a\\nb\\nc\".split(\"\\n\");\nconsole.log(rest.length);",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "0"
+      ],
+      "answer": 0,
+      "explanation": "First line goes to h.",
+      "checkOutput": true
+    },
+    {
+      "id": "js-csv-2",
+      "prompt": "Why can't you just split CSV on commas?",
+      "options": [
+        "You can",
+        "Values in quotes may contain commas",
+        "Commas are rare",
+        "split is slow"
+      ],
+      "answer": 1,
+      "explanation": "Quotes protect commas."
+    }
+  ]
+}

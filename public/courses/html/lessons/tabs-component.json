@@ -1,0 +1,50 @@
+{
+  "id": "tabs-component",
+  "moduleId": "web-components",
+  "order": 71,
+  "title": "Building Tabs",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# An accessible tabs widget\n\n```html\n<div role=\"tablist\" aria-label=\"Settings\">\n  <button role=\"tab\" id=\"tab-a\" aria-selected=\"true\" aria-controls=\"panel-a\">General</button>\n  <button role=\"tab\" id=\"tab-b\" aria-selected=\"false\" aria-controls=\"panel-b\" tabindex=\"-1\">Privacy</button>\n</div>\n<div role=\"tabpanel\" id=\"panel-a\" aria-labelledby=\"tab-a\">...</div>\n<div role=\"tabpanel\" id=\"panel-b\" aria-labelledby=\"tab-b\" hidden>...</div>\n```\n\nBehaviour:\n\n- Clicking a tab selects it, shows its panel and hides the others.\n- Only the selected tab has `tabindex=\"0\"`. The rest have `-1`, so Tab jumps straight into the panel.\n- **Arrow keys** move between the tabs.\n",
+  "taskDescription": "Make the tabs work, with **one** `select(tab)` function:\n\n1. Clicking a tab sets `aria-selected=\"true\"` on it and `\"false\"` on the others, shows its panel (the one its `aria-controls` names) and hides the rest\n2. The selected tab has `tabindex=\"0\"`, and the others `-1`\n3. `ArrowRight` / `ArrowLeft` on a tab selects **and focuses** the next / previous tab, wrapping around\n",
+  "checklist": [
+    "Click selects",
+    "Panels shown and hidden",
+    "Roving tabindex",
+    "Arrow keys"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Tabs</title>\n  </head>\n  <body>\n    <div role=\"tablist\" aria-label=\"Settings\">\n      <button role=\"tab\" id=\"tab-1\" aria-selected=\"true\" aria-controls=\"panel-1\">General</button>\n      <button role=\"tab\" id=\"tab-2\" aria-selected=\"false\" aria-controls=\"panel-2\" tabindex=\"-1\">Privacy</button>\n      <button role=\"tab\" id=\"tab-3\" aria-selected=\"false\" aria-controls=\"panel-3\" tabindex=\"-1\">Billing</button>\n    </div>\n    <div role=\"tabpanel\" id=\"panel-1\" aria-labelledby=\"tab-1\">General settings</div>\n    <div role=\"tabpanel\" id=\"panel-2\" aria-labelledby=\"tab-2\" hidden>Privacy settings</div>\n    <div role=\"tabpanel\" id=\"panel-3\" aria-labelledby=\"tab-3\" hidden>Billing settings</div>\n    <script>\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "`function select(tab) { for (const t of tabs) { const on = t === tab; t.setAttribute(\"aria-selected\", on); t.tabIndex = on ? 0 : -1; document.getElementById(t.getAttribute(\"aria-controls\")).hidden = !on; } }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Tabs</title>\n  </head>\n  <body>\n    <div role=\"tablist\" aria-label=\"Settings\">\n      <button role=\"tab\" id=\"tab-1\" aria-selected=\"true\" aria-controls=\"panel-1\">General</button>\n      <button role=\"tab\" id=\"tab-2\" aria-selected=\"false\" aria-controls=\"panel-2\" tabindex=\"-1\">Privacy</button>\n      <button role=\"tab\" id=\"tab-3\" aria-selected=\"false\" aria-controls=\"panel-3\" tabindex=\"-1\">Billing</button>\n    </div>\n    <div role=\"tabpanel\" id=\"panel-1\" aria-labelledby=\"tab-1\">General settings</div>\n    <div role=\"tabpanel\" id=\"panel-2\" aria-labelledby=\"tab-2\" hidden>Privacy settings</div>\n    <div role=\"tabpanel\" id=\"panel-3\" aria-labelledby=\"tab-3\" hidden>Billing settings</div>\n    <script>\n      const tabs = [...document.querySelectorAll('[role=\"tab\"]')];\n\n      function select(tab) {\n        for (const t of tabs) {\n          const on = t === tab;\n          t.setAttribute(\"aria-selected\", String(on));\n          t.tabIndex = on ? 0 : -1;\n          document.getElementById(t.getAttribute(\"aria-controls\")).hidden = !on;\n        }\n      }\n\n      tabs.forEach((tab, i) => {\n        tab.addEventListener(\"click\", () => select(tab));\n        tab.addEventListener(\"keydown\", (event) => {\n          const step = event.key === \"ArrowRight\" ? 1 : event.key === \"ArrowLeft\" ? -1 : 0;\n          if (!step) return;\n          const next = tabs[(i + step + tabs.length) % tabs.length];\n          select(next);\n          next.focus();\n        });\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "const state = () => $$(\"[role=tab]\").map((t) => `${t.getAttribute(\"aria-selected\")}/${t.tabIndex}/${$(\"#\" + t.getAttribute(\"aria-controls\")).hidden ? \"h\" : \"v\"}`);\ntest(\"Click\", () => { click(\"#tab-2\"); eq(state(), [\"false/-1/h\", \"true/0/v\", \"false/-1/h\"]); });\ntest(\"Arrow right wraps\", () => { key(\"#tab-2\", \"ArrowRight\"); eq(state()[2], \"true/0/v\"); eq(document.activeElement.id, \"tab-3\"); key(\"#tab-3\", \"ArrowRight\"); eq(state()[0], \"true/0/v\"); eq(document.activeElement.id, \"tab-1\"); });\ntest(\"Arrow left wraps\", () => { click(\"#tab-1\"); key(\"#tab-1\", \"ArrowLeft\"); eq(state(), [\"false/-1/h\", \"false/-1/h\", \"true/0/v\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "tabs-component-1",
+      "prompt": "In accessible tabs, why do unselected tabs have tabindex=\"-1\"?",
+      "options": [
+        "To hide them",
+        "So Tab moves into the panel; arrow keys move between tabs",
+        "Browsers require it",
+        "To disable them"
+      ],
+      "answer": 1,
+      "explanation": "This is the \"roving tabindex\" pattern."
+    },
+    {
+      "id": "tabs-component-2",
+      "prompt": "Which attribute says which tab is chosen?",
+      "options": [
+        "aria-checked",
+        "aria-selected",
+        "aria-current",
+        "selected"
+      ],
+      "answer": 1,
+      "explanation": "Tabs use aria-selected."
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "id": "binary-guess",
+  "moduleId": "block-algorithms",
+  "order": 63,
+  "title": "Binary Search: The Guessing Robot",
+  "xpReward": 40,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Halving every time\n\nThink of a number from 1 to 100. A smart guesser always picks the **middle** of what's left:\n\n```\nset [low] to (1)\nset [high] to (100)\nrepeat until <(done) = (1)>\n  set [guess] to (floor (((low) + (high)) / (2)))\n  change [guesses] by (1)\n  ask (join [Is it ] (guess)) and wait\n  if <(answer) = [yes]> then set [done] to (1)\n  if <(answer) = [higher]> then set [low] to ((guess) + (1))\n  if <(answer) = [lower]> then set [high] to ((guess) - (1))\nend\n```\n\nEach answer halves the possibilities, so it never needs more than **7** guesses for 1–100. That's binary search, the same idea finds a word in a dictionary.\n",
+  "taskDescription": "Build the guessing robot. It asks `Is it 50` (using `join`), the player answers `higher`, `lower` or `yes`, and when it's right it says `Got it in 3 guesses!` (with the real count) for 2 seconds.\n\nVariables: `low`, `high`, `guess`, `guesses`, `done`.\n",
+  "checklist": [
+    "Guess the middle",
+    "Update low and high",
+    "Count the guesses",
+    "Announce the result"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Use floor from the `( ) of ( )` maths block.",
+    "Put `join [Is it ] (guess)` into the ask block.",
+    "Three separate if blocks: yes, higher, lower."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-low\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-high\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-guesses\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-done\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"control_repeat_until\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-done\"}}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-guess\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_mathop\", \"fields\": {\"OPERATOR\": \"floor\"}, \"inputs\": {\"NUM\": {\"block\": {\"type\": \"operator_divide\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"operator_add\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-low\"}}}}, \"NUM2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-high\"}}}}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-guesses\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Is it \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-guess\"}}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"sensing_answer\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"yes\"}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-done\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"sensing_answer\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"higher\"}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-low\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_add\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-guess\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_equals\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"sensing_answer\"}}, \"OPERAND2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"lower\"}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-high\"}}, \"inputs\": {\"VALUE\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-guess\"}}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}}}}}}}}}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Got it in \"}}}, \"STRING2\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-guesses\"}}}}}}}, \"STRING2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \" guesses!\"}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}, \"variables\": [{\"name\": \"low\", \"id\": \"var-low\", \"type\": \"\"}, {\"name\": \"high\", \"id\": \"var-high\", \"type\": \"\"}, {\"name\": \"guess\", \"id\": \"var-guess\", \"type\": \"\"}, {\"name\": \"guesses\", \"id\": \"var-guesses\", \"type\": \"\"}, {\"name\": \"done\", \"id\": \"var-done\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "const r37 = run({ answers: [\"lower\", \"higher\", \"yes\"] });\ntest(\"Guesses the middle\", () => assert(r37.asked.includes(\"Is it 50\") && r37.asked.includes(\"Is it 25\") && r37.asked.includes(\"Is it 37\"), `Asked: ${r37.asked.join(\", \")}`));\ntest(\"Announces the count\", () => assert(r37.said.includes(\"Got it in 3 guesses!\"), `Said: ${r37.said.join(\", \")}`));\ntest(\"Finds 100 in 7\", () => assert(run({ answers: [\"higher\", \"higher\", \"higher\", \"higher\", \"higher\", \"higher\", \"yes\"] }).said.includes(\"Got it in 7 guesses!\"), \"100 should take 7 guesses: 50, 75, 88, 94, 97, 99, 100.\"));\n",
+    "stdin": [
+      "lower",
+      "higher",
+      "yes"
+    ]
+  },
+  "review": [
+    {
+      "id": "binary-guess-1",
+      "prompt": "How many guesses does binary search need at most for 1–1000?",
+      "options": [
+        "10",
+        "100",
+        "500",
+        "1000"
+      ],
+      "answer": 0,
+      "explanation": "2¹⁰ = 1024, so about 10 halvings."
+    }
+  ]
+}

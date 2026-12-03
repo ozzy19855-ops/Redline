@@ -1,0 +1,53 @@
+{
+  "id": "iterator-performance",
+  "moduleId": "rust-iterators",
+  "order": 60,
+  "title": "Iterators vs Loops",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Zero-cost abstractions\n\nIterator chains compile to code as fast as hand-written loops, often faster, because bounds checks can be removed. So choose whichever reads better.\n\nSome idioms worth knowing:\n\n```rust\nv.iter().copied()                 // &i32 -> i32\nv.chunks(3)                        // non-overlapping groups\nv.windows(2).all(|w| w[0] <= w[1]) // is it sorted?\n(0..n).flat_map(|i| (0..n).map(move |j| (i, j)))   // all pairs\niter.by_ref().take(3)              // take some, keep the rest\nstd::iter::successors(Some(1), |&x| (x < 100).then(|| x * 2))\nstd::iter::repeat(\"ab\").take(3).collect::<String>()\n```\n",
+  "taskDescription": "1. `fn is_sorted_asc(v: &[i32]) -> bool` with `windows`\n2. `fn pairs_summing_to(v: &[i32], target: i32) -> Vec<(i32, i32)>`: every pair `(v[i], v[j])` with `i < j`, using `flat_map` over indexes\n3. `fn powers_of_two_below(limit: u64) -> Vec<u64>` with `std::iter::successors`\n4. `fn first_n_then_sum(v: &[i32], n: usize) -> (Vec<i32>, i32)`: the first n values, then the sum of the rest, from one iterator using `by_ref`\n",
+  "checklist": [
+    "is_sorted_asc",
+    "pairs_summing_to",
+    "powers_of_two_below",
+    "first_n_then_sum"
+  ],
+  "starterCode": "fn is_sorted_asc(v: &[i32]) -> bool {\n    todo!()\n}\n\nfn pairs_summing_to(v: &[i32], target: i32) -> Vec<(i32, i32)> {\n    todo!()\n}\n\nfn powers_of_two_below(limit: u64) -> Vec<u64> {\n    todo!()\n}\n\nfn first_n_then_sum(v: &[i32], n: usize) -> (Vec<i32>, i32) {\n    todo!()\n}\n",
+  "hints": [
+    "pairs: `(0..v.len()).flat_map(|i| (i + 1..v.len()).map(move |j| (i, j))).filter(...).map(|(i, j)| (v[i], v[j])).collect()`",
+    "successors: `std::iter::successors(Some(1u64), |&x| x.checked_mul(2)).take_while(|&x| x < limit).collect()`"
+  ],
+  "solutionCode": "fn is_sorted_asc(v: &[i32]) -> bool {\n    v.windows(2).all(|w| w[0] <= w[1])\n}\n\nfn pairs_summing_to(v: &[i32], target: i32) -> Vec<(i32, i32)> {\n    (0..v.len())\n        .flat_map(|i| (i + 1..v.len()).map(move |j| (i, j)))\n        .filter(|&(i, j)| v[i] + v[j] == target)\n        .map(|(i, j)| (v[i], v[j]))\n        .collect()\n}\n\nfn powers_of_two_below(limit: u64) -> Vec<u64> {\n    std::iter::successors(Some(1u64), |&x| x.checked_mul(2)).take_while(|&x| x < limit).collect()\n}\n\nfn first_n_then_sum(v: &[i32], n: usize) -> (Vec<i32>, i32) {\n    let mut it = v.iter().copied();\n    let first: Vec<i32> = it.by_ref().take(n).collect();\n    let rest: i32 = it.sum();\n    (first, rest)\n}\n",
+  "validation": {
+    "testCode": "check!(\"is_sorted_asc\", { eq!(is_sorted_asc(&[1, 2, 2, 5]), true); eq!(is_sorted_asc(&[3, 1]), false); eq!(is_sorted_asc(&[]), true); });\ncheck!(\"pairs_summing_to\", { eq!(pairs_summing_to(&[1, 4, 3, 2, 5], 6), vec![(1, 5), (4, 2)]); });\ncheck!(\"powers_of_two_below\", { eq!(powers_of_two_below(20), vec![1, 2, 4, 8, 16]); eq!(powers_of_two_below(u64::MAX).len(), 64); });\ncheck!(\"first_n_then_sum\", { eq!(first_n_then_sum(&[1, 2, 3, 4, 5], 2), (vec![1, 2], 12)); expect!(has!(\"by_ref\"), \"Use by_ref.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "iterator-performance-1",
+      "prompt": "Are iterator chains slower than for loops in Rust?",
+      "options": [
+        "Yes, much slower",
+        "No, they compile to equally fast code",
+        "Only in debug",
+        "Only for strings"
+      ],
+      "answer": 1,
+      "explanation": "Zero-cost abstractions."
+    },
+    {
+      "id": "iterator-performance-2",
+      "prompt": "What does this print?",
+      "code": "let s: String = std::iter::repeat(\"ab\").take(3).collect();\nprintln!(\"{s}\");",
+      "options": [
+        "ababab",
+        "ab",
+        "aaabbb",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "repeat yields \"ab\" forever; take(3) stops it.",
+      "checkOutput": true
+    }
+  ]
+}

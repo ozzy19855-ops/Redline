@@ -1,0 +1,55 @@
+{
+  "id": "arrays-luau",
+  "moduleId": "luau-arrays",
+  "order": 26,
+  "title": "Arrays",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Lists in Luau\n\nAn **array** is a table with numbered keys, **starting at 1**:\n\n```lua\nlocal fruits = {\"apple\", \"banana\", \"cherry\"}\nprint(fruits[1])          --> apple   (not fruits[0]!)\nprint(#fruits)            --> 3\nfruits[2] = \"kiwi\"\n\ntable.insert(fruits, \"date\")        -- add at the end\ntable.insert(fruits, 1, \"fig\")      -- insert at position 1\nlocal last = table.remove(fruits)   -- remove and return the last item\ntable.remove(fruits, 1)             -- remove the first item\n```\n\nAvoid **holes** (nil in the middle of an array): `#` and `ipairs` stop or misbehave at the first `nil`.\n",
+  "taskDescription": "Write `managePlaylist(songs)`, which changes `songs` in place and returns the removed song:\n\n1. Insert `\"Intro\"` at the start\n2. Add `\"Outro\"` at the end\n3. Remove the song **just before** the Outro you added\n4. Replace position 2 with `\"Remix\"`\n\nFor `{\"A\", \"B\", \"C\"}`, the result is `{\"Intro\", \"Remix\", \"B\", \"Outro\"}`, and `\"C\"` is returned.\n",
+  "checklist": [
+    "Insert at the start",
+    "Insert at the end",
+    "Remove the right song",
+    "Replace position 2"
+  ],
+  "starterCode": "local function managePlaylist(songs)\n\nend\n",
+  "hints": [
+    "`table.insert(songs, 1, \"Intro\")`",
+    "`local removed = table.remove(songs, #songs - 1)`"
+  ],
+  "solutionCode": "local function managePlaylist(songs)\n  table.insert(songs, 1, \"Intro\")\n  table.insert(songs, \"Outro\")\n  local removed = table.remove(songs, #songs - 1)\n  songs[2] = \"Remix\"\n  return removed\nend\n",
+  "validation": {
+    "testCode": "test(\"Example\", function() local s = {\"A\", \"B\", \"C\"}; eq(managePlaylist(s), \"C\"); eq(s, {\"Intro\", \"Remix\", \"B\", \"Outro\"}) end)\ntest(\"Longer\", function() local s = {\"1\", \"2\", \"3\", \"4\"}; eq(managePlaylist(s), \"4\"); eq(s, {\"Intro\", \"Remix\", \"2\", \"3\", \"Outro\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "arrays-luau-1",
+      "prompt": "What does this print?",
+      "code": "local t = {\"a\", \"b\", \"c\"}\nprint(t[1], t[0], #t)",
+      "options": [
+        "a\tnil\t3",
+        "b\ta\t3",
+        "a\tnil\t2",
+        "nil\ta\t3"
+      ],
+      "answer": 0,
+      "explanation": "Arrays start at 1; t[0] is nil.",
+      "checkOutput": true
+    },
+    {
+      "id": "arrays-luau-2",
+      "prompt": "What does this print?",
+      "code": "local t = {10, 20, 30}\nlocal x = table.remove(t, 1)\nprint(x, t[1], #t)",
+      "options": [
+        "10\t20\t2",
+        "10\t10\t3",
+        "30\t10\t2",
+        "10\tnil\t2"
+      ],
+      "answer": 0,
+      "explanation": "remove shifts everything down.",
+      "checkOutput": true
+    }
+  ]
+}

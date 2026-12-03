@@ -1,0 +1,58 @@
+{
+  "id": "type-conversion",
+  "moduleId": "js-types",
+  "order": 8,
+  "title": "Converting Types & prompt()",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Text to numbers and back\n\n`prompt()` asks the user a question and always returns a **string**, or `null` if there's no answer.\n\n```js\nconst answer = prompt(\"How old are you?\");   // \"15\", a string!\n```\n\nConvert before doing maths:\n\n```js\nNumber(\"42\");         // 42\nNumber(\"4.5kg\");      // NaN  (\"Not a Number\")\nparseInt(\"42px\");     // 42   reads digits until it hits something else\nparseFloat(\"4.5kg\");  // 4.5\nString(99);           // \"99\"\nNumber.isNaN(Number(\"abc\"));   // true\n```\n\nWatch out for **automatic conversion**:\n\n```js\n\"5\" + 1;    // \"51\"  + with a string joins text\n\"5\" * 2;    // 10    other maths operators convert to numbers\n\"5\" - 1;    // 4\n```\n",
+  "taskDescription": "Ask for two numbers with `prompt`, then print their sum like this:\n\n```\n7 + 5 = 12\n```\n\nThe starter has a bug: it prints `7 + 5 = 75`. Fix it by converting the answers to numbers.\n",
+  "checklist": [
+    "Read two answers",
+    "Convert to numbers",
+    "Print the sum"
+  ],
+  "starterCode": "const a = prompt(\"First number?\");\nconst b = prompt(\"Second number?\");\nconsole.log(`${a} + ${b} = ${a + b}`);\n",
+  "hints": [
+    "Wrap each prompt in `Number(...)`."
+  ],
+  "solutionCode": "const a = Number(prompt(\"First number?\"));\nconst b = Number(prompt(\"Second number?\"));\nconsole.log(`${a} + ${b} = ${a + b}`);\n",
+  "validation": {
+    "testCode": "test(\"Works for other numbers\", async () => assert((await run([\"10\", \"2.5\"])).includes(\"10 + 2.5 = 12.5\"), \"Try it with 10 and 2.5.\"));\n",
+    "expectedStdout": "7 + 5 = 12\n",
+    "stdin": [
+      "7",
+      "5"
+    ]
+  },
+  "review": [
+    {
+      "id": "type-conversion-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"5\" + 1, \"5\" * 2);",
+      "options": [
+        "51 10",
+        "6 10",
+        "51 52",
+        "6 52"
+      ],
+      "answer": 0,
+      "explanation": "+ with a string joins text; * converts to numbers.",
+      "checkOutput": true
+    },
+    {
+      "id": "type-conversion-2",
+      "prompt": "What does this print?",
+      "code": "console.log(parseInt(\"12abc\"), Number(\"12abc\"));",
+      "options": [
+        "12 NaN",
+        "12 12",
+        "NaN NaN",
+        "12abc NaN"
+      ],
+      "answer": 0,
+      "explanation": "parseInt stops at the first non-digit; Number needs the whole string to be numeric.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "id": "generic-classes",
+  "moduleId": "ts-generics",
+  "order": 44,
+  "title": "Generic Classes",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Classes with type parameters\n\n```ts\nclass Stack<T> {\n  private items: T[] = [];\n  push(item: T): void { this.items.push(item); }\n  pop(): T | undefined { return this.items.pop(); }\n  get size(): number { return this.items.length; }\n}\n\nconst s = new Stack<number>();\ns.push(1);\ns.push(\"2\");   // error\n```\n\nThe type parameter can often be inferred from the constructor: `new Box(\"hi\")` is a `Box<string>`.\n",
+  "taskDescription": "Write `class Queue<T>`:\n\n- `enqueue(item: T): void`\n- `dequeue(): T | undefined` takes from the front\n- `peek(): T | undefined`\n- `get length(): number`\n- `drain(): T[]` returns all items (front first) and empties the queue\n",
+  "checklist": [
+    "enqueue / dequeue",
+    "peek",
+    "length",
+    "drain"
+  ],
+  "starterCode": "class Queue<T> {\n\n}\n",
+  "hints": [
+    "Store items in a `private items: T[] = [];`",
+    "`dequeue` uses `shift()`."
+  ],
+  "solutionCode": "class Queue<T> {\n  private items: T[] = [];\n\n  enqueue(item: T): void {\n    this.items.push(item);\n  }\n\n  dequeue(): T | undefined {\n    return this.items.shift();\n  }\n\n  peek(): T | undefined {\n    return this.items[0];\n  }\n\n  get length(): number {\n    return this.items.length;\n  }\n\n  drain(): T[] {\n    const all = this.items;\n    this.items = [];\n    return all;\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"FIFO\", () => { const q = new Queue(); q.enqueue(1); q.enqueue(2); eq(q.peek(), 1); eq(q.dequeue(), 1); eq(q.length, 1); eq(q.dequeue(), 2); eq(q.dequeue(), undefined); });\ntest(\"drain\", () => { const q = new Queue(); q.enqueue(\"a\"); q.enqueue(\"b\"); eq(q.drain(), [\"a\", \"b\"]); eq(q.length, 0); });\nrejects(`new Queue<number>().enqueue(\"x\");`, \"A Queue<number> only takes numbers\");\naccepts(`const __s: string | undefined = new Queue<string>().peek();`, \"peek returns T | undefined\");\n"
+  },
+  "review": [
+    {
+      "id": "generic-classes-1",
+      "prompt": "How do you create a Stack of strings?",
+      "options": [
+        "new Stack(string)",
+        "new Stack<string>()",
+        "Stack<string>.new()",
+        "new Stack[string]"
+      ],
+      "answer": 1,
+      "explanation": "Type arguments go in angle brackets."
+    },
+    {
+      "id": "generic-classes-2",
+      "prompt": "Can a static method use the class's T?",
+      "options": [
+        "Yes",
+        "No, T belongs to instances",
+        "Only if public",
+        "Only in abstract classes"
+      ],
+      "answer": 1,
+      "explanation": "Static members don't have an instance's type arguments."
+    }
+  ]
+}

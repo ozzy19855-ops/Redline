@@ -1,0 +1,53 @@
+{
+  "id": "string-functions",
+  "moduleId": "sql-expressions",
+  "order": 13,
+  "title": "Text Functions",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Working with text\n\n```sql\nSELECT UPPER('hi'), LOWER('HI');          -- 'HI', 'hi'\nSELECT LENGTH('hello');                   -- 5\nSELECT SUBSTR('Database', 1, 4);          -- 'Data'  (start at 1, take 4)\nSELECT TRIM('  hi  ');                    -- 'hi'\nSELECT REPLACE('a-b-c', '-', '/');        -- 'a/b/c'\nSELECT INSTR('hello', 'l');               -- 3 (position of first match, 0 if none)\n```\n\nThese can be used in `SELECT`, `WHERE` and `ORDER BY`.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `customers` | id, name, email, city, joined |\n| `products` | id, name, category, price, stock |\n| `orders` | id, customer_id, ordered, status |\n| `order_items` | order_id, product_id, qty, unit_price |\n",
+  "taskDescription": "One query over `customers`, ordered by `id`, returning:\n\n- `initials`: the first letter of the first name and first letter of the surname, e.g. `AL` for Ada Lovelace (the surname starts after the first space)\n- `first_name`: everything before the first space\n- `name_length`: the length of the full name\n- `domain`: the part of the email after `@`, or NULL when there's no email\n",
+  "checklist": [
+    "initials",
+    "first_name",
+    "name_length",
+    "domain"
+  ],
+  "starterCode": "SELECT name\nFROM customers\nORDER BY id;\n",
+  "hints": [
+    "`INSTR(name, ' ')` finds the space.",
+    "`SUBSTR(name, 1, INSTR(name, ' ') - 1)` is the first name.",
+    "`SUBSTR(email, INSTR(email, '@') + 1)` is the domain. Functions given NULL return NULL."
+  ],
+  "solutionCode": "SELECT SUBSTR(name, 1, 1) || SUBSTR(name, INSTR(name, ' ') + 1, 1) AS initials,\n       SUBSTR(name, 1, INSTR(name, ' ') - 1) AS first_name,\n       LENGTH(name) AS name_length,\n       SUBSTR(email, INSTR(email, '@') + 1) AS domain\nFROM customers\nORDER BY id;\n",
+  "validation": {
+    "testCode": "test(\"Customer text\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"initials\",\"first_name\",\"name_length\",\"domain\"], \"Column names\"); eq(s.rows, [[\"AL\",\"Ada\",12,\"example.com\"],[\"LT\",\"Linus\",14,\"example.com\"],[\"GH\",\"Grace\",12,\"example.com\"],[\"AT\",\"Alan\",11,null],[\"MH\",\"Margaret\",17,\"example.com\"],[\"TB\",\"Tim\",15,\"example.com\"],[\"KJ\",\"Katherine\",17,\"example.com\"],[\"DR\",\"Dennis\",14,null]]); });\n",
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT, joined TEXT);\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT, price REAL, stock INTEGER);\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered TEXT, status TEXT);\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), qty INTEGER, unit_price REAL);\nINSERT INTO customers VALUES\n (1,'Ada Lovelace','ada@example.com','London','2023-01-14'),\n (2,'Linus Torvalds','linus@example.com','Helsinki','2023-02-03'),\n (3,'Grace Hopper','grace@example.com','New York','2023-03-22'),\n (4,'Alan Turing',NULL,'London','2023-05-09'),\n (5,'Margaret Hamilton','margaret@example.com','Boston','2023-06-30'),\n (6,'Tim Berners-Lee','tim@example.com','London','2023-09-12'),\n (7,'Katherine Johnson','kj@example.com',NULL,'2024-01-08'),\n (8,'Dennis Ritchie',NULL,'New York','2024-02-19');\nINSERT INTO products VALUES\n (1,'Mechanical Keyboard','Hardware',89.99,14),\n (2,'Wireless Mouse','Hardware',24.5,40),\n (3,'4K Monitor','Hardware',329,6),\n (4,'USB-C Hub','Hardware',39.99,0),\n (5,'Code Editor Pro','Software',59,NULL),\n (6,'Cloud Backup (1 yr)','Software',35,NULL),\n (7,'Sticker Pack','Merch',4.5,250),\n (8,'Hoodie','Merch',42,18),\n (9,'Desk Lamp','Office',27.25,9),\n (10,'Notebook','Office',6.75,120),\n (11,'Webcam','Hardware',64,3),\n (12,'Mouse Mat','Office',9.99,55);\nINSERT INTO orders VALUES\n (1,1,'2024-01-05','delivered'),\n (2,2,'2024-01-17','delivered'),\n (3,1,'2024-02-02','delivered'),\n (4,3,'2024-02-14','delivered'),\n (5,5,'2024-03-01','cancelled'),\n (6,4,'2024-03-09','delivered'),\n (7,3,'2024-03-28','shipped'),\n (8,6,'2024-04-03','shipped'),\n (9,1,'2024-04-11','pending'),\n (10,2,'2024-04-20','pending');\nINSERT INTO order_items VALUES\n (1,1,1,89.99),(1,7,3,4.5),\n (2,3,1,329),(2,2,1,24.5),\n (3,10,4,6.75),\n (4,5,1,59),(4,6,1,35),(4,7,2,4.5),\n (5,8,1,42),\n (6,2,2,24.5),(6,9,1,27.25),\n (7,1,1,89.99),(7,4,1,39.99),\n (8,8,2,42),(8,7,5,4.5),\n (9,3,1,329),\n (10,5,1,59),(10,10,2,6.75);\n"
+  },
+  "review": [
+    {
+      "id": "string-functions-1",
+      "prompt": "Where does SUBSTR start counting?",
+      "options": [
+        "0",
+        "1",
+        "-1",
+        "It depends"
+      ],
+      "answer": 1,
+      "explanation": "SQL strings are 1-indexed."
+    },
+    {
+      "id": "string-functions-2",
+      "prompt": "What is `UPPER(NULL)`?",
+      "options": [
+        "''",
+        "'NULL'",
+        "NULL",
+        "Error"
+      ],
+      "answer": 2,
+      "explanation": "Most functions return NULL when given NULL."
+    }
+  ]
+}

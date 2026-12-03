@@ -1,0 +1,53 @@
+{
+  "id": "sets-luau",
+  "moduleId": "luau-dictionaries",
+  "order": 35,
+  "title": "Sets with Tables",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Unique membership\n\nUse a table's **keys** as a set, with `true` values:\n\n```lua\nlocal tags = {}\ntags[\"sword\"] = true\ntags[\"shield\"] = true\n\nif tags[\"sword\"] then print(\"has a sword\") end\ntags[\"sword\"] = nil                      -- remove\n\nlocal function toSet(list)\n  local set = {}\n  for _, v in list do set[v] = true end\n  return set\nend\n```\n\nLooking up `set[x]` is instant, however big the set. That's much faster than searching an array with `table.find`.\n",
+  "taskDescription": "1. `toSet(list)` turns an array into a set\n2. `union(a, b)`, `intersection(a, b)` and `difference(a, b)` take two **sets** and return a new set\n3. `sortedKeys(set)` returns the keys as a sorted array (handy for printing)\n",
+  "checklist": [
+    "toSet",
+    "union",
+    "intersection",
+    "difference",
+    "sortedKeys"
+  ],
+  "starterCode": "local function toSet(list)\n\nend\n\nlocal function union(a, b)\n\nend\n\nlocal function intersection(a, b)\n\nend\n\nlocal function difference(a, b)\n\nend\n\nlocal function sortedKeys(set)\n\nend\n",
+  "hints": [
+    "intersection: `for k in a do if b[k] then out[k] = true end end`"
+  ],
+  "solutionCode": "local function toSet(list)\n  local set = {}\n  for _, v in list do set[v] = true end\n  return set\nend\n\nlocal function union(a, b)\n  local out = {}\n  for k in a do out[k] = true end\n  for k in b do out[k] = true end\n  return out\nend\n\nlocal function intersection(a, b)\n  local out = {}\n  for k in a do\n    if b[k] then out[k] = true end\n  end\n  return out\nend\n\nlocal function difference(a, b)\n  local out = {}\n  for k in a do\n    if not b[k] then out[k] = true end\n  end\n  return out\nend\n\nlocal function sortedKeys(set)\n  local keys = {}\n  for k in set do table.insert(keys, k) end\n  table.sort(keys)\n  return keys\nend\n",
+  "validation": {
+    "testCode": "local a, b = toSet({\"x\", \"y\", \"z\"}), toSet({\"y\", \"z\", \"w\"})\ntest(\"toSet\", function() eq(toSet({\"a\", \"a\", \"b\"}), {a = true, b = true}) end)\ntest(\"Operations\", function() eq(sortedKeys(union(a, b)), {\"w\", \"x\", \"y\", \"z\"}); eq(sortedKeys(intersection(a, b)), {\"y\", \"z\"}); eq(sortedKeys(difference(a, b)), {\"x\"}) end)\n"
+  },
+  "review": [
+    {
+      "id": "sets-luau-1",
+      "prompt": "What does this print?",
+      "code": "local s = {}\ns.a = true\ns.a = true\nlocal n = 0\nfor _ in s do n += 1 end\nprint(n)",
+      "options": [
+        "1",
+        "2",
+        "0",
+        "true"
+      ],
+      "answer": 0,
+      "explanation": "A key can only exist once.",
+      "checkOutput": true
+    },
+    {
+      "id": "sets-luau-2",
+      "prompt": "Why is set[x] faster than table.find(list, x) for big collections?",
+      "options": [
+        "It isn't",
+        "Key lookup is instant; find checks items one by one",
+        "find is deprecated",
+        "Sets are cached"
+      ],
+      "answer": 1,
+      "explanation": "Hash lookups don't scan."
+    }
+  ]
+}

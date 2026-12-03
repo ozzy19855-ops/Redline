@@ -1,0 +1,40 @@
+{
+  "id": "engine-persistence",
+  "moduleId": "capstone",
+  "order": 258,
+  "title": "Capstone 3: Saving & Loading",
+  "xpReward": 45,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Surviving a restart\n\nData that only lives in memory disappears when the program closes. Saving to JSON lets the next run pick up where you left off.\n\n```python\nfrom dataclasses import asdict\njson.dump([asdict(p) for p in products], f, indent=2)\n...\nProduct(**row)      # rebuild from each dict\n```\n\n## Failing well\n\nFiles go missing and get corrupted. Decide what each failure **means**:\n\n- **No file yet** → that's normal on first run; start empty\n- **Corrupt JSON** → that's a real problem; raise a clear error instead of silently losing data\n\n```python\nexcept json.JSONDecodeError as err:\n    raise InventoryError(f\"corrupt file: {path}\") from err\n```\n\n`from err` keeps the original error attached for debugging.\n",
+  "taskDescription": "`Product` and `Inventory` are provided. Add two functions:\n\n1. `save(inventory, path)`: write every product as a list of dicts to a JSON file (use `asdict`)\n2. `load(path)`: return a new `Inventory` filled from the file:\n   - missing file → return an empty `Inventory`\n   - invalid JSON → raise `InventoryError(f\"corrupt file: {path}\")`\n",
+  "checklist": [
+    "save with asdict",
+    "load rebuilds Products",
+    "Missing file → empty",
+    "Corrupt file → InventoryError"
+  ],
+  "starterCode": "import json\nfrom dataclasses import asdict\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Product:\n    sku: str\n    name: str\n    price: float\n    qty: int = 0\n\n    def __post_init__(self):\n        if not self.sku.strip():\n            raise ValueError(\"sku required\")\n        if self.price < 0:\n            raise ValueError(\"price can't be negative\")\n        if self.qty < 0:\n            raise ValueError(\"qty can't be negative\")\n\n    @property\n    def value(self):\n        return round(self.price * self.qty, 2)\n\n\nclass InventoryError(Exception):\n    pass\n\n\nclass UnknownProduct(InventoryError):\n    pass\n\n\nclass OutOfStock(InventoryError):\n    pass\n\n\nclass Inventory:\n    def __init__(self):\n        self.products = {}\n\n    def add(self, product):\n        if product.sku in self.products:\n            raise InventoryError(f\"duplicate sku {product.sku}\")\n        self.products[product.sku] = product\n\n    def get(self, sku):\n        try:\n            return self.products[sku]\n        except KeyError:\n            raise UnknownProduct(sku) from None\n\n    def restock(self, sku, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        product = self.get(sku)\n        product.qty += amount\n        return product.qty\n\n    def sell(self, sku, amount):\n        product = self.get(sku)\n        if amount > product.qty:\n            raise OutOfStock(f\"only {product.qty} {product.name} left\")\n        product.qty -= amount\n        return round(product.price * amount, 2)\n\n    def low_stock(self, threshold=5):\n        return sorted(p.sku for p in self.products.values() if p.qty <= threshold)\n\n    def total_value(self):\n        return round(sum(p.value for p in self.products.values()), 2)\n\n\n# Write save and load\n",
+  "hints": [
+    "`json.dump([asdict(p) for p in inventory.products.values()], f, indent=2)`",
+    "Wrap the `open`/`json.load` in try, with `except FileNotFoundError` and `except json.JSONDecodeError`.",
+    "`for row in rows: inventory.add(Product(**row))`"
+  ],
+  "solutionCode": "import json\nfrom dataclasses import asdict\nfrom dataclasses import dataclass\n\n\n@dataclass\nclass Product:\n    sku: str\n    name: str\n    price: float\n    qty: int = 0\n\n    def __post_init__(self):\n        if not self.sku.strip():\n            raise ValueError(\"sku required\")\n        if self.price < 0:\n            raise ValueError(\"price can't be negative\")\n        if self.qty < 0:\n            raise ValueError(\"qty can't be negative\")\n\n    @property\n    def value(self):\n        return round(self.price * self.qty, 2)\n\n\nclass InventoryError(Exception):\n    pass\n\n\nclass UnknownProduct(InventoryError):\n    pass\n\n\nclass OutOfStock(InventoryError):\n    pass\n\n\nclass Inventory:\n    def __init__(self):\n        self.products = {}\n\n    def add(self, product):\n        if product.sku in self.products:\n            raise InventoryError(f\"duplicate sku {product.sku}\")\n        self.products[product.sku] = product\n\n    def get(self, sku):\n        try:\n            return self.products[sku]\n        except KeyError:\n            raise UnknownProduct(sku) from None\n\n    def restock(self, sku, amount):\n        if amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        product = self.get(sku)\n        product.qty += amount\n        return product.qty\n\n    def sell(self, sku, amount):\n        product = self.get(sku)\n        if amount > product.qty:\n            raise OutOfStock(f\"only {product.qty} {product.name} left\")\n        product.qty -= amount\n        return round(product.price * amount, 2)\n\n    def low_stock(self, threshold=5):\n        return sorted(p.sku for p in self.products.values() if p.qty <= threshold)\n\n    def total_value(self):\n        return round(sum(p.value for p in self.products.values()), 2)\n\n\ndef save(inventory, path):\n    with open(path, \"w\") as f:\n        json.dump([asdict(p) for p in inventory.products.values()], f, indent=2)\n\n\ndef load(path):\n    inventory = Inventory()\n    try:\n        with open(path) as f:\n            rows = json.load(f)\n    except FileNotFoundError:\n        return inventory\n    except json.JSONDecodeError as err:\n        raise InventoryError(f\"corrupt file: {path}\") from err\n    for row in rows:\n        inventory.add(Product(**row))\n    return inventory\n",
+  "validation": {
+    "testCode": "import json as _json\n\ndef test_round_trip():\n    \"\"\"save then load\"\"\"\n    inv = Inventory()\n    inv.add(Product(\"T1\", \"Tea\", 2.5, 10))\n    inv.add(Product(\"C1\", \"Cake\", 4.0, 3))\n    save(inv, \"stock.json\")\n    with open(\"stock.json\") as f:\n        raw = _json.load(f)\n    assert raw == [{\"sku\": \"T1\", \"name\": \"Tea\", \"price\": 2.5, \"qty\": 10}, {\"sku\": \"C1\", \"name\": \"Cake\", \"price\": 4.0, \"qty\": 3}], f\"stock.json holds {raw!r}.\"\n    again = load(\"stock.json\")\n    assert isinstance(again, Inventory) and again.get(\"C1\") == Product(\"C1\", \"Cake\", 4.0, 3)\n\ndef test_missing():\n    \"\"\"Missing file gives an empty inventory\"\"\"\n    inv = load(\"nope.json\")\n    assert isinstance(inv, Inventory) and inv.products == {}\n\ndef test_corrupt():\n    \"\"\"Corrupt file raises InventoryError\"\"\"\n    with open(\"bad.json\", \"w\") as f:\n        f.write(\"{not json\")\n    try:\n        load(\"bad.json\")\n        raise AssertionError(\"A corrupt file should raise InventoryError.\")\n    except InventoryError as err:\n        assert str(err) == \"corrupt file: bad.json\", f\"Message was {str(err)!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "engine-persistence-1",
+      "prompt": "On first run there's no save file. What's the best behaviour?",
+      "options": [
+        "Crash",
+        "Start with an empty inventory",
+        "Create random data",
+        "Ask the user to restart"
+      ],
+      "answer": 1,
+      "explanation": "A missing file is normal; a corrupt one is an error."
+    }
+  ]
+}

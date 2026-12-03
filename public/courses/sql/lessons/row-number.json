@@ -1,0 +1,50 @@
+{
+  "id": "row-number",
+  "moduleId": "sql-windows",
+  "order": 61,
+  "title": "ROW_NUMBER",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Window functions\n\nA **window function** calculates across a set of rows *without* collapsing them like `GROUP BY` does. Every row stays, and gains a new value.\n\n```sql\nSELECT name, price,\n       ROW_NUMBER() OVER (ORDER BY price DESC) AS position\nFROM products;\n```\n\n`OVER (...)` defines the window. `ORDER BY` inside it decides the numbering order, independently of the query's own `ORDER BY`.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `artists` | id, name, country, formed |\n| `albums` | id, artist_id, title, released |\n| `tracks` | id, album_id, title, seconds, genre |\n| `plays` | track_id, listener, played_at |\n",
+  "taskDescription": "Write **two** queries over `tracks`:\n\n1. `position` (1 = longest), `title` and `seconds` for every track, ordered by position\n2. `title` and `seconds` of the **4th to 6th** longest tracks, using `ROW_NUMBER` in a CTE or subquery, ordered by seconds descending\n",
+  "checklist": [
+    "Numbered tracks",
+    "4th to 6th"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`ROW_NUMBER() OVER (ORDER BY seconds DESC) AS position`",
+    "Window functions can't go in WHERE, so filter in an outer query: `WHERE position BETWEEN 4 AND 6`."
+  ],
+  "solutionCode": "SELECT ROW_NUMBER() OVER (ORDER BY seconds DESC) AS position, title, seconds\nFROM tracks\nORDER BY position;\nWITH numbered AS (\n  SELECT title, seconds, ROW_NUMBER() OVER (ORDER BY seconds DESC) AS position FROM tracks\n)\nSELECT title, seconds FROM numbered WHERE position BETWEEN 4 AND 6 ORDER BY seconds DESC;\n",
+  "validation": {
+    "testCode": "test(\"Positions\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"position\",\"title\",\"seconds\"], \"Column names\"); eq(s.rows, [[1,\"Prairie\",305],[2,\"Aurora Borealis\",290],[3,\"Gold\",262],[4,\"First Light\",248],[5,\"Moonlit\",245],[6,\"Streets\",231],[7,\"Noise Floor\",222],[8,\"Run\",214],[9,\"Glow\",204],[10,\"Signal\",201],[11,\"Neon\",199],[12,\"Owl Song\",187],[13,\"Polar\",183],[14,\"Dust\",176],[15,\"Feedback\",158],[16,\"Hum\",134]]); });\ntest(\"4th to 6th\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"title\",\"seconds\"], \"Column names\"); eq(s.rows, [[\"First Light\",248],[\"Moonlit\",245],[\"Streets\",231]]); });\ntest(\"ROW_NUMBER\", () => assert(/ROW_NUMBER\\s*\\(\\s*\\)\\s*OVER/i.test(source), \"Use ROW_NUMBER() OVER.\"));\n",
+    "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+  },
+  "review": [
+    {
+      "id": "row-number-1",
+      "prompt": "How is a window function different from GROUP BY?",
+      "options": [
+        "It's slower",
+        "It keeps every row and adds a value to each",
+        "It removes duplicates",
+        "No difference"
+      ],
+      "answer": 1,
+      "explanation": "Rows aren't collapsed."
+    },
+    {
+      "id": "row-number-2",
+      "prompt": "Can you write `WHERE ROW_NUMBER() OVER (...) <= 3`?",
+      "options": [
+        "Yes",
+        "No, filter in an outer query or CTE",
+        "Only in SQLite",
+        "Only with HAVING"
+      ],
+      "answer": 1,
+      "explanation": "Windows run after WHERE."
+    }
+  ]
+}

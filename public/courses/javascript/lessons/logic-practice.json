@@ -1,0 +1,54 @@
+{
+  "id": "logic-practice",
+  "moduleId": "js-logic-deep",
+  "order": 30,
+  "title": "Practice: Form Validation",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Checking user input\n\nForm validation combines everything: optional values, string checks, number parsing and clear messages. A good validator returns **all** the problems at once, not just the first.\n",
+  "taskDescription": "Write `validate(form)` for a sign-up form object with `name`, `email`, `age` (a string from an input box) and optional `password`.\n\nReturn an array of error messages (empty if everything's fine), in this order:\n\n- `\"Name is required\"` if name is missing or blank\n- `\"Email is invalid\"` unless it has exactly one `@` with something before it and a `.` somewhere after it\n- `\"Age must be a whole number\"` unless age is digits only, otherwise `\"You must be 13 or older\"` if under 13\n- if a password is given (not undefined): `\"Password must be at least 8 characters\"` and/or `\"Password needs a number\"`\n",
+  "checklist": [
+    "Valid form passes",
+    "Name and email",
+    "Age",
+    "Password rules"
+  ],
+  "starterCode": "function validate(form) {\n\n}\n",
+  "hints": [
+    "`const errors = [];` then push messages in order",
+    "Email: `const parts = (form.email ?? \"\").split(\"@\")`; need 2 parts, `parts[0]` not empty, and `parts[1].includes(\".\")`",
+    "Age: `/^\\d+$/.test(form.age ?? \"\")`"
+  ],
+  "solutionCode": "function validate(form) {\n  const errors = [];\n  if (!form.name?.trim()) errors.push(\"Name is required\");\n  const parts = (form.email ?? \"\").split(\"@\");\n  if (parts.length !== 2 || !parts[0] || !parts[1].slice(1).includes(\".\")) errors.push(\"Email is invalid\");\n  if (!/^\\d+$/.test(form.age ?? \"\")) errors.push(\"Age must be a whole number\");\n  else if (Number(form.age) < 13) errors.push(\"You must be 13 or older\");\n  if (form.password !== undefined) {\n    if (form.password.length < 8) errors.push(\"Password must be at least 8 characters\");\n    if (!/\\d/.test(form.password)) errors.push(\"Password needs a number\");\n  }\n  return errors;\n}\n",
+  "validation": {
+    "testCode": "test(\"Valid form passes\", () => { eq(validate({ name: \"Ada\", email: \"ada@x.io\", age: \"36\" }), []); eq(validate({ name: \"Bo\", email: \"b@y.co\", age: \"13\", password: \"secret123\" }), []); });\ntest(\"Name and email\", () => {\n  eq(validate({ name: \"  \", email: \"nope\", age: \"20\" }), [\"Name is required\", \"Email is invalid\"]);\n  eq(validate({ name: \"A\", email: \"a@@b.c\", age: \"20\" }), [\"Email is invalid\"]);\n  eq(validate({ name: \"A\", email: \"@b.c\", age: \"20\" }), [\"Email is invalid\"]);\n  eq(validate({ name: \"A\", email: \"a@bc\", age: \"20\" }), [\"Email is invalid\"]);\n});\ntest(\"Age\", () => { eq(validate({ name: \"A\", email: \"a@b.c\", age: \"12\" }), [\"You must be 13 or older\"]); eq(validate({ name: \"A\", email: \"a@b.c\", age: \"1.5\" }), [\"Age must be a whole number\"]); eq(validate({ name: \"A\", email: \"a@b.c\" }), [\"Age must be a whole number\"]); });\ntest(\"Password rules\", () => eq(validate({ name: \"A\", email: \"a@b.c\", age: \"20\", password: \"abc\" }), [\"Password must be at least 8 characters\", \"Password needs a number\"]));\n"
+  },
+  "review": [
+    {
+      "id": "logic-practice-1",
+      "prompt": "Why return all the errors at once?",
+      "options": [
+        "Speed",
+        "So the user can fix everything in one go",
+        "Arrays are required",
+        "To log them"
+      ],
+      "answer": 1,
+      "explanation": "Better experience."
+    },
+    {
+      "id": "logic-practice-2",
+      "prompt": "What does this print?",
+      "code": "console.log(/^\\d+$/.test(\"12a\"));",
+      "options": [
+        "false",
+        "true",
+        "12",
+        "null"
+      ],
+      "answer": 0,
+      "explanation": "The whole string must be digits.",
+      "checkOutput": true
+    }
+  ]
+}

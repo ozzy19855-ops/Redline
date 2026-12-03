@@ -1,0 +1,56 @@
+{
+  "id": "object-entries",
+  "moduleId": "js-objects-deep",
+  "order": 66,
+  "title": "entries, fromEntries & Friends",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Turning objects into arrays and back\n\n```js\nconst prices = { tea: 1.5, cake: 2.75 };\nObject.keys(prices);      // [\"tea\", \"cake\"]\nObject.values(prices);    // [1.5, 2.75]\nObject.entries(prices);   // [[\"tea\", 1.5], [\"cake\", 2.75]]\nObject.fromEntries([[\"a\", 1]]);   // { a: 1 }\n```\n\nTogether they let you use array methods on objects:\n\n```js\nconst doubled = Object.fromEntries(\n  Object.entries(prices).map(([k, v]) => [k, v * 2])\n);\n```\n",
+  "taskDescription": "1. `mapValues(obj, fn)` returns a new object with `fn` applied to each value\n2. `filterKeys(obj, keys)` returns a new object with only the given keys (that exist)\n3. `mostExpensive(prices)` returns the key with the highest value, or `null` for an empty object\n4. `countBy(items, fn)` returns an object counting items by `fn(item)`: `countBy([\"a\", \"bb\", \"cc\"], s => s.length)` gives `{1: 1, 2: 2}`\n",
+  "checklist": [
+    "mapValues",
+    "filterKeys",
+    "mostExpensive",
+    "countBy"
+  ],
+  "starterCode": "function mapValues(obj, fn) {\n\n}\n",
+  "hints": [
+    "`Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, fn(v)]))`",
+    "filterKeys: `.filter(([k]) => keys.includes(k))`",
+    "countBy: `out[key] = (out[key] ?? 0) + 1`"
+  ],
+  "solutionCode": "function mapValues(obj, fn) {\n  return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, fn(v)]));\n}\n\nfunction filterKeys(obj, keys) {\n  return Object.fromEntries(Object.entries(obj).filter(([k]) => keys.includes(k)));\n}\n\nfunction mostExpensive(prices) {\n  const entries = Object.entries(prices);\n  if (!entries.length) return null;\n  return entries.reduce((best, cur) => (cur[1] > best[1] ? cur : best))[0];\n}\n\nfunction countBy(items, fn) {\n  const out = {};\n  for (const item of items) {\n    const key = fn(item);\n    out[key] = (out[key] ?? 0) + 1;\n  }\n  return out;\n}\n",
+  "validation": {
+    "testCode": "test(\"mapValues\", () => eq(mapValues({ a: 1, b: 2 }, (v) => v * 10), { a: 10, b: 20 }));\ntest(\"filterKeys\", () => eq(filterKeys({ a: 1, b: 2, c: 3 }, [\"a\", \"c\", \"z\"]), { a: 1, c: 3 }));\ntest(\"mostExpensive\", () => { eq(mostExpensive({ tea: 1.5, cake: 2.75, pie: 2 }), \"cake\"); eq(mostExpensive({}), null); });\ntest(\"countBy\", () => eq(countBy([\"a\", \"bb\", \"cc\", \"d\"], (s) => s.length), { 1: 2, 2: 2 }));\n"
+  },
+  "review": [
+    {
+      "id": "object-entries-1",
+      "prompt": "What does this print?",
+      "code": "console.log(Object.entries({ x: 1 })[0].join(\"=\"));",
+      "options": [
+        "x=1",
+        "x,1",
+        "[x, 1]",
+        "1=x"
+      ],
+      "answer": 0,
+      "explanation": "Each entry is [key, value].",
+      "checkOutput": true
+    },
+    {
+      "id": "object-entries-2",
+      "prompt": "What does this print?",
+      "code": "console.log(Object.fromEntries([[\"a\", 1], [\"a\", 2]]).a);",
+      "options": [
+        "2",
+        "1",
+        "[1, 2]",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Later entries overwrite earlier ones.",
+      "checkOutput": true
+    }
+  ]
+}

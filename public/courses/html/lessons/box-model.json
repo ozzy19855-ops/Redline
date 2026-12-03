@@ -1,0 +1,51 @@
+{
+  "id": "box-model",
+  "moduleId": "css-box",
+  "order": 21,
+  "title": "The Box Model",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Every element is a box\n\nFrom the inside out, every box has:\n\n1. **content**: the text or image\n2. **padding**: space inside the border\n3. **border**\n4. **margin**: space outside, pushing other boxes away\n\n```css\n.card {\n  width: 300px;\n  padding: 20px;                 /* all four sides */\n  border: 2px solid #ddd;        /* width style colour */\n  margin: 16px auto;             /* top/bottom 16px, left/right auto = centred */\n}\n\n.note {\n  padding: 8px 16px;             /* vertical horizontal */\n  margin: 0 0 24px;              /* top, left/right, bottom */\n  margin-top: 4px;               /* individual sides */\n}\n```\n\nShorthand order goes clockwise from the **top**: top, right, bottom, left.\n\nVertical margins between blocks **collapse**: a 20px and a 30px margin next to each other give a 30px gap, not 50px.\n\nUse your browser's DevTools to see each element's box drawn out.\n",
+  "taskDescription": "Style `.card` so that:\n\n- it's `300px` wide (content box), with `20px` padding on all sides\n- it has a `4px solid crimson` border\n- it's centred horizontally with `margin: 40px auto`\n\nThen give `.tag` padding of `4px` top/bottom and `12px` left/right, using the two-value shorthand.\n",
+  "checklist": [
+    "width & padding",
+    "border",
+    "Centred with auto margins",
+    "Two-value padding"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Box model</title>\n  </head>\n  <body>\n    <div class=\"card\">\n      <h2>Box model</h2>\n      <span class=\"tag\">CSS</span>\n    </div>\n  </body>\n</html>\n",
+  "hints": [
+    "`margin: 40px auto;`",
+    "`.tag { padding: 4px 12px; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Box model</title>\n    <style>\n      .card {\n        width: 300px;\n        padding: 20px;\n        border: 4px solid crimson;\n        margin: 40px auto;\n      }\n\n      .tag {\n        padding: 4px 12px;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"card\">\n      <h2>Box model</h2>\n      <span class=\"tag\">CSS</span>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Size\", () => { eq(css(\".card\", \"width\"), \"300px\"); eq(css(\".card\", \"padding-left\"), \"20px\"); eq(css(\".card\", \"padding-bottom\"), \"20px\"); eq(rect(\".card\").width, 348, \"Total width (300 + 2×20 + 2×4)\"); });\ntest(\"Border\", () => { eq(css(\".card\", \"border-top-width\"), \"4px\"); eq(css(\".card\", \"border-top-style\"), \"solid\"); eq(css(\".card\", \"border-top-color\"), rgb(\"crimson\")); });\ntest(\"Centred\", () => { const r = rect(\".card\"); const page = rect(\"body\"); assert(Math.abs((r.left - page.left) - (page.right - r.right)) <= 1, \"Centre it with auto left and right margins.\"); eq(css(\".card\", \"margin-top\"), \"40px\"); });\ntest(\"Tag padding\", () => { eq([css(\".tag\", \"padding-top\"), css(\".tag\", \"padding-right\"), css(\".tag\", \"padding-bottom\"), css(\".tag\", \"padding-left\")], [\"4px\", \"12px\", \"4px\", \"12px\"]); });\n"
+  },
+  "review": [
+    {
+      "id": "box-model-1",
+      "prompt": "What does margin: 10px 20px 30px 40px set?",
+      "options": [
+        "top right bottom left",
+        "left right top bottom",
+        "top bottom left right",
+        "All 10px"
+      ],
+      "answer": 0,
+      "explanation": "Clockwise from the top."
+    },
+    {
+      "id": "box-model-2",
+      "prompt": "Two stacked paragraphs have margin-bottom 20px and margin-top 30px. What's the gap?",
+      "options": [
+        "50px",
+        "30px",
+        "20px",
+        "10px"
+      ],
+      "answer": 1,
+      "explanation": "Vertical margins collapse to the larger one."
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+{
+  "id": "string-split-join",
+  "moduleId": "js-strings-deep",
+  "order": 18,
+  "title": "Splitting & Joining",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Text to arrays and back\n\n`split` breaks a string into an array; `join` glues an array back together:\n\n```js\n\"a,b,c\".split(\",\");          // [\"a\", \"b\", \"c\"]\n\"hello\".split(\"\");           // [\"h\", \"e\", \"l\", \"l\", \"o\"]\n\"one  two\".split(\" \");       // [\"one\", \"\", \"two\"]   empty strings!\n\"one  two\".split(/\\s+/);     // [\"one\", \"two\"]       a regex splits on runs of spaces\n[\"a\", \"b\"].join(\" + \");      // \"a + b\"\n```\n\nSplitting, changing the array, then joining is one of the most common patterns in JavaScript.\n",
+  "taskDescription": "1. `wordCount(text)` returns how many words there are (any amount of whitespace between them; an empty or blank string has 0)\n2. `reverseWords(text)` reverses the order of the words: `\"one two three\"` gives `\"three two one\"`\n3. `toSlug(title)` lower-cases, removes anything that isn't a letter, digit or space, and joins words with `-`: `\"Hello, World 2!\"` gives `\"hello-world-2\"`\n4. `parseCsvLine(line)` splits on commas and trims each value\n",
+  "checklist": [
+    "wordCount",
+    "reverseWords",
+    "toSlug",
+    "parseCsvLine"
+  ],
+  "starterCode": "function wordCount(text) {\n\n}\n",
+  "hints": [
+    "`text.trim() === \"\" ? 0 : text.trim().split(/\\s+/).length`",
+    "toSlug: `.replace(/[^a-z0-9 ]/g, \"\")` then `.split(/\\s+/).filter(Boolean).join(\"-\")`"
+  ],
+  "solutionCode": "function wordCount(text) {\n  const t = text.trim();\n  return t === \"\" ? 0 : t.split(/\\s+/).length;\n}\n\nfunction reverseWords(text) {\n  return text.trim().split(/\\s+/).reverse().join(\" \");\n}\n\nfunction toSlug(title) {\n  return title.toLowerCase().replace(/[^a-z0-9 ]/g, \"\").split(/\\s+/).filter(Boolean).join(\"-\");\n}\n\nfunction parseCsvLine(line) {\n  return line.split(\",\").map((v) => v.trim());\n}\n",
+  "validation": {
+    "testCode": "test(\"wordCount\", () => { eq(wordCount(\"  one   two three \"), 3); eq(wordCount(\"   \"), 0); eq(wordCount(\"\"), 0); });\ntest(\"reverseWords\", () => eq(reverseWords(\"one two  three\"), \"three two one\"));\ntest(\"toSlug\", () => { eq(toSlug(\"Hello, World 2!\"), \"hello-world-2\"); eq(toSlug(\"  Many   spaces  \"), \"many-spaces\"); });\ntest(\"parseCsvLine\", () => eq(parseCsvLine(\" a, b ,c \"), [\"a\", \"b\", \"c\"]));\n"
+  },
+  "review": [
+    {
+      "id": "string-split-join-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"a  b\".split(\" \").length);",
+      "options": [
+        "3",
+        "2",
+        "1",
+        "4"
+      ],
+      "answer": 0,
+      "explanation": "Two spaces give an empty string in the middle.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-split-join-2",
+      "prompt": "What does this print?",
+      "code": "console.log([\"x\", \"y\", \"z\"].join(\"\"));",
+      "options": [
+        "xyz",
+        "x,y,z",
+        "x y z",
+        "[x, y, z]"
+      ],
+      "answer": 0,
+      "explanation": "join with an empty separator.",
+      "checkOutput": true
+    }
+  ]
+}

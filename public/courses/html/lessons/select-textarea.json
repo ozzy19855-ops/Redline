@@ -1,0 +1,51 @@
+{
+  "id": "select-textarea",
+  "moduleId": "html-forms",
+  "order": 13,
+  "title": "Dropdowns & Text Areas",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# More controls\n\n```html\n<label for=\"country\">Country</label>\n<select id=\"country\" name=\"country\">\n  <option value=\"\">Choose…</option>\n  <optgroup label=\"Europe\">\n    <option value=\"uk\" selected>United Kingdom</option>\n    <option value=\"fr\">France</option>\n  </optgroup>\n</select>\n\n<label for=\"msg\">Message</label>\n<textarea id=\"msg\" name=\"message\" rows=\"5\" maxlength=\"500\"></textarea>\n\n<label for=\"lang\">Favourite language</label>\n<input id=\"lang\" list=\"langs\">\n<datalist id=\"langs\">\n  <option value=\"JavaScript\"><option value=\"Python\">\n</datalist>\n```\n\n- `<select>` is a drop-down. Each `<option>` has a `value` (what's sent) and a label (what's shown).\n- `<textarea>` is for multi-line text. Its default content goes between the tags, not in a value attribute.\n- `<datalist>` suggests values but still allows free typing.\n",
+  "taskDescription": "A contact form needs:\n\n- a `<select name=\"topic\">`, labelled `Topic`, with options valued `help`, `billing` and `feedback`, where **billing** is pre-selected. Group `help` and `billing` inside an `<optgroup label=\"Support\">`.\n- a `<textarea name=\"message\">` labelled `Message`, with `rows=\"6\"` and `maxlength=\"300\"`\n- an input `name=\"browser\"` that uses a `<datalist id=\"browsers\">` with at least 3 suggestions\n",
+  "checklist": [
+    "select with optgroup",
+    "billing pre-selected",
+    "textarea",
+    "datalist"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Contact</title>\n  </head>\n  <body>\n    <h1>Contact</h1>\n    <form>\n\n    </form>\n  </body>\n</html>\n",
+  "hints": [
+    "`<option value=\"billing\" selected>Billing</option>`",
+    "`<input id=\"browser\" name=\"browser\" list=\"browsers\">` connects to the datalist."
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Contact</title>\n  </head>\n  <body>\n    <h1>Contact</h1>\n    <form>\n      <label for=\"topic\">Topic</label>\n      <select id=\"topic\" name=\"topic\">\n        <optgroup label=\"Support\">\n          <option value=\"help\">Help</option>\n          <option value=\"billing\" selected>Billing</option>\n        </optgroup>\n        <option value=\"feedback\">Feedback</option>\n      </select>\n\n      <label for=\"message\">Message</label>\n      <textarea id=\"message\" name=\"message\" rows=\"6\" maxlength=\"300\"></textarea>\n\n      <label for=\"browser\">Browser</label>\n      <input id=\"browser\" name=\"browser\" list=\"browsers\">\n      <datalist id=\"browsers\">\n        <option value=\"Chrome\"></option>\n        <option value=\"Firefox\"></option>\n        <option value=\"Safari\"></option>\n      </datalist>\n    </form>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"select options\", () => { const s = $(\"select[name=topic]\"); assert(s, \"Add the select.\"); eq([...s.options].map((o) => o.value), [\"help\", \"billing\", \"feedback\"]); eq(s.value, \"billing\"); assert(s.labels.length && same(s.labels[0].textContent, \"Topic\"), \"Label it Topic.\"); });\ntest(\"optgroup\", () => { const g = $(\"optgroup\"); assert(g && g.label === \"Support\", \"Add <optgroup label=\\\"Support\\\">.\"); eq([...g.children].map((o) => o.value), [\"help\", \"billing\"]); });\ntest(\"textarea\", () => { const t = $(\"textarea[name=message]\"); assert(t, \"Add the textarea.\"); eq([t.rows, t.maxLength], [6, 300]); assert(t.labels.length, \"Label it.\"); });\ntest(\"datalist\", () => { const i = $(\"input[name=browser]\"); assert(i && i.list && i.list.id === \"browsers\", \"Connect the input to datalist#browsers with list=\\\"browsers\\\".\"); assert(i.list.options.length >= 3, \"Give the datalist 3 options.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "select-textarea-1",
+      "prompt": "Where does a textarea's starting text go?",
+      "options": [
+        "value=\"...\"",
+        "Between <textarea> and </textarea>",
+        "placeholder only",
+        "In a <p>"
+      ],
+      "answer": 1,
+      "explanation": "textarea content goes between the tags."
+    },
+    {
+      "id": "select-textarea-2",
+      "prompt": "What's the difference between a datalist and a select?",
+      "options": [
+        "None",
+        "A datalist suggests values but still allows typing anything",
+        "A datalist is for numbers",
+        "A select allows typing"
+      ],
+      "answer": 1,
+      "explanation": "datalist is a list of suggestions."
+    }
+  ]
+}

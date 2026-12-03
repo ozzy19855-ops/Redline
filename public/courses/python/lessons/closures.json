@@ -1,0 +1,53 @@
+{
+  "id": "closures",
+  "moduleId": "functional",
+  "order": 139,
+  "title": "Closures & nonlocal",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Functions that remember\n\nA function defined inside another function can use the outer function's variables, even after the outer one has finished. That's a **closure**:\n\n```python\ndef make_multiplier(n):\n    def multiply(x):\n        return x * n      # n is remembered\n    return multiply\n\ntriple = make_multiplier(3)\ntriple(10)                # 30\n```\n\nTo **change** a remembered variable, declare it `nonlocal`:\n\n```python\ndef make_counter():\n    count = 0\n    def counter():\n        nonlocal count\n        count += 1\n        return count\n    return counter\n```\n\nEach call to `make_counter()` creates a fresh, independent count.\n",
+  "taskDescription": "1. `make_multiplier(n)` returns a function that multiplies its argument by `n`.\n2. `make_counter(start=0)` returns a function that adds 1 and returns the new total each time it's called.\n3. `make_greeter(greeting)` returns a function `greet(name)` that returns `\"<greeting>, <name>!\"`.\n",
+  "checklist": [
+    "`make_multiplier` returns a function",
+    "`make_counter` uses nonlocal",
+    "`make_greeter` remembers the greeting"
+  ],
+  "starterCode": "def make_multiplier(n):\n    pass\n\n\ndef make_counter(start=0):\n    pass\n\n\ndef make_greeter(greeting):\n    pass\n",
+  "hints": [
+    "Define an inner function and `return` it (no brackets).",
+    "In the counter: `nonlocal count` before `count += 1`.",
+    "`return lambda name: f\"{greeting}, {name}!\"` also works."
+  ],
+  "solutionCode": "def make_multiplier(n):\n    def multiply(x):\n        return x * n\n    return multiply\n\n\ndef make_counter(start=0):\n    count = start\n\n    def counter():\n        nonlocal count\n        count += 1\n        return count\n\n    return counter\n\n\ndef make_greeter(greeting):\n    def greet(name):\n        return f\"{greeting}, {name}!\"\n    return greet\n",
+  "validation": {
+    "testCode": "def test_multiplier():\n    \"\"\"make_multiplier\"\"\"\n    assert make_multiplier(3)(10) == 30 and make_multiplier(-1)(4) == -4\n\ndef test_counter():\n    \"\"\"make_counter keeps its own count\"\"\"\n    a, b = make_counter(), make_counter(10)\n    assert (a(), a(), a()) == (1, 2, 3), \"Each call should add 1.\"\n    assert b() == 11, \"make_counter(10) should start from 10.\"\n    assert \"nonlocal\" in CODE, \"Use nonlocal.\"\n\ndef test_greeter():\n    \"\"\"make_greeter\"\"\"\n    assert make_greeter(\"Hi\")(\"Mo\") == \"Hi, Mo!\", f\"Got {make_greeter('Hi')('Mo')!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "closures-1",
+      "prompt": "What does this print?",
+      "code": "def outer():\n    n = 0\n    def inner():\n        nonlocal n\n        n += 1\n        return n\n    return inner\nf = outer()\nf(); f()\nprint(f())",
+      "options": [
+        "3",
+        "1",
+        "0",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "The closure remembers n between calls.",
+      "checkOutput": true
+    },
+    {
+      "id": "closures-2",
+      "prompt": "Why is nonlocal needed to change a remembered variable?",
+      "options": [
+        "It's not",
+        "Without it, assignment creates a new local variable",
+        "It makes the function faster",
+        "It deletes the variable"
+      ],
+      "answer": 1,
+      "explanation": "Assigning to a name makes it local unless you declare it nonlocal."
+    }
+  ]
+}

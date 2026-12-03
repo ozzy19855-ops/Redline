@@ -1,0 +1,39 @@
+{
+  "id": "angles-distance",
+  "moduleId": "pen-maths",
+  "order": 38,
+  "title": "Angles & Distance",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Aiming and measuring\n\n- `point towards [centre]` turns the sprite to face a target\n- `distance to [centre]` reports how far away it is\n\nUnder the hood these use trigonometry (atan and Pythagoras), but the blocks do the maths for you.\n\nDirections: 0 is up, 90 right, 180 down, −90 left, so the centre seen from the top right is towards the bottom left: −135.\n",
+  "taskDescription": "1. Go to x: 100, y: 100.\n2. Point towards the centre.\n3. Say the distance to the centre, **rounded**, for 2 seconds.\n4. Move that distance, the robot should end up at the centre.\n",
+  "checklist": [
+    "Point towards centre",
+    "Round the distance",
+    "Move to the centre"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`point towards` is in Motion; pick centre in its dropdown.",
+    "Put `distance to [centre]` inside `round`.",
+    "Use distance to centre as the move amount."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 100}}}}, \"next\": {\"block\": {\"type\": \"motion_pointtowards\", \"fields\": {\"TARGET\": \"_center_\"}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_round\", \"inputs\": {\"NUM\": {\"block\": {\"type\": \"sensing_distanceto\", \"fields\": {\"TARGET\": \"_center_\"}}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}, \"next\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"block\": {\"type\": \"sensing_distanceto\", \"fields\": {\"TARGET\": \"_center_\"}}}}}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Faces the centre\", () => assert(result.sprite.direction === -135, `Direction is ${result.sprite.direction}, expected -135.`));\ntest(\"Says 141\", () => assert(result.said.includes(\"141\"), `Said: ${result.said.join(\", \")}`));\ntest(\"Arrives at the centre\", () => assert(near(result.sprite.x, 0) && near(result.sprite.y, 0), `Robot is at ${Math.round(result.sprite.x)}, ${Math.round(result.sprite.y)}.`));\n"
+  },
+  "review": [
+    {
+      "id": "angles-distance-1",
+      "prompt": "How far is (30, 40) from the centre?",
+      "options": [
+        "70",
+        "50",
+        "35",
+        "1200"
+      ],
+      "answer": 1,
+      "explanation": "√(30² + 40²) = 50."
+    }
+  ]
+}

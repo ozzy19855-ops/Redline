@@ -1,0 +1,40 @@
+{
+  "id": "type-aliases-generics",
+  "moduleId": "modern",
+  "order": 185,
+  "title": "Type Aliases & Generics",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Naming types and writing generic code\n\nPython 3.12+ has a `type` statement for **aliases**, short names for long types:\n\n```python\ntype Point = tuple[float, float]\ntype Matrix = list[list[float]]\n\ndef distance(a: Point, b: Point) -> float: ...\n```\n\n**Generic functions** work for any type while keeping the link between input and output. Put type parameters in square brackets after the name:\n\n```python\ndef first[T](items: list[T]) -> T:\n    return items[0]\n\nfirst([1, 2])      # a checker knows this is int\nfirst([\"a\"])       # and this is str\n```\n\nClasses can be generic too: `class Box[T]: ...`\n",
+  "taskDescription": "1. Create a type alias `Point` for `tuple[float, float]` using the `type` statement\n2. `midpoint(a: Point, b: Point) -> Point`: the point halfway between `a` and `b`\n3. A generic `last[T](items: list[T]) -> T` returning the last item\n4. A generic class `Stack[T]` with `push(item: T)`, `pop() -> T` and `__len__`\n",
+  "checklist": [
+    "type Point = ...",
+    "midpoint",
+    "generic last",
+    "generic Stack class"
+  ],
+  "starterCode": "# Define Point, midpoint, last and Stack\n",
+  "hints": [
+    "`type Point = tuple[float, float]`",
+    "`def last[T](items: list[T]) -> T:`",
+    "`class Stack[T]:` with `self._items: list[T] = []` in `__init__`."
+  ],
+  "solutionCode": "type Point = tuple[float, float]\n\n\ndef midpoint(a: Point, b: Point) -> Point:\n    return (a[0] + b[0]) / 2, (a[1] + b[1]) / 2\n\n\ndef last[T](items: list[T]) -> T:\n    return items[-1]\n\n\nclass Stack[T]:\n    def __init__(self) -> None:\n        self._items: list[T] = []\n\n    def push(self, item: T) -> None:\n        self._items.append(item)\n\n    def pop(self) -> T:\n        return self._items.pop()\n\n    def __len__(self) -> int:\n        return len(self._items)\n",
+  "validation": {
+    "testCode": "import typing\n\ndef test_alias():\n    \"\"\"Point is a type alias\"\"\"\n    assert isinstance(Point, typing.TypeAliasType) and Point.__value__ == tuple[float, float], \"Use: type Point = tuple[float, float]\"\n\ndef test_midpoint():\n    \"\"\"midpoint\"\"\"\n    assert midpoint((0, 0), (4, 2)) == (2, 1)\n\ndef test_generics():\n    \"\"\"last and Stack are generic\"\"\"\n    assert last([1, 2, 3]) == 3 and last(\"xyz\") == \"z\"\n    assert len(last.__type_params__) == 1, \"Declare a type parameter: def last[T](...)\"\n    assert len(Stack.__type_params__) == 1, \"Declare a type parameter: class Stack[T]:\"\n    s = Stack()\n    s.push(\"a\"); s.push(\"b\")\n    assert len(s) == 2 and s.pop() == \"b\" and len(s) == 1\n"
+  },
+  "review": [
+    {
+      "id": "type-aliases-generics-1",
+      "prompt": "What does def first[T](items: list[T]) -> T promise?",
+      "options": [
+        "It returns a list",
+        "It returns the same type the list holds",
+        "It only works on ints",
+        "It returns T as a string"
+      ],
+      "answer": 1,
+      "explanation": "The type parameter links the input and output types."
+    }
+  ]
+}

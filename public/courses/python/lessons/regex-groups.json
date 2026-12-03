@@ -1,0 +1,41 @@
+{
+  "id": "regex-groups",
+  "moduleId": "regex",
+  "order": 153,
+  "title": "Groups & Named Groups",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Pulling out the pieces\n\nBrackets create **groups** you can read back:\n\n```python\nm = re.fullmatch(r\"(\\d{2}):(\\d{2})\", \"09:45\")\nm.group(1), m.group(2)       # '09', '45'\nm.groups()                   # ('09', '45')\n```\n\n**Named groups** make patterns self-documenting:\n\n```python\nm = re.fullmatch(r\"(?P<year>\\d{4})-(?P<month>\\d{2})-(?P<day>\\d{2})\", \"2026-12-01\")\nm[\"year\"]                    # '2026'\nm.groupdict()                # {'year': '2026', 'month': '12', 'day': '01'}\n```\n\n`(a|b)` means \"a or b\"; `(?:...)` groups without capturing.\n",
+  "taskDescription": "1. `parse_date(text)`: for `\"YYYY-MM-DD\"` return a tuple of three ints `(year, month, day)`; return `None` if it doesn't match\n2. `parse_time(text)`: for `\"HH:MM\"` optionally followed by ` am`/` pm`, return a dict with `hour` (int), `minute` (int) and `period` (`\"am\"`, `\"pm\"` or `None`). Use **named groups**. Return `None` if it doesn't match.\n",
+  "checklist": [
+    "parse_date returns ints",
+    "parse_time uses named groups",
+    "Both return None on bad input"
+  ],
+  "starterCode": "import re\n\n\ndef parse_date(text):\n    pass\n\n\ndef parse_time(text):\n    pass\n",
+  "hints": [
+    "`m = re.fullmatch(r\"(\\d{4})-(\\d{2})-(\\d{2})\", text)` then `tuple(int(g) for g in m.groups())`.",
+    "`(?: (?P<period>am|pm))?` makes the period optional.",
+    "`m.groupdict()` gives every named group, convert hour and minute to int."
+  ],
+  "solutionCode": "import re\n\n\ndef parse_date(text):\n    m = re.fullmatch(r\"(\\d{4})-(\\d{2})-(\\d{2})\", text)\n    if not m:\n        return None\n    return tuple(int(g) for g in m.groups())\n\n\ndef parse_time(text):\n    m = re.fullmatch(r\"(?P<hour>\\d{1,2}):(?P<minute>\\d{2})(?: (?P<period>am|pm))?\", text)\n    if not m:\n        return None\n    return {\"hour\": int(m[\"hour\"]), \"minute\": int(m[\"minute\"]), \"period\": m[\"period\"]}\n",
+  "validation": {
+    "testCode": "def test_parse_date():\n    \"\"\"parse_date\"\"\"\n    assert parse_date(\"2026-12-01\") == (2026, 12, 1), f\"Got {parse_date('2026-12-01')!r}.\"\n    assert parse_date(\"01/12/2026\") is None and parse_date(\"2026-1-01\") is None\n\ndef test_parse_time():\n    \"\"\"parse_time\"\"\"\n    assert parse_time(\"09:45\") == {\"hour\": 9, \"minute\": 45, \"period\": None}, f\"Got {parse_time('09:45')!r}.\"\n    assert parse_time(\"7:05 pm\") == {\"hour\": 7, \"minute\": 5, \"period\": \"pm\"}\n    assert parse_time(\"7pm\") is None\n\ndef test_named():\n    \"\"\"Uses named groups\"\"\"\n    assert \"?P<\" in CODE, \"Use named groups like (?P<hour>...).\"\n"
+  },
+  "review": [
+    {
+      "id": "regex-groups-1",
+      "prompt": "What does this print?",
+      "code": "import re\nm = re.match(r\"(?P<h>\\d+):(?P<m>\\d+)\", \"9:30\")\nprint(m[\"m\"], m.group(1))",
+      "options": [
+        "30 9",
+        "9 30",
+        "30 30",
+        "None"
+      ],
+      "answer": 0,
+      "explanation": "Named groups can be read by name or by number.",
+      "checkOutput": true
+    }
+  ]
+}

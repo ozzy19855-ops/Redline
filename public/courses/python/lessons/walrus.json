@@ -1,0 +1,58 @@
+{
+  "id": "walrus",
+  "moduleId": "iteration-tools",
+  "order": 77,
+  "title": "The Walrus Operator :=",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Assign and use in one go\n\n`:=` assigns a value **inside** an expression:\n\n```python\nwhile (line := input(\"> \")) != \"quit\":\n    print(\"You said\", line)\n\nif (n := len(items)) > 10:\n    print(f\"Too many ({n})\")\n\n[y for x in data if (y := clean(x))]   # reuse a computed value\n```\n\nIt's handy when you'd otherwise compute something twice or need an awkward extra line. Don't overuse it: plain assignments are usually clearer.\n",
+  "taskDescription": "1. Write a program that reads lines with `input(\"> \")` until the user types `done`, using `while (line := ...)`, then prints `Total: N` where N is the sum of the numbers typed. The checker types `4`, `10`, `-3`, `done`\n2. Write `long_words(words, n)` returning the **lengths** of words longer than `n`, using `:=` inside a comprehension so `len` is called only once per word\n",
+  "checklist": [
+    "Reads until done with :=",
+    "Total printed",
+    "long_words uses :="
+  ],
+  "starterCode": "def long_words(words, n):\n    pass\n",
+  "hints": [
+    "`while (line := input(\"> \")) != \"done\":`",
+    "`[length for w in words if (length := len(w)) > n]`"
+  ],
+  "solutionCode": "total = 0\nwhile (line := input(\"> \")) != \"done\":\n    total += int(line)\nprint(f\"Total: {total}\")\n\ndef long_words(words, n):\n    return [length for w in words if (length := len(w)) > n]\n",
+  "validation": {
+    "testCode": "def test_total():\n    \"\"\"Total of the numbers\"\"\"\n    assert \"Total: 11\" in OUTPUT\n    assert \"Total: 0\" in run_program([\"done\"])\n\ndef test_walrus():\n    \"\"\"Uses :=\"\"\"\n    assert CODE.count(\":=\") >= 2, \"Use := in the loop and in the comprehension.\"\n\ndef test_long_words():\n    \"\"\"long_words\"\"\"\n    assert long_words([\"a\", \"abcd\", \"xyz\", \"hello\"], 3) == [4, 5]\n",
+    "stdin": [
+      "4",
+      "10",
+      "-3",
+      "done"
+    ]
+  },
+  "review": [
+    {
+      "id": "walrus-1",
+      "prompt": "What does this print?",
+      "code": "if (n := 5) > 3:\n    print(n)",
+      "options": [
+        "5",
+        "True",
+        "3",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": ":= assigns 5 to n and gives 5.",
+      "checkOutput": true
+    },
+    {
+      "id": "walrus-2",
+      "prompt": "What does `:=` do that `=` can't?",
+      "options": [
+        "Compare values",
+        "Assign inside an expression",
+        "Make constants",
+        "Delete variables"
+      ],
+      "answer": 1,
+      "explanation": "It's an assignment expression."
+    }
+  ]
+}

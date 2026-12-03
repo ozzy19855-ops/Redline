@@ -1,0 +1,50 @@
+{
+  "id": "typed-promises",
+  "moduleId": "ts-async",
+  "order": 62,
+  "title": "Typed Promises",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Promise<T>\n\nAn `async` function always returns a `Promise` of its return type:\n\n```ts\nasync function getScore(): Promise<number> {\n  return 42;\n}\n\nconst s = await getScore();   // number\n```\n\nYou can create typed promises by hand:\n\n```ts\nfunction wait(ms: number): Promise<void> {\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}\n\nfunction delayed<T>(value: T, ms: number): Promise<T> {\n  return new Promise((resolve) => setTimeout(() => resolve(value), ms));\n}\n```\n\nForgetting `await` is a classic bug, and the types catch it: `const n: number = getScore();` is an error.\n",
+  "taskDescription": "1. `wait(ms: number): Promise<void>`\n2. `delayed<T>(value: T, ms: number): Promise<T>`\n3. `timeout<T>(p: Promise<T>, ms: number): Promise<T>` rejects with `Error(\"Timed out\")` if `p` takes longer than `ms`\n",
+  "checklist": [
+    "wait",
+    "delayed",
+    "timeout"
+  ],
+  "starterCode": "function wait(ms: number): Promise<void> {\n\n}\n",
+  "hints": [
+    "`new Promise((resolve) => setTimeout(resolve, ms))`",
+    "timeout: `Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error(\"Timed out\")), ms))])`"
+  ],
+  "solutionCode": "function wait(ms: number): Promise<void> {\n  return new Promise((resolve) => setTimeout(resolve, ms));\n}\n\nfunction delayed<T>(value: T, ms: number): Promise<T> {\n  return new Promise((resolve) => setTimeout(() => resolve(value), ms));\n}\n\nfunction timeout<T>(p: Promise<T>, ms: number): Promise<T> {\n  return Promise.race([\n    p,\n    new Promise<never>((_, reject) => setTimeout(() => reject(new Error(\"Timed out\")), ms)),\n  ]);\n}\n",
+  "validation": {
+    "testCode": "test(\"wait\", async () => { const t = clock(); await wait(250); eq(clock() - t, 250); });\ntest(\"delayed\", async () => { const t = clock(); eq(await delayed(\"hi\", 100), \"hi\"); eq(clock() - t, 100); });\ntest(\"timeout\", async () => { eq(await timeout(delayed(1, 50), 100), 1); eq((await throwsError(() => timeout(delayed(1, 500), 100)))?.message, \"Timed out\"); });\nrejects(`const __n: number = delayed(1, 10);`, \"delayed returns a Promise, so you need await\");\n"
+  },
+  "review": [
+    {
+      "id": "typed-promises-1",
+      "prompt": "What does `async function f(): Promise<string>` give when awaited?",
+      "options": [
+        "Promise<string>",
+        "string",
+        "void",
+        "unknown"
+      ],
+      "answer": 1,
+      "explanation": "await unwraps the promise."
+    },
+    {
+      "id": "typed-promises-2",
+      "prompt": "What type is `new Promise<never>(...)` used for?",
+      "options": [
+        "A promise that resolves with nothing",
+        "A promise that only ever rejects",
+        "An error",
+        "A void promise"
+      ],
+      "answer": 1,
+      "explanation": "It never resolves with a value."
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "js-graph-bfs",
+  "moduleId": "js-ds",
+  "order": 149,
+  "title": "Graphs & Breadth-First Search",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Things connected to things\n\nA **graph** is nodes plus edges: friends, roads, web links. Store it as an **adjacency list**:\n\n```js\nconst graph = { A: [\"B\", \"C\"], B: [\"D\"], C: [\"D\"], D: [] };\n```\n\n**Breadth-first search** explores in rings: all neighbours first, then their neighbours. With a queue and a `visited` set it finds the **shortest path** (fewest steps) in an unweighted graph.\n",
+  "taskDescription": "1. `bfsOrder(graph, start)` returns nodes in the order BFS visits them (neighbours in listed order)\n2. `shortestPath(graph, from, to)` returns the list of nodes on a shortest path, or `null` (track each node's parent)\n3. `connectedGroups(graph)` returns how many separate groups an **undirected** graph has\n",
+  "checklist": [
+    "bfsOrder",
+    "shortestPath",
+    "No path",
+    "connectedGroups"
+  ],
+  "starterCode": "function bfsOrder(graph, start) {\n\n}\n",
+  "hints": [
+    "`const queue = [start], seen = new Set([start]);` then loop, adding unseen neighbours",
+    "shortestPath: `parent.set(next, node)` when you first see a node; walk back from `to` at the end",
+    "connectedGroups: for each unseen node, run a BFS from it and count one group"
+  ],
+  "solutionCode": "function bfsOrder(graph, start) {\n  const order = [], queue = [start], seen = new Set([start]);\n  for (let i = 0; i < queue.length; i++) {\n    const node = queue[i];\n    order.push(node);\n    for (const next of graph[node] ?? []) {\n      if (!seen.has(next)) {\n        seen.add(next);\n        queue.push(next);\n      }\n    }\n  }\n  return order;\n}\n\nfunction shortestPath(graph, from, to) {\n  const parent = new Map([[from, null]]);\n  const queue = [from];\n  for (let i = 0; i < queue.length; i++) {\n    const node = queue[i];\n    if (node === to) {\n      const path = [];\n      for (let n = to; n !== null; n = parent.get(n)) path.unshift(n);\n      return path;\n    }\n    for (const next of graph[node] ?? []) {\n      if (!parent.has(next)) {\n        parent.set(next, node);\n        queue.push(next);\n      }\n    }\n  }\n  return null;\n}\n\nfunction connectedGroups(graph) {\n  const seen = new Set();\n  let groups = 0;\n  for (const node of Object.keys(graph)) {\n    if (seen.has(node)) continue;\n    groups++;\n    for (const n of bfsOrder(graph, node)) seen.add(n);\n  }\n  return groups;\n}\n",
+  "validation": {
+    "testCode": "const G = { A: [\"B\", \"C\"], B: [\"D\"], C: [\"D\", \"E\"], D: [\"F\"], E: [\"F\"], F: [] };\ntest(\"bfsOrder\", () => eq(bfsOrder(G, \"A\"), [\"A\", \"B\", \"C\", \"D\", \"E\", \"F\"]));\ntest(\"shortestPath\", () => { eq(shortestPath(G, \"A\", \"F\"), [\"A\", \"B\", \"D\", \"F\"]); eq(shortestPath(G, \"C\", \"C\"), [\"C\"]); });\ntest(\"No path\", () => eq(shortestPath(G, \"F\", \"A\"), null));\ntest(\"connectedGroups\", () => eq(connectedGroups({ a: [\"b\"], b: [\"a\"], c: [\"d\"], d: [\"c\"], e: [] }), 3));\n"
+  },
+  "review": [
+    {
+      "id": "js-graph-bfs-1",
+      "prompt": "Why does BFS find the shortest path in steps?",
+      "options": [
+        "It sorts nodes",
+        "It explores everything 1 step away, then 2 steps, and so on",
+        "It's random",
+        "It uses recursion"
+      ],
+      "answer": 1,
+      "explanation": "Rings outward."
+    },
+    {
+      "id": "js-graph-bfs-2",
+      "prompt": "Why keep a visited set?",
+      "options": [
+        "Speed only",
+        "To avoid going round loops forever and repeating work",
+        "To sort the output",
+        "Required by arrays"
+      ],
+      "answer": 1,
+      "explanation": "Graphs can have cycles."
+    }
+  ]
+}

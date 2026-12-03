@@ -1,0 +1,54 @@
+{
+  "id": "if-elseif",
+  "moduleId": "luau-logic",
+  "order": 12,
+  "title": "if / elseif / else",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Making decisions\n\n```lua\nlocal temp = 18\nif temp > 25 then\n  print(\"Hot\")\nelseif temp > 15 then\n  print(\"Warm\")\nelse\n  print(\"Cold\")\nend\n```\n\n- `if ... then` opens the block, and `end` closes it.\n- It's `elseif`, written as **one word**.\n- Only the first true branch runs.\n",
+  "taskDescription": "Write `rank(xp)`, which returns the player's rank:\n\n| XP | Rank |\n|---|---|\n| below 0, or not a number | `\"Invalid\"` |\n| 0–99 | `\"Bronze\"` |\n| 100–499 | `\"Silver\"` |\n| 500–1999 | `\"Gold\"` |\n| 2000+ | `\"Diamond\"` |\n",
+  "checklist": [
+    "Invalid",
+    "Bronze",
+    "Silver",
+    "Gold",
+    "Diamond"
+  ],
+  "starterCode": "local function rank(xp)\n\nend\n",
+  "hints": [
+    "Check invalid first: `if type(xp) ~= \"number\" or xp < 0 then`",
+    "Then go up in order with `elseif xp < 100 then`…"
+  ],
+  "solutionCode": "local function rank(xp)\n  if type(xp) ~= \"number\" or xp < 0 then\n    return \"Invalid\"\n  elseif xp < 100 then\n    return \"Bronze\"\n  elseif xp < 500 then\n    return \"Silver\"\n  elseif xp < 2000 then\n    return \"Gold\"\n  else\n    return \"Diamond\"\n  end\nend\n",
+  "validation": {
+    "testCode": "test(\"Ranks\", function()\n  local cases = {{0, \"Bronze\"}, {99, \"Bronze\"}, {100, \"Silver\"}, {499, \"Silver\"}, {500, \"Gold\"}, {1999, \"Gold\"}, {2000, \"Diamond\"}, {-1, \"Invalid\"}, {\"lots\", \"Invalid\"}}\n  for _, c in cases do eq(rank(c[1]), c[2], `rank({c[1]})`) end\nend)\n"
+  },
+  "review": [
+    {
+      "id": "if-elseif-1",
+      "prompt": "What does this print?",
+      "code": "local n = 15\nif n > 10 then print(\"A\") elseif n > 5 then print(\"B\") else print(\"C\") end",
+      "options": [
+        "A",
+        "B",
+        "A\nB",
+        "C"
+      ],
+      "answer": 0,
+      "explanation": "Only the first true branch runs.",
+      "checkOutput": true
+    },
+    {
+      "id": "if-elseif-2",
+      "prompt": "How is \"else if\" written in Luau?",
+      "options": [
+        "else if",
+        "elseif",
+        "elif",
+        "elsif"
+      ],
+      "answer": 1,
+      "explanation": "One word: elseif."
+    }
+  ]
+}

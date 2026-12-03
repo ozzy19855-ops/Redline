@@ -1,0 +1,51 @@
+{
+  "id": "literal-final",
+  "moduleId": "typing-deep",
+  "order": 194,
+  "title": "Literal, Final & TypedDict",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Narrower types\n\n```python\nfrom typing import Literal, Final, TypedDict\n\nMode = Literal[\"read\", \"write\"]    # only these exact values\nMAX_USERS: Final = 100             # a constant: don't reassign\n\nclass Movie(TypedDict):\n    title: str\n    year: int\n```\n\nA `TypedDict` describes the keys of a plain dict, which is perfect for JSON data.\n\nRemember: Python doesn't enforce these at runtime. Write your own checks where bad values could sneak in, and let the type checker catch the rest.\n",
+  "taskDescription": "1. `Direction = Literal[\"up\", \"down\", \"left\", \"right\"]` and `def move(x: int, y: int, d: Direction) -> tuple[int, int]` (up is y - 1). Raise `ValueError` for anything else at runtime\n2. `class Book(TypedDict)` with `title: str`, `pages: int`; and `def long_books(books: list[Book]) -> list[str]` returning titles with over 300 pages\n3. `LIMIT: Final = 3`\n",
+  "checklist": [
+    "Direction and move",
+    "move validates",
+    "Book and long_books",
+    "LIMIT"
+  ],
+  "starterCode": "from typing import Literal, Final, TypedDict\n",
+  "hints": [
+    "Store the moves in a dict: `{\"up\": (0, -1), ...}`",
+    "`[b[\"title\"] for b in books if b[\"pages\"] > 300]`"
+  ],
+  "solutionCode": "from typing import Literal, Final, TypedDict\n\nDirection = Literal[\"up\", \"down\", \"left\", \"right\"]\nSTEPS = {\"up\": (0, -1), \"down\": (0, 1), \"left\": (-1, 0), \"right\": (1, 0)}\n\ndef move(x: int, y: int, d: Direction) -> tuple[int, int]:\n    if d not in STEPS:\n        raise ValueError(f\"bad direction: {d}\")\n    dx, dy = STEPS[d]\n    return x + dx, y + dy\n\nclass Book(TypedDict):\n    title: str\n    pages: int\n\ndef long_books(books: list[Book]) -> list[str]:\n    return [b[\"title\"] for b in books if b[\"pages\"] > 300]\n\nLIMIT: Final = 3\n",
+  "validation": {
+    "testCode": "def test_move():\n    \"\"\"move\"\"\"\n    assert move(0, 0, \"up\") == (0, -1) and move(2, 2, \"right\") == (3, 2)\n    try:\n        move(0, 0, \"north\")\n    except ValueError:\n        pass\n    else:\n        assert False, \"Invalid directions should raise ValueError.\"\n\ndef test_books():\n    \"\"\"Book and long_books\"\"\"\n    assert Book.__annotations__ == {\"title\": str, \"pages\": int}\n    assert long_books([{\"title\": \"A\", \"pages\": 500}, {\"title\": \"B\", \"pages\": 100}]) == [\"A\"]\n\ndef test_types():\n    \"\"\"Literal and Final\"\"\"\n    import typing\n    assert typing.get_args(Direction) == (\"up\", \"down\", \"left\", \"right\") and LIMIT == 3 and \"Final\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "literal-final-1",
+      "prompt": "What does `Literal[\"a\", \"b\"]` allow?",
+      "options": [
+        "Any string",
+        "Only the values \"a\" or \"b\"",
+        "Only one character",
+        "Lists"
+      ],
+      "answer": 1,
+      "explanation": "Exact values."
+    },
+    {
+      "id": "literal-final-2",
+      "prompt": "Does Python stop you reassigning a Final name when the code runs?",
+      "options": [
+        "Yes",
+        "No, type checkers flag it",
+        "Only in classes",
+        "Only for numbers"
+      ],
+      "answer": 1,
+      "explanation": "Final is a promise for tools."
+    }
+  ]
+}

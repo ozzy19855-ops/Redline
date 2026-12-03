@@ -1,0 +1,50 @@
+{
+  "id": "intervals",
+  "moduleId": "interview",
+  "order": 254,
+  "title": "Merging Intervals",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Overlapping ranges\n\nMeeting times, booked dates, number ranges: many problems come down to intervals. **Sort by start**, then walk through, merging each interval into the last one if they overlap:\n\n```python\nmerged = []\nfor start, end in sorted(intervals):\n    if merged and start <= merged[-1][1]:\n        merged[-1][1] = max(merged[-1][1], end)\n    else:\n        merged.append([start, end])\n```\n\nSorting first is the key: after it, overlaps can only happen with the most recent interval.\n",
+  "taskDescription": "1. `merge(intervals)` merges overlapping or touching `(start, end)` pairs and returns a list of tuples\n2. `insert(intervals, new)` adds a new interval to a sorted, non-overlapping list and merges as needed\n3. `rooms_needed(meetings)` returns the most meetings happening at once (a meeting ending at 10 and one starting at 10 don't clash)\n",
+  "checklist": [
+    "merge",
+    "insert",
+    "rooms_needed"
+  ],
+  "starterCode": "def merge(intervals):\n    pass\n",
+  "hints": [
+    "insert can just call `merge(intervals + [new])`",
+    "rooms_needed: make events `(start, +1)` and `(end, -1)`, sort them (ends before starts at the same time), and track the running total"
+  ],
+  "solutionCode": "def merge(intervals):\n    merged = []\n    for start, end in sorted(intervals):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)\n        else:\n            merged.append([start, end])\n    return [tuple(m) for m in merged]\n\ndef insert(intervals, new):\n    return merge(list(intervals) + [new])\n\ndef rooms_needed(meetings):\n    events = sorted([(s, 1) for s, _ in meetings] + [(e, -1) for _, e in meetings])\n    best = now = 0\n    for _, change in events:\n        now += change\n        best = max(best, now)\n    return best\n",
+  "validation": {
+    "testCode": "def test_merge():\n    \"\"\"merge\"\"\"\n    assert merge([(1, 3), (8, 10), (2, 6), (15, 18)]) == [(1, 6), (8, 10), (15, 18)]\n    assert merge([(1, 4), (4, 5)]) == [(1, 5)] and merge([]) == [] and merge([(1, 10), (2, 3)]) == [(1, 10)]\n\ndef test_insert():\n    \"\"\"insert\"\"\"\n    assert insert([(1, 2), (3, 5), (6, 7), (8, 10)], (4, 8)) == [(1, 2), (3, 10)]\n\ndef test_rooms():\n    \"\"\"rooms_needed\"\"\"\n    assert rooms_needed([(0, 30), (5, 10), (15, 20)]) == 2 and rooms_needed([(9, 10), (10, 11)]) == 1 and rooms_needed([(1, 5), (2, 6), (3, 7)]) == 3 and rooms_needed([]) == 0\n"
+  },
+  "review": [
+    {
+      "id": "intervals-1",
+      "prompt": "What's the first step in merging intervals?",
+      "options": [
+        "Reverse them",
+        "Sort by start",
+        "Remove duplicates",
+        "Sort by length"
+      ],
+      "answer": 1,
+      "explanation": "Then overlaps are always neighbours."
+    },
+    {
+      "id": "intervals-2",
+      "prompt": "Do (1, 4) and (4, 5) merge in this lesson?",
+      "options": [
+        "Yes, touching counts",
+        "No",
+        "Only if sorted",
+        "Only the first time"
+      ],
+      "answer": 0,
+      "explanation": "start <= previous end."
+    }
+  ]
+}

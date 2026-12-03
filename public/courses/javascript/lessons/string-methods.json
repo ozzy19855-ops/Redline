@@ -1,0 +1,58 @@
+{
+  "id": "string-methods",
+  "moduleId": "js-types",
+  "order": 7,
+  "title": "String Methods",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Working with text\n\nStrings come with handy tools called **methods**:\n\n```js\nconst s = \"  JavaScript  \";\ns.length;              // 14\ns.trim();              // \"JavaScript\"\ns.toUpperCase();       // \"  JAVASCRIPT  \"\n\"banana\".indexOf(\"n\"); // 2\n\"banana\".includes(\"nan\");      // true\n\"banana\".slice(1, 4);  // \"ana\"  (start, up to but not including end)\n\"banana\".slice(-3);    // \"ana\"  (negative counts from the end)\n\"banana\".at(-1);       // \"a\"\n\"a-b-c\".split(\"-\");    // [\"a\", \"b\", \"c\"]\n\"ha\".repeat(3);        // \"hahaha\"\n\"7\".padStart(3, \"0\");  // \"007\"\n\"cats\".replace(\"c\", \"b\");      // \"bats\"\n\"aaa\".replaceAll(\"a\", \"o\");    // \"ooo\"\n\"Hello\".startsWith(\"He\");      // true\n```\n\nStrings are **immutable**. Methods return a *new* string and leave the original unchanged.\n",
+  "taskDescription": "`raw` is `\"  ada LOVELACE  \"`. Print:\n\n1. the name trimmed, with a capital first letter on each word: `Ada Lovelace`\n2. the initials: `A.L.`\n3. the length of the trimmed name: `12`\n4. the ID padded to 5 digits: `00042`\n",
+  "checklist": [
+    "Trim and fix the capitals",
+    "Initials",
+    "Trimmed length",
+    "Padded ID"
+  ],
+  "starterCode": "const raw = \"  ada LOVELACE  \";\nconst id = 42;\n",
+  "hints": [
+    "Trim, then `split(\" \")` to get the two words.",
+    "For one word: `word[0].toUpperCase() + word.slice(1).toLowerCase()`.",
+    "`String(id).padStart(5, \"0\")`"
+  ],
+  "solutionCode": "const raw = \"  ada LOVELACE  \";\nconst id = 42;\n\nconst [first, last] = raw.trim().split(\" \");\nconst cap = (w) => w[0].toUpperCase() + w.slice(1).toLowerCase();\nconst name = `${cap(first)} ${cap(last)}`;\nconsole.log(name);\nconsole.log(`${name[0]}.${cap(last)[0]}.`);\nconsole.log(raw.trim().length);\nconsole.log(String(id).padStart(5, \"0\"));\n",
+  "validation": {
+    "testCode": "test(\"Uses trim\", () => assert(source.includes(\".trim()\"), \"Use .trim() to remove the spaces.\"));\ntest(\"Uses padStart\", () => assert(source.includes(\"padStart\"), \"Use padStart for the ID.\"));\n",
+    "expectedStdout": "Ada Lovelace\nA.L.\n12\n00042\n",
+    "strictOutput": true
+  },
+  "review": [
+    {
+      "id": "string-methods-1",
+      "prompt": "What does this print?",
+      "code": "console.log(\"JavaScript\".slice(0, 4).toUpperCase());",
+      "options": [
+        "JAVA",
+        "Java",
+        "JAVAS",
+        "SCRIPT"
+      ],
+      "answer": 0,
+      "explanation": "slice(0, 4) gives \"Java\", then it is uppercased.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-methods-2",
+      "prompt": "What does this print?",
+      "code": "const s = \"hi\";\ns.toUpperCase();\nconsole.log(s);",
+      "options": [
+        "hi",
+        "HI",
+        "Hi",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "Strings are immutable: toUpperCase returns a new string that wasn't stored.",
+      "checkOutput": true
+    }
+  ]
+}

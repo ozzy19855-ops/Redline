@@ -1,0 +1,54 @@
+{
+  "id": "fundamental-types",
+  "moduleId": "cpp-types",
+  "order": 6,
+  "title": "Fundamental Types",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Sizes and limits\n\nEach type has a fixed size and range:\n\n| Type | Typical size | Range |\n|---|---|---|\n| `bool` | 1 byte | true / false |\n| `char` | 1 byte | -128 to 127 |\n| `int` | 4 bytes | about ±2.1 billion |\n| `long long` | 8 bytes | about ±9.2 × 10¹⁸ |\n| `double` | 8 bytes | about 15 significant digits |\n\n```cpp\n#include <limits>\nstd::cout << std::numeric_limits<int>::max();   // 2147483647\nstd::cout << sizeof(long long);                 // 8\n```\n\nGoing past the maximum **overflows**. For signed integers that's undefined behaviour: a real bug. Use `long long` for big numbers.\n\nA `char` is really a small number: `'A'` is 65, and `'A' + 1` is 66 (`'B'`).\n",
+  "taskDescription": "1. `long long secondsIn(int years)` returns the number of seconds in that many 365-day years (it's too big for `int`!)\n2. `char nextLetter(char c)` returns the next letter, wrapping `'z'` to `'a'` and `'Z'` to `'A'`\n3. `int digitValue(char c)` converts `'0'`–`'9'` to 0–9 (hint: `c - '0'`)\n",
+  "checklist": [
+    "secondsIn uses long long",
+    "nextLetter wraps",
+    "digitValue"
+  ],
+  "starterCode": "long long secondsIn(int years) {\n    return 0;\n}\n\nchar nextLetter(char c) {\n    return c;\n}\n\nint digitValue(char c) {\n    return 0;\n}\n",
+  "hints": [
+    "`return static_cast<long long>(years) * 365 * 24 * 60 * 60;` (convert before multiplying!)",
+    "`if (c == 'z') return 'a';` then `return c + 1;`"
+  ],
+  "solutionCode": "long long secondsIn(int years) {\n    return static_cast<long long>(years) * 365 * 24 * 60 * 60;\n}\n\nchar nextLetter(char c) {\n    if (c == 'z') return 'a';\n    if (c == 'Z') return 'A';\n    return c + 1;\n}\n\nint digitValue(char c) {\n    return c - '0';\n}\n",
+  "validation": {
+    "testCode": "TEST(\"secondsIn\") { EQ(secondsIn(1), 31536000LL); EQ(secondsIn(100), 3153600000LL); }\nTEST(\"nextLetter\") { EQ(nextLetter('a'), 'b'); EQ(nextLetter('z'), 'a'); EQ(nextLetter('Z'), 'A'); }\nTEST(\"digitValue\") { EQ(digitValue('7'), 7); EQ(digitValue('0'), 0); }\n"
+  },
+  "review": [
+    {
+      "id": "fundamental-types-1",
+      "prompt": "What does this print?",
+      "code": "std::cout << sizeof(char) << \" \" << sizeof(long long);",
+      "options": [
+        "1 8",
+        "1 4",
+        "2 8",
+        "8 1"
+      ],
+      "answer": 0,
+      "explanation": "char is 1 byte, long long is 8.",
+      "checkOutput": true
+    },
+    {
+      "id": "fundamental-types-2",
+      "prompt": "What does this print?",
+      "code": "char c = 'A' + 2;\nstd::cout << c;",
+      "options": [
+        "C",
+        "67",
+        "A2",
+        "B"
+      ],
+      "answer": 0,
+      "explanation": "65 + 2 = 67, which is 'C'.",
+      "checkOutput": true
+    }
+  ]
+}

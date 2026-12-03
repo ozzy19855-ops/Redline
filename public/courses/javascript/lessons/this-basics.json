@@ -1,0 +1,52 @@
+{
+  "id": "this-basics",
+  "moduleId": "js-this",
+  "order": 91,
+  "title": "What is this?",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# this depends on how a function is called\n\nInside a regular function, `this` is the object **before the dot** at call time:\n\n```js\nconst dog = {\n  name: \"Rex\",\n  speak() { return `${this.name} says woof`; },\n};\ndog.speak();              // \"Rex says woof\"\n\nconst loose = dog.speak;\nloose();                  // TypeError in strict mode: this is undefined\n```\n\nThe same function can have a different `this` depending on how it's called. That's the source of many bugs when methods are passed around as callbacks.\n",
+  "taskDescription": "1. Create `counter` with a `count` of 0 and methods `increment()` (adds 1 and returns `this` so calls chain) and `value()`\n2. Create `team` with `name: \"Reds\"`, `members: [\"Ada\", \"Bo\"]` and a method `intro()` returning `[\"Ada plays for Reds\", \"Bo plays for Reds\"]`. Use an **arrow function** inside `map` so `this` still refers to the team\n",
+  "checklist": [
+    "counter methods",
+    "Chaining",
+    "team.intro uses this"
+  ],
+  "starterCode": "const counter = {\n\n};\n",
+  "hints": [
+    "`increment() { this.count++; return this; }`",
+    "`intro() { return this.members.map((m) => `${m} plays for ${this.name}`); }`"
+  ],
+  "solutionCode": "const counter = {\n  count: 0,\n  increment() {\n    this.count++;\n    return this;\n  },\n  value() {\n    return this.count;\n  },\n};\n\nconst team = {\n  name: \"Reds\",\n  members: [\"Ada\", \"Bo\"],\n  intro() {\n    return this.members.map((m) => `${m} plays for ${this.name}`);\n  },\n};\n",
+  "validation": {
+    "testCode": "test(\"counter methods\", () => { counter.count = 0; counter.increment(); eq(counter.value(), 1); });\ntest(\"Chaining\", () => { counter.count = 0; eq(counter.increment().increment().value(), 2); });\ntest(\"team.intro uses this\", () => {\n  eq(team.intro(), [\"Ada plays for Reds\", \"Bo plays for Reds\"]);\n  const other = { name: \"Blues\", members: [\"Cy\"], intro: team.intro };\n  eq(other.intro(), [\"Cy plays for Blues\"], \"Use this, not the word team\");\n});\n"
+  },
+  "review": [
+    {
+      "id": "this-basics-1",
+      "prompt": "What does this print?",
+      "code": "const o = { n: 1, get() { return this.n; } };\nconst p = { n: 2, get: o.get };\nconsole.log(p.get());",
+      "options": [
+        "2",
+        "1",
+        "undefined",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "this is p, the object before the dot.",
+      "checkOutput": true
+    },
+    {
+      "id": "this-basics-2",
+      "prompt": "In a regular method, what decides `this`?",
+      "options": [
+        "Where the function was written",
+        "How it is called (the object before the dot)",
+        "The file",
+        "Always the global object"
+      ],
+      "answer": 1,
+      "explanation": "Call-time binding."
+    }
+  ]
+}

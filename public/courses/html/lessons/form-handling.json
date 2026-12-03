@@ -1,0 +1,52 @@
+{
+  "id": "form-handling",
+  "moduleId": "dom-interactive",
+  "order": 61,
+  "title": "Handling Form Submissions",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Forms + JavaScript\n\n```js\nconst form = document.querySelector(\"#signup\");\nform.addEventListener(\"submit\", (event) => {\n  event.preventDefault();                       // stay on the page\n  const data = new FormData(form);\n  const email = data.get(\"email\").trim();\n  if (!email.includes(\"@\")) {\n    showError(\"Please enter a valid email\");\n    return;\n  }\n  console.log(\"Signed up:\", email);\n  form.reset();\n});\n```\n\n- Listen for **`submit`** on the form, not `click` on the button, so pressing Enter works too.\n- `new FormData(form)` reads every named field. `Object.fromEntries(new FormData(form))` turns it into an object.\n- `form.reset()` clears the fields.\n- `input.setCustomValidity(\"message\")` plugs your own checks into the browser's validation.\n",
+  "taskDescription": "Handle `#signup`'s submit event:\n\n1. prevent the page reloading\n2. read `name` and `email` with `FormData`\n3. if the name is empty or the email has no `@`, show `Please fill in both fields correctly.` in `#message`, give it the class `error`, and stop\n4. otherwise show `Thanks, <name>!` in `#message` (with no `error` class), log the data as JSON (`{\"name\":\"Ada\",\"email\":\"ada@x.com\"}`), and reset the form\n",
+  "checklist": [
+    "preventDefault",
+    "FormData",
+    "Error message",
+    "Success message and reset",
+    "Logs JSON"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Forms</title>\n  </head>\n  <body>\n    <form id=\"signup\">\n      <label for=\"name\">Name</label> <input id=\"name\" name=\"name\">\n      <label for=\"email\">Email</label> <input id=\"email\" name=\"email\">\n      <button>Sign up</button>\n    </form>\n    <p id=\"message\"></p>\n    <script>\n      // your code here\n    </script>\n  </body>\n</html>\n",
+  "hints": [
+    "`const data = Object.fromEntries(new FormData(form));`",
+    "`console.log(JSON.stringify(data));`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Forms</title>\n  </head>\n  <body>\n    <form id=\"signup\">\n      <label for=\"name\">Name</label> <input id=\"name\" name=\"name\">\n      <label for=\"email\">Email</label> <input id=\"email\" name=\"email\">\n      <button>Sign up</button>\n    </form>\n    <p id=\"message\"></p>\n    <script>\n      const form = document.querySelector(\"#signup\");\n      const message = document.querySelector(\"#message\");\n\n      form.addEventListener(\"submit\", (event) => {\n        event.preventDefault();\n        const data = Object.fromEntries(new FormData(form));\n        data.name = data.name.trim();\n        data.email = data.email.trim();\n        if (!data.name || !data.email.includes(\"@\")) {\n          message.textContent = \"Please fill in both fields correctly.\";\n          message.classList.add(\"error\");\n          return;\n        }\n        message.textContent = `Thanks, ${data.name}!`;\n        message.classList.remove(\"error\");\n        console.log(JSON.stringify(data));\n        form.reset();\n      });\n    </script>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Error\", () => { type(\"#name\", \"Ada\"); type(\"#email\", \"nope\"); submit(\"#signup\"); eq(text(\"#message\"), \"Please fill in both fields correctly.\"); assert($(\"#message\").classList.contains(\"error\"), \"Add the error class.\"); });\ntest(\"Success\", () => { type(\"#name\", \"Ada\"); type(\"#email\", \"ada@x.com\"); submit(\"#signup\"); eq(text(\"#message\"), \"Thanks, Ada!\"); assert(!$(\"#message\").classList.contains(\"error\"), \"Remove the error class.\"); eq($(\"#name\").value, \"\", \"Form reset\"); assert(logs().includes('{\"name\":\"Ada\",\"email\":\"ada@x.com\"}'), \"Log the data as JSON.\"); });\ntest(\"Stays on the page\", () => { const e = new Event(\"submit\", { cancelable: true }); $(\"#signup\").dispatchEvent(e); eq(e.defaultPrevented, true, \"preventDefault called\"); });\n"
+  },
+  "review": [
+    {
+      "id": "form-handling-1",
+      "prompt": "Why listen for submit instead of the button's click?",
+      "options": [
+        "It's faster",
+        "It also catches pressing Enter in a field",
+        "Buttons don't have click events",
+        "It's required"
+      ],
+      "answer": 1,
+      "explanation": "submit covers every way of submitting."
+    },
+    {
+      "id": "form-handling-2",
+      "prompt": "What does new FormData(form).get(\"email\") return?",
+      "options": [
+        "The input element",
+        "The value of the field named email",
+        "true",
+        "The label"
+      ],
+      "answer": 1,
+      "explanation": "FormData reads values by name."
+    }
+  ]
+}

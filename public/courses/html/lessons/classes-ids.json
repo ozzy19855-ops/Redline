@@ -1,0 +1,50 @@
+{
+  "id": "classes-ids",
+  "moduleId": "html-structure",
+  "order": 9,
+  "title": "div, span, class & id",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Generic containers and hooks\n\nWhen no semantic element fits, use the generic containers:\n\n- `<div>`: a **block** container, which starts on a new line\n- `<span>`: an **inline** container, which sits inside a line of text\n\nGive elements **hooks** that CSS and JavaScript can target:\n\n```html\n<div class=\"card featured\" id=\"card-42\">\n  <h3 class=\"card-title\">Pro plan</h3>\n  <p>Only <span class=\"price\">£9</span> a month.</p>\n</div>\n```\n\n- `class`: reusable labels. An element can have several, separated by spaces.\n- `id`: unique. Only one element per page may use a given id.\n- **`data-*` attributes** store custom data: `<li data-price=\"9\">`.\n",
+  "taskDescription": "Create three pricing cards:\n\n- each card is a `<div class=\"card\">` containing an `<h3 class=\"card-title\">` and a `<p>` with the price inside `<span class=\"price\">`\n- give each card a `data-plan` attribute: `free`, `pro` and `team`\n- the pro card also has the class `featured` and `id=\"best-value\"`\n",
+  "checklist": [
+    "Three .card divs",
+    "Titles and price spans",
+    "data-plan values",
+    "featured card with id"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Pricing</title>\n  </head>\n  <body>\n    <h1>Pricing</h1>\n  </body>\n</html>\n",
+  "hints": [
+    "`<div class=\"card featured\" id=\"best-value\" data-plan=\"pro\">`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Pricing</title>\n  </head>\n  <body>\n    <h1>Pricing</h1>\n    <div class=\"card\" data-plan=\"free\">\n      <h3 class=\"card-title\">Free</h3>\n      <p><span class=\"price\">£0</span> a month</p>\n    </div>\n    <div class=\"card featured\" id=\"best-value\" data-plan=\"pro\">\n      <h3 class=\"card-title\">Pro</h3>\n      <p><span class=\"price\">£9</span> a month</p>\n    </div>\n    <div class=\"card\" data-plan=\"team\">\n      <h3 class=\"card-title\">Team</h3>\n      <p><span class=\"price\">£29</span> a month</p>\n    </div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Three cards\", () => eq($$(\"div.card\").length, 3, \"Number of .card divs\"));\ntest(\"Titles and prices\", () => assert($$(\".card\").every((c) => c.querySelector(\"h3.card-title\") && c.querySelector(\"p span.price\")), \"Each card needs h3.card-title and a p containing span.price.\"));\ntest(\"data-plan\", () => eq($$(\".card\").map((c) => c.dataset.plan), [\"free\", \"pro\", \"team\"]));\ntest(\"Featured card\", () => { const f = $(\"#best-value\"); assert(f && f.classList.contains(\"card\") && f.classList.contains(\"featured\") && f.dataset.plan === \"pro\", \"The pro card needs class=\\\"card featured\\\" and id=\\\"best-value\\\".\"); eq($$(\"#best-value\").length, 1); });\n"
+  },
+  "review": [
+    {
+      "id": "classes-ids-1",
+      "prompt": "Which is true of id?",
+      "options": [
+        "Many elements can share one",
+        "It must be unique on the page",
+        "It's only for CSS",
+        "It can contain spaces"
+      ],
+      "answer": 1,
+      "explanation": "ids are unique."
+    },
+    {
+      "id": "classes-ids-2",
+      "prompt": "Which is an inline container?",
+      "options": [
+        "<div>",
+        "<span>",
+        "<section>",
+        "<p>"
+      ],
+      "answer": 1,
+      "explanation": "span sits inside a line of text."
+    }
+  ]
+}

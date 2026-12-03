@@ -1,0 +1,55 @@
+{
+  "id": "try-catch",
+  "moduleId": "js-errors",
+  "order": 81,
+  "title": "try / catch / finally",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Handling errors\n\nWhen something goes wrong, JavaScript **throws** an error. If nothing catches it, the program stops.\n\n```js\ntry {\n  const data = JSON.parse(text);   // might throw\n  console.log(\"Loaded\", data);\n} catch (err) {\n  console.log(\"Could not load:\", err.message);\n} finally {\n  console.log(\"Always runs, error or not\");\n}\n```\n\nEvery error object has a `name` (like `TypeError`) and a `message`. Common built-in errors:\n\n| Error | Typical cause |\n|---|---|\n| `ReferenceError` | using a variable that doesn't exist |\n| `TypeError` | calling something that isn't a function, or reading a property of `undefined` |\n| `SyntaxError` | invalid code, or bad JSON in `JSON.parse` |\n| `RangeError` | a number out of range, like `new Array(-1)` |\n\nIf you don't need the error, you can leave it out: `catch { ... }`.\n",
+  "taskDescription": "1. `safeParse(text)` returns `{ ok: true, value }` for valid JSON, or `{ ok: false, error: \"<error name>\" }` if not\n2. `safeCall(fn, ...args)` returns `fn(...args)`, or the string `\"Error: <message>\"` if it throws\n3. `withLogging(fn)` calls `fn()` and returns its result. It **always** prints `done`, even if `fn` throws, and lets the error carry on up. Use `finally`.\n",
+  "checklist": [
+    "safeParse ok",
+    "safeParse error name",
+    "safeCall",
+    "withLogging uses finally"
+  ],
+  "starterCode": "function safeParse(text) {\n\n}\n\nfunction safeCall(fn, ...args) {\n\n}\n\nfunction withLogging(fn) {\n\n}\n",
+  "hints": [
+    "safeParse: `try { return { ok: true, value: JSON.parse(text) }; } catch (err) { return { ok: false, error: err.name }; }`",
+    "withLogging: `try { return fn(); } finally { console.log(\"done\"); }`. There's no catch, so the error escapes."
+  ],
+  "solutionCode": "function safeParse(text) {\n  try {\n    return { ok: true, value: JSON.parse(text) };\n  } catch (err) {\n    return { ok: false, error: err.name };\n  }\n}\n\nfunction safeCall(fn, ...args) {\n  try {\n    return fn(...args);\n  } catch (err) {\n    return `Error: ${err.message}`;\n  }\n}\n\nfunction withLogging(fn) {\n  try {\n    return fn();\n  } finally {\n    console.log(\"done\");\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"safeParse\", () => { eq(safeParse('{\"a\":1}'), { ok: true, value: { a: 1 } }); eq(safeParse(\"nope\"), { ok: false, error: \"SyntaxError\" }); });\ntest(\"safeCall\", () => { eq(safeCall(Math.max, 1, 5), 5); eq(safeCall(() => null.x), \"Error: Cannot read properties of null (reading 'x')\"); });\ntest(\"withLogging returns\", async () => { let r; const out = await capture(() => { r = withLogging(() => 42); }); eq(r, 42); eq(String(out), \"done\\n\"); });\ntest(\"withLogging rethrows\", async () => {\n  let caught = null;\n  const out = await capture(() => { try { withLogging(() => { throw new Error(\"boom\"); }); } catch (e) { caught = e; } });\n  assert(caught && caught.message === \"boom\", \"The error should still escape withLogging.\");\n  eq(String(out), \"done\\n\");\n});\n"
+  },
+  "review": [
+    {
+      "id": "try-catch-1",
+      "prompt": "What does this print?",
+      "code": "try {\n  console.log(\"a\");\n  undefinedThing();\n  console.log(\"b\");\n} catch (e) {\n  console.log(e.name);\n} finally {\n  console.log(\"c\");\n}",
+      "options": [
+        "a\nReferenceError\nc",
+        "a\nb\nc",
+        "a\nTypeError\nc",
+        "ReferenceError\nc"
+      ],
+      "answer": 0,
+      "explanation": "The call throws a ReferenceError, so b is skipped; finally always runs.",
+      "checkOutput": true
+    },
+    {
+      "id": "try-catch-2",
+      "prompt": "What does this print?",
+      "code": "function f() {\n  try {\n    return 1;\n  } finally {\n    console.log(\"cleanup\");\n  }\n}\nconsole.log(f());",
+      "options": [
+        "cleanup\n1",
+        "1\ncleanup",
+        "1",
+        "cleanup"
+      ],
+      "answer": 0,
+      "explanation": "finally runs before the function actually returns.",
+      "checkOutput": true
+    }
+  ]
+}

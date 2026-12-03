@@ -1,0 +1,53 @@
+{
+  "id": "deque",
+  "moduleId": "data-structures",
+  "order": 128,
+  "title": "deque: Fast Queues",
+  "xpReward": 30,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Double-ended queues\n\nRemoving from the **front** of a list is slow, because every other item shifts along. A `deque` (\"deck\") is fast at both ends:\n\n```python\nfrom collections import deque\n\nline = deque([\"ana\", \"ben\"])\nline.append(\"cy\")        # join at the back\nline.appendleft(\"vip\")   # push in at the front\nline.popleft()           # 'vip' — serve the front\nline.pop()               # 'cy'  — remove from the back\n```\n\n`maxlen` keeps only the most recent items, perfect for \"last 3 searches\":\n\n```python\nrecent = deque(maxlen=3)\nfor page in [\"home\", \"shop\", \"cart\", \"pay\"]:\n    recent.append(page)\nlist(recent)             # ['shop', 'cart', 'pay']\n```\n\n`rotate(n)` spins items round: `deque([1, 2, 3]).rotate(1)` gives `[3, 1, 2]`.\n",
+  "taskDescription": "1. Write `serve(queue)` that removes and returns the first customer from a deque, or `None` if it's empty.\n2. `history`: a deque with `maxlen=3`; append every page in `pages` to it.\n3. `players`: a deque of `turn_order`, rotated so the **last** player goes first.\n",
+  "checklist": [
+    "`serve` uses popleft",
+    "`history` keeps the last 3",
+    "`players` rotated by 1"
+  ],
+  "starterCode": "from collections import deque\n\npages = [\"home\", \"news\", \"sport\", \"weather\", \"games\"]\nturn_order = [\"red\", \"blue\", \"green\", \"yellow\"]\n\n\ndef serve(queue):\n    pass\n\n\n# Build history and players\n",
+  "hints": [
+    "`return queue.popleft() if queue else None`",
+    "`history = deque(maxlen=3)` then append in a loop.",
+    "`players = deque(turn_order)` then `players.rotate(1)`."
+  ],
+  "solutionCode": "from collections import deque\n\npages = [\"home\", \"news\", \"sport\", \"weather\", \"games\"]\nturn_order = [\"red\", \"blue\", \"green\", \"yellow\"]\n\n\ndef serve(queue):\n    return queue.popleft() if queue else None\n\n\nhistory = deque(maxlen=3)\nfor page in pages:\n    history.append(page)\n\nplayers = deque(turn_order)\nplayers.rotate(1)\n",
+  "validation": {
+    "testCode": "from collections import deque as _dq\n\ndef test_serve():\n    \"\"\"serve takes from the front\"\"\"\n    q = _dq([\"a\", \"b\"])\n    assert serve(q) == \"a\" and list(q) == [\"b\"], \"serve should remove and return the first item.\"\n    assert serve(_dq()) is None, \"An empty queue should give None.\"\n\ndef test_history():\n    \"\"\"history keeps the last 3 pages\"\"\"\n    assert isinstance(history, _dq) and history.maxlen == 3, \"Use deque(maxlen=3).\"\n    assert list(history) == [\"sport\", \"weather\", \"games\"], f\"Got {list(history)!r}.\"\n\ndef test_players():\n    \"\"\"players rotated\"\"\"\n    assert list(players) == [\"yellow\", \"red\", \"blue\", \"green\"], f\"Got {list(players)!r}.\"\n    assert \".rotate(\" in CODE, \"Use rotate().\"\n"
+  },
+  "review": [
+    {
+      "id": "deque-1",
+      "prompt": "What does this print?",
+      "code": "from collections import deque\nd = deque([1, 2, 3], maxlen=3)\nd.append(4)\nprint(list(d))",
+      "options": [
+        "[2, 3, 4]",
+        "[1, 2, 3, 4]",
+        "[1, 2, 3]",
+        "[4, 1, 2]"
+      ],
+      "answer": 0,
+      "explanation": "With maxlen, adding to one end drops from the other.",
+      "checkOutput": true
+    },
+    {
+      "id": "deque-2",
+      "prompt": "Why use deque instead of list for a queue?",
+      "options": [
+        "It sorts items",
+        "popleft() is fast; list.pop(0) is slow",
+        "It uses less memory for strings",
+        "Lists can't hold strings"
+      ],
+      "answer": 1,
+      "explanation": "Removing from the front of a list shifts every item."
+    }
+  ]
+}

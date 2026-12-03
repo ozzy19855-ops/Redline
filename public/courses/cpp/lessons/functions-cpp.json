@@ -1,0 +1,54 @@
+{
+  "id": "functions-cpp",
+  "moduleId": "cpp-functions",
+  "order": 21,
+  "title": "Functions",
+  "xpReward": 15,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Reusable blocks of code\n\n```cpp\nint add(int a, int b) {     // return type, name, parameters\n    return a + b;\n}\n\nvoid greet(const std::string& name) {   // void: returns nothing\n    std::cout << \"Hi \" << name << \"\\n\";\n}\n```\n\nA function must be **declared** before it's used. You can declare it first (a *prototype*) and define it later:\n\n```cpp\ndouble average(double a, double b);   // declaration\nint main() { std::cout << average(2, 3); }\ndouble average(double a, double b) { return (a + b) / 2; }   // definition\n```\n",
+  "taskDescription": "1. `double celsiusToF(double c)` → `c * 9 / 5 + 32`\n2. `bool isEven(int n)`\n3. `int maxOfThree(int a, int b, int c)`\n4. `void printBox(int width)` prints a line of `width` `#` characters, then a newline\n5. In `main`, call `printBox(5)` and print `celsiusToF(100)`\n",
+  "checklist": [
+    "celsiusToF",
+    "isEven",
+    "maxOfThree",
+    "printBox",
+    "main uses them"
+  ],
+  "starterCode": "#include <iostream>\n\nint main() {\n\n    return 0;\n}\n",
+  "hints": [
+    "Define the functions above main.",
+    "printBox: `std::cout << std::string(width, '#') << \"\\n\";`"
+  ],
+  "solutionCode": "#include <algorithm>\n#include <iostream>\n#include <string>\n\ndouble celsiusToF(double c) {\n    return c * 9 / 5 + 32;\n}\n\nbool isEven(int n) {\n    return n % 2 == 0;\n}\n\nint maxOfThree(int a, int b, int c) {\n    return std::max({a, b, c});\n}\n\nvoid printBox(int width) {\n    std::cout << std::string(width, '#') << \"\\n\";\n}\n\nint main() {\n    printBox(5);\n    std::cout << celsiusToF(100) << \"\\n\";\n    return 0;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"celsiusToF\") { NEAR(celsiusToF(37), 98.6); EQ(celsiusToF(-40), -40.0); }\nTEST(\"isEven\") { EQ(isEven(4), true); EQ(isEven(-3), false); }\nTEST(\"maxOfThree\") { EQ(maxOfThree(3, 9, 2), 9); EQ(maxOfThree(-1, -5, -2), -1); }\nTEST(\"printBox\") { EQ(redline::lines(OUTPUT()).size() >= 1 ? redline::lines(OUTPUT())[0] : std::string(), \"#####\"); }\nTEST(\"main\") { EXPECT(PRINTED(\"212\"), \"Print celsiusToF(100), which is 212.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "functions-cpp-1",
+      "prompt": "What does a void function return?",
+      "options": [
+        "0",
+        "Nothing",
+        "An empty string",
+        "true"
+      ],
+      "answer": 1,
+      "explanation": "void means no return value."
+    },
+    {
+      "id": "functions-cpp-2",
+      "prompt": "What does this print?",
+      "code": "auto sq = [](int x) { return x * x; };\nstd::cout << sq(sq(2));",
+      "options": [
+        "16",
+        "8",
+        "4",
+        "256"
+      ],
+      "answer": 0,
+      "explanation": "sq(2) = 4, sq(4) = 16.",
+      "checkOutput": true
+    }
+  ]
+}

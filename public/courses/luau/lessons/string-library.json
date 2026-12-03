@@ -1,0 +1,56 @@
+{
+  "id": "string-library",
+  "moduleId": "luau-types",
+  "order": 7,
+  "title": "The string Library",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# String tools\n\n```lua\nlocal s = \"  Hello World  \"\nstring.upper(s)            -- or s:upper()   \"  HELLO WORLD  \"\ns:lower()\ns:len()                    -- same as #s\n(\"banana\"):sub(2, 4)       --> \"ana\"   (from 2 to 4, both included)\n(\"banana\"):sub(-3)         --> \"ana\"   (negative counts from the end)\n(\"ha\"):rep(3)              --> \"hahaha\"\n(\"a,b,c\"):split(\",\")       --> {\"a\", \"b\", \"c\"}   (Luau)\n(\"cat\"):find(\"a\")          --> 2  2   (start and end positions)\n(\"hello\"):reverse()        --> \"olleh\"\n(\"x\"):byte()               --> 120\nstring.char(72, 105)       --> \"Hi\"\n```\n\nThe colon `s:upper()` is shorthand for `string.upper(s)`.\n\n**Indexes start at 1** in Luau, not 0!\n",
+  "taskDescription": "Write functions (each returns a string):\n\n1. `capitalise(word)`: `\"lUAU\"` → `\"Luau\"`\n2. `initials(name)`: `\"grace brewster hopper\"` → `\"GBH\"` (use `:split(\" \")`)\n3. `shout(text)`: upper case with `\"!\"` added to the end, then repeated twice with a space between: `\"hi\"` → `\"HI! HI!\"`\n4. `isPalindrome(word)`: returns `true` or `false`, ignoring case\n",
+  "checklist": [
+    "capitalise",
+    "initials",
+    "shout",
+    "isPalindrome"
+  ],
+  "starterCode": "local function capitalise(word)\n\nend\n\nlocal function initials(name)\n\nend\n\nlocal function shout(text)\n\nend\n\nlocal function isPalindrome(word)\n\nend\n",
+  "hints": [
+    "`word:sub(1, 1):upper() .. word:sub(2):lower()`",
+    "initials: loop over `name:split(\" \")` and join the first letters.",
+    "isPalindrome: compare `w` with `w:reverse()` after `:lower()`."
+  ],
+  "solutionCode": "local function capitalise(word)\n  return word:sub(1, 1):upper() .. word:sub(2):lower()\nend\n\nlocal function initials(name)\n  local result = \"\"\n  for _, part in name:split(\" \") do\n    result ..= part:sub(1, 1):upper()\n  end\n  return result\nend\n\nlocal function shout(text)\n  local loud = text:upper() .. \"!\"\n  return loud .. \" \" .. loud\nend\n\nlocal function isPalindrome(word)\n  local w = word:lower()\n  return w == w:reverse()\nend\n",
+  "validation": {
+    "testCode": "test(\"capitalise\", function() eq(capitalise(\"lUAU\"), \"Luau\"); eq(capitalise(\"x\"), \"X\") end)\ntest(\"initials\", function() eq(initials(\"grace brewster hopper\"), \"GBH\") end)\ntest(\"shout\", function() eq(shout(\"hi\"), \"HI! HI!\") end)\ntest(\"isPalindrome\", function() eq(isPalindrome(\"Racecar\"), true); eq(isPalindrome(\"Roblox\"), false) end)\n"
+  },
+  "review": [
+    {
+      "id": "string-library-1",
+      "prompt": "What does this print?",
+      "code": "print((\"Roblox\"):sub(1, 3), (\"Roblox\"):sub(-3))",
+      "options": [
+        "Rob\tlox",
+        "Ro\tox",
+        "Rob\tblox",
+        "obl\tlox"
+      ],
+      "answer": 0,
+      "explanation": "Positions start at 1 and both ends are included.",
+      "checkOutput": true
+    },
+    {
+      "id": "string-library-2",
+      "prompt": "What does this print?",
+      "code": "local parts = (\"a-b-c\"):split(\"-\")\nprint(#parts, parts[1])",
+      "options": [
+        "3\ta",
+        "3\tb",
+        "2\ta",
+        "5\ta"
+      ],
+      "answer": 0,
+      "explanation": "split gives a table of the 3 pieces, starting at index 1.",
+      "checkOutput": true
+    }
+  ]
+}

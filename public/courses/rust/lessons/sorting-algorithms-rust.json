@@ -1,0 +1,51 @@
+{
+  "id": "sorting-algorithms-rust",
+  "moduleId": "rust-dsa",
+  "order": 72,
+  "title": "Merge Sort & Quicksort",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# How sorting works\n\n**Merge sort** splits, sorts each half, and merges, O(n log n), stable, needs extra memory.\n\n**Quicksort** partitions around a pivot and recurses, usually fastest in practice, in place, not stable.\n\n```rust\nfn merge(a: &[i32], b: &[i32]) -> Vec<i32> {\n    let (mut i, mut j, mut out) = (0, 0, Vec::with_capacity(a.len() + b.len()));\n    while i < a.len() && j < b.len() {\n        if a[i] <= b[j] { out.push(a[i]); i += 1; } else { out.push(b[j]); j += 1; }\n    }\n    out.extend_from_slice(&a[i..]);\n    out.extend_from_slice(&b[j..]);\n    out\n}\n```\n\n`slice.split_at_mut(mid)` gives two non-overlapping mutable halves, handy for in-place algorithms.\n",
+  "taskDescription": "Without `sort`:\n\n1. `fn merge_sort(v: &[i32]) -> Vec<i32>`\n2. `fn quick_sort(v: &mut [i32])` in place (Lomuto partition with the last element as pivot is fine)\n3. `fn generic_merge_sort<T: PartialOrd + Clone>(v: &[T]) -> Vec<T>` that works for any orderable type\n",
+  "checklist": [
+    "merge_sort",
+    "quick_sort",
+    "generic_merge_sort",
+    "No .sort()"
+  ],
+  "starterCode": "fn merge_sort(v: &[i32]) -> Vec<i32> {\n    todo!()\n}\n\nfn quick_sort(v: &mut [i32]) {\n    todo!()\n}\n\nfn generic_merge_sort<T: PartialOrd + Clone>(v: &[T]) -> Vec<T> {\n    todo!()\n}\n",
+  "hints": [
+    "quick_sort: `if v.len() <= 1 { return; } let p = partition(v); let (left, right) = v.split_at_mut(p); quick_sort(left); quick_sort(&mut right[1..]);`",
+    "Lomuto: `let pivot = v[v.len() - 1]; let mut i = 0; for j in 0..v.len() - 1 { if v[j] <= pivot { v.swap(i, j); i += 1; } } v.swap(i, v.len() - 1); i`"
+  ],
+  "solutionCode": "fn merge_sort(v: &[i32]) -> Vec<i32> {\n    generic_merge_sort(v)\n}\n\nfn partition(v: &mut [i32]) -> usize {\n    let last = v.len() - 1;\n    let pivot = v[last];\n    let mut i = 0;\n    for j in 0..last {\n        if v[j] <= pivot {\n            v.swap(i, j);\n            i += 1;\n        }\n    }\n    v.swap(i, last);\n    i\n}\n\nfn quick_sort(v: &mut [i32]) {\n    if v.len() <= 1 {\n        return;\n    }\n    let p = partition(v);\n    let (left, right) = v.split_at_mut(p);\n    quick_sort(left);\n    quick_sort(&mut right[1..]);\n}\n\nfn generic_merge_sort<T: PartialOrd + Clone>(v: &[T]) -> Vec<T> {\n    if v.len() <= 1 {\n        return v.to_vec();\n    }\n    let mid = v.len() / 2;\n    let a = generic_merge_sort(&v[..mid]);\n    let b = generic_merge_sort(&v[mid..]);\n    let (mut i, mut j) = (0, 0);\n    let mut out = Vec::with_capacity(v.len());\n    while i < a.len() && j < b.len() {\n        if a[i] <= b[j] {\n            out.push(a[i].clone());\n            i += 1;\n        } else {\n            out.push(b[j].clone());\n            j += 1;\n        }\n    }\n    out.extend_from_slice(&a[i..]);\n    out.extend_from_slice(&b[j..]);\n    out\n}\n",
+  "validation": {
+    "testCode": "fn big() -> Vec<i32> { let mut x: u32 = 7; (0..5000).map(|_| { x = x.wrapping_mul(1103515245).wrapping_add(12345); (x % 10000) as i32 }).collect() }\nfn sorted(v: &[i32]) -> bool { v.windows(2).all(|w| w[0] <= w[1]) }\ncheck!(\"merge_sort\", { eq!(merge_sort(&[5, 2, 9, 1, 5]), vec![1, 2, 5, 5, 9]); expect!(sorted(&merge_sort(&big())), \"Sort 5000 values.\"); });\ncheck!(\"quick_sort\", { let mut v = vec![3, -1, 2, 2, 0]; quick_sort(&mut v); eq!(v, vec![-1, 0, 2, 2, 3]); let mut b = big(); quick_sort(&mut b); expect!(sorted(&b), \"Sort 5000 values.\"); });\ncheck!(\"generic\", { eq!(generic_merge_sort(&[\"pear\", \"apple\", \"fig\"]), vec![\"apple\", \"fig\", \"pear\"]); eq!(generic_merge_sort(&[2.5, -1.0]), vec![-1.0, 2.5]); });\ncheck!(\"No .sort()\", { expect!(!has!(\".sort\"), \"Write the sorting yourself.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "sorting-algorithms-rust-1",
+      "prompt": "Which of these is stable?",
+      "options": [
+        "Quicksort (Lomuto)",
+        "Merge sort",
+        "Both",
+        "Neither"
+      ],
+      "answer": 1,
+      "explanation": "Merge sort keeps equal items in order."
+    },
+    {
+      "id": "sorting-algorithms-rust-2",
+      "prompt": "What does split_at_mut give you?",
+      "options": [
+        "A copy",
+        "Two non-overlapping mutable slices",
+        "An iterator",
+        "A sorted slice"
+      ],
+      "answer": 1,
+      "explanation": "Safe access to two halves at once."
+    }
+  ]
+}

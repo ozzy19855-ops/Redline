@@ -1,0 +1,50 @@
+{
+  "id": "hello-rust",
+  "moduleId": "rust-foundations",
+  "order": 1,
+  "title": "Hello, Rust",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# Your first Rust program\n\nRust gives you the speed of C++ with memory safety checked by the compiler. It's used in browsers, operating systems, game engines and command-line tools.\n\n```rust\nfn main() {\n    println!(\"Hello, world!\");\n}\n```\n\n- `fn main()` is where the program starts\n- `println!` prints a line. The `!` means it's a **macro**, not a normal function.\n- Statements end with `;`\n\nRust code in Redline is compiled and run on the official **Rust Playground**, so you need an internet connection for this course. The playground can't read typed input, so our programs get their data from variables and function arguments instead.\n",
+  "taskDescription": "Print exactly these two lines:\n\n```\nHello, Rust!\nFerris is the Rust mascot.\n```\n",
+  "checklist": [
+    "Print Hello, Rust!",
+    "Print the second line"
+  ],
+  "starterCode": "fn main() {\n    // print here\n}\n",
+  "hints": [
+    "`println!(\"Hello, Rust!\");`"
+  ],
+  "solutionCode": "fn main() {\n    println!(\"Hello, Rust!\");\n    println!(\"Ferris is the Rust mascot.\");\n}\n",
+  "validation": {
+    "testCode": "check!(\"First line\", { let l = lines!(); expect!(!l.is_empty() && __rl::loose(&l[0]) == __rl::loose(\"Hello, Rust!\"), \"The first line should be: Hello, Rust!\"); });\ncheck!(\"Second line\", { let l = lines!(); expect!(l.len() >= 2 && __rl::loose(&l[1]) == __rl::loose(\"Ferris is the Rust mascot.\"), \"The second line should be: Ferris is the Rust mascot.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "hello-rust-1",
+      "prompt": "What does this print?",
+      "code": "print!(\"A\");\nprint!(\"B\");\nprintln!();\nprint!(\"C\");",
+      "options": [
+        "AB\nC",
+        "A\nB\nC",
+        "ABC",
+        "A B C"
+      ],
+      "answer": 0,
+      "explanation": "print! doesn't add a newline; println!() prints one.",
+      "checkOutput": true
+    },
+    {
+      "id": "hello-rust-2",
+      "prompt": "Why does println! have a `!`?",
+      "options": [
+        "It's urgent",
+        "It's a macro",
+        "It returns a bool",
+        "It's unsafe"
+      ],
+      "answer": 1,
+      "explanation": "Names ending in ! are macros."
+    }
+  ]
+}

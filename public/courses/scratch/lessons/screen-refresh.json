@@ -1,0 +1,39 @@
+{
+  "id": "screen-refresh",
+  "moduleId": "custom-blocks",
+  "order": 29,
+  "title": "Run Without Screen Refresh",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Drawing in an instant\n\nNormally a loop pauses after each pass so you can watch it move. For drawings with hundreds of steps that's slow.\n\nTick **run without screen refresh** on a define block and its loops run straight through, the whole drawing appears at once:\n\n```\ndefine [spiral]   ☑ run without screen refresh\nset [step] to (1)\nrepeat (120)\n  move (step) steps\n  turn ↻ (25) degrees\n  change [step] by (1)\nend\n```\n\nOnly use it for work that should be instant, like drawing, not for animations you want to watch.\n",
+  "taskDescription": "Make a variable `step`. Define `spiral` with **run without screen refresh** ticked, drawing the spiral above (120 lines).\n\nWhen the flag is clicked: erase all, go to x: 0 y: 0, pen down, then call `spiral`.\n",
+  "checklist": [
+    "Tick run without screen refresh",
+    "120 lines",
+    "Finishes instantly"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "The checkbox is on the define block.",
+    "Set step to 1 before the repeat.",
+    "Inside: move (step), turn 25, change step by 1."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"pen_clear\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"pen_pendown\", \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"spiral\"}, \"inputs\": {\"ARG0\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}, \"ARG1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"procedures_definition\", \"fields\": {\"NAME\": \"spiral\", \"PARAMS\": \"\", \"WARP\": true}, \"next\": {\"block\": {\"type\": \"data_setvariableto\", \"fields\": {\"VARIABLE\": {\"id\": \"var-step\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 120}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"block\": {\"type\": \"data_variable\", \"fields\": {\"VARIABLE\": {\"id\": \"var-step\"}}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 25}}}}, \"next\": {\"block\": {\"type\": \"data_changevariableby\", \"fields\": {\"VARIABLE\": {\"id\": \"var-step\"}}, \"inputs\": {\"VALUE\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}}}}}}}}}}, \"x\": 380, \"y\": 40}]}, \"variables\": [{\"name\": \"step\", \"id\": \"var-step\", \"type\": \"\"}]}",
+  "validation": {
+    "testCode": "test(\"Draws 120 lines\", () => assert(result.lines.length === 120, `Drew ${result.lines.length} lines.`));\ntest(\"Instant\", () => assert(result.time < 0.5, `It took ${result.time.toFixed(1)} seconds — tick run without screen refresh.`));\ntest(\"Growing steps\", () => assert(near(Math.hypot(result.lines.at(-1).x2 - result.lines.at(-1).x1, result.lines.at(-1).y2 - result.lines.at(-1).y1), 120, 1), \"Change step by 1 each time.\"));\n"
+  },
+  "review": [
+    {
+      "id": "screen-refresh-1",
+      "prompt": "When should you tick 'run without screen refresh'?",
+      "options": [
+        "For slow animations",
+        "For drawings that should appear instantly",
+        "Always",
+        "Never"
+      ],
+      "answer": 1,
+      "explanation": "It skips the pauses between loop passes."
+    }
+  ]
+}

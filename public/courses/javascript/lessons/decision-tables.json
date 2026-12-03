@@ -1,0 +1,54 @@
+{
+  "id": "decision-tables",
+  "moduleId": "js-logic-deep",
+  "order": 29,
+  "title": "Lookup Tables Instead of if Chains",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Data instead of branches\n\nLong `if`/`else if` chains that map values are easier as an **object lookup**:\n\n```js\nconst DAYS = { mon: \"Monday\", tue: \"Tuesday\", wed: \"Wednesday\" };\nconst day = DAYS[code] ?? \"Unknown\";\n```\n\nFor ranges, loop over an ordered list of thresholds:\n\n```js\nconst BANDS = [[90, \"A\"], [70, \"B\"], [50, \"C\"]];\nconst band = BANDS.find(([min]) => score >= min)?.[1] ?? \"F\";\n```\n\nAdding a new case is now one line of data, not another branch.\n",
+  "taskDescription": "1. `planetGravity(name)` uses an object to return gravity relative to Earth (`mercury: 0.38, venus: 0.91, earth: 1, mars: 0.38, jupiter: 2.34`), case-insensitive, or `null`\n2. `shippingBand(kg)` uses a list of `[maxKg, price]` pairs (`[1, 3.5], [5, 6], [20, 12]`) to return the price for the first band that fits, or `null` if heavier than 20\n3. `respond(command)` uses an object of functions: `\"hi\"` returns `\"Hello!\"`, `\"time\"` returns `\"It is 12:00\"`, `\"bye\"` returns `\"Goodbye\"`, anything else `\"Unknown command\"`\n",
+  "checklist": [
+    "planetGravity",
+    "shippingBand",
+    "respond",
+    "No long if chains"
+  ],
+  "starterCode": "function planetGravity(name) {\n\n}\n",
+  "hints": [
+    "`const G = { mercury: 0.38, ... }; return G[name.toLowerCase()] ?? null;`",
+    "`BANDS.find(([max]) => kg <= max)?.[1] ?? null`",
+    "`const ACTIONS = { hi: () => \"Hello!\", ... }; return ACTIONS[command]?.() ?? \"Unknown command\";`"
+  ],
+  "solutionCode": "const GRAVITY = { mercury: 0.38, venus: 0.91, earth: 1, mars: 0.38, jupiter: 2.34 };\nconst BANDS = [[1, 3.5], [5, 6], [20, 12]];\nconst ACTIONS = {\n  hi: () => \"Hello!\",\n  time: () => \"It is 12:00\",\n  bye: () => \"Goodbye\",\n};\n\nfunction planetGravity(name) {\n  return GRAVITY[name.toLowerCase()] ?? null;\n}\n\nfunction shippingBand(kg) {\n  return BANDS.find(([max]) => kg <= max)?.[1] ?? null;\n}\n\nfunction respond(command) {\n  return Object.hasOwn(ACTIONS, command) ? ACTIONS[command]() : \"Unknown command\";\n}\n",
+  "validation": {
+    "testCode": "test(\"planetGravity\", () => { eq(planetGravity(\"Mars\"), 0.38); eq(planetGravity(\"JUPITER\"), 2.34); eq(planetGravity(\"pluto\"), null); });\ntest(\"shippingBand\", () => { eq(shippingBand(0.5), 3.5); eq(shippingBand(1), 3.5); eq(shippingBand(5.1), 12); eq(shippingBand(25), null); });\ntest(\"respond\", () => { eq(respond(\"hi\"), \"Hello!\"); eq(respond(\"time\"), \"It is 12:00\"); eq(respond(\"dance\"), \"Unknown command\"); eq(respond(\"toString\"), \"Unknown command\"); });\ntest(\"No long if chains\", () => assert((source.match(/else if/g) ?? []).length < 2, \"Use lookup tables instead of else if chains.\"));\n"
+  },
+  "review": [
+    {
+      "id": "decision-tables-1",
+      "prompt": "Why use a lookup object instead of if/else if?",
+      "options": [
+        "Speed only",
+        "New cases are one line of data and the code stays short",
+        "if is deprecated",
+        "Objects are required"
+      ],
+      "answer": 1,
+      "explanation": "Data is easier to extend."
+    },
+    {
+      "id": "decision-tables-2",
+      "prompt": "What does this print?",
+      "code": "const M = { a: 1 };\nconsole.log(M[\"b\"] ?? \"none\");",
+      "options": [
+        "none",
+        "undefined",
+        "null",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Missing key gives undefined, so ?? kicks in.",
+      "checkOutput": true
+    }
+  ]
+}

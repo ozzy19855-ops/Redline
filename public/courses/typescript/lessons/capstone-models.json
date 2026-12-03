@@ -1,0 +1,53 @@
+{
+  "id": "capstone-models",
+  "moduleId": "ts-capstone",
+  "order": 76,
+  "title": "Capstone 1: Models",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Task Tracker: the data model\n\nOver the next five lessons you'll build a fully typed task tracker. Each lesson **includes the code from the one before**, so it builds up.\n\nStart with the model:\n\n```ts\ntype Priority = \"low\" | \"medium\" | \"high\";\ntype Status = \"todo\" | \"doing\" | \"done\";\n\ninterface Task {\n  readonly id: number;\n  title: string;\n  priority: Priority;\n  status: Status;\n  tags: string[];\n  due?: string;   // \"YYYY-MM-DD\"\n}\n```\n\nA factory function makes valid tasks and rejects bad input.\n",
+  "taskDescription": "1. Define `Priority`, `Status` and `Task` as above\n2. `createTask(id: number, input: { title: string; priority?: Priority; tags?: string[]; due?: string }): Task`\n   - trims the title; throws `Error(\"Title required\")` if empty\n   - defaults: priority `\"medium\"`, status `\"todo\"`, tags `[]` (copied, lower-cased, no duplicates)\n   - `due` must match `YYYY-MM-DD` or it throws `Error(\"Bad date\")`. Leave it out when not given\n",
+  "checklist": [
+    "Types",
+    "Title validation",
+    "Defaults",
+    "Tags cleaned",
+    "Due date"
+  ],
+  "starterCode": "// Priority, Status, Task\n",
+  "hints": [
+    "`/^\\d{4}-\\d{2}-\\d{2}$/.test(due)`",
+    "Tags: `[...new Set(tags.map((t) => t.toLowerCase()))]`",
+    "Only add `due` when it's defined: `if (input.due !== undefined) task.due = input.due;`"
+  ],
+  "solutionCode": "type Priority = \"low\" | \"medium\" | \"high\";\ntype Status = \"todo\" | \"doing\" | \"done\";\n\ninterface Task {\n  readonly id: number;\n  title: string;\n  priority: Priority;\n  status: Status;\n  tags: string[];\n  due?: string;\n}\n\nfunction createTask(id: number, input: { title: string; priority?: Priority; tags?: string[]; due?: string }): Task {\n  const title = input.title.trim();\n  if (!title) throw new Error(\"Title required\");\n  const task: Task = {\n    id,\n    title,\n    priority: input.priority ?? \"medium\",\n    status: \"todo\",\n    tags: [...new Set((input.tags ?? []).map((t) => t.toLowerCase()))],\n  };\n  if (input.due !== undefined) {\n    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.due)) throw new Error(\"Bad date\");\n    task.due = input.due;\n  }\n  return task;\n}\n",
+  "validation": {
+    "testCode": "test(\"defaults\", () => eq(createTask(1, { title: \"  Write  \" }), { id: 1, title: \"Write\", priority: \"medium\", status: \"todo\", tags: [] }));\ntest(\"full\", () => eq(createTask(2, { title: \"Ship\", priority: \"high\", tags: [\"Work\", \"work\", \"urgent\"], due: \"2025-03-01\" }), { id: 2, title: \"Ship\", priority: \"high\", status: \"todo\", tags: [\"work\", \"urgent\"], due: \"2025-03-01\" }));\ntest(\"errors\", async () => { eq((await throwsError(() => createTask(1, { title: \"  \" })))?.message, \"Title required\"); eq((await throwsError(() => createTask(1, { title: \"x\", due: \"1/2/25\" })))?.message, \"Bad date\"); });\nrejects(`createTask(1, { title: \"x\", priority: \"urgent\" });`, \"Priority is low, medium or high\");\nrejects(`createTask(1, { title: \"x\" }).id = 5;`, \"id is readonly\");\n"
+  },
+  "review": [
+    {
+      "id": "capstone-models-1",
+      "prompt": "Why make `id` readonly?",
+      "options": [
+        "Speed",
+        "An id should never change after creation",
+        "Required by interfaces",
+        "To hide it"
+      ],
+      "answer": 1,
+      "explanation": "Identity is fixed."
+    },
+    {
+      "id": "capstone-models-2",
+      "prompt": "Why not set `due: undefined` when there's no date?",
+      "options": [
+        "It's an error",
+        "Leaving the key out keeps objects clean and matches equality checks",
+        "undefined isn't allowed",
+        "No reason"
+      ],
+      "answer": 1,
+      "explanation": "Optional means absent."
+    }
+  ]
+}

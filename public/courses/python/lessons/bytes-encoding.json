@@ -1,0 +1,53 @@
+{
+  "id": "bytes-encoding",
+  "moduleId": "files-deep",
+  "order": 100,
+  "title": "Text, Bytes & Encodings",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Characters vs bytes\n\nA `str` holds **characters**. Files and networks hold **bytes**. An **encoding** (almost always UTF-8) converts between them:\n\n```python\n\"café\".encode(\"utf-8\")      # b'caf\\xc3\\xa9'   (é takes 2 bytes)\nb'caf\\xc3\\xa9'.decode()     # 'café'\nlen(\"café\"), len(\"café\".encode())   # 4, 5\n```\n\nWhen you open a text file, pass the encoding to be safe: `open(path, encoding=\"utf-8\")`. Decoding with the wrong encoding gives garbled text or a `UnicodeDecodeError`.\n",
+  "taskDescription": "1. `byte_length(text)` returns how many bytes the text takes in UTF-8\n2. `safe_decode(data)` decodes UTF-8 bytes, replacing any invalid bytes instead of crashing (`errors=\"replace\"`)\n3. `write_utf8(path, text)` writes the text with an explicit UTF-8 encoding\n",
+  "checklist": [
+    "byte_length",
+    "safe_decode",
+    "write_utf8"
+  ],
+  "starterCode": "def byte_length(text):\n    pass\n\ndef safe_decode(data):\n    pass\n\ndef write_utf8(path, text):\n    pass\n",
+  "hints": [
+    "`len(text.encode(\"utf-8\"))`",
+    "`data.decode(\"utf-8\", errors=\"replace\")`",
+    "`open(path, \"w\", encoding=\"utf-8\")`"
+  ],
+  "solutionCode": "def byte_length(text):\n    return len(text.encode(\"utf-8\"))\n\ndef safe_decode(data):\n    return data.decode(\"utf-8\", errors=\"replace\")\n\ndef write_utf8(path, text):\n    with open(path, \"w\", encoding=\"utf-8\") as f:\n        f.write(text)\n",
+  "validation": {
+    "testCode": "def test_byte_length():\n    \"\"\"byte_length\"\"\"\n    assert byte_length(\"abc\") == 3 and byte_length(\"café\") == 5 and byte_length(\"日本\") == 6\n\ndef test_safe_decode():\n    \"\"\"safe_decode\"\"\"\n    assert safe_decode(\"hé\".encode()) == \"hé\" and safe_decode(b\"ok\\xff\") == \"ok\\ufffd\"\n\ndef test_write():\n    \"\"\"write_utf8\"\"\"\n    write_utf8(\"u.txt\", \"naïve\")\n    assert open(\"u.txt\", \"rb\").read() == \"naïve\".encode(\"utf-8\")\n    assert \"encoding\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "bytes-encoding-1",
+      "prompt": "What does this print?",
+      "code": "print(len(\"é\".encode(\"utf-8\")))",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "é is 2 bytes in UTF-8.",
+      "checkOutput": true
+    },
+    {
+      "id": "bytes-encoding-2",
+      "prompt": "What turns bytes into a str?",
+      "options": [
+        ".encode()",
+        ".decode()",
+        "str.bytes()",
+        "int()"
+      ],
+      "answer": 1,
+      "explanation": "decode goes bytes to text."
+    }
+  ]
+}

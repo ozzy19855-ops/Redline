@@ -1,0 +1,49 @@
+{
+  "id": "keyword-positional-only",
+  "moduleId": "functions-deep",
+  "order": 56,
+  "title": "Keyword-Only & Positional-Only",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Controlling how arguments are passed\n\nA bare `*` makes the parameters after it **keyword-only**:\n\n```python\ndef connect(host, *, timeout=10, retries=3):\n    ...\nconnect(\"example.com\", timeout=5)   # fine\nconnect(\"example.com\", 5)           # TypeError\n```\n\nA `/` makes the parameters before it **positional-only**:\n\n```python\ndef distance(x, y, /):\n    ...\ndistance(3, 4)       # fine\ndistance(x=3, y=4)   # TypeError\n```\n\nKeyword-only arguments make calls readable (`timeout=5` instead of a mystery `5`), and positional-only ones let you rename parameters later without breaking callers.\n",
+  "taskDescription": "1. `make_user(name, *, admin=False, age=None)` returns a dict with those three keys, where `admin` and `age` must be passed by keyword\n2. `scale(value, factor, /)` returns `value * factor`, where both must be positional\n",
+  "checklist": [
+    "make_user keyword-only",
+    "scale positional-only"
+  ],
+  "starterCode": "def make_user(name, admin=False, age=None):\n    return {\"name\": name, \"admin\": admin, \"age\": age}\n\ndef scale(value, factor):\n    return value * factor\n",
+  "hints": [
+    "Add `*,` after `name`.",
+    "Add `, /` after `factor`."
+  ],
+  "solutionCode": "def make_user(name, *, admin=False, age=None):\n    return {\"name\": name, \"admin\": admin, \"age\": age}\n\ndef scale(value, factor, /):\n    return value * factor\n",
+  "validation": {
+    "testCode": "def _type_error(fn):\n    try:\n        fn()\n    except TypeError:\n        return True\n    return False\n\ndef test_make_user():\n    \"\"\"make_user\"\"\"\n    assert make_user(\"Ada\", admin=True) == {\"name\": \"Ada\", \"admin\": True, \"age\": None}\n    assert _type_error(lambda: make_user(\"Ada\", True)), \"admin should be keyword-only.\"\n\ndef test_scale():\n    \"\"\"scale\"\"\"\n    assert scale(3, 4) == 12\n    assert _type_error(lambda: scale(value=3, factor=4)), \"value and factor should be positional-only.\"\n"
+  },
+  "review": [
+    {
+      "id": "keyword-positional-only-1",
+      "prompt": "In `def f(a, *, b)`, how must b be passed?",
+      "options": [
+        "By position",
+        "By keyword",
+        "Either",
+        "It can't be passed"
+      ],
+      "answer": 1,
+      "explanation": "Everything after * is keyword-only."
+    },
+    {
+      "id": "keyword-positional-only-2",
+      "prompt": "In `def f(a, /, b)`, which call fails?",
+      "options": [
+        "f(1, 2)",
+        "f(1, b=2)",
+        "f(a=1, b=2)",
+        "None of them"
+      ],
+      "answer": 2,
+      "explanation": "a is positional-only."
+    }
+  ]
+}

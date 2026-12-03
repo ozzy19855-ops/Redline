@@ -1,0 +1,53 @@
+{
+  "id": "shop-discounts",
+  "moduleId": "js-project-shop",
+  "order": 108,
+  "title": "Project: Discount Codes",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Rules as data, again\n\nDiscount codes come in types: a percentage off, a fixed amount with a minimum spend, or \"buy 2 get 1 free\". Store each code as **data** describing its rule, and write one function that knows how to apply each type.\n",
+  "taskDescription": "Using the `CODES` table (add it), write `discountFor(cart, code)` returning the discount in pounds (rounded to 2 places):\n\n- `SAVE10`: 10% off the subtotal\n- `FIVER`: £5 off, but throw `Error(\"Spend £20 to use FIVER\")` if the subtotal is under 20\n- `MUGDEAL`: for every 3 mugs, 1 is free\n- unknown codes throw `Error(\"Invalid code: CODE\")`\n",
+  "checklist": [
+    "Percent codes",
+    "Fixed codes with minimum",
+    "Multibuy",
+    "Invalid codes"
+  ],
+  "starterCode": "const CATALOGUE = [\n  { sku: \"TEA\", name: \"Green Tea\", price: 3.5, stock: 10 },\n  { sku: \"MUG\", name: \"Mug\", price: 8, stock: 3 },\n  { sku: \"PEN\", name: \"Pen\", price: 1.25, stock: 0 },\n];\n\nclass Catalogue {\n  #items = new Map();\n\n  constructor(items) {\n    for (const item of items) this.#items.set(item.sku, { ...item });\n  }\n\n  find(sku) {\n    return this.#items.get(sku) ?? null;\n  }\n\n  inStock() {\n    return [...this.#items.values()].filter((i) => i.stock > 0).map((i) => i.sku);\n  }\n\n  search(text) {\n    const t = text.toLowerCase();\n    return [...this.#items.values()].filter((i) => i.name.toLowerCase().includes(t)).map((i) => i.sku);\n  }\n\n  take(sku, qty) {\n    const item = this.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    if (item.stock < qty) throw new Error(`Only ${item.stock} ${item.name} left`);\n    item.stock -= qty;\n  }\n}\n\nclass Cart {\n  #lines = new Map();\n\n  constructor(catalogue) {\n    this.catalogue = catalogue;\n  }\n\n  add(sku, qty = 1) {\n    const item = this.catalogue.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    const next = (this.#lines.get(sku) ?? 0) + qty;\n    if (next > item.stock) throw new Error(`Only ${item.stock} ${item.name} left`);\n    this.#lines.set(sku, next);\n  }\n\n  remove(sku, qty = Infinity) {\n    const left = (this.#lines.get(sku) ?? 0) - qty;\n    if (left > 0) this.#lines.set(sku, left);\n    else this.#lines.delete(sku);\n  }\n\n  get lines() {\n    return [...this.#lines].map(([sku, qty]) => {\n      const item = this.catalogue.find(sku);\n      return { sku, name: item.name, qty, price: item.price, total: Math.round(item.price * qty * 100) / 100 };\n    });\n  }\n\n  get subtotal() {\n    return Math.round(this.lines.reduce((t, l) => t + l.total, 0) * 100) / 100;\n  }\n\n  clear() {\n    this.#lines.clear();\n  }\n}\n\nconst CODES = {\n  SAVE10: { type: \"percent\", value: 10 },\n  FIVER: { type: \"fixed\", value: 5, min: 20 },\n  MUGDEAL: { type: \"multibuy\", sku: \"MUG\", buy: 2, free: 1 },\n};\n",
+  "hints": [
+    "Switch on `rule.type`",
+    "multibuy: `Math.floor(line.qty / (rule.buy + rule.free)) * rule.free` free items"
+  ],
+  "solutionCode": "const CATALOGUE = [\n  { sku: \"TEA\", name: \"Green Tea\", price: 3.5, stock: 10 },\n  { sku: \"MUG\", name: \"Mug\", price: 8, stock: 3 },\n  { sku: \"PEN\", name: \"Pen\", price: 1.25, stock: 0 },\n];\n\nclass Catalogue {\n  #items = new Map();\n\n  constructor(items) {\n    for (const item of items) this.#items.set(item.sku, { ...item });\n  }\n\n  find(sku) {\n    return this.#items.get(sku) ?? null;\n  }\n\n  inStock() {\n    return [...this.#items.values()].filter((i) => i.stock > 0).map((i) => i.sku);\n  }\n\n  search(text) {\n    const t = text.toLowerCase();\n    return [...this.#items.values()].filter((i) => i.name.toLowerCase().includes(t)).map((i) => i.sku);\n  }\n\n  take(sku, qty) {\n    const item = this.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    if (item.stock < qty) throw new Error(`Only ${item.stock} ${item.name} left`);\n    item.stock -= qty;\n  }\n}\n\nclass Cart {\n  #lines = new Map();\n\n  constructor(catalogue) {\n    this.catalogue = catalogue;\n  }\n\n  add(sku, qty = 1) {\n    const item = this.catalogue.find(sku);\n    if (!item) throw new Error(`Unknown product: ${sku}`);\n    const next = (this.#lines.get(sku) ?? 0) + qty;\n    if (next > item.stock) throw new Error(`Only ${item.stock} ${item.name} left`);\n    this.#lines.set(sku, next);\n  }\n\n  remove(sku, qty = Infinity) {\n    const left = (this.#lines.get(sku) ?? 0) - qty;\n    if (left > 0) this.#lines.set(sku, left);\n    else this.#lines.delete(sku);\n  }\n\n  get lines() {\n    return [...this.#lines].map(([sku, qty]) => {\n      const item = this.catalogue.find(sku);\n      return { sku, name: item.name, qty, price: item.price, total: Math.round(item.price * qty * 100) / 100 };\n    });\n  }\n\n  get subtotal() {\n    return Math.round(this.lines.reduce((t, l) => t + l.total, 0) * 100) / 100;\n  }\n\n  clear() {\n    this.#lines.clear();\n  }\n}\n\nconst CODES = {\n  SAVE10: { type: \"percent\", value: 10 },\n  FIVER: { type: \"fixed\", value: 5, min: 20 },\n  MUGDEAL: { type: \"multibuy\", sku: \"MUG\", buy: 2, free: 1 },\n};\n\nfunction discountFor(cart, code) {\n  const rule = CODES[code];\n  if (!rule) throw new Error(`Invalid code: ${code}`);\n  const round2 = (n) => Math.round(n * 100) / 100;\n  if (rule.type === \"percent\") return round2(cart.subtotal * rule.value / 100);\n  if (rule.type === \"fixed\") {\n    if (cart.subtotal < rule.min) throw new Error(`Spend £${rule.min} to use ${code}`);\n    return rule.value;\n  }\n  const line = cart.lines.find((l) => l.sku === rule.sku);\n  if (!line) return 0;\n  const freeItems = Math.floor(line.qty / (rule.buy + rule.free)) * rule.free;\n  return round2(freeItems * line.price);\n}\n",
+  "validation": {
+    "testCode": "const bigCat = () => new Catalogue([...CATALOGUE.map((i) => ({ ...i })), { sku: \"BIG\", name: \"Big\", price: 30, stock: 9 }].map((i) => (i.sku === \"MUG\" ? { ...i, stock: 10 } : i)));\ntest(\"Percent codes\", () => { const c = new Cart(new Catalogue(CATALOGUE)); c.add(\"TEA\", 3); eq(discountFor(c, \"SAVE10\"), 1.05); });\ntest(\"Fixed codes with minimum\", async () => {\n  const c = new Cart(new Catalogue(CATALOGUE));\n  c.add(\"TEA\", 2);\n  eq((await throwsError(() => discountFor(c, \"FIVER\")))?.message, \"Spend £20 to use FIVER\");\n  c.add(\"MUG\", 2);\n  eq(discountFor(c, \"FIVER\"), 5);\n});\ntest(\"Multibuy\", () => {\n  const c = new Cart(bigCat());\n  eq(discountFor(c, \"MUGDEAL\"), 0);\n  c.add(\"MUG\", 7);\n  eq(discountFor(c, \"MUGDEAL\"), 16);\n});\ntest(\"Invalid codes\", async () => eq((await throwsError(() => discountFor(new Cart(new Catalogue(CATALOGUE)), \"FREE\")))?.message, \"Invalid code: FREE\"));\n"
+  },
+  "review": [
+    {
+      "id": "shop-discounts-1",
+      "prompt": "What does this print?",
+      "code": "console.log(Math.floor(7 / 3) * 1);",
+      "options": [
+        "2",
+        "2.33",
+        "3",
+        "1"
+      ],
+      "answer": 0,
+      "explanation": "Two full groups of three.",
+      "checkOutput": true
+    },
+    {
+      "id": "shop-discounts-2",
+      "prompt": "Why describe codes as data?",
+      "options": [
+        "Speed",
+        "New codes are one line, not new code",
+        "Objects are required",
+        "It hides them"
+      ],
+      "answer": 1,
+      "explanation": "Data-driven rules."
+    }
+  ]
+}

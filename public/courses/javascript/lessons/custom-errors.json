@@ -1,0 +1,54 @@
+{
+  "id": "custom-errors",
+  "moduleId": "js-errors",
+  "order": 83,
+  "title": "Custom Error Classes",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Your own error types\n\nMake specific error types by **extending** `Error`:\n\n```js\nclass ValidationError extends Error {\n  constructor(field, message) {\n    super(message);               // sets this.message\n    this.name = \"ValidationError\";\n    this.field = field;\n  }\n}\n\ntry {\n  throw new ValidationError(\"email\", \"Email is required\");\n} catch (err) {\n  if (err instanceof ValidationError) {\n    console.log(`${err.field}: ${err.message}`);\n  } else {\n    throw err;                    // not ours, so let it carry on up\n  }\n}\n```\n\nCatch only what you can handle, and **rethrow** everything else.\n",
+  "taskDescription": "1. Create `class ValidationError extends Error` with a `field` property and `name` set to `\"ValidationError\"`\n2. `validateUser(user)` throws a `ValidationError` for the **first** problem it finds:\n   - `name` missing or empty → field `\"name\"`, message `\"Name is required\"`\n   - `email` without an `@` → field `\"email\"`, message `\"Email is invalid\"`\n   - `age` not a whole number from 13 to 120 → field `\"age\"`, message `\"Age must be 13-120\"`\n\n   Otherwise it returns `true`.\n3. `collectErrors(users)` returns an array of `\"<index>: <field>\"` strings for each invalid user. It must rethrow any error that **isn't** a `ValidationError`.\n",
+  "checklist": [
+    "ValidationError class",
+    "validateUser checks",
+    "collectErrors",
+    "Rethrows other errors"
+  ],
+  "starterCode": "class ValidationError extends Error {\n\n}\n\nfunction validateUser(user) {\n\n}\n\nfunction collectErrors(users) {\n\n}\n",
+  "hints": [
+    "`constructor(field, message) { super(message); this.name = \"ValidationError\"; this.field = field; }`",
+    "`Number.isInteger(user.age)` checks for a whole number.",
+    "In collectErrors' catch: `if (!(err instanceof ValidationError)) throw err;`"
+  ],
+  "solutionCode": "class ValidationError extends Error {\n  constructor(field, message) {\n    super(message);\n    this.name = \"ValidationError\";\n    this.field = field;\n  }\n}\n\nfunction validateUser(user) {\n  if (!user.name) throw new ValidationError(\"name\", \"Name is required\");\n  if (!String(user.email ?? \"\").includes(\"@\")) throw new ValidationError(\"email\", \"Email is invalid\");\n  if (!Number.isInteger(user.age) || user.age < 13 || user.age > 120) throw new ValidationError(\"age\", \"Age must be 13-120\");\n  return true;\n}\n\nfunction collectErrors(users) {\n  const problems = [];\n  users.forEach((user, i) => {\n    try {\n      validateUser(user);\n    } catch (err) {\n      if (!(err instanceof ValidationError)) throw err;\n      problems.push(`${i}: ${err.field}`);\n    }\n  });\n  return problems;\n}\n",
+  "validation": {
+    "testCode": "test(\"ValidationError\", () => { const e = new ValidationError(\"x\", \"bad\"); assert(e instanceof Error, \"Extend Error.\"); eq([e.name, e.field, e.message], [\"ValidationError\", \"x\", \"bad\"]); });\nconst good = { name: \"Ada\", email: \"ada@x.com\", age: 36 };\ntest(\"Valid user\", () => eq(validateUser(good), true));\ntest(\"First problem wins\", () => {\n  try { validateUser({ name: \"\", email: \"nope\", age: 5 }); assert(false, \"Should throw\"); }\n  catch (e) { eq([e.field, e.message], [\"name\", \"Name is required\"]); }\n  try { validateUser({ ...good, age: 12.5 }); assert(false, \"Should throw\"); }\n  catch (e) { eq([e.field, e.message], [\"age\", \"Age must be 13-120\"]); }\n});\ntest(\"collectErrors\", () => eq(collectErrors([good, { ...good, email: \"x\" }, good, { name: \"B\", email: \"b@b\", age: 200 }]), [\"1: email\", \"3: age\"]));\ntest(\"Rethrows other errors\", () => { let caught = null; try { collectErrors([null]); } catch (e) { caught = e; } assert(caught instanceof TypeError, \"A TypeError from a null user should escape.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "custom-errors-1",
+      "prompt": "What does this print?",
+      "code": "class AppError extends Error {\n  constructor(msg) {\n    super(msg);\n    this.name = \"AppError\";\n  }\n}\nconst e = new AppError(\"oops\");\nconsole.log(e.name, e instanceof Error, e.message);",
+      "options": [
+        "AppError true oops",
+        "Error true oops",
+        "AppError false oops",
+        "AppError true undefined"
+      ],
+      "answer": 0,
+      "explanation": "super(msg) sets the message, and the class extends Error.",
+      "checkOutput": true
+    },
+    {
+      "id": "custom-errors-2",
+      "prompt": "In a catch block, what should you do with an error you don't know how to handle?",
+      "options": [
+        "Ignore it",
+        "Rethrow it",
+        "Log it and continue",
+        "Convert it to a string"
+      ],
+      "answer": 1,
+      "explanation": "Rethrow, so code further up can deal with it."
+    }
+  ]
+}

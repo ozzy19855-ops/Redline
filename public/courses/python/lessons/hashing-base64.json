@@ -1,0 +1,50 @@
+{
+  "id": "hashing-base64",
+  "moduleId": "stdlib-tour",
+  "order": 178,
+  "title": "hashlib & base64",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Fingerprints and safe text\n\nA **hash** is a fixed-size fingerprint of data. The same input always gives the same hash; a tiny change gives a completely different one:\n\n```python\nimport hashlib\nhashlib.sha256(b\"hello\").hexdigest()   # '2cf24dba5fb0a30e...'\n```\n\nHashes check files haven't changed and spot duplicates. (Passwords need special slow hashes like `hashlib.scrypt`, never plain SHA-256.)\n\n**Base64** turns bytes into plain text characters, for sending binary data where only text is allowed:\n\n```python\nimport base64\nbase64.b64encode(b\"hi!\").decode()   # 'aGkh'\nbase64.b64decode(\"aGkh\")            # b'hi!'\n```\n\nBase64 is **not** encryption; anyone can decode it.\n",
+  "taskDescription": "1. `fingerprint(text)` returns the SHA-256 hex digest of the text (encoded as UTF-8)\n2. `same_content(a, b)` compares two strings by their fingerprints\n3. `to_base64(text)` and `from_base64(s)` convert text to and from a Base64 string\n",
+  "checklist": [
+    "fingerprint",
+    "same_content",
+    "Base64 round trip"
+  ],
+  "starterCode": "import hashlib\nimport base64\n",
+  "hints": [
+    "`hashlib.sha256(text.encode(\"utf-8\")).hexdigest()`",
+    "`base64.b64encode(text.encode()).decode()`"
+  ],
+  "solutionCode": "import hashlib\nimport base64\n\ndef fingerprint(text):\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()\n\ndef same_content(a, b):\n    return fingerprint(a) == fingerprint(b)\n\ndef to_base64(text):\n    return base64.b64encode(text.encode(\"utf-8\")).decode(\"ascii\")\n\ndef from_base64(s):\n    return base64.b64decode(s).decode(\"utf-8\")\n",
+  "validation": {
+    "testCode": "def test_fingerprint():\n    \"\"\"fingerprint\"\"\"\n    assert fingerprint(\"hello\") == \"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824\"\n    assert len(fingerprint(\"\")) == 64\n\ndef test_same():\n    \"\"\"same_content\"\"\"\n    assert same_content(\"a\", \"a\") and not same_content(\"a\", \"A\")\n\ndef test_base64():\n    \"\"\"Base64 round trip\"\"\"\n    assert to_base64(\"hi!\") == \"aGkh\" and from_base64(to_base64(\"café ☕\")) == \"café ☕\"\n"
+  },
+  "review": [
+    {
+      "id": "hashing-base64-1",
+      "prompt": "Is Base64 encryption?",
+      "options": [
+        "Yes",
+        "No, anyone can decode it",
+        "Only with a key",
+        "Only for images"
+      ],
+      "answer": 1,
+      "explanation": "It's just an encoding."
+    },
+    {
+      "id": "hashing-base64-2",
+      "prompt": "What happens to a SHA-256 hash if one letter of the input changes?",
+      "options": [
+        "One character changes",
+        "It changes completely",
+        "Nothing",
+        "It gets longer"
+      ],
+      "answer": 1,
+      "explanation": "That's what makes hashes useful fingerprints."
+    }
+  ]
+}

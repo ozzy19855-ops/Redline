@@ -1,0 +1,52 @@
+{
+  "id": "docstrings-help",
+  "moduleId": "functions-deep",
+  "order": 55,
+  "title": "Docstrings & help()",
+  "xpReward": 15,
+  "estimatedMinutes": 6,
+  "theoryMarkdown": "# Documenting functions\n\nA string on the first line of a function is its **docstring**:\n\n```python\ndef area(width, height):\n    \"\"\"Return the area of a rectangle.\"\"\"\n    return width * height\n\nhelp(area)          # shows the docstring\narea.__doc__        # 'Return the area of a rectangle.'\n```\n\nGood docstrings say **what** the function returns and what the inputs mean, not how it works inside. Every function people will reuse should have one.\n",
+  "taskDescription": "1. Write `bmi(weight_kg, height_m)` that returns the BMI rounded to 1 decimal place (`weight / height²`). Give it a docstring that mentions what it returns\n2. Write `describe(fn)` that returns a function's docstring, or `\"No description\"` if it hasn't got one\n",
+  "checklist": [
+    "bmi works",
+    "bmi has a docstring",
+    "describe"
+  ],
+  "starterCode": "def bmi(weight_kg, height_m):\n    return round(weight_kg / height_m ** 2, 1)\n",
+  "hints": [
+    "Put `\"\"\"Return the body mass index...\"\"\"` as the first line inside the function.",
+    "`return fn.__doc__ or \"No description\"`"
+  ],
+  "solutionCode": "def bmi(weight_kg, height_m):\n    \"\"\"Return the body mass index, rounded to 1 decimal place.\"\"\"\n    return round(weight_kg / height_m ** 2, 1)\n\ndef describe(fn):\n    return fn.__doc__ or \"No description\"\n",
+  "validation": {
+    "testCode": "def test_bmi():\n    \"\"\"bmi\"\"\"\n    assert bmi(70, 1.75) == 22.9\n\ndef test_docstring():\n    \"\"\"bmi has a docstring\"\"\"\n    assert bmi.__doc__ and \"return\" in bmi.__doc__.lower(), \"Add a docstring that says what bmi returns.\"\n\ndef test_describe():\n    \"\"\"describe\"\"\"\n    def bare():\n        pass\n    assert describe(bmi) == bmi.__doc__ and describe(bare) == \"No description\"\n"
+  },
+  "review": [
+    {
+      "id": "docstrings-help-1",
+      "prompt": "Where does a docstring go?",
+      "options": [
+        "Above the def",
+        "First statement inside the function",
+        "After return",
+        "In a comment"
+      ],
+      "answer": 1,
+      "explanation": "The first string in the body."
+    },
+    {
+      "id": "docstrings-help-2",
+      "prompt": "What does this print?",
+      "code": "def f():\n    \"Hi.\"\n    return 1\nprint(f.__doc__)",
+      "options": [
+        "Hi.",
+        "None",
+        "1",
+        "f"
+      ],
+      "answer": 0,
+      "explanation": "__doc__ holds the docstring.",
+      "checkOutput": true
+    }
+  ]
+}

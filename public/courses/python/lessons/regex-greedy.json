@@ -1,0 +1,55 @@
+{
+  "id": "regex-greedy",
+  "moduleId": "regex-deep",
+  "order": 157,
+  "title": "Greedy vs Lazy",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# How much does a pattern grab?\n\n`*`, `+` and `?` are **greedy**: they match as much as possible. Add `?` after them to make them **lazy** (as little as possible):\n\n```python\nimport re\nhtml = \"<b>bold</b> and <i>italic</i>\"\nre.findall(r\"<.+>\", html)    # ['<b>bold</b> and <i>italic</i>']  greedy: one huge match\nre.findall(r\"<.+?>\", html)   # ['<b>', '</b>', '<i>', '</i>']      lazy\n```\n\nExact counts: `\\d{3}` (exactly 3), `\\d{2,4}` (2 to 4), `\\d{2,}` (2 or more).\n",
+  "taskDescription": "1. `tags(html)` returns every tag like `<b>` or `</b>` using a lazy pattern\n2. `quoted(text)` returns the contents of every double-quoted string: `'say \"hi\" then \"bye\"'` gives `[\"hi\", \"bye\"]`\n3. `is_pin(text)` is `True` for exactly 4 to 6 digits and nothing else (use `re.fullmatch`)\n",
+  "checklist": [
+    "tags",
+    "quoted",
+    "is_pin"
+  ],
+  "starterCode": "import re\n",
+  "hints": [
+    "`re.findall(r\"<.+?>\", html)`",
+    "`re.findall(r'\"(.*?)\"', text)`",
+    "`re.fullmatch(r\"\\d{4,6}\", text) is not None`"
+  ],
+  "solutionCode": "import re\n\ndef tags(html):\n    return re.findall(r\"<.+?>\", html)\n\ndef quoted(text):\n    return re.findall(r'\"(.*?)\"', text)\n\ndef is_pin(text):\n    return re.fullmatch(r\"\\d{4,6}\", text) is not None\n",
+  "validation": {
+    "testCode": "def test_tags():\n    \"\"\"tags\"\"\"\n    assert tags(\"<b>bold</b> and <i>it</i>\") == [\"<b>\", \"</b>\", \"<i>\", \"</i>\"]\n\ndef test_quoted():\n    \"\"\"quoted\"\"\"\n    assert quoted('say \"hi\" then \"bye\"') == [\"hi\", \"bye\"] and quoted('\"\"') == [\"\"]\n\ndef test_pin():\n    \"\"\"is_pin\"\"\"\n    assert [is_pin(s) for s in (\"1234\", \"123456\", \"123\", \"1234567\", \"12a4\")] == [True, True, False, False, False]\n"
+  },
+  "review": [
+    {
+      "id": "regex-greedy-1",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(re.findall(r'a.*b', 'axbxb'))",
+      "options": [
+        "['axb']",
+        "['axbxb']",
+        "['axb', 'xb']",
+        "[]"
+      ],
+      "answer": 1,
+      "explanation": "Greedy grabs as much as it can.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-greedy-2",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(re.findall(r'a.*?b', 'axbxb'))",
+      "options": [
+        "['axb']",
+        "['axbxb']",
+        "['ab']",
+        "[]"
+      ],
+      "answer": 0,
+      "explanation": "Lazy stops at the first b.",
+      "checkOutput": true
+    }
+  ]
+}

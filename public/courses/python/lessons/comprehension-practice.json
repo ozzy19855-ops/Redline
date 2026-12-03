@@ -1,0 +1,50 @@
+{
+  "id": "comprehension-practice",
+  "moduleId": "comprehensions-deep",
+  "order": 73,
+  "title": "Practice: Data in One Line",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Choosing the right tool\n\nComprehensions are brilliant for **transforming** and **filtering**. They're the wrong tool when:\n\n- the logic needs several statements or `try`/`except`\n- you're doing something for its side effect (printing, appending elsewhere)\n- it gets so long that nobody can read it\n\n```python\n# good\nemails = [u[\"email\"].lower() for u in users if u[\"active\"]]\n\n# bad: a comprehension just to print\n[print(x) for x in items]\n```\n",
+  "taskDescription": "Given orders like `{\"id\": 1, \"customer\": \"ada\", \"items\": [(\"pen\", 2, 1.5), (\"pad\", 1, 3.0)]}` (item name, quantity, unit price):\n\n1. `order_totals(orders)` returns `{id: total}` with totals rounded to 2 places\n2. `customers_who_bought(orders, item)` returns the sorted set of customers who bought that item\n3. `big_orders(orders, limit)` returns the ids of orders whose total is over `limit`, in order\n",
+  "checklist": [
+    "order_totals",
+    "customers_who_bought",
+    "big_orders"
+  ],
+  "starterCode": "def order_totals(orders):\n    pass\n\ndef customers_who_bought(orders, item):\n    pass\n\ndef big_orders(orders, limit):\n    pass\n",
+  "hints": [
+    "`{o[\"id\"]: round(sum(q * p for _, q, p in o[\"items\"]), 2) for o in orders}`",
+    "`sorted({o[\"customer\"] for o in orders if any(name == item for name, _, _ in o[\"items\"])})`"
+  ],
+  "solutionCode": "def order_totals(orders):\n    return {o[\"id\"]: round(sum(q * p for _, q, p in o[\"items\"]), 2) for o in orders}\n\ndef customers_who_bought(orders, item):\n    return sorted({o[\"customer\"] for o in orders if any(name == item for name, _, _ in o[\"items\"])})\n\ndef big_orders(orders, limit):\n    totals = order_totals(orders)\n    return [o[\"id\"] for o in orders if totals[o[\"id\"]] > limit]\n",
+  "validation": {
+    "testCode": "ORDERS = [\n    {\"id\": 1, \"customer\": \"ada\", \"items\": [(\"pen\", 2, 1.5), (\"pad\", 1, 3.0)]},\n    {\"id\": 2, \"customer\": \"bo\", \"items\": [(\"ink\", 3, 4.25)]},\n    {\"id\": 3, \"customer\": \"ada\", \"items\": [(\"pen\", 10, 1.5)]},\n    {\"id\": 4, \"customer\": \"cy\", \"items\": []},\n]\n\ndef test_totals():\n    \"\"\"order_totals\"\"\"\n    assert order_totals(ORDERS) == {1: 6.0, 2: 12.75, 3: 15.0, 4: 0}\n\ndef test_customers():\n    \"\"\"customers_who_bought\"\"\"\n    assert customers_who_bought(ORDERS, \"pen\") == [\"ada\"] and customers_who_bought(ORDERS, \"cup\") == []\n\ndef test_big():\n    \"\"\"big_orders\"\"\"\n    assert big_orders(ORDERS, 10) == [2, 3]\n"
+  },
+  "review": [
+    {
+      "id": "comprehension-practice-1",
+      "prompt": "When is a normal loop better than a comprehension?",
+      "options": [
+        "Never",
+        "When you need several statements or are doing it for side effects",
+        "For filtering",
+        "For dicts"
+      ],
+      "answer": 1,
+      "explanation": "Comprehensions build collections."
+    },
+    {
+      "id": "comprehension-practice-2",
+      "prompt": "What's wrong with `[print(x) for x in items]`?",
+      "options": [
+        "Nothing",
+        "It builds a pointless list of None just to print",
+        "It's a syntax error",
+        "It prints twice"
+      ],
+      "answer": 1,
+      "explanation": "Use a for loop for side effects."
+    }
+  ]
+}

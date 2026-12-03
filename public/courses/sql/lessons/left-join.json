@@ -1,0 +1,50 @@
+{
+  "id": "left-join",
+  "moduleId": "sql-joins",
+  "order": 22,
+  "title": "LEFT JOIN",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Keeping unmatched rows\n\n`LEFT JOIN` keeps **every** row from the left table. Where there's no match, the right side's columns are `NULL`:\n\n```sql\nSELECT c.name, o.id AS order_id\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id;\n```\n\nCustomers with no orders still appear, with `order_id` NULL.\n\nCombine with `COUNT(column)` (which skips NULL) to count matches including zero:\n\n```sql\nSELECT c.name, COUNT(o.id) AS orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id;\n```\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `students` | id, name, year, house |\n| `teachers` | id, name, subject |\n| `courses` | id, title, teacher_id, credits |\n| `enrollments` | student_id, course_id, grade |\n",
+  "taskDescription": "Write **two** queries:\n\n1. `title` of every course and `teacher`, the teacher's name (NULL if none), by course title\n2. `name` of every student and `courses`, how many courses they're enrolled in (0 if none), most courses first, then by name\n",
+  "checklist": [
+    "Courses with teachers",
+    "Course counts"
+  ],
+  "starterCode": "-- Query 1\n\n-- Query 2\n",
+  "hints": [
+    "`FROM courses c LEFT JOIN teachers t ON t.id = c.teacher_id`",
+    "`COUNT(e.course_id)` with `LEFT JOIN enrollments e ON e.student_id = s.id GROUP BY s.id`"
+  ],
+  "solutionCode": "SELECT c.title, t.name AS teacher\nFROM courses c\nLEFT JOIN teachers t ON t.id = c.teacher_id\nORDER BY c.title;\nSELECT s.name, COUNT(e.course_id) AS courses\nFROM students s\nLEFT JOIN enrollments e ON e.student_id = s.id\nGROUP BY s.id\nORDER BY courses DESC, s.name;\n",
+  "validation": {
+    "testCode": "test(\"Teachers\", () => { const s = results()[0]; assert(s, \"Write query 1.\"); eq(s.columns, [\"title\",\"teacher\"], \"Column names\"); eq(s.rows, [[\"Algebra\",\"Ms Patel\"],[\"Databases\",\"Mr Okafor\"],[\"Mechanics\",\"Dr Novak\"],[\"Poetry\",\"Mrs Silva\"],[\"Programming\",\"Mr Okafor\"],[\"Robotics\",null],[\"Statistics\",\"Ms Patel\"]]); });\ntest(\"Course counts\", () => { const s = results()[1]; assert(s, \"Write query 2.\"); eq(s.columns, [\"name\",\"courses\"], \"Column names\"); eq(s.rows, [[\"Amira\",3],[\"Ben\",3],[\"Chloe\",3],[\"Ella\",3],[\"Hugo\",3],[\"Dev\",2],[\"Finn\",2],[\"Gita\",1],[\"Isla\",0]]); });\ntest(\"LEFT JOIN\", () => assert(/LEFT\\s+(OUTER\\s+)?JOIN/i.test(source), \"Use LEFT JOIN.\"));\n",
+    "setup": "CREATE TABLE teachers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, subject TEXT);\nCREATE TABLE students (id INTEGER PRIMARY KEY, name TEXT NOT NULL, year INTEGER, house TEXT);\nCREATE TABLE courses (id INTEGER PRIMARY KEY, title TEXT NOT NULL, teacher_id INTEGER REFERENCES teachers(id), credits INTEGER);\nCREATE TABLE enrollments (student_id INTEGER REFERENCES students(id), course_id INTEGER REFERENCES courses(id), grade INTEGER, PRIMARY KEY (student_id, course_id));\nINSERT INTO teachers VALUES (1,'Ms Patel','Maths'),(2,'Mr Okafor','Computing'),(3,'Dr Novak','Physics'),(4,'Mrs Silva','English');\nINSERT INTO students VALUES\n (1,'Amira',10,'Red'),(2,'Ben',10,'Blue'),(3,'Chloe',11,'Red'),(4,'Dev',11,'Green'),\n (5,'Ella',12,'Blue'),(6,'Finn',12,'Green'),(7,'Gita',10,'Green'),(8,'Hugo',13,'Red'),(9,'Isla',13,NULL);\nINSERT INTO courses VALUES\n (1,'Algebra',1,10),(2,'Statistics',1,10),(3,'Programming',2,15),(4,'Databases',2,15),\n (5,'Mechanics',3,10),(6,'Poetry',4,5),(7,'Robotics',NULL,15);\nINSERT INTO enrollments VALUES\n (1,1,72),(1,3,88),(1,6,65),\n (2,1,55),(2,3,91),(2,4,79),\n (3,2,84),(3,4,93),(3,5,61),\n (4,1,47),(4,5,70),\n (5,3,99),(5,4,87),(5,2,76),\n (6,6,58),(6,1,80),\n (7,3,NULL),\n (8,2,90),(8,5,85),(8,4,68);\n"
+  },
+  "review": [
+    {
+      "id": "left-join-1",
+      "prompt": "What fills the right-hand columns when a LEFT JOIN finds no match?",
+      "options": [
+        "0",
+        "''",
+        "NULL",
+        "The row is dropped"
+      ],
+      "answer": 2,
+      "explanation": "Unmatched columns are NULL."
+    },
+    {
+      "id": "left-join-2",
+      "prompt": "Why use `COUNT(e.course_id)` not `COUNT(*)` after a LEFT JOIN?",
+      "options": [
+        "Speed",
+        "COUNT(*) would count the unmatched row as 1",
+        "Syntax",
+        "No difference"
+      ],
+      "answer": 1,
+      "explanation": "The NULL row still exists."
+    }
+  ]
+}

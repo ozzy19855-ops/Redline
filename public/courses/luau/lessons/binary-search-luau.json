@@ -1,0 +1,51 @@
+{
+  "id": "binary-search-luau",
+  "moduleId": "luau-algorithms",
+  "order": 72,
+  "title": "Binary Search",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Searching fast\n\nIn a **sorted** array, binary search halves the range each step. 1,000,000 items need only about 20 checks.\n\n```lua\nlocal function binarySearch(list, target)\n  local lo, hi = 1, #list\n  while lo <= hi do\n    local mid = (lo + hi) // 2\n    if list[mid] == target then return mid\n    elseif list[mid] < target then lo = mid + 1\n    else hi = mid - 1 end\n  end\n  return nil\nend\n```\n\nA common variation finds **where something should go**. For example, which level a player's XP puts them on, given a sorted table of XP thresholds.\n",
+  "taskDescription": "1. `binarySearch(list, target)` returns the index or `nil`, plus the number of loop steps it took, as a second value\n2. `levelForXp(thresholds, xp)`: `thresholds` is sorted, like `{0, 100, 250, 500}`. It returns the highest level `i` where `thresholds[i] <= xp`, found by binary search.\n",
+  "checklist": [
+    "binarySearch",
+    "Step count",
+    "levelForXp"
+  ],
+  "starterCode": "local function binarySearch(list, target)\n\nend\n\nlocal function levelForXp(thresholds, xp)\n\nend\n",
+  "hints": [
+    "levelForXp: keep `local best = 1`. When `thresholds[mid] <= xp`, set `best = mid` and search right; otherwise search left."
+  ],
+  "solutionCode": "local function binarySearch(list, target)\n  local lo, hi, steps = 1, #list, 0\n  while lo <= hi do\n    steps += 1\n    local mid = (lo + hi) // 2\n    if list[mid] == target then return mid, steps\n    elseif list[mid] < target then lo = mid + 1\n    else hi = mid - 1 end\n  end\n  return nil, steps\nend\n\nlocal function levelForXp(thresholds, xp)\n  local lo, hi, best = 1, #thresholds, 1\n  while lo <= hi do\n    local mid = (lo + hi) // 2\n    if thresholds[mid] <= xp then\n      best = mid\n      lo = mid + 1\n    else\n      hi = mid - 1\n    end\n  end\n  return best\nend\n",
+  "validation": {
+    "testCode": "test(\"binarySearch\", function() local list = {}; for i = 1, 1000 do list[i] = i * 3 end; local idx, steps = binarySearch(list, 2400); eq(idx, 800); expect(steps <= 10, `Took {steps} steps.`); eq(binarySearch(list, 7), nil) end)\ntest(\"levelForXp\", function() local t = {0, 100, 250, 500, 1000}; eq({levelForXp(t, 0), levelForXp(t, 99), levelForXp(t, 100), levelForXp(t, 999), levelForXp(t, 5000)}, {1, 1, 2, 4, 5}) end)\n"
+  },
+  "review": [
+    {
+      "id": "binary-search-luau-1",
+      "prompt": "What must be true for binary search to work?",
+      "options": [
+        "The list is short",
+        "The list is sorted",
+        "It contains numbers only",
+        "It has no duplicates"
+      ],
+      "answer": 1,
+      "explanation": "It relies on order."
+    },
+    {
+      "id": "binary-search-luau-2",
+      "prompt": "What does this print?",
+      "code": "print((1 + 10) // 2, (4 + 5) // 2)",
+      "options": [
+        "5\t4",
+        "5.5\t4.5",
+        "6\t5",
+        "5\t5"
+      ],
+      "answer": 0,
+      "explanation": "// floors.",
+      "checkOutput": true
+    }
+  ]
+}

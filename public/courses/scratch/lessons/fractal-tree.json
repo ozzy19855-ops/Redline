@@ -1,0 +1,39 @@
+{
+  "id": "fractal-tree",
+  "moduleId": "pen-maths",
+  "order": 42,
+  "title": "Fractal Trees",
+  "xpReward": 35,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# A block that calls itself\n\nA custom block can call **itself**, that's recursion, and it draws fractals:\n\n```\ndefine [branch] inputs [length, depth]\nif <(depth) > (0)> then\n  move (length) steps\n  turn ↺ (25) degrees\n  branch ((length) * (0.7)) ((depth) - (1))\n  turn ↻ (50) degrees\n  branch ((length) * (0.7)) ((depth) - (1))\n  turn ↺ (25) degrees\n  move ((0) - (length)) steps\nend\n```\n\nEach branch grows two smaller branches, then walks back to where it started. `depth` makes sure it stops.\n",
+  "taskDescription": "Define `branch` exactly as above (tick run without screen refresh). When the flag is clicked: erase all, go to x: 0, y: −150, point in direction 0, set pen colour to green, pen down, then `branch 90 5`.\n",
+  "checklist": [
+    "Recursive branch block",
+    "Stops when depth is 0",
+    "Walks back down"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "Wrap everything in `if <(depth) > (0)>`, that's the stopping rule.",
+    "Two calls to branch inside branch, each with length × 0.7 and depth − 1.",
+    "Finish by moving (0 − length) to walk back."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"pen_clear\", \"next\": {\"block\": {\"type\": \"motion_gotoxy\", \"inputs\": {\"X\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"Y\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": -150}}}}, \"next\": {\"block\": {\"type\": \"motion_pointindirection\", \"inputs\": {\"DIRECTION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}, \"next\": {\"block\": {\"type\": \"pen_setpencolorto\", \"fields\": {\"COLOR\": \"green\"}, \"next\": {\"block\": {\"type\": \"pen_pendown\", \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"branch\"}, \"inputs\": {\"ARG0\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 90}}}, \"ARG1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 5}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"procedures_definition\", \"fields\": {\"NAME\": \"branch\", \"PARAMS\": \"length, depth\", \"WARP\": true}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"operator_gt\", \"inputs\": {\"OPERAND1\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"depth\"}}}, \"OPERAND2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}}}}, \"SUBSTACK\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"length\"}}}}, \"next\": {\"block\": {\"type\": \"motion_turnleft\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 25}}}}, \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"branch\"}, \"inputs\": {\"ARG0\": {\"block\": {\"type\": \"operator_multiply\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"length\"}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0.7}}}}}}, \"ARG1\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"depth\"}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}, \"next\": {\"block\": {\"type\": \"motion_turnright\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 50}}}}, \"next\": {\"block\": {\"type\": \"procedures_call\", \"fields\": {\"NAME\": \"branch\"}, \"inputs\": {\"ARG0\": {\"block\": {\"type\": \"operator_multiply\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"length\"}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0.7}}}}}}, \"ARG1\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"depth\"}}}, \"NUM2\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}}}, \"ARG2\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"\"}}}}, \"next\": {\"block\": {\"type\": \"motion_turnleft\", \"inputs\": {\"DEGREES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 25}}}}, \"next\": {\"block\": {\"type\": \"motion_movesteps\", \"inputs\": {\"STEPS\": {\"block\": {\"type\": \"operator_subtract\", \"inputs\": {\"NUM1\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 0}}}, \"NUM2\": {\"block\": {\"type\": \"argument_reporter\", \"fields\": {\"NAME\": \"length\"}}}}}}}}}}}}}}}}}}}}}}}}, \"x\": 380, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Draws 31 branches\", () => assert(result.lines.length === 62, `Drew ${result.lines.length} lines; 31 branches walked up and back make 62.`));\ntest(\"Returns to the trunk\", () => assert(near(result.sprite.x, 0, 0.01) && near(result.sprite.y, -150, 0.01) && result.sprite.direction === 0, \"Each branch should walk back to where it started.\"));\ntest(\"Recursive\", () => assert(count(\"procedures_call\") >= 3 && count(\"procedures_definition\") === 1, \"branch should call itself twice.\"));\ntest(\"Shrinks\", () => assert(result.lines.some((l) => near(Math.hypot(l.x2 - l.x1, l.y2 - l.y1), 90 * 0.7 ** 4, 0.5)), \"Each level should be 0.7 times as long.\"));\n"
+  },
+  "review": [
+    {
+      "id": "fractal-tree-1",
+      "prompt": "What stops a recursive custom block from running forever?",
+      "options": [
+        "The flag",
+        "A condition like depth > 0 that eventually fails",
+        "Screen refresh",
+        "Pen up"
+      ],
+      "answer": 1,
+      "explanation": "Each call reduces depth until the if is false."
+    }
+  ]
+}

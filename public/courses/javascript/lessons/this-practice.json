@@ -1,0 +1,52 @@
+{
+  "id": "this-practice",
+  "moduleId": "js-this",
+  "order": 95,
+  "title": "Practice: Fixing this Bugs",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Spot the lost this\n\nEvery bug in this lesson has the same root cause: a function called in a way that doesn't set `this` to the object you expect. Fix each one with the right tool: method syntax, an arrow callback, or `bind`.\n",
+  "taskDescription": "The starter has four bugs. Fix them so:\n\n1. `cart.addAll(items)` adds every item using `this.add`\n2. `cart.total` (a getter) adds up `this.items`\n3. `timer.startCountdown(n, onDone)` counts down once per second with `setTimeout` and calls `onDone(this.label)` at the end\n4. `const add = cart.add.bind(cart)` style: `getAdder()` returns a version of `cart.add` that works on its own\n",
+  "checklist": [
+    "addAll",
+    "total getter",
+    "startCountdown",
+    "getAdder"
+  ],
+  "starterCode": "const cart = {\n  items: [],\n  add(item) {\n    this.items.push(item);\n    return this.items.length;\n  },\n  addAll(items) {\n    items.forEach(function (item) {\n      this.add(item);\n    });\n  },\n  get total() {\n    return this.items.reduce(function (t, i) { return t + i.price; }, 0);\n  },\n};\n\nconst timer = {\n  label: \"tea\",\n  remaining: 0,\n  startCountdown(n, onDone) {\n    this.remaining = n;\n    const tick = function () {\n      this.remaining--;\n      if (this.remaining > 0) setTimeout(tick, 1000);\n      else onDone(this.label);\n    };\n    setTimeout(tick, 1000);\n  },\n};\n\nfunction getAdder() {\n  return cart.add;\n}\n",
+  "hints": [
+    "addAll: use `(item) => this.add(item)`",
+    "The reduce callback doesn't use `this`, so check it still runs; the getter itself is fine once items have prices",
+    "tick: make it an arrow function"
+  ],
+  "solutionCode": "const cart = {\n  items: [],\n  add(item) {\n    this.items.push(item);\n    return this.items.length;\n  },\n  addAll(items) {\n    items.forEach((item) => this.add(item));\n  },\n  get total() {\n    return this.items.reduce((t, i) => t + i.price, 0);\n  },\n};\n\nconst timer = {\n  label: \"tea\",\n  remaining: 0,\n  startCountdown(n, onDone) {\n    this.remaining = n;\n    const tick = () => {\n      this.remaining--;\n      if (this.remaining > 0) setTimeout(tick, 1000);\n      else onDone(this.label);\n    };\n    setTimeout(tick, 1000);\n  },\n};\n\nfunction getAdder() {\n  return cart.add.bind(cart);\n}\n",
+  "validation": {
+    "testCode": "const wait = (ms) => new Promise((r) => setTimeout(r, ms));\ntest(\"addAll\", () => { cart.items = []; cart.addAll([{ price: 1 }, { price: 2.5 }]); eq(cart.items.length, 2); });\ntest(\"total getter\", () => { cart.items = [{ price: 1 }, { price: 2.5 }]; eq(cart.total, 3.5); });\ntest(\"startCountdown\", async () => { let done = null; timer.startCountdown(3, (l) => (done = [l, clock()])); const start = clock(); await wait(5000); eq(done?.[0], \"tea\"); eq(timer.remaining, 0); });\ntest(\"getAdder\", () => { cart.items = []; const add = getAdder(); eq(add({ price: 9 }), 1); });\n"
+  },
+  "review": [
+    {
+      "id": "this-practice-1",
+      "prompt": "What's the quickest fix for `this` inside a forEach callback in a method?",
+      "options": [
+        "Use var",
+        "Use an arrow function callback",
+        "Use a global",
+        "Rename this"
+      ],
+      "answer": 1,
+      "explanation": "Arrows keep the method's this."
+    },
+    {
+      "id": "this-practice-2",
+      "prompt": "A method passed to setTimeout loses this. One fix?",
+      "options": [
+        "setTimeout(obj.m.bind(obj), 100)",
+        "setTimeout(obj.m, 100)",
+        "setTimeout(this, 100)",
+        "No fix exists"
+      ],
+      "answer": 0,
+      "explanation": "Bind it, or wrap it in an arrow."
+    }
+  ]
+}

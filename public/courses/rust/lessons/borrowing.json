@@ -1,0 +1,51 @@
+{
+  "id": "borrowing",
+  "moduleId": "rust-ownership",
+  "order": 18,
+  "title": "References & Borrowing",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Using a value without taking it\n\nA **reference** (`&`) lets a function read a value without taking ownership, this is called **borrowing**:\n\n```rust\nfn length(s: &String) -> usize { s.len() }\n\nlet name = String::from(\"Ada\");\nlet n = length(&name);     // borrow\nprintln!(\"{name} has {n} letters\");   // name still usable\n```\n\nPrefer the most general type: `&str` instead of `&String`, and `&[T]` instead of `&Vec<T>`. A `&String` or `&Vec<T>` automatically converts to them.\n\nReferences are always valid: the compiler makes sure a reference never outlives the value it points to.\n",
+  "taskDescription": "1. `fn word_count(text: &str) -> usize`\n2. `fn total(values: &[i32]) -> i32`\n3. `fn contains_word(text: &str, word: &str) -> bool` (whole words)\n4. In `main`, create `let text = String::from(\"the quick brown fox\");` and print `4 words`, then `contains fox: true`, using `text` **after** both calls\n",
+  "checklist": [
+    "word_count",
+    "total",
+    "contains_word",
+    "main borrows"
+  ],
+  "starterCode": "fn word_count(text: &str) -> usize {\n    todo!()\n}\n\nfn total(values: &[i32]) -> i32 {\n    todo!()\n}\n\nfn contains_word(text: &str, word: &str) -> bool {\n    todo!()\n}\n\nfn main() {\n\n}\n",
+  "hints": [
+    "`text.split_whitespace().count()`",
+    "`text.split_whitespace().any(|w| w == word)`"
+  ],
+  "solutionCode": "fn word_count(text: &str) -> usize {\n    text.split_whitespace().count()\n}\n\nfn total(values: &[i32]) -> i32 {\n    let mut sum = 0;\n    for v in values {\n        sum += v;\n    }\n    sum\n}\n\nfn contains_word(text: &str, word: &str) -> bool {\n    text.split_whitespace().any(|w| w == word)\n}\n\nfn main() {\n    let text = String::from(\"the quick brown fox\");\n    println!(\"{} words\", word_count(&text));\n    println!(\"contains fox: {}\", contains_word(&text, \"fox\"));\n    println!(\"{}\", text);\n}\n",
+  "validation": {
+    "testCode": "check!(\"word_count\", { eq!(word_count(\"  the quick   brown \"), 3); });\ncheck!(\"total\", { eq!(total(&[1, 2, 3]), 6); let v = vec![4, 5]; eq!(total(&v), 9); });\ncheck!(\"contains_word\", { eq!(contains_word(\"a fox ran\", \"fox\"), true); eq!(contains_word(\"foxes ran\", \"fox\"), false); });\ncheck!(\"main\", { expect!(printed!(\"4 words\"), \"Print 4 words.\"); expect!(printed!(\"contains fox: true\"), \"Print contains fox: true.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "borrowing-1",
+      "prompt": "Why prefer &str over &String in parameters?",
+      "options": [
+        "Speed",
+        "It accepts both String references and string literals",
+        "It's required",
+        "&String can't be read"
+      ],
+      "answer": 1,
+      "explanation": "More callers can use it."
+    },
+    {
+      "id": "borrowing-2",
+      "prompt": "What does borrowing mean?",
+      "options": [
+        "Copying a value",
+        "Using a value through a reference without taking ownership",
+        "Moving a value",
+        "Freeing a value"
+      ],
+      "answer": 1,
+      "explanation": "The owner keeps ownership."
+    }
+  ]
+}

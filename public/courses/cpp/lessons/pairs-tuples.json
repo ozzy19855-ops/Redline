@@ -1,0 +1,53 @@
+{
+  "id": "pairs-tuples",
+  "moduleId": "cpp-stl",
+  "order": 43,
+  "title": "pair, tuple & Structured Bindings",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Small bundles of values\n\n```cpp\nstd::pair<std::string, int> p = {\"Ada\", 36};\np.first; p.second;\n\nstd::tuple<std::string, int, double> t = {\"Bo\", 20, 1.8};\nstd::get<2>(t);                          // 1.8\n\nauto [name, age, height] = t;            // structured binding\n```\n\nFunctions can return several values with a pair or tuple, though a small struct with named fields is often clearer.\n\nPairs compare **lexicographically** (first, then second), which makes sorting them easy.\n",
+  "taskDescription": "1. `std::pair<int, int> divmod(int a, int b)` returns `{quotient, remainder}`\n2. `std::tuple<int, int, double> stats(const std::vector<int>& v)` returns `{min, max, mean}`\n3. `std::vector<std::pair<std::string, int>> ranked(std::map<std::string, int> scores)` returns `{name, score}` pairs sorted by score **descending**, then name ascending\n",
+  "checklist": [
+    "divmod",
+    "stats",
+    "ranked"
+  ],
+  "starterCode": "#include <map>\n#include <string>\n#include <tuple>\n#include <utility>\n#include <vector>\n\nstd::pair<int, int> divmod(int a, int b) {\n    return {0, 0};\n}\n\nstd::tuple<int, int, double> stats(const std::vector<int>& v) {\n    return {0, 0, 0};\n}\n\nstd::vector<std::pair<std::string, int>> ranked(std::map<std::string, int> scores) {\n    return {};\n}\n",
+  "hints": [
+    "ranked: copy into a vector, then `std::sort` with a lambda comparing `a.second > b.second`, falling back to `a.first < b.first`."
+  ],
+  "solutionCode": "#include <algorithm>\n#include <map>\n#include <string>\n#include <tuple>\n#include <utility>\n#include <vector>\n\nstd::pair<int, int> divmod(int a, int b) {\n    return {a / b, a % b};\n}\n\nstd::tuple<int, int, double> stats(const std::vector<int>& v) {\n    int lo = v[0], hi = v[0];\n    double total = 0;\n    for (int x : v) {\n        lo = std::min(lo, x);\n        hi = std::max(hi, x);\n        total += x;\n    }\n    return {lo, hi, total / v.size()};\n}\n\nstd::vector<std::pair<std::string, int>> ranked(std::map<std::string, int> scores) {\n    std::vector<std::pair<std::string, int>> out(scores.begin(), scores.end());\n    std::sort(out.begin(), out.end(), [](const auto& a, const auto& b) {\n        if (a.second != b.second) return a.second > b.second;\n        return a.first < b.first;\n    });\n    return out;\n}\n",
+  "validation": {
+    "testCode": "TEST(\"divmod\") { auto [q, r] = divmod(17, 5); EQ(q, 3); EQ(r, 2); }\nTEST(\"stats\") { auto [lo, hi, mean] = stats({4, 8, 15, 16, 23, 42}); EQ(lo, 4); EQ(hi, 42); NEAR(mean, 18); }\nTEST(\"ranked\") { using P = std::pair<std::string, int>; EQ(ranked({{\"Cy\", 50}, {\"Ada\", 90}, {\"Bo\", 90}}), std::vector<P>{{\"Ada\", 90}, {\"Bo\", 90}, {\"Cy\", 50}}); }\n"
+  },
+  "review": [
+    {
+      "id": "pairs-tuples-1",
+      "prompt": "What does this print?",
+      "code": "std::pair<int, char> a = {1, 'z'}, b = {2, 'a'};\nstd::cout << (a < b) << a.second;",
+      "options": [
+        "1z",
+        "0z",
+        "1a",
+        "0a"
+      ],
+      "answer": 0,
+      "explanation": "Pairs compare first elements first: 1 < 2.",
+      "checkOutput": true
+    },
+    {
+      "id": "pairs-tuples-2",
+      "prompt": "What does this print?",
+      "code": "auto t = std::make_tuple(3, 'x', 2.5);\nstd::cout << std::get<1>(t) << std::get<0>(t);",
+      "options": [
+        "x3",
+        "3x",
+        "x2.5",
+        "3"
+      ],
+      "answer": 0,
+      "explanation": "get<1> is 'x', get<0> is 3.",
+      "checkOutput": true
+    }
+  ]
+}

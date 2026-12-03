@@ -1,0 +1,53 @@
+{
+  "id": "selectors",
+  "moduleId": "css-basics",
+  "order": 17,
+  "title": "Selectors",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Choosing what to style\n\n| Selector | Matches |\n|---|---|\n| `p` | every `<p>` |\n| `.note` | elements with `class=\"note\"` |\n| `#hero` | the element with `id=\"hero\"` |\n| `nav a` | `<a>` anywhere inside `<nav>` (descendant) |\n| `ul > li` | `<li>` that are **direct** children of a `<ul>` |\n| `h2 + p` | a `<p>` right after an `<h2>` |\n| `h1, h2` | both (a group) |\n| `a[target=\"_blank\"]` | `<a>` with that attribute value |\n| `input[type=\"email\"]` | email inputs |\n| `p.note` | `<p>`s that also have class `note` |\n| `*` | everything |\n",
+  "taskDescription": "Without changing the HTML, write CSS so that:\n\n1. `.warning` elements have colour `orange`\n2. only links **inside the nav** are `green`\n3. only `li`s that are **direct children** of `ul.menu` have `font-weight: 700` (the nested ones stay normal)\n4. the paragraph **directly after** each `h2` is `italic`\n5. links with `target=\"_blank\"` have a dotted underline: `text-decoration-style: dotted`\n",
+  "checklist": [
+    "Class selector",
+    "Descendant",
+    "Child combinator",
+    "Adjacent sibling",
+    "Attribute selector"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Selectors</title>\n  </head>\n  <body>\n    <nav><a href=\"#\">Home</a> <a href=\"#\">Blog</a></nav>\n    <p class=\"warning\">Mind the gap.</p>\n    <ul class=\"menu\">\n      <li>Tea\n        <ul><li>Green</li><li>Black</li></ul>\n      </li>\n      <li>Coffee</li>\n    </ul>\n    <h2>News</h2>\n    <p>First paragraph after the heading.</p>\n    <p>Second paragraph.</p>\n    <p><a href=\"#\">Normal link</a> and <a href=\"https://example.com\" target=\"_blank\">external link</a></p>\n  </body>\n</html>\n",
+  "hints": [
+    "`ul.menu > li { font-weight: 700; }`",
+    "`h2 + p { font-style: italic; }`",
+    "`a[target=\"_blank\"] { text-decoration-style: dotted; }`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Selectors</title>\n    <style>\n      .warning {\n        color: orange;\n      }\n\n      nav a {\n        color: green;\n      }\n\n      ul.menu > li {\n        font-weight: 700;\n      }\n\n      ul.menu li li {\n        font-weight: 400;\n      }\n\n      h2 + p {\n        font-style: italic;\n      }\n\n      a[target=\"_blank\"] {\n        text-decoration-style: dotted;\n      }\n    </style>\n  </head>\n  <body>\n    <nav><a href=\"#\">Home</a> <a href=\"#\">Blog</a></nav>\n    <p class=\"warning\">Mind the gap.</p>\n    <ul class=\"menu\">\n      <li>Tea\n        <ul><li>Green</li><li>Black</li></ul>\n      </li>\n      <li>Coffee</li>\n    </ul>\n    <h2>News</h2>\n    <p>First paragraph after the heading.</p>\n    <p>Second paragraph.</p>\n    <p><a href=\"#\">Normal link</a> and <a href=\"https://example.com\" target=\"_blank\">external link</a></p>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\".warning\", () => eq(css(\".warning\", \"color\"), rgb(\"orange\")));\ntest(\"Nav links only\", () => { eq(css(\"nav a\", \"color\"), rgb(\"green\")); assert(css(\"p a\", \"color\") !== rgb(\"green\"), \"Links outside the nav shouldn't be green.\"); });\ntest(\"Direct children only\", () => { const [tea, , , coffee] = $$(\"ul.menu li\"); eq(css(tea, \"font-weight\"), \"700\"); eq(css(coffee, \"font-weight\"), \"700\"); eq(css($$(\"ul.menu ul li\")[0], \"font-weight\"), \"400\", \"Nested items\"); });\ntest(\"Paragraph after h2\", () => { const ps = $$(\"h2 ~ p\"); eq(css(ps[0], \"font-style\"), \"italic\"); eq(css(ps[1], \"font-style\"), \"normal\", \"Second paragraph\"); });\ntest(\"External links dotted\", () => { eq(css(\"a[target=_blank]\", \"text-decoration-style\"), \"dotted\"); eq(css(\"p a:not([target])\", \"text-decoration-style\"), \"solid\", \"Normal links\"); });\n"
+  },
+  "review": [
+    {
+      "id": "selectors-1",
+      "prompt": "What does ul > li select?",
+      "options": [
+        "Every li",
+        "li elements that are direct children of a ul",
+        "The ul after an li",
+        "Nested li only"
+      ],
+      "answer": 1,
+      "explanation": "> is the child combinator."
+    },
+    {
+      "id": "selectors-2",
+      "prompt": "What does h2 + p select?",
+      "options": [
+        "Every p",
+        "The p immediately after an h2",
+        "h2 and p",
+        "p inside h2"
+      ],
+      "answer": 1,
+      "explanation": "+ is the adjacent sibling combinator."
+    }
+  ]
+}

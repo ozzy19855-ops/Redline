@@ -1,0 +1,53 @@
+{
+  "id": "rc-refcell-graph",
+  "moduleId": "rust-smart-pointers",
+  "order": 64,
+  "title": "Rc<RefCell<T>>: Shared Mutable State",
+  "xpReward": 35,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Shared and mutable\n\nCombine them when several owners need to change the same data:\n\n```rust\nuse std::cell::RefCell;\nuse std::rc::{Rc, Weak};\n\nlet account = Rc::new(RefCell::new(100));\nlet alice = Rc::clone(&account);\n*alice.borrow_mut() += 50;\nprintln!(\"{}\", account.borrow());   // 150\n```\n\nReference cycles (A points to B, B points back to A) are never freed. Break them with `Weak`, a non-owning pointer: `Rc::downgrade(&rc)` makes one, and `weak.upgrade()` returns `Option<Rc<T>>`.\n\nTrees typically own their children with `Rc` and point to their parent with `Weak`.\n",
+  "taskDescription": "Build a small company tree:\n\n- `struct Employee { name: String, reports: RefCell<Vec<Rc<Employee>>>, manager: RefCell<Weak<Employee>> }`\n- `fn new_employee(name: &str) -> Rc<Employee>`\n- `fn hire(manager: &Rc<Employee>, report: &Rc<Employee>)` adds the report and sets their manager (as `Weak`)\n- `fn chain_of_command(e: &Rc<Employee>) -> Vec<String>`: names from e up to the top\n- `fn team_size(e: &Rc<Employee>) -> usize`: everyone below e (recursively)\n",
+  "checklist": [
+    "new_employee / hire",
+    "Manager is Weak",
+    "chain_of_command",
+    "team_size"
+  ],
+  "starterCode": "use std::cell::RefCell;\nuse std::rc::{Rc, Weak};\n\nstruct Employee {\n    name: String,\n    reports: RefCell<Vec<Rc<Employee>>>,\n    manager: RefCell<Weak<Employee>>,\n}\n",
+  "hints": [
+    "hire: `manager.reports.borrow_mut().push(Rc::clone(report)); *report.manager.borrow_mut() = Rc::downgrade(manager);`",
+    "chain_of_command: loop with `let next = current.manager.borrow().upgrade();`"
+  ],
+  "solutionCode": "use std::cell::RefCell;\nuse std::rc::{Rc, Weak};\n\nstruct Employee {\n    name: String,\n    reports: RefCell<Vec<Rc<Employee>>>,\n    manager: RefCell<Weak<Employee>>,\n}\n\nfn new_employee(name: &str) -> Rc<Employee> {\n    Rc::new(Employee { name: name.to_string(), reports: RefCell::new(Vec::new()), manager: RefCell::new(Weak::new()) })\n}\n\nfn hire(manager: &Rc<Employee>, report: &Rc<Employee>) {\n    manager.reports.borrow_mut().push(Rc::clone(report));\n    *report.manager.borrow_mut() = Rc::downgrade(manager);\n}\n\nfn chain_of_command(e: &Rc<Employee>) -> Vec<String> {\n    let mut out = vec![e.name.clone()];\n    let mut current = Rc::clone(e);\n    loop {\n        let next = current.manager.borrow().upgrade();\n        match next {\n            Some(m) => {\n                out.push(m.name.clone());\n                current = m;\n            }\n            None => break,\n        }\n    }\n    out\n}\n\nfn team_size(e: &Rc<Employee>) -> usize {\n    e.reports.borrow().iter().map(|r| 1 + team_size(r)).sum()\n}\n",
+  "validation": {
+    "testCode": "check!(\"hire\", { let ceo = new_employee(\"Ada\"); let cto = new_employee(\"Bo\"); hire(&ceo, &cto); eq!(ceo.reports.borrow().len(), 1); eq!(cto.manager.borrow().upgrade().map(|m| m.name.clone()), Some(\"Ada\".to_string())); });\ncheck!(\"Weak manager\", { let ceo = new_employee(\"Ada\"); let dev = new_employee(\"Cy\"); hire(&ceo, &dev); eq!(Rc::strong_count(&ceo), 1); eq!(Rc::weak_count(&ceo), 1); });\ncheck!(\"chain_of_command\", { let ceo = new_employee(\"Ada\"); let cto = new_employee(\"Bo\"); let dev = new_employee(\"Cy\"); hire(&ceo, &cto); hire(&cto, &dev); eq!(chain_of_command(&dev), vec![\"Cy\", \"Bo\", \"Ada\"]); });\ncheck!(\"team_size\", { let ceo = new_employee(\"Ada\"); let a = new_employee(\"A\"); let b = new_employee(\"B\"); let c = new_employee(\"C\"); hire(&ceo, &a); hire(&ceo, &b); hire(&a, &c); eq!(team_size(&ceo), 3); eq!(team_size(&c), 0); });\n"
+  },
+  "review": [
+    {
+      "id": "rc-refcell-graph-1",
+      "prompt": "Why point to a parent with Weak instead of Rc?",
+      "options": [
+        "Speed",
+        "Rc both ways would form a cycle that's never freed",
+        "Weak is mutable",
+        "Rc can't point upwards"
+      ],
+      "answer": 1,
+      "explanation": "Weak doesn't keep the parent alive."
+    },
+    {
+      "id": "rc-refcell-graph-2",
+      "prompt": "What does this print?",
+      "code": "use std::rc::Rc;\nlet a = Rc::new(1);\nlet w = Rc::downgrade(&a);\nprint!(\"{:?} \", w.upgrade().is_some());\ndrop(a);\nprintln!(\"{:?}\", w.upgrade().is_some());",
+      "options": [
+        "true false",
+        "true true",
+        "false false",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "After the last Rc is dropped, upgrade fails.",
+      "checkOutput": true
+    }
+  ]
+}

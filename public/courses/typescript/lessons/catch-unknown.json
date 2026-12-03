@@ -1,0 +1,51 @@
+{
+  "id": "catch-unknown",
+  "moduleId": "ts-async",
+  "order": 61,
+  "title": "Errors are unknown",
+  "xpReward": 20,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# What did we catch?\n\nJavaScript can `throw` anything, so a caught value is `unknown`:\n\n```ts\ntry {\n  risky();\n} catch (err) {\n  console.log(err.message);   // error: 'err' is of type 'unknown'\n  if (err instanceof Error) console.log(err.message);   // ok\n}\n```\n\nA helper that turns anything into a message is common in real projects:\n\n```ts\nfunction errorMessage(err: unknown): string {\n  if (err instanceof Error) return err.message;\n  if (typeof err === \"string\") return err;\n  return \"Unknown error\";\n}\n```\n\nCustom error classes give callers something precise to check:\n\n```ts\nclass NotFoundError extends Error {\n  constructor(public resource: string) {\n    super(`${resource} not found`);\n    this.name = \"NotFoundError\";\n  }\n}\n```\n",
+  "taskDescription": "1. `errorMessage(err: unknown): string` as above\n2. `class ValidationError extends Error` with `constructor(public field: string, message: string)`, setting `name` to `\"ValidationError\"`\n3. `tryParse(text: string): string` returns `\"ok\"` if `JSON.parse` works, `\"Invalid JSON\"` for a `SyntaxError`, otherwise rethrows\n4. `check(age: number): void` throws `ValidationError(\"age\", \"Too young\")` under 13\n",
+  "checklist": [
+    "errorMessage",
+    "ValidationError",
+    "tryParse",
+    "check"
+  ],
+  "starterCode": "function errorMessage(err: unknown): string {\n\n}\n",
+  "hints": [
+    "`super(message); this.name = \"ValidationError\";`",
+    "tryParse: `catch (err) { if (err instanceof SyntaxError) return \"Invalid JSON\"; throw err; }`"
+  ],
+  "solutionCode": "function errorMessage(err: unknown): string {\n  if (err instanceof Error) return err.message;\n  if (typeof err === \"string\") return err;\n  return \"Unknown error\";\n}\n\nclass ValidationError extends Error {\n  constructor(public field: string, message: string) {\n    super(message);\n    this.name = \"ValidationError\";\n  }\n}\n\nfunction tryParse(text: string): string {\n  try {\n    JSON.parse(text);\n    return \"ok\";\n  } catch (err) {\n    if (err instanceof SyntaxError) return \"Invalid JSON\";\n    throw err;\n  }\n}\n\nfunction check(age: number): void {\n  if (age < 13) throw new ValidationError(\"age\", \"Too young\");\n}\n",
+  "validation": {
+    "testCode": "test(\"errorMessage\", () => eq([errorMessage(new Error(\"a\")), errorMessage(\"b\"), errorMessage(42)], [\"a\", \"b\", \"Unknown error\"]));\ntest(\"tryParse\", () => eq([tryParse(\"[1]\"), tryParse(\"{oops\")], [\"ok\", \"Invalid JSON\"]));\ntest(\"check\", async () => { check(20); const e = await throwsError(() => check(5)); assert(e instanceof ValidationError, \"Throw a ValidationError\"); eq([e.field, e.message, e.name], [\"age\", \"Too young\", \"ValidationError\"]); assert(e instanceof Error, \"It should extend Error\"); });\n"
+  },
+  "review": [
+    {
+      "id": "catch-unknown-1",
+      "prompt": "Why is a caught error `unknown`?",
+      "options": [
+        "TypeScript is unsure of the stack",
+        "Any value can be thrown",
+        "Errors have no type",
+        "It's a bug"
+      ],
+      "answer": 1,
+      "explanation": "throw 42 is legal JavaScript."
+    },
+    {
+      "id": "catch-unknown-2",
+      "prompt": "What should a catch block do with errors it can't handle?",
+      "options": [
+        "Ignore them",
+        "Rethrow them",
+        "Log and return null",
+        "Convert to strings"
+      ],
+      "answer": 1,
+      "explanation": "Only swallow what you understand."
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "id": "game-quiz",
+  "moduleId": "text-games",
+  "order": 63,
+  "title": "Text Game: Quiz Engine",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Questions as data\n\nA quiz is just a list of questions and a loop:\n\n```python\nQUESTIONS = [\n    {\"q\": \"Capital of France?\", \"a\": \"paris\"},\n    {\"q\": \"2 + 2?\", \"a\": \"4\"},\n]\n```\n\nCompare answers after `.strip().lower()` so `\" Paris \"` still counts. Keeping questions as data means you can add more without touching the code.\n",
+  "taskDescription": "Using the `QUESTIONS` list given, ask each question with `input`, then:\n\n- print `Correct!` or `Wrong, it was X` (X is the answer)\n- at the end print `Score: N/3`\n\nAnswers are compared ignoring case and surrounding spaces. The checker answers ` Paris `, `5`, `blue`.\n",
+  "checklist": [
+    "Correct!",
+    "Wrong message",
+    "Final score"
+  ],
+  "starterCode": "QUESTIONS = [\n    {\"q\": \"Capital of France? \", \"a\": \"Paris\"},\n    {\"q\": \"2 + 2? \", \"a\": \"4\"},\n    {\"q\": \"Colour of the sky? \", \"a\": \"blue\"},\n]\n",
+  "hints": [
+    "`for item in QUESTIONS: answer = input(item[\"q\"])`",
+    "Compare `answer.strip().lower() == item[\"a\"].lower()`."
+  ],
+  "solutionCode": "QUESTIONS = [\n    {\"q\": \"Capital of France? \", \"a\": \"Paris\"},\n    {\"q\": \"2 + 2? \", \"a\": \"4\"},\n    {\"q\": \"Colour of the sky? \", \"a\": \"blue\"},\n]\n\nscore = 0\nfor item in QUESTIONS:\n    answer = input(item[\"q\"])\n    if answer.strip().lower() == item[\"a\"].lower():\n        print(\"Correct!\")\n        score += 1\n    else:\n        print(f\"Wrong, it was {item['a']}\")\nprint(f\"Score: {score}/{len(QUESTIONS)}\")\n",
+  "validation": {
+    "testCode": "def test_run():\n    \"\"\"Paris, 5, blue\"\"\"\n    assert OUTPUT.count(\"Correct!\") == 2 and \"Wrong, it was 4\" in OUTPUT and \"Score: 2/3\" in OUTPUT\n\ndef test_perfect():\n    \"\"\"All right\"\"\"\n    assert \"Score: 3/3\" in run_program([\"paris\", \"4\", \"BLUE\"])\n\ndef test_zero():\n    \"\"\"All wrong\"\"\"\n    assert \"Score: 0/3\" in run_program([\"x\", \"y\", \"z\"])\n",
+    "stdin": [
+      " Paris ",
+      "5",
+      "blue"
+    ]
+  },
+  "review": [
+    {
+      "id": "game-quiz-1",
+      "prompt": "Why `.strip().lower()` before comparing answers?",
+      "options": [
+        "Speed",
+        "So spacing and capitals don't make right answers wrong",
+        "Required by input()",
+        "To print them"
+      ],
+      "answer": 1,
+      "explanation": "Normalise text before comparing."
+    },
+    {
+      "id": "game-quiz-2",
+      "prompt": "What does this print?",
+      "code": "print(\" Yes \".strip().lower() == \"yes\")",
+      "options": [
+        "True",
+        "False",
+        "yes",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "Normalised.",
+      "checkOutput": true
+    }
+  ]
+}

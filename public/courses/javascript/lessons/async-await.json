@@ -1,0 +1,55 @@
+{
+  "id": "async-await",
+  "moduleId": "js-async",
+  "order": 123,
+  "title": "async / await",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Asynchronous code that reads like normal code\n\n```js\nasync function showUser(id) {\n  try {\n    const user = await loadUser(id);      // pauses here until it resolves\n    const posts = await loadPosts(user.id);\n    return `${user.name} has ${posts.length} posts`;\n  } catch (err) {\n    return `Failed: ${err.message}`;\n  }\n}\n```\n\n- An `async` function **always returns a promise**.\n- `await` pauses the function, not the whole program, until the promise settles.\n- A rejected promise makes `await` **throw**, so use normal `try...catch`.\n- Awaiting things one after another takes the **sum** of their times. The next lesson shows how to run them at the same time.\n",
+  "taskDescription": "`api` has three fake asynchronous functions (provided): `getUser(id)`, `getOrders(userId)` and `getProduct(productId)`.\n\n1. `orderSummary(userId)` → `\"Ada ordered: Lamp, Mug\"`. Get the user, then their orders, then each order's product name, **in order**.\n2. `safeSummary(userId)` returns the same, or `\"Could not load: <message>\"` if anything fails\n3. `retry(fn, attempts)` calls the async `fn` until it succeeds, up to `attempts` times, waiting **100 ms** between tries. It returns the result, or rethrows the last error.\n",
+  "checklist": [
+    "orderSummary with await",
+    "safeSummary with try / catch",
+    "retry"
+  ],
+  "starterCode": "const wait = (ms) => new Promise((r) => setTimeout(r, ms));\nconst api = {\n  async getUser(id) { await wait(100); if (id !== 1) throw new Error(\"No user \" + id); return { id, name: \"Ada\" }; },\n  async getOrders(userId) { await wait(100); return [{ productId: 7 }, { productId: 3 }]; },\n  async getProduct(id) { await wait(50); return { 7: { name: \"Lamp\" }, 3: { name: \"Mug\" } }[id]; },\n};\n\nasync function orderSummary(userId) {\n\n}\n\nasync function safeSummary(userId) {\n\n}\n\nasync function retry(fn, attempts) {\n\n}\n",
+  "hints": [
+    "`const user = await api.getUser(userId);` and the same for orders.",
+    "Inside a for...of loop: `names.push((await api.getProduct(o.productId)).name);`",
+    "retry: `for (let i = 1; i <= attempts; i++) { try { return await fn(); } catch (e) { if (i === attempts) throw e; await wait(100); } }`"
+  ],
+  "solutionCode": "const wait = (ms) => new Promise((r) => setTimeout(r, ms));\nconst api = {\n  async getUser(id) { await wait(100); if (id !== 1) throw new Error(\"No user \" + id); return { id, name: \"Ada\" }; },\n  async getOrders(userId) { await wait(100); return [{ productId: 7 }, { productId: 3 }]; },\n  async getProduct(id) { await wait(50); return { 7: { name: \"Lamp\" }, 3: { name: \"Mug\" } }[id]; },\n};\n\nasync function orderSummary(userId) {\n  const user = await api.getUser(userId);\n  const orders = await api.getOrders(user.id);\n  const names = [];\n  for (const order of orders) {\n    const product = await api.getProduct(order.productId);\n    names.push(product.name);\n  }\n  return `${user.name} ordered: ${names.join(\", \")}`;\n}\n\nasync function safeSummary(userId) {\n  try {\n    return await orderSummary(userId);\n  } catch (err) {\n    return `Could not load: ${err.message}`;\n  }\n}\n\nasync function retry(fn, attempts) {\n  for (let i = 1; i <= attempts; i++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (i === attempts) throw err;\n      await wait(100);\n    }\n  }\n}\n",
+  "validation": {
+    "testCode": "test(\"orderSummary\", async () => { const start = clock(); eq(await orderSummary(1), \"Ada ordered: Lamp, Mug\"); eq(clock() - start, 300, \"Sequential time\"); });\ntest(\"safeSummary\", async () => { eq(await safeSummary(1), \"Ada ordered: Lamp, Mug\"); eq(await safeSummary(9), \"Could not load: No user 9\"); });\ntest(\"retry succeeds on the third try\", async () => {\n  let calls = 0; const start = clock();\n  const result = await retry(async () => { calls++; if (calls < 3) throw new Error(\"flaky\"); return \"ok\"; }, 5);\n  eq(result, \"ok\"); eq(calls, 3); eq(clock() - start, 200, \"Time waited\");\n});\ntest(\"retry gives up\", async () => { let calls = 0; const err = await throwsError(() => retry(async () => { calls++; throw new Error(\"down \" + calls); }, 3)); eq(err?.message, \"down 3\"); });\ntest(\"Uses await\", () => assert((source.match(/await /g) ?? []).length >= 4, \"Use await.\"));\n"
+  },
+  "review": [
+    {
+      "id": "async-await-1",
+      "prompt": "What does this print?",
+      "code": "async function f() {\n  return 5;\n}\nconsole.log(f() instanceof Promise);",
+      "options": [
+        "true",
+        "false",
+        "5",
+        "undefined"
+      ],
+      "answer": 0,
+      "explanation": "async functions always return a promise.",
+      "checkOutput": true
+    },
+    {
+      "id": "async-await-2",
+      "prompt": "What does this print?",
+      "code": "async function f() {\n  console.log(\"b\");\n  await null;\n  console.log(\"d\");\n}\nconsole.log(\"a\");\nf();\nconsole.log(\"c\");",
+      "options": [
+        "a\nb\nc\nd",
+        "a\nb\nd\nc",
+        "a\nc\nb\nd",
+        "b\na\nc\nd"
+      ],
+      "answer": 0,
+      "explanation": "f runs synchronously until its first await, then the rest continues later.",
+      "checkOutput": true
+    }
+  ]
+}

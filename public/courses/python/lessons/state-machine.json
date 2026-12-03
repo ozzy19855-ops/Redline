@@ -1,0 +1,51 @@
+{
+  "id": "state-machine",
+  "moduleId": "oop-patterns",
+  "order": 219,
+  "title": "State Machines",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Only certain moves are allowed\n\nMany things have **states** with rules about moving between them: an order goes `pending → paid → shipped → delivered`, and can be `cancelled` only before shipping.\n\nA table of allowed transitions keeps the rules in one place:\n\n```python\nTRANSITIONS = {\n    \"pending\": {\"pay\": \"paid\", \"cancel\": \"cancelled\"},\n    \"paid\": {\"ship\": \"shipped\", \"cancel\": \"cancelled\"},\n    \"shipped\": {\"deliver\": \"delivered\"},\n}\n```\n\nAn action not in the current state's dict is an error. No tangle of `if` statements.\n",
+  "taskDescription": "Write `class Order` using the `TRANSITIONS` table (copy it from the theory):\n\n1. starts in `\"pending\"` with `history == [\"pending\"]`\n2. `do(action)` moves to the next state and records it, or raises `ValueError(\"can't X when Y\")` (X the action, Y the state)\n3. `allowed()` returns the sorted actions possible right now\n4. `is_finished` property: `True` in `\"delivered\"` or `\"cancelled\"`\n",
+  "checklist": [
+    "Starts pending",
+    "do moves and records",
+    "Bad actions raise",
+    "allowed and is_finished"
+  ],
+  "starterCode": "TRANSITIONS = {\n    \"pending\": {\"pay\": \"paid\", \"cancel\": \"cancelled\"},\n    \"paid\": {\"ship\": \"shipped\", \"cancel\": \"cancelled\"},\n    \"shipped\": {\"deliver\": \"delivered\"},\n}\n\nclass Order:\n    pass\n",
+  "hints": [
+    "`options = TRANSITIONS.get(self.state, {})`",
+    "`is_finished` can be `not TRANSITIONS.get(self.state)`"
+  ],
+  "solutionCode": "TRANSITIONS = {\n    \"pending\": {\"pay\": \"paid\", \"cancel\": \"cancelled\"},\n    \"paid\": {\"ship\": \"shipped\", \"cancel\": \"cancelled\"},\n    \"shipped\": {\"deliver\": \"delivered\"},\n}\n\nclass Order:\n    def __init__(self):\n        self.state = \"pending\"\n        self.history = [\"pending\"]\n\n    def do(self, action):\n        options = TRANSITIONS.get(self.state, {})\n        if action not in options:\n            raise ValueError(f\"can't {action} when {self.state}\")\n        self.state = options[action]\n        self.history.append(self.state)\n\n    def allowed(self):\n        return sorted(TRANSITIONS.get(self.state, {}))\n\n    @property\n    def is_finished(self):\n        return not TRANSITIONS.get(self.state)\n",
+  "validation": {
+    "testCode": "def test_start():\n    \"\"\"Starts pending\"\"\"\n    o = Order()\n    assert o.state == \"pending\" and o.history == [\"pending\"] and not o.is_finished\n\ndef test_flow():\n    \"\"\"do moves and records\"\"\"\n    o = Order()\n    for a in (\"pay\", \"ship\", \"deliver\"):\n        o.do(a)\n    assert o.history == [\"pending\", \"paid\", \"shipped\", \"delivered\"] and o.is_finished\n\ndef test_bad():\n    \"\"\"Bad actions raise\"\"\"\n    o = Order()\n    o.do(\"pay\")\n    o.do(\"ship\")\n    try:\n        o.do(\"cancel\")\n    except ValueError as e:\n        assert str(e) == \"can't cancel when shipped\"\n    else:\n        assert False\n    assert o.state == \"shipped\"\n\ndef test_allowed():\n    \"\"\"allowed\"\"\"\n    o = Order()\n    assert o.allowed() == [\"cancel\", \"pay\"]\n    o.do(\"cancel\")\n    assert o.allowed() == [] and o.is_finished\n"
+  },
+  "review": [
+    {
+      "id": "state-machine-1",
+      "prompt": "What's the advantage of a transition table?",
+      "options": [
+        "Speed",
+        "All the rules are in one place, easy to read and change",
+        "Less memory",
+        "It's required"
+      ],
+      "answer": 1,
+      "explanation": "No scattered if statements."
+    },
+    {
+      "id": "state-machine-2",
+      "prompt": "In the order example, can you cancel after shipping?",
+      "options": [
+        "Yes",
+        "No",
+        "Only once",
+        "Only if paid"
+      ],
+      "answer": 1,
+      "explanation": "shipped only allows deliver."
+    }
+  ]
+}

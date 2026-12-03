@@ -1,0 +1,39 @@
+{
+  "id": "clone-cleanup",
+  "moduleId": "clones",
+  "order": 36,
+  "title": "Managing Clones",
+  "xpReward": 25,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Keeping clones under control\n\nBroadcasts reach **every** clone. That makes clean-up easy:\n\n```\nwhen I receive [clear]\nif <am I a clone?> then\n  delete this clone\nend\n```\n\nThe original receives the broadcast too. `delete this clone` does nothing on the original, but checking `am I a clone?` (Sensing) makes the intent clear and lets the original do something else instead.\n\n`number of clones` (Sensing) tells you how many exist right now.\n",
+  "taskDescription": "1. When the flag is clicked: repeat 5 times create a clone; wait 1 second; say `join [Clones: ] (number of clones)` for 1 second; broadcast `clear` and wait; then say `join [Clones left: ] (number of clones)`.\n2. When I start as a clone: switch to `star` and go to a random position.\n3. When I receive `clear`: if am I a clone, delete this clone.\n",
+  "checklist": [
+    "Count clones",
+    "Broadcast clear",
+    "Clones delete themselves"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`number of clones` and `am I a clone?` are in **Sensing**.",
+    "Use `broadcast [clear] and wait` so the count happens after they're gone.",
+    "The receive script needs an if around delete this clone."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"control_repeat\", \"inputs\": {\"TIMES\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 5}}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_create_clone_of\"}}}, \"next\": {\"block\": {\"type\": \"control_wait\", \"inputs\": {\"DURATION\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Clones: \"}}}, \"STRING2\": {\"block\": {\"type\": \"sensing_clonecount\"}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 1}}}}, \"next\": {\"block\": {\"type\": \"event_broadcastandwait\", \"inputs\": {\"MESSAGE\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"clear\"}}}}, \"next\": {\"block\": {\"type\": \"looks_say\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Clones left: \"}}}, \"STRING2\": {\"block\": {\"type\": \"sensing_clonecount\"}}}}}}}}}}}}}}}}, \"x\": 40, \"y\": 40}, {\"type\": \"control_start_as_clone\", \"next\": {\"block\": {\"type\": \"looks_switchcostumeto\", \"fields\": {\"COSTUME\": \"star\"}, \"next\": {\"block\": {\"type\": \"motion_gotorandom\"}}}}, \"x\": 380, \"y\": 40}, {\"type\": \"event_whenbroadcastreceived\", \"fields\": {\"MESSAGE\": \"clear\"}, \"next\": {\"block\": {\"type\": \"control_if\", \"inputs\": {\"CONDITION\": {\"block\": {\"type\": \"sensing_isclone\"}}, \"SUBSTACK\": {\"block\": {\"type\": \"control_delete_this_clone\"}}}}}, \"x\": 40, \"y\": 340}]}}",
+  "validation": {
+    "testCode": "test(\"Counts five\", () => assert(result.said.includes(\"Clones: 5\"), `Said: ${result.said.join(\", \")}`));\ntest(\"Clears them all\", () => assert(result.said.includes(\"Clones left: 0\") && result.clones.length === 0, `Said: ${result.said.join(\", \")}`));\ntest(\"Uses am I a clone?\", () => assert(uses(\"sensing_isclone\") && uses(\"control_delete_this_clone\"), \"Check am I a clone? before deleting.\"));\n"
+  },
+  "review": [
+    {
+      "id": "clone-cleanup-1",
+      "prompt": "Who receives a broadcast?",
+      "options": [
+        "Only the original",
+        "Only clones",
+        "The original and every clone",
+        "Nobody"
+      ],
+      "answer": 2,
+      "explanation": "Broadcasts reach every sprite and clone."
+    }
+  ]
+}

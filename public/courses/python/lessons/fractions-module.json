@@ -1,0 +1,54 @@
+{
+  "id": "fractions-module",
+  "moduleId": "stdlib-tour",
+  "order": 175,
+  "title": "Fractions",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Exact fractions\n\n```python\nfrom fractions import Fraction\n\nFraction(1, 3) + Fraction(1, 6)   # Fraction(1, 2)\nFraction(\"0.75\")                  # Fraction(3, 4)\nFraction(6, 8)                    # Fraction(3, 4), simplified automatically\nf = Fraction(7, 2)\nf.numerator, f.denominator        # 7, 2\nfloat(f)                          # 3.5\n```\n\nFractions stay exact however many operations you do, which is great for recipes, probabilities and music timing.\n",
+  "taskDescription": "1. `scale_recipe(amounts, factor)` takes a dict of ingredient → amount string (like `\"3/4\"`) and a factor string (like `\"2/3\"`) and returns a dict of `Fraction`s\n2. `mixed(f)` formats a Fraction as a mixed number: `Fraction(7, 2)` → `\"3 1/2\"`, `Fraction(4, 2)` → `\"2\"`, `Fraction(1, 3)` → `\"1/3\"`\n",
+  "checklist": [
+    "scale_recipe",
+    "mixed whole numbers",
+    "mixed proper fractions"
+  ],
+  "starterCode": "from fractions import Fraction\n",
+  "hints": [
+    "`{k: Fraction(v) * Fraction(factor) for k, v in amounts.items()}`",
+    "`whole, rest = divmod(f.numerator, f.denominator)`"
+  ],
+  "solutionCode": "from fractions import Fraction\n\ndef scale_recipe(amounts, factor):\n    return {k: Fraction(v) * Fraction(factor) for k, v in amounts.items()}\n\ndef mixed(f):\n    whole, rest = divmod(f.numerator, f.denominator)\n    if rest == 0:\n        return str(whole)\n    if whole == 0:\n        return f\"{rest}/{f.denominator}\"\n    return f\"{whole} {rest}/{f.denominator}\"\n",
+  "validation": {
+    "testCode": "from fractions import Fraction as F\n\ndef test_scale():\n    \"\"\"scale_recipe\"\"\"\n    assert scale_recipe({\"flour\": \"3/4\", \"eggs\": \"2\"}, \"2/3\") == {\"flour\": F(1, 2), \"eggs\": F(4, 3)}\n\ndef test_mixed():\n    \"\"\"mixed\"\"\"\n    assert [mixed(F(7, 2)), mixed(F(4, 2)), mixed(F(1, 3)), mixed(F(9, 4))] == [\"3 1/2\", \"2\", \"1/3\", \"2 1/4\"]\n"
+  },
+  "review": [
+    {
+      "id": "fractions-module-1",
+      "prompt": "What does this print?",
+      "code": "from fractions import Fraction\nprint(Fraction(6, 8))",
+      "options": [
+        "6/8",
+        "3/4",
+        "0.75",
+        "Fraction(6, 8)"
+      ],
+      "answer": 1,
+      "explanation": "Simplified automatically.",
+      "checkOutput": true
+    },
+    {
+      "id": "fractions-module-2",
+      "prompt": "What does this print?",
+      "code": "from fractions import Fraction\nprint(Fraction(1, 3) * 3)",
+      "options": [
+        "1",
+        "0.9999999999999999",
+        "3/3",
+        "1/1"
+      ],
+      "answer": 0,
+      "explanation": "Exact: 1.",
+      "checkOutput": true
+    }
+  ]
+}

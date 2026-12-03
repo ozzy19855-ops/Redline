@@ -1,0 +1,53 @@
+{
+  "id": "capstone-models",
+  "moduleId": "js-capstone",
+  "order": 156,
+  "title": "Capstone 1: The Book Model",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Building a library system\n\nOver the next five lessons you'll build a complete library-management program, one layer at a time:\n\n1. **Model**: a `Book` class, with validation\n2. **Store**: a `Library` that manages books and loans, and can save and load itself\n3. **Queries**: search, filtering and statistics\n4. **Async import**: fetch book details from a (simulated) online catalogue, with retries\n5. **Interface**: a command line that ties it all together\n\nEach lesson starts from where the last one finished.\n\nA good **model** class protects its own data: it validates in the constructor, works out derived values with getters, and controls how it's serialised with `toJSON()`.\n",
+  "taskDescription": "Create `class Book`:\n\n- `constructor({ isbn, title, author, year, tags = [] })`, taking one object\n  - throw `Error(\"Invalid ISBN\")` unless `isbn` is exactly 13 digits (a number or a string)\n  - throw `Error(\"Title and author are required\")` if either is missing\n  - store `isbn` **as a string**, plus a copy of `tags` and an empty `loans` array\n- `get available()`: `true` if every loan has `returned: true`. No loans counts as available.\n- `toJSON()` returns the plain data: `{ isbn, title, author, year, tags, loans }`\n- `toString()` → `\"Dune by Frank Herbert (1965)\"`\n",
+  "checklist": [
+    "Constructor and validation",
+    "available getter",
+    "toJSON",
+    "toString"
+  ],
+  "starterCode": "class Book {\n\n}\n",
+  "hints": [
+    "`if (!/^\\d{13}$/.test(String(isbn))) throw new Error(\"Invalid ISBN\");`",
+    "`get available() { return this.loans.every((loan) => loan.returned); }`"
+  ],
+  "solutionCode": "class Book {\n  constructor({ isbn, title, author, year, tags = [] }) {\n    if (!/^\\d{13}$/.test(String(isbn))) throw new Error(\"Invalid ISBN\");\n    if (!title || !author) throw new Error(\"Title and author are required\");\n    this.isbn = String(isbn);\n    this.title = title;\n    this.author = author;\n    this.year = year;\n    this.tags = [...tags];\n    this.loans = [];\n  }\n\n  get available() {\n    return this.loans.every((loan) => loan.returned);\n  }\n\n  toJSON() {\n    return { isbn: this.isbn, title: this.title, author: this.author, year: this.year, tags: this.tags, loans: this.loans };\n  }\n\n  toString() {\n    return `${this.title} by ${this.author} (${this.year})`;\n  }\n}\n",
+  "validation": {
+    "testCode": "const dune = { isbn: 9780000000001, title: \"Dune\", author: \"Frank Herbert\", year: 1965, tags: [\"sci-fi\"] };\ntest(\"Constructor\", () => { const b = new Book(dune); eq([b.isbn, b.title, b.tags, b.loans], [\"9780000000001\", \"Dune\", [\"sci-fi\"], []]); });\ntest(\"Validation\", async () => {\n  eq((await throwsError(() => new Book({ ...dune, isbn: \"123\" })))?.message, \"Invalid ISBN\");\n  eq((await throwsError(() => new Book({ ...dune, author: \"\" })))?.message, \"Title and author are required\");\n});\ntest(\"Tags are copied\", () => { const tags = [\"a\"]; const b = new Book({ ...dune, tags }); tags.push(\"b\"); eq(b.tags, [\"a\"]); });\ntest(\"available\", () => { const b = new Book(dune); eq(b.available, true); b.loans.push({ returned: false }); eq(b.available, false); b.loans[0].returned = true; eq(b.available, true); });\ntest(\"toJSON and toString\", () => { const b = new Book(dune); eq(JSON.parse(JSON.stringify(b)), { isbn: \"9780000000001\", title: \"Dune\", author: \"Frank Herbert\", year: 1965, tags: [\"sci-fi\"], loans: [] }); eq(String(b), \"Dune by Frank Herbert (1965)\"); });\n"
+  },
+  "review": [
+    {
+      "id": "capstone-models-1",
+      "prompt": "What does this print?",
+      "code": "class T {\n  constructor() {\n    this.a = 1;\n    this.secret = 2;\n  }\n  toJSON() {\n    return { a: this.a };\n  }\n}\nconsole.log(JSON.stringify(new T()));",
+      "options": [
+        "{\"a\":1}",
+        "{\"a\":1,\"secret\":2}",
+        "{}",
+        "[object Object]"
+      ],
+      "answer": 0,
+      "explanation": "JSON.stringify uses toJSON when there is one.",
+      "checkOutput": true
+    },
+    {
+      "id": "capstone-models-2",
+      "prompt": "Why copy the tags array in the constructor?",
+      "options": [
+        "It's faster",
+        "So outside code can't change the book by changing its own array",
+        "Arrays can't be stored",
+        "JSON needs it"
+      ],
+      "answer": 1,
+      "explanation": "Copying protects the object's internal state."
+    }
+  ]
+}

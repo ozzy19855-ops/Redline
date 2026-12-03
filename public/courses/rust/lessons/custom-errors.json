@@ -1,0 +1,50 @@
+{
+  "id": "custom-errors",
+  "moduleId": "rust-errors",
+  "order": 43,
+  "title": "Custom Error Types",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Errors with meaning\n\nStrings are fine to start with, but an `enum` lets callers react to **specific** failures:\n\n```rust\n#[derive(Debug, PartialEq)]\nenum BankError {\n    InsufficientFunds { needed: u64, available: u64 },\n    AccountNotFound(String),\n    Frozen,\n}\n\nimpl std::fmt::Display for BankError {\n    fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {\n        match self {\n            BankError::InsufficientFunds { needed, available } => write!(f, \"need {needed}, have {available}\"),\n            BankError::AccountNotFound(name) => write!(f, \"no account for {name}\"),\n            BankError::Frozen => write!(f, \"account frozen\"),\n        }\n    }\n}\nimpl std::error::Error for BankError {}\n```\n\n`Display` gives a human message; implementing `std::error::Error` lets it work with the wider ecosystem.\n",
+  "taskDescription": "Write `#[derive(Debug, PartialEq)] enum WithdrawError { Insufficient { needed: u64, available: u64 }, Frozen, Zero }` with `Display` messages:\n\n- `\"insufficient funds: need 50, have 20\"`, `\"account frozen\"`, `\"amount must be positive\"`\n\nAnd `struct Account { balance: u64, frozen: bool }` with `fn withdraw(&mut self, amount: u64) -> Result<u64, WithdrawError>` returning the new balance. Check in this order: zero, frozen, insufficient.\n",
+  "checklist": [
+    "WithdrawError variants",
+    "Display messages",
+    "withdraw succeeds",
+    "withdraw errors"
+  ],
+  "starterCode": "use std::fmt;\n\nstruct Account {\n    balance: u64,\n    frozen: bool,\n}\n",
+  "hints": [
+    "`impl fmt::Display for WithdrawError { fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { match self { ... => write!(f, \"...\") } } }`"
+  ],
+  "solutionCode": "use std::fmt;\n\n#[derive(Debug, PartialEq)]\nenum WithdrawError {\n    Insufficient { needed: u64, available: u64 },\n    Frozen,\n    Zero,\n}\n\nimpl fmt::Display for WithdrawError {\n    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {\n        match self {\n            WithdrawError::Insufficient { needed, available } => write!(f, \"insufficient funds: need {}, have {}\", needed, available),\n            WithdrawError::Frozen => write!(f, \"account frozen\"),\n            WithdrawError::Zero => write!(f, \"amount must be positive\"),\n        }\n    }\n}\n\nimpl std::error::Error for WithdrawError {}\n\nstruct Account {\n    balance: u64,\n    frozen: bool,\n}\n\nimpl Account {\n    fn withdraw(&mut self, amount: u64) -> Result<u64, WithdrawError> {\n        if amount == 0 {\n            return Err(WithdrawError::Zero);\n        }\n        if self.frozen {\n            return Err(WithdrawError::Frozen);\n        }\n        if amount > self.balance {\n            return Err(WithdrawError::Insufficient { needed: amount, available: self.balance });\n        }\n        self.balance -= amount;\n        Ok(self.balance)\n    }\n}\n",
+  "validation": {
+    "testCode": "check!(\"Variants\", { let e = WithdrawError::Insufficient { needed: 50, available: 20 }; eq!(e, WithdrawError::Insufficient { needed: 50, available: 20 }); });\ncheck!(\"Display\", { eq!(WithdrawError::Insufficient { needed: 50, available: 20 }.to_string(), \"insufficient funds: need 50, have 20\"); eq!(WithdrawError::Frozen.to_string(), \"account frozen\"); eq!(WithdrawError::Zero.to_string(), \"amount must be positive\"); });\ncheck!(\"withdraw ok\", { let mut a = Account { balance: 100, frozen: false }; eq!(a.withdraw(30), Ok(70)); eq!(a.balance, 70); });\ncheck!(\"withdraw errors\", { let mut a = Account { balance: 20, frozen: false }; eq!(a.withdraw(50), Err(WithdrawError::Insufficient { needed: 50, available: 20 })); eq!(a.withdraw(0), Err(WithdrawError::Zero)); let mut f = Account { balance: 9, frozen: true }; eq!(f.withdraw(1), Err(WithdrawError::Frozen)); eq!(a.balance, 20); });\n"
+  },
+  "review": [
+    {
+      "id": "custom-errors-1",
+      "prompt": "Why use an error enum instead of a String?",
+      "options": [
+        "Strings are slow",
+        "Callers can match on specific failures",
+        "It's required",
+        "Enums print better"
+      ],
+      "answer": 1,
+      "explanation": "Structured errors are easier to handle."
+    },
+    {
+      "id": "custom-errors-2",
+      "prompt": "What does implementing Display for an error give you?",
+      "options": [
+        "Debug output",
+        "A human-readable message via {} and to_string()",
+        "Automatic retries",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explanation": "Display is for users."
+    }
+  ]
+}

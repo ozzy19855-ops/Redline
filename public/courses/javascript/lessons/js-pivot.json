@@ -1,0 +1,52 @@
+{
+  "id": "js-pivot",
+  "moduleId": "js-data",
+  "order": 139,
+  "title": "Pivot Tables",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# A long list into a grid\n\nA pivot turns rows into a table: one row per thing, one column per category:\n\n```js\nconst pivot = {};\nfor (const s of sales) {\n  pivot[s.rep] ??= {};\n  pivot[s.rep][s.month] = (pivot[s.rep][s.month] ?? 0) + s.amount;\n}\n// { ada: { jan: 120, feb: 80 }, bo: { jan: 40 } }\n```\n\nTo print it, collect every column name and fill gaps with 0.\n",
+  "taskDescription": "1. `pivot(rows, rowKey, colKey, valueKey)` builds `{ row: { col: total } }`\n2. `pivotTable(rows, rowKey, colKey, valueKey)` returns lines: a header with the row-key name and sorted column names, then one line per sorted row name, cells joined by `\" | \"`, missing cells as `0`\n3. `columnTotals(rows, colKey, valueKey)` returns `{ col: total }`\n",
+  "checklist": [
+    "pivot",
+    "pivotTable",
+    "columnTotals"
+  ],
+  "starterCode": "function pivot(rows, rowKey, colKey, valueKey) {\n\n}\n",
+  "hints": [
+    "`out[r[rowKey]] ??= {};` then add to the cell",
+    "`const cols = [...new Set(rows.map((r) => r[colKey]))].sort();`"
+  ],
+  "solutionCode": "function pivot(rows, rowKey, colKey, valueKey) {\n  const out = {};\n  for (const r of rows) {\n    out[r[rowKey]] ??= {};\n    out[r[rowKey]][r[colKey]] = (out[r[rowKey]][r[colKey]] ?? 0) + r[valueKey];\n  }\n  return out;\n}\n\nfunction pivotTable(rows, rowKey, colKey, valueKey) {\n  const data = pivot(rows, rowKey, colKey, valueKey);\n  const cols = [...new Set(rows.map((r) => r[colKey]))].sort();\n  return [\n    [rowKey, ...cols].join(\" | \"),\n    ...Object.keys(data).sort().map((name) => [name, ...cols.map((c) => data[name][c] ?? 0)].join(\" | \")),\n  ];\n}\n\nfunction columnTotals(rows, colKey, valueKey) {\n  const out = {};\n  for (const r of rows) out[r[colKey]] = (out[r[colKey]] ?? 0) + r[valueKey];\n  return out;\n}\n",
+  "validation": {
+    "testCode": "const ROWS = [\n  { rep: \"bo\", month: \"jan\", amount: 40 },\n  { rep: \"ada\", month: \"jan\", amount: 100 },\n  { rep: \"ada\", month: \"feb\", amount: 80 },\n  { rep: \"ada\", month: \"jan\", amount: 20 },\n];\ntest(\"pivot\", () => eq(pivot(ROWS, \"rep\", \"month\", \"amount\"), { bo: { jan: 40 }, ada: { jan: 120, feb: 80 } }));\ntest(\"pivotTable\", () => eq(pivotTable(ROWS, \"rep\", \"month\", \"amount\"), [\"rep | feb | jan\", \"ada | 80 | 120\", \"bo | 0 | 40\"]));\ntest(\"columnTotals\", () => eq(columnTotals(ROWS, \"month\", \"amount\"), { jan: 160, feb: 80 }));\n"
+  },
+  "review": [
+    {
+      "id": "js-pivot-1",
+      "prompt": "What does a pivot table show?",
+      "options": [
+        "Sorted rows",
+        "Totals in a grid by two categories",
+        "Duplicates",
+        "Joined tables"
+      ],
+      "answer": 1,
+      "explanation": "Rows by columns."
+    },
+    {
+      "id": "js-pivot-2",
+      "prompt": "What does this print?",
+      "code": "const cols = [...new Set([\"b\", \"a\", \"b\"])].sort();\nconsole.log(cols.join());",
+      "options": [
+        "a,b",
+        "b,a,b",
+        "b,a",
+        "a,b,b"
+      ],
+      "answer": 0,
+      "explanation": "Unique then sorted.",
+      "checkOutput": true
+    }
+  ]
+}

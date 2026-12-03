@@ -1,0 +1,50 @@
+{
+  "id": "queues-stacks",
+  "moduleId": "luau-algorithms",
+  "order": 71,
+  "title": "Stacks & Queues",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Two classic structures\n\n**Stack** (last in, first out): undo history, backtracking.\n\n```lua\ntable.insert(stack, x)      -- push\nlocal top = table.remove(stack)   -- pop\n```\n\n**Queue** (first in, first out): matchmaking, job processing. `table.remove(t, 1)` shifts everything, which gets slow for big queues, so use two indexes instead:\n\n```lua\nlocal queue = { first = 1, last = 0, items = {} }\nlocal function push(q, v) q.last += 1; q.items[q.last] = v end\nlocal function pop(q)\n  if q.first > q.last then return nil end\n  local v = q.items[q.first]\n  q.items[q.first] = nil\n  q.first += 1\n  return v\nend\n```\n",
+  "taskDescription": "1. `Queue.new()` with `:push(v)`, `:pop()` (nil when empty), `:peek()`, `:size()`, using the two-index technique (no `table.remove(t, 1)`)\n2. `isBalanced(text)` uses a stack to check that `()`, `[]` and `{}` brackets are balanced and properly nested\n",
+  "checklist": [
+    "Queue push/pop",
+    "peek & size",
+    "No shifting",
+    "isBalanced"
+  ],
+  "starterCode": "local Queue = {}\nQueue.__index = Queue\n\nlocal function isBalanced(text)\n\nend\n",
+  "hints": [
+    "isBalanced: on an opening bracket, push its matching closer. On a closer, pop and compare. At the end, the stack must be empty."
+  ],
+  "solutionCode": "local Queue = {}\nQueue.__index = Queue\n\nfunction Queue.new()\n  return setmetatable({ first = 1, last = 0, items = {} }, Queue)\nend\n\nfunction Queue:push(v)\n  self.last += 1\n  self.items[self.last] = v\nend\n\nfunction Queue:pop()\n  if self.first > self.last then return nil end\n  local v = self.items[self.first]\n  self.items[self.first] = nil\n  self.first += 1\n  return v\nend\n\nfunction Queue:peek()\n  return self.items[self.first]\nend\n\nfunction Queue:size()\n  return self.last - self.first + 1\nend\n\nlocal PAIRS = { [\"(\"] = \")\", [\"[\"] = \"]\", [\"{\"] = \"}\" }\n\nlocal function isBalanced(text)\n  local stack = {}\n  for ch in text:gmatch(\".\") do\n    if PAIRS[ch] then\n      table.insert(stack, PAIRS[ch])\n    elseif ch == \")\" or ch == \"]\" or ch == \"}\" then\n      if table.remove(stack) ~= ch then return false end\n    end\n  end\n  return #stack == 0\nend\n",
+  "validation": {
+    "testCode": "test(\"Queue\", function() local q = Queue.new(); q:push(\"a\"); q:push(\"b\"); q:push(\"c\"); eq(q:size(), 3); eq(q:pop(), \"a\"); eq(q:peek(), \"b\"); eq(q:pop(), \"b\"); eq(q:pop(), \"c\"); eq(q:pop(), nil); eq(q:size(), 0) end)\ntest(\"No shifting\", function() expect(not string.find(SOURCE, \"table.remove%(%s*self\"), \"Don't shift with table.remove(t, 1).\") end)\ntest(\"isBalanced\", function() eq(isBalanced(\"{[()()]}\"), true); eq(isBalanced(\"([)]\"), false); eq(isBalanced(\"((\"), false); eq(isBalanced(\"a(b)c\"), true) end)\n"
+  },
+  "review": [
+    {
+      "id": "queues-stacks-1",
+      "prompt": "Which structure suits an undo history?",
+      "options": [
+        "Queue",
+        "Stack",
+        "Set",
+        "Dictionary"
+      ],
+      "answer": 1,
+      "explanation": "The last action is undone first."
+    },
+    {
+      "id": "queues-stacks-2",
+      "prompt": "Why avoid table.remove(t, 1) for big queues?",
+      "options": [
+        "It's wrong",
+        "It shifts every remaining item, which is slow",
+        "It errors",
+        "It removes the last item"
+      ],
+      "answer": 1,
+      "explanation": "Removing from the front is O(n)."
+    }
+  ]
+}

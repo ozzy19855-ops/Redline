@@ -1,0 +1,42 @@
+{
+  "id": "ask-join",
+  "moduleId": "variables",
+  "order": 18,
+  "title": "Ask & Join",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# Talking to the user\n\n`ask [] and wait` pauses the script until the user types something. Their reply is stored in `answer`.\n\n`join [] []` sticks two pieces of text together, so you can build personal messages:\n\n```\nask [What's your name?] and wait\nsay (join [Hello, ] (answer)) for (2) seconds\n```\n\nRemember the space after `Hello,`, join doesn't add one for you.\n",
+  "taskDescription": "Ask `What's your name?`, then say `Hello, ` joined with their answer for 2 seconds.\n\nIf they type `Ana`, the robot says `Hello, Ana`.\n",
+  "checklist": [
+    "Ask the question",
+    "Join Hello, with answer",
+    "Say it"
+  ],
+  "starterCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"x\": 40, \"y\": 40}]}}",
+  "hints": [
+    "`join` is in **Operators**.",
+    "Type `Hello, ` (with a space) in join's first slot.",
+    "Drop `answer` into join's second slot."
+  ],
+  "solutionCode": "{\"blocks\": {\"languageVersion\": 0, \"blocks\": [{\"type\": \"event_whenflagclicked\", \"next\": {\"block\": {\"type\": \"sensing_askandwait\", \"inputs\": {\"QUESTION\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"What's your name?\"}}}}, \"next\": {\"block\": {\"type\": \"looks_sayforsecs\", \"inputs\": {\"MESSAGE\": {\"block\": {\"type\": \"operator_join\", \"inputs\": {\"STRING1\": {\"shadow\": {\"type\": \"text\", \"fields\": {\"TEXT\": \"Hello, \"}}}, \"STRING2\": {\"block\": {\"type\": \"sensing_answer\"}}}}}, \"SECS\": {\"shadow\": {\"type\": \"math_number\", \"fields\": {\"NUM\": 2}}}}}}}}, \"x\": 40, \"y\": 40}]}}",
+  "validation": {
+    "testCode": "test(\"Asks for a name\", () => assert(run({ answers: [\"Ana\"] }).asked.includes(\"What's your name?\"), \"Ask: What's your name?\"));\ntest(\"Greets Ana\", () => assert(run({ answers: [\"Ana\"] }).said.includes(\"Hello, Ana\"), \"Typing Ana should make it say Hello, Ana\"));\ntest(\"Greets anyone\", () => assert(run({ answers: [\"Bo\"] }).said.includes(\"Hello, Bo\"), \"Use the answer block, not a typed name.\"));\n",
+    "stdin": [
+      "Ana"
+    ]
+  },
+  "review": [
+    {
+      "id": "ask-join-1",
+      "prompt": "What does join [Hi] [there] report?",
+      "options": [
+        "Hi there",
+        "Hithere",
+        "Hi, there",
+        "there Hi"
+      ],
+      "answer": 1,
+      "explanation": "join doesn't add spaces, include one yourself."
+    }
+  ]
+}

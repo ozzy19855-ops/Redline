@@ -1,0 +1,54 @@
+{
+  "id": "inheritance",
+  "moduleId": "oop",
+  "order": 81,
+  "title": "Inheritance",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Building on an existing class\n\nA class can **inherit** from another: it gets all the parent's attributes and methods, and can add or change some.\n\n```python\nclass Animal:\n    def __init__(self, name):\n        self.name = name\n\n    def speak(self):\n        return \"...\"\n\n    def introduce(self):\n        return f\"{self.name} says {self.speak()}\"\n\nclass Cat(Animal):\n    def speak(self):          # overrides the parent version\n        return \"Meow\"\n\nCat(\"Tom\").introduce()        # 'Tom says Meow'\n```\n\n`introduce` lives in `Animal`, but it calls `self.speak()`, which uses the `Cat` version. This is called **polymorphism**: same method name, different behaviour.\n\n## Extending `__init__`\n\nUse `super()` to run the parent's setup, then add your own:\n\n```python\nclass Dog(Animal):\n    def __init__(self, name, tricks):\n        super().__init__(name)\n        self.tricks = tricks\n```\n\n`isinstance(rex, Animal)` is `True` for a `Dog`, it *is* an animal.\n",
+  "taskDescription": "`Shape` is provided. Create two subclasses:\n\n1. `Rectangle(width, height)`: call `super().__init__(\"rectangle\")`, store both sides, and override `area()`\n2. `Circle(radius)`: call `super().__init__(\"circle\")`, store the radius, and override `area()` using `3.14159 * radius ** 2`\n\nThen set `areas` to a list of `describe()` results for `Rectangle(3, 4)` and `Circle(1)`, in that order.\n",
+  "checklist": [
+    "Both classes inherit from `Shape`",
+    "Both call `super().__init__`",
+    "Both override `area()`",
+    "`areas` uses `describe()`"
+  ],
+  "starterCode": "class Shape:\n    def __init__(self, kind):\n        self.kind = kind\n\n    def area(self):\n        return 0\n\n    def describe(self):\n        return f\"{self.kind} with area {self.area():.2f}\"\n\n\n# Create Rectangle and Circle below\n",
+  "hints": [
+    "`class Rectangle(Shape):` puts `Shape` in brackets to inherit from it.",
+    "`def __init__(self, width, height): super().__init__(\"rectangle\"); self.width = width; ...` (on separate lines).",
+    "`areas = [Rectangle(3, 4).describe(), Circle(1).describe()]`"
+  ],
+  "solutionCode": "class Shape:\n    def __init__(self, kind):\n        self.kind = kind\n\n    def area(self):\n        return 0\n\n    def describe(self):\n        return f\"{self.kind} with area {self.area():.2f}\"\n\n\nclass Rectangle(Shape):\n    def __init__(self, width, height):\n        super().__init__(\"rectangle\")\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n\nclass Circle(Shape):\n    def __init__(self, radius):\n        super().__init__(\"circle\")\n        self.radius = radius\n\n    def area(self):\n        return 3.14159 * self.radius ** 2\n\n\nareas = [Rectangle(3, 4).describe(), Circle(1).describe()]\n",
+  "validation": {
+    "testCode": "def test_inherits():\n    \"\"\"Both inherit from Shape\"\"\"\n    assert issubclass(Rectangle, Shape) and issubclass(Circle, Shape), \"Write class Rectangle(Shape): and class Circle(Shape):.\"\n\ndef test_rectangle():\n    \"\"\"Rectangle area and kind\"\"\"\n    r = Rectangle(2, 5)\n    assert r.kind == \"rectangle\", \"Call super().__init__(\\\"rectangle\\\").\"\n    assert r.area() == 10, f\"Rectangle(2, 5).area() returned {r.area()!r}.\"\n\ndef test_circle():\n    \"\"\"Circle area and kind\"\"\"\n    c = Circle(2)\n    assert c.kind == \"circle\", \"Call super().__init__(\\\"circle\\\").\"\n    assert abs(c.area() - 12.56636) < 1e-6, f\"Circle(2).area() returned {c.area()!r}.\"\n\ndef test_super():\n    \"\"\"Uses super()\"\"\"\n    assert CODE.count(\"super().__init__\") >= 2, \"Call super().__init__(...) in both classes.\"\n\ndef test_areas():\n    \"\"\"areas\"\"\"\n    assert areas == [\"rectangle with area 12.00\", \"circle with area 3.14\"], f\"Got {areas!r}.\"\n"
+  },
+  "review": [
+    {
+      "id": "inheritance-1",
+      "prompt": "What does this print?",
+      "code": "class A:\n    def hi(self):\n        return \"A\"\n    def talk(self):\n        return self.hi()\nclass B(A):\n    def hi(self):\n        return \"B\"\nprint(B().talk())",
+      "options": [
+        "A",
+        "B",
+        "AB",
+        "Error"
+      ],
+      "answer": 1,
+      "explanation": "talk calls self.hi(), and self is a B, polymorphism.",
+      "checkOutput": true
+    },
+    {
+      "id": "inheritance-2",
+      "prompt": "What does super().__init__(...) do?",
+      "options": [
+        "Deletes the parent",
+        "Runs the parent class's setup",
+        "Creates a second object",
+        "Makes the class abstract"
+      ],
+      "answer": 1,
+      "explanation": "It lets a subclass reuse the parent's __init__."
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "id": "randomness",
+  "moduleId": "luau-game-math",
+  "order": 67,
+  "title": "Randomness & Loot Tables",
+  "xpReward": 25,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Random numbers\n\n```lua\nmath.random()          -- a decimal from 0 to 1\nmath.random(6)         -- a whole number from 1 to 6\nmath.random(10, 20)    -- from 10 to 20\n\nlocal rng = Random.new(12345)   -- (Roblox) a seeded generator: same seed, same sequence\nrng:NextInteger(1, 6)\n```\n\n**Weighted loot tables** pick items in proportion to their weights:\n\n```lua\nlocal loot = { {item = \"Coin\", weight = 70}, {item = \"Gem\", weight = 25}, {item = \"Crown\", weight = 5} }\n-- total 100: roll 1-70 → Coin, 71-95 → Gem, 96-100 → Crown\n```\n\nFor testing, make your functions take the random function as a **parameter**, so tests can pass in a fake one.\n",
+  "taskDescription": "1. `pickWeighted(entries, rand)`: `rand(total)` returns a whole number from 1 to `total`. Walk the entries adding up weights, and return the first `item` where `roll <= running total`.\n2. `shuffle(list, rand)` returns a shuffled **copy** using Fisher–Yates: `for i = #t, 2, -1 do local j = rand(i) swap t[i], t[j] end`\n3. `makeLCG(seed)` returns a deterministic generator function `next(max)` using `seed = (seed * 1103515245 + 12345) % 2^31`, then returns `seed % max + 1`\n",
+  "checklist": [
+    "pickWeighted",
+    "shuffle",
+    "Seeded generator"
+  ],
+  "starterCode": "local function pickWeighted(entries, rand)\n\nend\n\nlocal function shuffle(list, rand)\n\nend\n\nlocal function makeLCG(seed)\n\nend\n",
+  "hints": [
+    "pickWeighted: `local total = 0 for _, e in entries do total += e.weight end local roll = rand(total)`…"
+  ],
+  "solutionCode": "local function pickWeighted(entries, rand)\n  local total = 0\n  for _, e in entries do total += e.weight end\n  local roll = rand(total)\n  local running = 0\n  for _, e in entries do\n    running += e.weight\n    if roll <= running then return e.item end\n  end\n  return entries[#entries].item\nend\n\nlocal function shuffle(list, rand)\n  local t = table.clone(list)\n  for i = #t, 2, -1 do\n    local j = rand(i)\n    t[i], t[j] = t[j], t[i]\n  end\n  return t\nend\n\nlocal function makeLCG(seed)\n  return function(max)\n    seed = (seed * 1103515245 + 12345) % 2 ^ 31\n    return seed % max + 1\n  end\nend\n",
+  "validation": {
+    "testCode": "local loot = {{item = \"Coin\", weight = 70}, {item = \"Gem\", weight = 25}, {item = \"Crown\", weight = 5}}\ntest(\"pickWeighted\", function() eq(pickWeighted(loot, function() return 70 end), \"Coin\"); eq(pickWeighted(loot, function() return 71 end), \"Gem\"); eq(pickWeighted(loot, function(n) return n end), \"Crown\") end)\ntest(\"shuffle\", function() local t = {1, 2, 3, 4}; eq(shuffle(t, function() return 1 end), {2, 3, 4, 1}); eq(shuffle(t, function(i) return i end), {1, 2, 3, 4}); eq(t, {1, 2, 3, 4}) end)\ntest(\"LCG\", function() local a, b = makeLCG(42), makeLCG(42); local x, y = {}, {}; for i = 1, 5 do x[i] = a(100); y[i] = b(100) end; eq(x, y); for _, v in x do expect(v >= 1 and v <= 100, \"Values should be 1-100.\") end end)\n"
+  },
+  "review": [
+    {
+      "id": "randomness-1",
+      "prompt": "What does a seed do for a random generator?",
+      "options": [
+        "Makes it truly random",
+        "The same seed always gives the same sequence",
+        "Speeds it up",
+        "Limits the range"
+      ],
+      "answer": 1,
+      "explanation": "Seeds make randomness reproducible."
+    },
+    {
+      "id": "randomness-2",
+      "prompt": "Why pass the random function in as a parameter?",
+      "options": [
+        "Speed",
+        "So tests can supply predictable values",
+        "Luau requires it",
+        "To use less memory"
+      ],
+      "answer": 1,
+      "explanation": "Dependency injection makes code testable."
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "id": "capstone-store",
+  "moduleId": "js-capstone",
+  "order": 157,
+  "title": "Capstone 2: The Library Store",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# A store for books\n\nThe `Library` owns every `Book`:\n\n- A private `Map` from ISBN to book gives instant lookups.\n- Methods enforce the rules, for example that a book can't be lent out twice.\n- `save()` and the static `load()` turn the whole library into a JSON string and back again.\n\nWhen loading, rebuild real `Book` objects. Plain objects from `JSON.parse` don't have the getters or methods.\n",
+  "taskDescription": "Your `Book` class is already here. Add `class Library`:\n\n- `add(data)`: accepts a `Book` or plain data, throws `Error(\"Duplicate ISBN\")` if it already has one with that ISBN, and returns the book\n- `get(isbn)`: throws `Error(\"No book <isbn>\")` if missing\n- `get size()` and `all()` (an array of books)\n- `checkout(isbn, member, day)`: throws `Error(\"Already on loan\")` if unavailable, otherwise pushes `{ member, day, returned: false }`\n- `checkin(isbn)`: marks the open loan as returned, or throws `Error(\"Not on loan\")`\n- `save()` returns JSON for all the books. `static load(json)` returns a new `Library` with real `Book` objects, and their loans restored.\n",
+  "checklist": [
+    "add / get / size / all",
+    "checkout & checkin rules",
+    "save",
+    "static load rebuilds Books"
+  ],
+  "starterCode": "class Book {\n  constructor({ isbn, title, author, year, tags = [] }) {\n    if (!/^\\d{13}$/.test(String(isbn))) throw new Error(\"Invalid ISBN\");\n    if (!title || !author) throw new Error(\"Title and author are required\");\n    this.isbn = String(isbn);\n    this.title = title;\n    this.author = author;\n    this.year = year;\n    this.tags = [...tags];\n    this.loans = [];\n  }\n\n  get available() {\n    return this.loans.every((loan) => loan.returned);\n  }\n\n  toJSON() {\n    return { isbn: this.isbn, title: this.title, author: this.author, year: this.year, tags: this.tags, loans: this.loans };\n  }\n\n  toString() {\n    return `${this.title} by ${this.author} (${this.year})`;\n  }\n}\nclass Library {\n\n}\n",
+  "hints": [
+    "Use `#books = new Map();` with ISBN strings as keys.",
+    "load: `for (const data of JSON.parse(json)) { const book = library.add(data); book.loans = data.loans ?? []; }`"
+  ],
+  "solutionCode": "class Book {\n  constructor({ isbn, title, author, year, tags = [] }) {\n    if (!/^\\d{13}$/.test(String(isbn))) throw new Error(\"Invalid ISBN\");\n    if (!title || !author) throw new Error(\"Title and author are required\");\n    this.isbn = String(isbn);\n    this.title = title;\n    this.author = author;\n    this.year = year;\n    this.tags = [...tags];\n    this.loans = [];\n  }\n\n  get available() {\n    return this.loans.every((loan) => loan.returned);\n  }\n\n  toJSON() {\n    return { isbn: this.isbn, title: this.title, author: this.author, year: this.year, tags: this.tags, loans: this.loans };\n  }\n\n  toString() {\n    return `${this.title} by ${this.author} (${this.year})`;\n  }\n}\nclass Library {\n  #books = new Map();\n\n  add(data) {\n    const book = data instanceof Book ? data : new Book(data);\n    if (this.#books.has(book.isbn)) throw new Error(\"Duplicate ISBN\");\n    this.#books.set(book.isbn, book);\n    return book;\n  }\n\n  get(isbn) {\n    const book = this.#books.get(String(isbn));\n    if (!book) throw new Error(`No book ${isbn}`);\n    return book;\n  }\n\n  get size() {\n    return this.#books.size;\n  }\n\n  all() {\n    return [...this.#books.values()];\n  }\n\n  checkout(isbn, member, day) {\n    const book = this.get(isbn);\n    if (!book.available) throw new Error(\"Already on loan\");\n    book.loans.push({ member, day, returned: false });\n  }\n\n  checkin(isbn) {\n    const loan = this.get(isbn).loans.find((l) => !l.returned);\n    if (!loan) throw new Error(\"Not on loan\");\n    loan.returned = true;\n  }\n\n  save() {\n    return JSON.stringify(this.all());\n  }\n\n  static load(json) {\n    const library = new Library();\n    for (const data of JSON.parse(json)) {\n      const book = library.add(data);\n      book.loans = data.loans ?? [];\n    }\n    return library;\n  }\n}\n",
+  "validation": {
+    "testCode": "const make = () => { const lib = new Library(); lib.add({ isbn: \"9780000000001\", title: \"Dune\", author: \"Frank Herbert\", year: 1965 }); lib.add(new Book({ isbn: \"9780000000002\", title: \"Emma\", author: \"Jane Austen\", year: 1815 })); return lib; };\ntest(\"add, get, size\", async () => { const lib = make(); eq(lib.size, 2); eq(lib.get(9780000000002).title, \"Emma\"); eq((await throwsError(() => lib.add({ isbn: \"9780000000001\", title: \"x\", author: \"y\" })))?.message, \"Duplicate ISBN\"); eq((await throwsError(() => lib.get(\"9780000000009\")))?.message, \"No book 9780000000009\"); });\ntest(\"Loans\", async () => {\n  const lib = make();\n  lib.checkout(\"9780000000001\", \"ada\", 3);\n  eq(lib.get(\"9780000000001\").available, false);\n  eq((await throwsError(() => lib.checkout(\"9780000000001\", \"bo\", 4)))?.message, \"Already on loan\");\n  lib.checkin(\"9780000000001\");\n  eq(lib.get(\"9780000000001\").available, true);\n  eq((await throwsError(() => lib.checkin(\"9780000000001\")))?.message, \"Not on loan\");\n  eq(lib.get(\"9780000000001\").loans, [{ member: \"ada\", day: 3, returned: true }]);\n});\ntest(\"save and load\", () => {\n  const lib = make(); lib.checkout(\"9780000000002\", \"cy\", 9);\n  const copy = Library.load(lib.save());\n  eq(copy.size, 2);\n  const emma = copy.get(\"9780000000002\");\n  assert(emma instanceof Book, \"load should create Book objects.\");\n  eq(emma.available, false); eq(emma.loans[0].member, \"cy\");\n});\n"
+  },
+  "review": [
+    {
+      "id": "capstone-store-1",
+      "prompt": "What does this print?",
+      "code": "class A {\n  get x() {\n    return 1;\n  }\n}\nconst plain = JSON.parse(JSON.stringify(new A()));\nconsole.log(plain.x, plain instanceof A);",
+      "options": [
+        "undefined false",
+        "1 true",
+        "1 false",
+        "undefined true"
+      ],
+      "answer": 0,
+      "explanation": "JSON round-trips lose classes, methods and getters.",
+      "checkOutput": true
+    },
+    {
+      "id": "capstone-store-2",
+      "prompt": "Why make the books Map private (#books)?",
+      "options": [
+        "To save memory",
+        "So only Library's methods can change it, keeping the rules enforced",
+        "Maps must be private",
+        "For speed"
+      ],
+      "answer": 1,
+      "explanation": "Encapsulation stops outside code from bypassing checkout rules."
+    }
+  ]
+}

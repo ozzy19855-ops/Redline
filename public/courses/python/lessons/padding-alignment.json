@@ -1,0 +1,54 @@
+{
+  "id": "padding-alignment",
+  "moduleId": "strings-deep",
+  "order": 18,
+  "title": "Padding & Alignment",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Lining text up\n\n```python\n\"hi\".center(10, \"*\")   # '****hi****'\n\"hi\".ljust(6, \".\")     # 'hi....'\n\"7\".rjust(3)           # '  7'\n\"42\".zfill(5)          # '00042'\nf\"{'hi':=^10}\"         # '====hi===='  fill + align in an f-string\n```\n\nTo print a table, pick a width for each column and pad every cell to it.\n",
+  "taskDescription": "1. `banner(text, width)` returns the text in upper case, centred in `width` with `=` on both sides, e.g. `banner(\"menu\", 10)` is `\"===MENU===\"`\n2. `invoice_number(n)` returns `\"INV-\"` followed by the number padded with zeros to 5 digits\n3. `table(rows)` takes a list of `(name, score)` pairs and returns a list of lines: the name left-aligned in a column as wide as the longest name, a space, then the score right-aligned in 3\n",
+  "checklist": [
+    "banner",
+    "invoice_number",
+    "table"
+  ],
+  "starterCode": "def banner(text, width):\n    pass\n\ndef invoice_number(n):\n    pass\n\ndef table(rows):\n    pass\n",
+  "hints": [
+    "`text.upper().center(width, \"=\")`",
+    "`width = max(len(name) for name, _ in rows)`, then `f\"{name:<{width}} {score:>3}\"`"
+  ],
+  "solutionCode": "def banner(text, width):\n    return text.upper().center(width, \"=\")\n\ndef invoice_number(n):\n    return \"INV-\" + str(n).zfill(5)\n\ndef table(rows):\n    width = max(len(name) for name, _ in rows)\n    return [f\"{name:<{width}} {score:>3}\" for name, score in rows]\n",
+  "validation": {
+    "testCode": "def test_banner():\n    \"\"\"banner\"\"\"\n    assert banner(\"menu\", 10) == \"===MENU===\" and banner(\"hi\", 4) == \"=HI=\"\n\ndef test_invoice():\n    \"\"\"invoice_number\"\"\"\n    assert invoice_number(42) == \"INV-00042\" and invoice_number(123456) == \"INV-123456\"\n\ndef test_table():\n    \"\"\"table\"\"\"\n    assert table([(\"Ada\", 95), (\"Linus\", 8)]) == [\"Ada    95\", \"Linus   8\"]\n"
+  },
+  "review": [
+    {
+      "id": "padding-alignment-1",
+      "prompt": "What does this print?",
+      "code": "print(\"5\".zfill(3))",
+      "options": [
+        "5",
+        "005",
+        "500",
+        "  5"
+      ],
+      "answer": 1,
+      "explanation": "zfill pads with zeros on the left.",
+      "checkOutput": true
+    },
+    {
+      "id": "padding-alignment-2",
+      "prompt": "What does this print?",
+      "code": "print(\"ab\".center(6, \"-\"))",
+      "options": [
+        "--ab--",
+        "ab----",
+        "----ab",
+        "-ab-"
+      ],
+      "answer": 0,
+      "explanation": "Equal padding both sides.",
+      "checkOutput": true
+    }
+  ]
+}

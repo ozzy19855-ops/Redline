@@ -1,0 +1,11 @@
+node_modules
+dist
+dev-dist
+*.local
+.DS_Store
+
+# Pyodide runtime is fetched by `npm run setup`
+public/pyodide/
+
+src-tauri/target
+src-tauri/gen

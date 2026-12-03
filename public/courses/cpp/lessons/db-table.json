@@ -1,0 +1,52 @@
+{
+  "id": "db-table",
+  "moduleId": "cpp-capstone",
+  "order": 76,
+  "title": "Capstone 1: Records & Tables",
+  "xpReward": 40,
+  "estimatedMinutes": 20,
+  "theoryMarkdown": "# Building a mini database\n\nOver five lessons you'll build an in-memory database with a command shell, the kind of system that sits behind every app:\n\n1. **Records and a table**: storage, ids, lookups and deletes\n2. **A command parser** that turns text into commands, with helpful errors\n3. **Queries**: filtering, sorting and formatting\n4. **An index and statistics** for fast lookups\n5. **The shell**: a `main` that reads commands and prints results\n\nEach stage builds on the last. Start with the data: a `Record` struct and a `Table` class that hands out increasing ids.\n",
+  "taskDescription": "Write `struct Record { int id; std::string name; std::string city; int age; };` and `class Table` with:\n\n- `int insert(name, city, age)` returns the new id (1, 2, 3…; ids are never reused)\n- `const Record* find(int id) const` (`nullptr` if missing)\n- `bool remove(int id)`\n- `std::size_t size() const` and `const std::vector<Record>& all() const`\n\nAlso keep a private `std::unordered_map<std::string, std::set<int>> cityIndex` up to date (city → ids) on insert and remove, you'll use it in lesson 4.\n",
+  "checklist": [
+    "insert gives increasing ids",
+    "find",
+    "remove",
+    "Ids aren't reused",
+    "City index kept up to date"
+  ],
+  "starterCode": "#include <set>\n#include <string>\n#include <unordered_map>\n#include <vector>\n",
+  "hints": [
+    "Store rows in a `std::vector<Record>` and keep `int nextId = 1;`.",
+    "remove: find the row with `std::find_if`, erase its id from `cityIndex[row.city]`, then erase the row."
+  ],
+  "solutionCode": "#include <algorithm>\n#include <cctype>\n#include <charconv>\n#include <expected>\n#include <iostream>\n#include <map>\n#include <optional>\n#include <set>\n#include <sstream>\n#include <string>\n#include <unordered_map>\n#include <vector>\n\nstruct Record {\n    int id;\n    std::string name;\n    std::string city;\n    int age;\n};\n\nclass Table {\npublic:\n    int insert(const std::string& name, const std::string& city, int age) {\n        int id = nextId++;\n        rows.push_back({id, name, city, age});\n        cityIndex[city].insert(id);\n        return id;\n    }\n\n    const Record* find(int id) const {\n        auto it = std::find_if(rows.begin(), rows.end(), [id](const Record& r) { return r.id == id; });\n        return it == rows.end() ? nullptr : &*it;\n    }\n\n    bool remove(int id) {\n        auto it = std::find_if(rows.begin(), rows.end(), [id](const Record& r) { return r.id == id; });\n        if (it == rows.end()) return false;\n        auto& ids = cityIndex[it->city];\n        ids.erase(id);\n        if (ids.empty()) cityIndex.erase(it->city);\n        rows.erase(it);\n        return true;\n    }\n\n    std::size_t size() const { return rows.size(); }\n    const std::vector<Record>& all() const { return rows; }\nprivate:\n    std::vector<Record> rows;\n    std::unordered_map<std::string, std::set<int>> cityIndex;\n    int nextId = 1;\n};\n",
+  "validation": {
+    "testCode": "TEST(\"insert\") { Table t; EQ(t.insert(\"Ada\", \"London\", 36), 1); EQ(t.insert(\"Bo\", \"Paris\", 20), 2); EQ(t.size(), 2u); }\nTEST(\"find\") { Table t; t.insert(\"Ada\", \"London\", 36); const Record* r = t.find(1); EXPECT(r && r->name == \"Ada\" && r->age == 36, \"find(1) should return Ada.\"); EXPECT(t.find(9) == nullptr, \"Missing ids give nullptr.\"); }\nTEST(\"remove\") { Table t; t.insert(\"Ada\", \"London\", 36); EQ(t.remove(1), true); EQ(t.remove(1), false); EQ(t.size(), 0u); }\nTEST(\"No reuse\") { Table t; t.insert(\"A\", \"X\", 1); t.remove(1); EQ(t.insert(\"B\", \"Y\", 2), 2); }\nTEST(\"City index\") { EXPECT(HAS(\"cityIndex\"), \"Keep a cityIndex member.\"); }\n"
+  },
+  "review": [
+    {
+      "id": "db-table-1",
+      "prompt": "Why should database ids never be reused?",
+      "options": [
+        "To save memory",
+        "Old references to a deleted id must not suddenly point at a different record",
+        "It's faster",
+        "It doesn't matter"
+      ],
+      "answer": 1,
+      "explanation": "Stable ids avoid confusing bugs."
+    },
+    {
+      "id": "db-table-2",
+      "prompt": "Why does find return a pointer rather than a Record?",
+      "options": [
+        "It's faster to type",
+        "It can signal 'not found' with nullptr without copying",
+        "Records can't be copied",
+        "Pointers are required"
+      ],
+      "answer": 1,
+      "explanation": "std::optional<Record> would also work, at the cost of a copy."
+    }
+  ]
+}

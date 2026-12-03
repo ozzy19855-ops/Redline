@@ -1,0 +1,52 @@
+{
+  "id": "grids",
+  "moduleId": "luau-arrays",
+  "order": 30,
+  "title": "2D Grids",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Tables inside tables\n\nA grid (a map, a board or a level) is an array of rows:\n\n```lua\nlocal grid = {}\nfor y = 1, 3 do\n  grid[y] = {}\n  for x = 1, 4 do\n    grid[y][x] = \".\"\n  end\nend\ngrid[2][3] = \"#\"              -- row 2, column 3\nprint(table.concat(grid[2]))  --> ..#.\n```\n\nAlways check the bounds before reading a neighbour: `grid[y + 1]` might be `nil`, and indexing `nil` errors.\n",
+  "taskDescription": "1. `makeGrid(w, h, fill)` returns `h` rows of `w` cells\n2. `render(grid)` returns the rows joined into one string with `\"\\n\"`\n3. `countNeighbours(grid, x, y, value)` counts how many of the 8 surrounding cells equal `value`, without going out of bounds\n",
+  "checklist": [
+    "makeGrid",
+    "render",
+    "countNeighbours",
+    "Bounds checks"
+  ],
+  "starterCode": "local function makeGrid(w, h, fill)\n\nend\n\nlocal function render(grid)\n\nend\n\nlocal function countNeighbours(grid, x, y, value)\n\nend\n",
+  "hints": [
+    "Neighbours: loop `dy` and `dx` from -1 to 1, skip `dx == 0 and dy == 0`, and use `local row = grid[y + dy]` before `row[x + dx]`."
+  ],
+  "solutionCode": "local function makeGrid(w, h, fill)\n  local grid = {}\n  for y = 1, h do\n    grid[y] = table.create(w, fill)\n  end\n  return grid\nend\n\nlocal function render(grid)\n  local lines = {}\n  for _, row in grid do\n    table.insert(lines, table.concat(row))\n  end\n  return table.concat(lines, \"\\n\")\nend\n\nlocal function countNeighbours(grid, x, y, value)\n  local count = 0\n  for dy = -1, 1 do\n    for dx = -1, 1 do\n      if dx == 0 and dy == 0 then continue end\n      local row = grid[y + dy]\n      if row and row[x + dx] == value then count += 1 end\n    end\n  end\n  return count\nend\n",
+  "validation": {
+    "testCode": "test(\"makeGrid and render\", function() local g = makeGrid(3, 2, \".\"); g[2][3] = \"#\"; eq(render(g), \"...\\n..#\") end)\ntest(\"countNeighbours\", function()\n  local g = makeGrid(3, 3, \".\")\n  g[1][1] = \"#\"; g[1][2] = \"#\"; g[3][3] = \"#\"\n  eq(countNeighbours(g, 2, 2, \"#\"), 3)\n  eq(countNeighbours(g, 1, 1, \"#\"), 1, \"Corner\")\n  eq(countNeighbours(g, 3, 3, \"#\"), 0, \"Other corner\")\nend)\n"
+  },
+  "review": [
+    {
+      "id": "grids-1",
+      "prompt": "What does this print?",
+      "code": "local g = {{1, 2}, {3, 4}}\nprint(g[2][1], #g, #g[1])",
+      "options": [
+        "3\t2\t2",
+        "2\t2\t2",
+        "3\t4\t2",
+        "1\t2\t2"
+      ],
+      "answer": 0,
+      "explanation": "g[2] is {3, 4}, so g[2][1] is 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "grids-2",
+      "prompt": "Why check grid[y + 1] before reading grid[y + 1][x]?",
+      "options": [
+        "Speed",
+        "If the row doesn't exist it's nil, and indexing nil errors",
+        "Grids are read-only",
+        "Luau requires it"
+      ],
+      "answer": 1,
+      "explanation": "Indexing nil throws an error."
+    }
+  ]
+}

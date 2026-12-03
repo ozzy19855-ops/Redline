@@ -1,0 +1,53 @@
+{
+  "id": "regex-lookaround",
+  "moduleId": "regex-deep",
+  "order": 158,
+  "title": "Lookahead & Lookbehind",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Checking without consuming\n\n**Lookarounds** check what's next to the match without including it:\n\n| Syntax | Meaning |\n|---|---|\n| `(?=...)` | followed by |\n| `(?!...)` | NOT followed by |\n| `(?<=...)` | preceded by |\n| `(?<!...)` | NOT preceded by |\n\n```python\nre.findall(r\"\\d+(?=px)\", \"10px 20em 30px\")   # ['10', '30']\nre.findall(r\"(?<=£)\\d+\", \"£5 $7 £12\")        # ['5', '12']\n```\n\nLookaheads are perfect for password rules: `^(?=.*\\d)(?=.*[A-Z]).{8,}$` means \"has a digit, has a capital, at least 8 long\".\n",
+  "taskDescription": "1. `pixel_values(css)` returns the numbers (as ints) that are followed by `px`\n2. `pound_amounts(text)` returns amounts after a `£` sign as floats (e.g. `£3.50` gives `3.5`)\n3. `strong_password(pw)` uses one regex with lookaheads: at least 8 characters, a lowercase letter, an uppercase letter and a digit\n",
+  "checklist": [
+    "pixel_values",
+    "pound_amounts",
+    "strong_password"
+  ],
+  "starterCode": "import re\n",
+  "hints": [
+    "`[int(x) for x in re.findall(r\"\\d+(?=px)\", css)]`",
+    "`(?<=£)\\d+(?:\\.\\d+)?`",
+    "`^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$`"
+  ],
+  "solutionCode": "import re\n\ndef pixel_values(css):\n    return [int(x) for x in re.findall(r\"\\d+(?=px)\", css)]\n\ndef pound_amounts(text):\n    return [float(x) for x in re.findall(r\"(?<=£)\\d+(?:\\.\\d+)?\", text)]\n\ndef strong_password(pw):\n    return re.fullmatch(r\"(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}\", pw) is not None\n",
+  "validation": {
+    "testCode": "def test_pixels():\n    \"\"\"pixel_values\"\"\"\n    assert pixel_values(\"margin: 10px 2em; width: 300px\") == [10, 300]\n\ndef test_pounds():\n    \"\"\"pound_amounts\"\"\"\n    assert pound_amounts(\"£5, $7, £3.50 and £12\") == [5.0, 3.5, 12.0]\n\ndef test_password():\n    \"\"\"strong_password\"\"\"\n    assert [strong_password(p) for p in (\"Abcdefg1\", \"abcdefg1\", \"ABCDEFG1\", \"Abcdefgh\", \"Ab1\")] == [True, False, False, False, False]\n    assert \"(?=\" in CODE\n"
+  },
+  "review": [
+    {
+      "id": "regex-lookaround-1",
+      "prompt": "What does this print?",
+      "code": "import re\nprint(re.findall(r'\\w+(?=!)', 'hi! yo ok!'))",
+      "options": [
+        "['hi', 'ok']",
+        "['hi!', 'ok!']",
+        "['yo']",
+        "[]"
+      ],
+      "answer": 0,
+      "explanation": "Words followed by !, without the !.",
+      "checkOutput": true
+    },
+    {
+      "id": "regex-lookaround-2",
+      "prompt": "What does `(?!x)` mean?",
+      "options": [
+        "Followed by x",
+        "Not followed by x",
+        "Preceded by x",
+        "Optional x"
+      ],
+      "answer": 1,
+      "explanation": "Negative lookahead."
+    }
+  ]
+}

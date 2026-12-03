@@ -1,0 +1,56 @@
+{
+  "id": "fold-collect",
+  "moduleId": "rust-iterators",
+  "order": 58,
+  "title": "fold, reduce & collect",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Combining everything\n\n```rust\nlet sum = v.iter().fold(0, |acc, x| acc + x);\nlet longest = words.iter().reduce(|a, b| if b.len() > a.len() { b } else { a });\nlet (evens, odds): (Vec<i32>, Vec<i32>) = v.iter().partition(|&&x| x % 2 == 0);\nlet lookup: HashMap<&str, usize> = words.iter().map(|w| (*w, w.len())).collect();\nlet text: String = words.join(\" \");\nlet any = v.iter().any(|&x| x < 0);\nlet all = v.iter().all(|&x| x < 100);\nlet pos = v.iter().position(|&x| x == 7);\n```\n\n`collect` can build a `Vec`, `String`, `HashMap`, `HashSet`, `BTreeMap` or even a `Result<Vec<_>, _>`, the type annotation decides.\n",
+  "taskDescription": "1. `fn product(v: &[u64]) -> u64` with `fold`\n2. `fn longest_word(text: &str) -> Option<&str>` with `reduce` (first on ties)\n3. `fn split_even_odd(v: &[i32]) -> (Vec<i32>, Vec<i32>)` with `partition`\n4. `fn index_by_initial(words: &[&str]) -> std::collections::BTreeMap<char, Vec<String>>` grouping words by first letter with `fold`\n5. `fn running_max(v: &[i32]) -> Vec<i32>` with `scan` (`[1, 3, 2, 5]` → `[1, 3, 3, 5]`)\n",
+  "checklist": [
+    "product",
+    "longest_word",
+    "split_even_odd",
+    "index_by_initial",
+    "running_max"
+  ],
+  "starterCode": "use std::collections::BTreeMap;\n\nfn product(v: &[u64]) -> u64 {\n    todo!()\n}\n\nfn longest_word(text: &str) -> Option<&str> {\n    todo!()\n}\n\nfn split_even_odd(v: &[i32]) -> (Vec<i32>, Vec<i32>) {\n    todo!()\n}\n\nfn index_by_initial(words: &[&str]) -> BTreeMap<char, Vec<String>> {\n    todo!()\n}\n\nfn running_max(v: &[i32]) -> Vec<i32> {\n    todo!()\n}\n",
+  "hints": [
+    "index_by_initial: `words.iter().fold(BTreeMap::new(), |mut m, w| { if let Some(c) = w.chars().next() { m.entry(c).or_insert_with(Vec::new).push(w.to_string()); } m })`",
+    "running_max: `v.iter().scan(i32::MIN, |best, &x| { *best = (*best).max(x); Some(*best) }).collect()`"
+  ],
+  "solutionCode": "use std::collections::BTreeMap;\n\nfn product(v: &[u64]) -> u64 {\n    v.iter().fold(1, |acc, x| acc * x)\n}\n\nfn longest_word(text: &str) -> Option<&str> {\n    text.split_whitespace().reduce(|a, b| if b.len() > a.len() { b } else { a })\n}\n\nfn split_even_odd(v: &[i32]) -> (Vec<i32>, Vec<i32>) {\n    v.iter().partition(|&&x| x % 2 == 0)\n}\n\nfn index_by_initial(words: &[&str]) -> BTreeMap<char, Vec<String>> {\n    words.iter().fold(BTreeMap::new(), |mut m, w| {\n        if let Some(c) = w.chars().next() {\n            m.entry(c).or_insert_with(Vec::new).push(w.to_string());\n        }\n        m\n    })\n}\n\nfn running_max(v: &[i32]) -> Vec<i32> {\n    v.iter()\n        .scan(i32::MIN, |best, &x| {\n            *best = (*best).max(x);\n            Some(*best)\n        })\n        .collect()\n}\n",
+  "validation": {
+    "testCode": "check!(\"product\", { eq!(product(&[2, 3, 7]), 42); eq!(product(&[]), 1); expect!(has!(\"fold\"), \"Use fold.\"); });\ncheck!(\"longest_word\", { eq!(longest_word(\"hi there hello\"), Some(\"there\")); eq!(longest_word(\"\"), None); });\ncheck!(\"split_even_odd\", { eq!(split_even_odd(&[1, 2, 3, 4]), (vec![2, 4], vec![1, 3])); });\ncheck!(\"index_by_initial\", { let m = index_by_initial(&[\"apple\", \"bean\", \"avocado\"]); eq!(m[&'a'], vec![\"apple\", \"avocado\"]); eq!(m.len(), 2); });\ncheck!(\"running_max\", { eq!(running_max(&[1, 3, 2, 5, 4]), vec![1, 3, 3, 5, 5]); });\n"
+  },
+  "review": [
+    {
+      "id": "fold-collect-1",
+      "prompt": "What does this print?",
+      "code": "let v = [1, 2, 3, 4];\nlet s = v.iter().fold(String::new(), |acc, x| acc + &x.to_string());\nprintln!(\"{s}\");",
+      "options": [
+        "1234",
+        "10",
+        "4321",
+        "[1, 2, 3, 4]"
+      ],
+      "answer": 0,
+      "explanation": "fold builds up a String.",
+      "checkOutput": true
+    },
+    {
+      "id": "fold-collect-2",
+      "prompt": "What does this print?",
+      "code": "let (a, b): (Vec<i32>, Vec<i32>) = (1..=6).partition(|x| x % 3 == 0);\nprintln!(\"{:?} {:?}\", a, b);",
+      "options": [
+        "[3, 6] [1, 2, 4, 5]",
+        "[1, 2, 4, 5] [3, 6]",
+        "[3, 6] []",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "partition splits by the predicate.",
+      "checkOutput": true
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "id": "hello-print",
+  "moduleId": "foundations",
+  "order": 1,
+  "title": "Your First Program",
+  "xpReward": 10,
+  "estimatedMinutes": 5,
+  "theoryMarkdown": "# Talking to the computer\n\nEvery Python program is a list of instructions that run **top to bottom**, one line at a time.\nThe first instruction most people learn is `print()`, which shows text in the console.\n\n```python\nprint(\"Hello!\")\nprint(\"Python runs this line second.\")\n```\n\nText inside quotes is called a **string**. You can use double quotes `\"...\"` or single quotes `'...'`, just be consistent.\n\n`print()` can also show numbers, and several values separated by commas (it puts a space between them):\n\n```python\nprint(42)\nprint(\"Level\", 3)\n```\n\nPress **Run** (or `Ctrl+Enter`) to execute your code and see the output below the editor.\n",
+  "taskDescription": "Write a program that prints exactly these two lines:\n\n```\nHello, World!\nI am learning Python.\n```\n",
+  "checklist": [
+    "Print `Hello, World!`",
+    "Print `I am learning Python.` on the next line"
+  ],
+  "starterCode": "# Write your two print() calls below\n",
+  "hints": [
+    "You need two separate `print()` calls, one per line.",
+    "The text goes inside quotes, inside the brackets: `print(\"...\")`.",
+    "Check capital letters, the comma and the full stops, the output must match exactly."
+  ],
+  "solutionCode": "print(\"Hello, World!\")\nprint(\"I am learning Python.\")\n",
+  "validation": {
+    "expectedStdout": "Hello, World!\nI am learning Python.\n"
+  },
+  "review": [
+    {
+      "id": "hello-print-1",
+      "prompt": "What does this print?",
+      "code": "print(\"Level\", 3)",
+      "options": [
+        "Level3",
+        "Level 3",
+        "Level, 3",
+        "\"Level\" 3"
+      ],
+      "answer": 1,
+      "explanation": "Commas in print() put a space between values.",
+      "checkOutput": true
+    },
+    {
+      "id": "hello-print-2",
+      "prompt": "Which line prints the word Hi?",
+      "options": [
+        "print(Hi)",
+        "print(\"Hi\")",
+        "Print(\"Hi\")",
+        "print \"Hi\""
+      ],
+      "answer": 1,
+      "explanation": "Text needs quotes, and Python is case-sensitive: it's print, not Print."
+    }
+  ]
+}

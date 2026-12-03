@@ -1,0 +1,52 @@
+{
+  "id": "sum-avg-min-max",
+  "moduleId": "sql-aggregates",
+  "order": 17,
+  "title": "SUM, AVG, MIN & MAX",
+  "xpReward": 15,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# More aggregates\n\n```sql\nSELECT SUM(qty), AVG(unit_price), MIN(unit_price), MAX(unit_price)\nFROM order_items;\n```\n\n- All of them **ignore NULL**.\n- `AVG` of whole numbers can give a decimal.\n- `MIN`/`MAX` work on text and dates too (alphabetical / earliest-latest).\n- You can aggregate expressions: `SUM(qty * unit_price)`.\n\nYou can filter first with `WHERE`; the aggregate only sees the remaining rows.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `artists` | id, name, country, formed |\n| `albums` | id, artist_id, title, released |\n| `tracks` | id, album_id, title, seconds, genre |\n| `plays` | track_id, listener, played_at |\n",
+  "taskDescription": "One query over `tracks` returning one row:\n\n- `total_seconds`: total length of all tracks\n- `average_seconds`: average length, rounded to 1 decimal\n- `shortest` and `longest`: lengths in seconds\n- `rock_tracks`: how many tracks have genre `'Rock'` (hint: `SUM` of a `CASE`)\n",
+  "checklist": [
+    "total_seconds",
+    "average_seconds",
+    "shortest and longest",
+    "rock_tracks"
+  ],
+  "starterCode": "SELECT SUM(seconds) AS total_seconds\nFROM tracks;\n",
+  "hints": [
+    "`ROUND(AVG(seconds), 1) AS average_seconds`",
+    "`SUM(CASE WHEN genre = 'Rock' THEN 1 ELSE 0 END) AS rock_tracks`"
+  ],
+  "solutionCode": "SELECT SUM(seconds) AS total_seconds,\n       ROUND(AVG(seconds), 1) AS average_seconds,\n       MIN(seconds) AS shortest,\n       MAX(seconds) AS longest,\n       SUM(CASE WHEN genre = 'Rock' THEN 1 ELSE 0 END) AS rock_tracks\nFROM tracks;\n",
+  "validation": {
+    "testCode": "test(\"Track stats\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"total_seconds\",\"average_seconds\",\"shortest\",\"longest\",\"rock_tracks\"], \"Column names\"); eq(s.rows, [[3459,216.2,134,305,4]]); });\n",
+    "setup": "CREATE TABLE artists (id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT, formed INTEGER);\nCREATE TABLE albums (id INTEGER PRIMARY KEY, artist_id INTEGER REFERENCES artists(id), title TEXT NOT NULL, released INTEGER);\nCREATE TABLE tracks (id INTEGER PRIMARY KEY, album_id INTEGER REFERENCES albums(id), title TEXT NOT NULL, seconds INTEGER, genre TEXT);\nCREATE TABLE plays (track_id INTEGER REFERENCES tracks(id), listener TEXT, played_at TEXT);\nINSERT INTO artists VALUES (1,'Night Owls','UK',2009),(2,'Copper Sun','US',2014),(3,'Lumen','SE',2017),(4,'The Static','UK',1998),(5,'Quiet Hours','CA',2021);\nINSERT INTO albums VALUES (1,1,'Midnight Run',2012),(2,1,'Neon Streets',2016),(3,2,'Dust & Gold',2015),(4,3,'Northern Lights',2019),(5,4,'Signal',2001),(6,4,'Noise Floor',2005),(7,3,'Aurora',2023);\nINSERT INTO tracks VALUES\n (1,1,'Run',214,'Rock'),(2,1,'Owl Song',187,'Rock'),(3,1,'Moonlit',245,'Ballad'),\n (4,2,'Neon',199,'Synth'),(5,2,'Streets',231,'Synth'),\n (6,3,'Dust',176,'Country'),(7,3,'Gold',262,'Country'),(8,3,'Prairie',305,'Ballad'),\n (9,4,'Aurora Borealis',290,'Ambient'),(10,4,'Polar',183,'Ambient'),\n (11,5,'Signal',201,'Rock'),(12,5,'Feedback',158,'Punk'),\n (13,6,'Noise Floor',222,'Rock'),(14,6,'Hum',134,'Punk'),\n (15,7,'First Light',248,'Ambient'),(16,7,'Glow',204,'Synth');\nINSERT INTO plays VALUES\n (1,'sam','2024-06-01 08:10'),(4,'sam','2024-06-01 08:14'),(4,'sam','2024-06-02 19:00'),(9,'sam','2024-06-03 22:30'),\n (1,'jo','2024-06-01 12:00'),(2,'jo','2024-06-01 12:04'),(11,'jo','2024-06-02 07:45'),(12,'jo','2024-06-02 07:49'),(13,'jo','2024-06-04 18:20'),\n (6,'kai','2024-06-02 21:00'),(7,'kai','2024-06-02 21:03'),(8,'kai','2024-06-02 21:08'),(6,'kai','2024-06-05 09:00'),\n (15,'lee','2024-06-03 10:00'),(16,'lee','2024-06-03 10:05'),(9,'lee','2024-06-04 23:10'),(10,'lee','2024-06-04 23:15'),(4,'lee','2024-06-05 17:00'),\n (1,'mo','2024-06-05 20:00');\n"
+  },
+  "review": [
+    {
+      "id": "sum-avg-min-max-1",
+      "prompt": "What is `AVG` of the values 2, NULL, 4?",
+      "options": [
+        "2",
+        "3",
+        "6",
+        "NULL"
+      ],
+      "answer": 1,
+      "explanation": "NULL is ignored: (2 + 4) / 2."
+    },
+    {
+      "id": "sum-avg-min-max-2",
+      "prompt": "What does `MAX(name)` return for text?",
+      "options": [
+        "The longest",
+        "The last alphabetically",
+        "An error",
+        "The first"
+      ],
+      "answer": 1,
+      "explanation": "Text compares alphabetically."
+    }
+  ]
+}

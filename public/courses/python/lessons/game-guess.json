@@ -1,0 +1,56 @@
+{
+  "id": "game-guess",
+  "moduleId": "text-games",
+  "order": 60,
+  "title": "Text Game: Guess the Number",
+  "xpReward": 20,
+  "estimatedMinutes": 10,
+  "theoryMarkdown": "# Your first game loop\n\nGames repeat: **read input, update the state, show the result**, until the game ends.\n\n```python\nsecret = 7\ntries = 0\nwhile True:\n    guess = int(input(\"Guess: \"))\n    tries += 1\n    if guess == secret:\n        break\n```\n\nTo make testing possible, real games pick the secret with `random`, but here the secret is fixed.\n",
+  "taskDescription": "The secret number is `42`. Ask `Guess: ` repeatedly:\n\n- Too low: print `Higher`\n- Too high: print `Lower`\n- Not a number: print `Numbers only` (doesn't count as a try)\n- Right: print `Got it in N tries` and stop\n\nThe checker types `50`, `x`, `30`, `42`.\n",
+  "checklist": [
+    "Higher / Lower",
+    "Numbers only",
+    "Win message with tries"
+  ],
+  "starterCode": "SECRET = 42\n",
+  "hints": [
+    "Use `text.lstrip('-').isdigit()` or try/except to spot non-numbers.",
+    "Only increase `tries` for real numbers."
+  ],
+  "solutionCode": "SECRET = 42\ntries = 0\nwhile True:\n    text = input(\"Guess: \")\n    if not text.isdigit():\n        print(\"Numbers only\")\n        continue\n    guess = int(text)\n    tries += 1\n    if guess < SECRET:\n        print(\"Higher\")\n    elif guess > SECRET:\n        print(\"Lower\")\n    else:\n        print(f\"Got it in {tries} tries\")\n        break\n",
+  "validation": {
+    "testCode": "def test_game():\n    \"\"\"50, x, 30, 42\"\"\"\n    assert \"Lower\" in OUTPUT and \"Numbers only\" in OUTPUT and \"Higher\" in OUTPUT and \"Got it in 3 tries\" in OUTPUT\n\ndef test_first_try():\n    \"\"\"Right first time\"\"\"\n    assert \"Got it in 1 tries\" in run_program([\"42\"])\n\ndef test_stops():\n    \"\"\"Stops after winning\"\"\"\n    out = run_program([\"42\", \"1\", \"2\"])\n    assert out.count(\"Guess:\") == 1\n",
+    "stdin": [
+      "50",
+      "x",
+      "30",
+      "42"
+    ]
+  },
+  "review": [
+    {
+      "id": "game-guess-1",
+      "prompt": "What are the three steps of a game loop?",
+      "options": [
+        "Print, sleep, repeat",
+        "Read input, update state, show result",
+        "Load, save, quit",
+        "Draw, erase, draw"
+      ],
+      "answer": 1,
+      "explanation": "That cycle repeats until the game ends."
+    },
+    {
+      "id": "game-guess-2",
+      "prompt": "Why is the secret fixed in this lesson?",
+      "options": [
+        "random doesn't work",
+        "So the checker can test it predictably",
+        "Games never use random",
+        "To make it harder"
+      ],
+      "answer": 1,
+      "explanation": "Repeatable tests."
+    }
+  ]
+}

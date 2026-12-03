@@ -1,0 +1,55 @@
+{
+  "id": "slices",
+  "moduleId": "rust-ownership",
+  "order": 20,
+  "title": "Slices",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Views into data\n\nA **slice** is a reference to part of an array, vector or string:\n\n```rust\nlet v = vec![10, 20, 30, 40, 50];\nlet middle: &[i32] = &v[1..4];    // [20, 30, 40]\nlet first_two = &v[..2];          // [10, 20]\n\nlet s = String::from(\"hello world\");\nlet hello: &str = &s[0..5];       // \"hello\"\n```\n\nString slices are byte ranges, so slicing in the middle of a multi-byte character panics, use `chars()` or `char_indices()` for text that may contain accents or emoji.\n\nSlices are cheap: no copying, just a pointer and a length.\n",
+  "taskDescription": "1. `fn first_word(s: &str) -> &str`: up to the first space (the whole string if none)\n2. `fn middle(values: &[i32]) -> &[i32]`: everything except the first and last (empty if fewer than 3)\n3. `fn largest_window(values: &[i32], k: usize) -> i32`: the biggest sum of any k consecutive values (use `windows(k)`)\n4. `fn chunk_sums(values: &[i32], size: usize) -> Vec<i32>` using `chunks(size)`\n",
+  "checklist": [
+    "first_word",
+    "middle",
+    "largest_window",
+    "chunk_sums"
+  ],
+  "starterCode": "fn first_word(s: &str) -> &str {\n    todo!()\n}\n\nfn middle(values: &[i32]) -> &[i32] {\n    todo!()\n}\n\nfn largest_window(values: &[i32], k: usize) -> i32 {\n    todo!()\n}\n\nfn chunk_sums(values: &[i32], size: usize) -> Vec<i32> {\n    todo!()\n}\n",
+  "hints": [
+    "first_word: `match s.find(' ') { Some(i) => &s[..i], None => s }`",
+    "largest_window: `values.windows(k).map(|w| w.iter().sum::<i32>()).max().unwrap()`"
+  ],
+  "solutionCode": "fn first_word(s: &str) -> &str {\n    match s.find(' ') {\n        Some(i) => &s[..i],\n        None => s,\n    }\n}\n\nfn middle(values: &[i32]) -> &[i32] {\n    if values.len() < 3 {\n        &[]\n    } else {\n        &values[1..values.len() - 1]\n    }\n}\n\nfn largest_window(values: &[i32], k: usize) -> i32 {\n    values.windows(k).map(|w| w.iter().sum::<i32>()).max().unwrap()\n}\n\nfn chunk_sums(values: &[i32], size: usize) -> Vec<i32> {\n    values.chunks(size).map(|c| c.iter().sum()).collect()\n}\n",
+  "validation": {
+    "testCode": "check!(\"first_word\", { eq!(first_word(\"hello world\"), \"hello\"); eq!(first_word(\"solo\"), \"solo\"); });\ncheck!(\"middle\", { eq!(middle(&[1, 2, 3, 4]), &[2, 3]); let empty: &[i32] = &[]; eq!(middle(&[1, 2]), empty); });\ncheck!(\"largest_window\", { eq!(largest_window(&[1, 4, 2, 10, 2, 3, 1, 0, 20], 4), 24); });\ncheck!(\"chunk_sums\", { eq!(chunk_sums(&[1, 2, 3, 4, 5], 2), vec![3, 7, 5]); });\n"
+  },
+  "review": [
+    {
+      "id": "slices-1",
+      "prompt": "What does this print?",
+      "code": "let v = [1, 2, 3, 4, 5];\nlet s = &v[1..4];\nprintln!(\"{:?} {}\", s, s.len());",
+      "options": [
+        "[2, 3, 4] 3",
+        "[1, 2, 3, 4] 4",
+        "[2, 3, 4, 5] 4",
+        "[1, 2, 3] 3"
+      ],
+      "answer": 0,
+      "explanation": "1..4 takes indexes 1, 2 and 3.",
+      "checkOutput": true
+    },
+    {
+      "id": "slices-2",
+      "prompt": "What does this print?",
+      "code": "let s = \"hello\";\nprintln!(\"{} {}\", &s[1..3], &s[3..]);",
+      "options": [
+        "el lo",
+        "ell lo",
+        "el llo",
+        "he lo"
+      ],
+      "answer": 0,
+      "explanation": "Byte ranges into the string.",
+      "checkOutput": true
+    }
+  ]
+}

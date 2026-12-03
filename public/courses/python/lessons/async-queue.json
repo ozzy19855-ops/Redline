@@ -1,0 +1,51 @@
+{
+  "id": "async-queue",
+  "moduleId": "async-deep",
+  "order": 196,
+  "title": "Producers & Consumers",
+  "xpReward": 30,
+  "estimatedMinutes": 15,
+  "theoryMarkdown": "# Passing work between tasks\n\nAn `asyncio.Queue` lets one task hand work to another safely:\n\n```python\nqueue = asyncio.Queue()\n\nasync def producer():\n    for n in range(3):\n        await queue.put(n)\n\nasync def consumer():\n    while True:\n        item = await queue.get()   # waits until something arrives\n        print(\"got\", item)\n        queue.task_done()\n```\n\n`await queue.join()` waits until every item put in has been marked `task_done()`. Workers that loop forever are usually started as tasks and **cancelled** once the queue is empty.\n",
+  "taskDescription": "1. `async def process(jobs, workers)` where `jobs` is a list of `(name, seconds)`:\n   - put every job on a queue\n   - start `workers` worker tasks that each take jobs, `await asyncio.sleep(seconds)`, and append the name to a shared `done` list\n   - wait with `queue.join()`, cancel the workers, and return `(done, elapsed)` where elapsed comes from `loop.time()`\n",
+  "checklist": [
+    "Uses a Queue",
+    "All jobs done",
+    "Workers share the load",
+    "Workers cancelled"
+  ],
+  "starterCode": "import asyncio\n\nasync def process(jobs, workers):\n    pass\n",
+  "hints": [
+    "Inside the worker: `name, seconds = await queue.get()` ... `queue.task_done()`",
+    "`tasks = [asyncio.create_task(worker()) for _ in range(workers)]`, then `for t in tasks: t.cancel()` after `await queue.join()`"
+  ],
+  "solutionCode": "import asyncio\n\nasync def process(jobs, workers):\n    loop = asyncio.get_running_loop()\n    start = loop.time()\n    queue = asyncio.Queue()\n    done = []\n    for job in jobs:\n        queue.put_nowait(job)\n\n    async def worker():\n        while True:\n            name, seconds = await queue.get()\n            await asyncio.sleep(seconds)\n            done.append(name)\n            queue.task_done()\n\n    tasks = [asyncio.create_task(worker()) for _ in range(workers)]\n    await queue.join()\n    for t in tasks:\n        t.cancel()\n    await asyncio.gather(*tasks, return_exceptions=True)\n    return done, loop.time() - start\n",
+  "validation": {
+    "testCode": "import asyncio as _a\n\nJOBS = [(\"a\", 2), (\"b\", 1), (\"c\", 1), (\"d\", 2)]\n\ndef test_all_done():\n    \"\"\"All jobs done\"\"\"\n    done, _ = _a.run(process(JOBS, 1))\n    assert done == [\"a\", \"b\", \"c\", \"d\"], f\"Got {done!r}.\"\n    assert \"Queue(\" in CODE\n\ndef test_two_workers():\n    \"\"\"Two workers share the load\"\"\"\n    done, elapsed = _a.run(process(JOBS, 2))\n    assert sorted(done) == [\"a\", \"b\", \"c\", \"d\"]\n    assert abs(elapsed - 4) < 0.01, f\"Two workers should take 4 seconds, took {elapsed}.\"\n\ndef test_many_workers():\n    \"\"\"More workers than jobs\"\"\"\n    _, elapsed = _a.run(process(JOBS, 10))\n    assert abs(elapsed - 2) < 0.01\n"
+  },
+  "review": [
+    {
+      "id": "async-queue-1",
+      "prompt": "What does `await queue.join()` wait for?",
+      "options": [
+        "The queue to be empty",
+        "Every item to be marked task_done()",
+        "All workers to finish",
+        "One second"
+      ],
+      "answer": 1,
+      "explanation": "Each get needs a matching task_done."
+    },
+    {
+      "id": "async-queue-2",
+      "prompt": "Why cancel workers at the end?",
+      "options": [
+        "They'd loop forever waiting for more items",
+        "To free the queue",
+        "Python requires it",
+        "To print results"
+      ],
+      "answer": 0,
+      "explanation": "Their while True loop never ends on its own."
+    }
+  ]
+}

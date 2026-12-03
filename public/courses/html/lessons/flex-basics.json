@@ -1,0 +1,50 @@
+{
+  "id": "flex-basics",
+  "moduleId": "css-flexbox",
+  "order": 26,
+  "title": "Flexbox Basics",
+  "xpReward": 20,
+  "estimatedMinutes": 8,
+  "theoryMarkdown": "# One-dimensional layout\n\n`display: flex` turns an element into a **flex container**, and its children become **flex items** laid out in a row:\n\n```css\n.toolbar {\n  display: flex;\n  flex-direction: row;      /* or column, row-reverse, column-reverse */\n  gap: 12px;                /* space between items */\n}\n```\n\n- The **main axis** runs along `flex-direction` (horizontal for `row`).\n- The **cross axis** is perpendicular to it.\n- Items keep their content size by default, and line up even if their heights differ.\n",
+  "taskDescription": "1. Make `.toolbar` a flex container with `16px` gap between its buttons\n2. Make `.stack` a flex **column** with an `8px` gap\n3. Make `.reversed` show its items in reverse order, **without** changing the HTML\n",
+  "checklist": [
+    "toolbar row with gap",
+    "column stack",
+    "row-reverse"
+  ],
+  "starterCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Flex</title>\n  </head>\n  <body>\n    <div class=\"toolbar\"><button>Bold</button><button>Italic</button><button>Link</button></div>\n    <div class=\"stack\"><div>One</div><div>Two</div><div>Three</div></div>\n    <div class=\"reversed\"><span>1</span><span>2</span><span>3</span></div>\n  </body>\n</html>\n",
+  "hints": [
+    "`.stack { display: flex; flex-direction: column; gap: 8px; }`",
+    "`flex-direction: row-reverse`"
+  ],
+  "solutionCode": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Flex</title>\n    <style>\n      .toolbar {\n        display: flex;\n        gap: 16px;\n      }\n\n      .stack {\n        display: flex;\n        flex-direction: column;\n        gap: 8px;\n      }\n\n      .reversed {\n        display: flex;\n        flex-direction: row-reverse;\n      }\n    </style>\n  </head>\n  <body>\n    <div class=\"toolbar\"><button>Bold</button><button>Italic</button><button>Link</button></div>\n    <div class=\"stack\"><div>One</div><div>Two</div><div>Three</div></div>\n    <div class=\"reversed\"><span>1</span><span>2</span><span>3</span></div>\n  </body>\n</html>\n",
+  "validation": {
+    "testCode": "test(\"Toolbar\", () => { eq(css(\".toolbar\", \"display\"), \"flex\"); const [a, b] = $$(\".toolbar button\").map((x) => x.getBoundingClientRect()); eq(Math.round(b.left - a.right), 16, \"Gap between buttons\"); });\ntest(\"Stack\", () => { eq(css(\".stack\", \"flex-direction\"), \"column\"); const [a, b] = $$(\".stack div\").map((x) => x.getBoundingClientRect()); eq(Math.round(b.top - a.bottom), 8, \"Gap\"); });\ntest(\"Reversed\", () => { const [one, , three] = $$(\".reversed span\").map((x) => x.getBoundingClientRect()); assert(three.left < one.left, \"3 should appear first.\"); });\n"
+  },
+  "review": [
+    {
+      "id": "flex-basics-1",
+      "prompt": "What does display: flex do to the children?",
+      "options": [
+        "Hides them",
+        "Makes them flex items laid out along a row by default",
+        "Stacks them vertically",
+        "Makes them inline"
+      ],
+      "answer": 1,
+      "explanation": "Children become flex items."
+    },
+    {
+      "id": "flex-basics-2",
+      "prompt": "Which property adds space between flex items?",
+      "options": [
+        "margin",
+        "gap",
+        "spacing",
+        "padding"
+      ],
+      "answer": 1,
+      "explanation": "gap works in flex and grid."
+    }
+  ]
+}

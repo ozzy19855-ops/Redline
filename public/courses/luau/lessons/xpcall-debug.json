@@ -1,0 +1,50 @@
+{
+  "id": "xpcall-debug",
+  "moduleId": "luau-errors",
+  "order": 44,
+  "title": "xpcall & Tracebacks",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Finding where it broke\n\n`xpcall(fn, handler, ...)` is like `pcall`, but calls `handler(err)` **at the moment of the error**, while the call stack still exists:\n\n```lua\nlocal ok, info = xpcall(riskyFunction, function(err)\n  return debug.traceback(tostring(err), 2)   -- message plus where it happened\nend)\nif not ok then warn(info) end\n```\n\nDebugging habits:\n\n- Read the message: `attempt to index nil with 'Health'` means something you expected to exist was `nil`.\n- Print intermediate values. `print(typeof(x), x)` is your friend.\n- Check your assumptions: is it really a number? Is the key spelt right? Did the table get replaced?\n",
+  "taskDescription": "1. `runSafely(fn, ...)` uses `xpcall` with a handler that returns `\"Error: \" .. message`, with the `script:line:` prefix stripped. Use `string.gsub(msg, \"^.-:%d+: \", \"\")`. It returns `true, results...` or `false, cleanedMessage`.\n2. Fix the three bugs in `averageHealth(players)`, which should return the average `health`, ignoring players with no `health`\n",
+  "checklist": [
+    "xpcall with a handler",
+    "Cleaned message",
+    "Bug fixes"
+  ],
+  "starterCode": "local function runSafely(fn, ...)\n\nend\n\nlocal function averageHealth(players)\n  local total, count = 0\n  for i = 0, #players do\n    local p = players[i]\n    total += p.Health\n    count += 1\n  end\n  return total / count\nend\n",
+  "hints": [
+    "Handler: `function(err) return \"Error: \" .. (string.gsub(tostring(err), \"^.-:%d+: \", \"\")) end`",
+    "Bugs: count isn't initialised, the loop starts at 0, and the key is health, not Health (and skip players without it)."
+  ],
+  "solutionCode": "local function runSafely(fn, ...)\n  return xpcall(fn, function(err)\n    return \"Error: \" .. (string.gsub(tostring(err), \"^.-:%d+: \", \"\"))\n  end, ...)\nend\n\nlocal function averageHealth(players)\n  local total, count = 0, 0\n  for i = 1, #players do\n    local p = players[i]\n    if p.health then\n      total += p.health\n      count += 1\n    end\n  end\n  return total / count\nend\n",
+  "validation": {
+    "testCode": "test(\"runSafely ok\", function() eq({runSafely(function(a, b) return a + b end, 2, 3)}, {true, 5}) end)\ntest(\"runSafely error\", function() local ok, msg = runSafely(function() local t = nil; return t.x end); eq(ok, false); eq(msg, \"Error: attempt to index nil with 'x'\") end)\ntest(\"averageHealth\", function() eq(averageHealth({{health = 50}, {name = \"ghost\"}, {health = 100}}), 75) end)\ntest(\"Uses xpcall\", function() expect(string.find(SOURCE, \"xpcall\", 1, true), \"Use xpcall.\") end)\n"
+  },
+  "review": [
+    {
+      "id": "xpcall-debug-1",
+      "prompt": "What does \"attempt to index nil with 'Health'\" usually mean?",
+      "options": [
+        "Health is misspelt or the thing you indexed is nil",
+        "Health is a number",
+        "The game crashed",
+        "You need pcall"
+      ],
+      "answer": 0,
+      "explanation": "Something you expected to exist was nil."
+    },
+    {
+      "id": "xpcall-debug-2",
+      "prompt": "Why use xpcall instead of pcall when debugging?",
+      "options": [
+        "It's faster",
+        "Its handler runs while the stack exists, so you can get a traceback",
+        "It catches more errors",
+        "It retries"
+      ],
+      "answer": 1,
+      "explanation": "pcall has already unwound the stack."
+    }
+  ]
+}

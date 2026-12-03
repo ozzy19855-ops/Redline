@@ -1,0 +1,51 @@
+{
+  "id": "interview-practice",
+  "moduleId": "interview",
+  "order": 255,
+  "title": "Practice: Mixed Interview Set",
+  "xpReward": 35,
+  "estimatedMinutes": 18,
+  "theoryMarkdown": "# Spotting the pattern\n\nMost interview problems are a known pattern in disguise:\n\n| Clue | Pattern |\n|---|---|\n| \"pairs that add up\", \"seen before\" | hash lookup |\n| \"consecutive\", \"substring\", \"subarray\" | sliding window |\n| \"sorted array\", \"find position\" | binary search / two pointers |\n| \"nested\", \"matching brackets\" | stack |\n| \"ranges\", \"schedules\" | sort then sweep |\n",
+  "taskDescription": "1. `pair_count(nums, target)` counts pairs `(i < j)` adding to `target` in one pass (duplicates count separately: `[1, 1, 1]` with target 2 has 3 pairs)\n2. `squares_sorted(nums)` takes a sorted list (may include negatives) and returns the sorted squares in O(n) using two pointers from both ends\n3. `decode(s)` expands `\"3[ab]2[c]\"` to `\"abababcc\"`, with nesting like `\"2[a3[b]]\"` → `\"abbbabbb\"` (use a stack)\n",
+  "checklist": [
+    "pair_count",
+    "squares_sorted",
+    "decode"
+  ],
+  "starterCode": "def pair_count(nums, target):\n    pass\n\ndef squares_sorted(nums):\n    pass\n\ndef decode(s):\n    pass\n",
+  "hints": [
+    "pair_count: for each n, add `seen[target - n]` to the count, then increase `seen[n]`",
+    "squares_sorted: compare `abs` of both ends, put the larger square at the back of the result",
+    "decode: on `[` push `(current_text, number)` and reset; on `]` pop and do `prev + current * number`"
+  ],
+  "solutionCode": "from collections import defaultdict\n\ndef pair_count(nums, target):\n    seen = defaultdict(int)\n    count = 0\n    for n in nums:\n        count += seen[target - n]\n        seen[n] += 1\n    return count\n\ndef squares_sorted(nums):\n    result = [0] * len(nums)\n    left, right = 0, len(nums) - 1\n    for pos in range(len(nums) - 1, -1, -1):\n        if abs(nums[left]) > abs(nums[right]):\n            result[pos] = nums[left] ** 2\n            left += 1\n        else:\n            result[pos] = nums[right] ** 2\n            right -= 1\n    return result\n\ndef decode(s):\n    stack = []\n    current, number = \"\", 0\n    for ch in s:\n        if ch.isdigit():\n            number = number * 10 + int(ch)\n        elif ch == \"[\":\n            stack.append((current, number))\n            current, number = \"\", 0\n        elif ch == \"]\":\n            prev, times = stack.pop()\n            current = prev + current * times\n        else:\n            current += ch\n    return current\n",
+  "validation": {
+    "testCode": "def test_pairs():\n    \"\"\"pair_count\"\"\"\n    assert pair_count([1, 1, 1], 2) == 3 and pair_count([1, 5, 7, -1, 5], 6) == 3 and pair_count([], 1) == 0\n\ndef test_squares():\n    \"\"\"squares_sorted\"\"\"\n    assert squares_sorted([-4, -1, 0, 3, 10]) == [0, 1, 9, 16, 100] and squares_sorted([-3, -2]) == [4, 9] and squares_sorted([]) == []\n    import re as _re\n    assert not _re.search(r\"(?<![\\w.])sorted\\(\", CODE) and \".sort(\" not in CODE, \"Use two pointers instead of sorting.\"\n\ndef test_decode():\n    \"\"\"decode\"\"\"\n    assert decode(\"3[ab]2[c]\") == \"abababcc\" and decode(\"2[a3[b]]\") == \"abbbabbb\" and decode(\"10[x]\") == \"x\" * 10 and decode(\"hi\") == \"hi\"\n"
+  },
+  "review": [
+    {
+      "id": "interview-practice-1",
+      "prompt": "A problem says 'longest subarray where...'. Which pattern?",
+      "options": [
+        "Stack",
+        "Sliding window",
+        "Hash table only",
+        "Recursion"
+      ],
+      "answer": 1,
+      "explanation": "Consecutive ranges suggest a window."
+    },
+    {
+      "id": "interview-practice-2",
+      "prompt": "Which pattern fits nested brackets?",
+      "options": [
+        "Stack",
+        "Queue",
+        "Sorting",
+        "Binary search"
+      ],
+      "answer": 0,
+      "explanation": "Last opened, first closed."
+    }
+  ]
+}

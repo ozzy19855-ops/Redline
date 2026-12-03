@@ -1,0 +1,53 @@
+{
+  "id": "expenses-model",
+  "moduleId": "project-expenses",
+  "order": 107,
+  "title": "Project: Expense Tracker 1, The Data",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Building a real tool\n\nOver five lessons you'll build an expense tracker: adding spending, categories, budgets, saving to a file and reports. Each lesson **includes the code from the one before**.\n\nStart with the data. An expense is a small record:\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass\nclass Expense:\n    day: str        # \"2024-06-01\"\n    amount: float\n    category: str\n    note: str = \"\"\n```\n\nValidate in `__post_init__` so a bad expense can never exist.\n",
+  "taskDescription": "1. `@dataclass class Expense` with `day`, `amount`, `category`, `note=\"\"`\n2. In `__post_init__`: raise `ValueError` if the amount isn't positive or the day isn't in `YYYY-MM-DD` form (use `datetime.date.fromisoformat`); lower-case and strip the category\n3. `parse_expense(line)` turns `\"2024-06-01, 12.50, Food, lunch\"` into an `Expense` (the note is optional)\n",
+  "checklist": [
+    "Expense dataclass",
+    "Validation",
+    "Category cleaned",
+    "parse_expense"
+  ],
+  "starterCode": "from dataclasses import dataclass\nfrom datetime import date\n",
+  "hints": [
+    "`date.fromisoformat(self.day)` raises ValueError for bad dates.",
+    "`parts = [p.strip() for p in line.split(\",\")]`"
+  ],
+  "solutionCode": "from dataclasses import dataclass\nfrom datetime import date\n\n@dataclass\nclass Expense:\n    day: str\n    amount: float\n    category: str\n    note: str = \"\"\n\n    def __post_init__(self):\n        if self.amount <= 0:\n            raise ValueError(\"amount must be positive\")\n        date.fromisoformat(self.day)\n        self.category = self.category.strip().lower()\n\ndef parse_expense(line):\n    parts = [p.strip() for p in line.split(\",\")]\n    day, amount, category = parts[0], float(parts[1]), parts[2]\n    note = parts[3] if len(parts) > 3 else \"\"\n    return Expense(day, amount, category, note)\n",
+  "validation": {
+    "testCode": "def test_expense():\n    \"\"\"Expense\"\"\"\n    e = Expense(\"2024-06-01\", 12.5, \" Food \")\n    assert e.category == \"food\" and e.note == \"\"\n\ndef test_validation():\n    \"\"\"Validation\"\"\"\n    for bad in ((\"2024-06-01\", 0, \"x\"), (\"2024-6-1x\", 5, \"x\"), (\"2024-02-30\", 5, \"x\")):\n        try:\n            Expense(*bad)\n        except ValueError:\n            pass\n        else:\n            assert False, f\"{bad} should be rejected\"\n\ndef test_parse():\n    \"\"\"parse_expense\"\"\"\n    assert parse_expense(\"2024-06-01, 12.50, Food, lunch\") == Expense(\"2024-06-01\", 12.5, \"food\", \"lunch\")\n    assert parse_expense(\"2024-06-02,3,Travel\").note == \"\"\n"
+  },
+  "review": [
+    {
+      "id": "expenses-model-1",
+      "prompt": "Why validate in __post_init__?",
+      "options": [
+        "Speed",
+        "So an invalid Expense can never be created",
+        "Dataclasses need it",
+        "To print it"
+      ],
+      "answer": 1,
+      "explanation": "Bad data is stopped at the door."
+    },
+    {
+      "id": "expenses-model-2",
+      "prompt": "What does this print?",
+      "code": "from datetime import date\nprint(date.fromisoformat('2024-06-01').year)",
+      "options": [
+        "2024",
+        "06",
+        "1",
+        "Error"
+      ],
+      "answer": 0,
+      "explanation": "ISO dates parse straight into date objects.",
+      "checkOutput": true
+    }
+  ]
+}

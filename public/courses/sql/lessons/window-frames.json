@@ -1,0 +1,51 @@
+{
+  "id": "window-frames",
+  "moduleId": "sql-windows-advanced",
+  "order": 66,
+  "title": "Window Frames",
+  "xpReward": 25,
+  "estimatedMinutes": 12,
+  "theoryMarkdown": "# Exactly which rows?\n\nA **frame** says which rows around the current one an aggregate sees:\n\n```sql\nAVG(points) OVER (ORDER BY match_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW)   -- last 3 rows\nSUM(x)      OVER (ORDER BY d ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)  -- running total\nMAX(x)      OVER (ORDER BY d ROWS BETWEEN 1 PRECEDING AND 1 FOLLOWING)          -- neighbours\n```\n\n`ROWS` counts physical rows. (`RANGE` and `GROUPS` work on values and peer groups, which is more advanced.)\n\nThe default frame with an `ORDER BY` is \"everything up to the current row (and its peers)\", which is why plain `SUM() OVER (ORDER BY ...)` is a running total.\n\n**Tables in this lesson**\n\n| table | columns |\n|---|---|\n| `players` | id, handle, region, joined |\n| `matches` | id, played_on, mode |\n| `scores` | match_id, player_id, points, kills, won |\n",
+  "taskDescription": "For player 1 (`pixel`), by match id, return `match_id`, `points` and:\n\n- `avg_last3`: average of this and the previous 2 matches' points, rounded to 1 place\n- `best_so_far`: the highest points up to this match\n- `next_points`: points in their next match (use a frame with `MAX` over `1 FOLLOWING AND 1 FOLLOWING`, or `LEAD`)\n",
+  "checklist": [
+    "avg_last3",
+    "best_so_far",
+    "next_points"
+  ],
+  "starterCode": "SELECT match_id, points\nFROM scores\nWHERE player_id = 1\nORDER BY match_id;\n",
+  "hints": [
+    "`ROUND(AVG(points) OVER (ORDER BY match_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1)`",
+    "`MAX(points) OVER (ORDER BY match_id ROWS UNBOUNDED PRECEDING)`"
+  ],
+  "solutionCode": "SELECT match_id, points,\n       ROUND(AVG(points) OVER (ORDER BY match_id ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS avg_last3,\n       MAX(points) OVER (ORDER BY match_id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS best_so_far,\n       LEAD(points) OVER (ORDER BY match_id) AS next_points\nFROM scores\nWHERE player_id = 1\nORDER BY match_id;\n",
+  "validation": {
+    "testCode": "test(\"Frames\", () => { const s = results().at(-1); assert(s, \"Write a SELECT query.\"); eq(s.columns, [\"match_id\",\"points\",\"avg_last3\",\"best_so_far\",\"next_points\"], \"Column names\"); eq(s.rows, [[1,1200,1200,1200,800],[2,800,1000,1200,950],[4,950,983.3,1200,1700],[6,1700,1150,1700,1550],[7,1550,1400,1700,null]]); });\ntest(\"Frame\", () => assert(/ROWS\\s+BETWEEN\\s+2\\s+PRECEDING/i.test(source), \"Use a ROWS BETWEEN 2 PRECEDING frame.\"));\n",
+    "setup": "CREATE TABLE players (id INTEGER PRIMARY KEY, handle TEXT NOT NULL UNIQUE, region TEXT, joined TEXT);\nCREATE TABLE matches (id INTEGER PRIMARY KEY, played_on TEXT, mode TEXT);\nCREATE TABLE scores (match_id INTEGER REFERENCES matches(id), player_id INTEGER REFERENCES players(id), points INTEGER, kills INTEGER, won INTEGER);\nINSERT INTO players VALUES (1,'pixel','EU','2024-01-02'),(2,'nova','NA','2024-01-05'),(3,'byte','EU','2024-01-20'),(4,'echo','AS','2024-02-11'),(5,'zen','NA','2024-03-01'),(6,'drift','EU','2024-03-15');\nINSERT INTO matches VALUES (1,'2024-04-01','duel'),(2,'2024-04-01','squad'),(3,'2024-04-02','duel'),(4,'2024-04-03','squad'),(5,'2024-04-05','duel'),(6,'2024-04-06','squad'),(7,'2024-04-08','duel'),(8,'2024-04-09','squad');\nINSERT INTO scores VALUES\n (1,1,1200,8,1),(1,2,900,5,0),\n (2,1,800,4,1),(2,3,1500,11,1),(2,4,700,3,0),(2,5,650,2,0),\n (3,2,1300,9,1),(3,6,1100,7,0),\n (4,1,950,6,0),(4,2,1400,10,1),(4,5,1250,8,1),(4,6,600,2,0),\n (5,3,1000,6,1),(5,4,1000,6,0),\n (6,1,1700,12,1),(6,3,900,5,1),(6,4,1100,7,0),(6,6,500,1,0),\n (7,5,1600,11,1),(7,1,1550,10,0),\n (8,2,800,4,0),(8,3,1350,9,1),(8,4,1200,8,1),(8,5,700,3,0);\n"
+  },
+  "review": [
+    {
+      "id": "window-frames-1",
+      "prompt": "`ROWS BETWEEN 2 PRECEDING AND CURRENT ROW` covers how many rows (at most)?",
+      "options": [
+        "2",
+        "3",
+        "1",
+        "All"
+      ],
+      "answer": 1,
+      "explanation": "Two before plus the current one."
+    },
+    {
+      "id": "window-frames-2",
+      "prompt": "What is the default frame when the window has ORDER BY?",
+      "options": [
+        "The whole partition",
+        "From the start up to the current row (and peers)",
+        "Just the current row",
+        "None"
+      ],
+      "answer": 1,
+      "explanation": "That's why it's a running total."
+    }
+  ]
+}
